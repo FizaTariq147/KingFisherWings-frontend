@@ -3,7 +3,7 @@ import type { OfficialFaceData } from '../../official/officialFace.types';
 import { getHawbOfficialLayout } from './layouts';
 import { mergeHawbCatalogPreviewFixture } from './hawbOfficialCatalogFixture';
 import { mapToHawbOfficialModel } from './mapToHawbOfficialModel';
-import { hawbFirstFlightCode, hawbIsPrepaid } from './hawbOfficialStyles';
+import { hawbFirstFlightCode, hawbIsPrepaid, hawbNatureLines } from './hawbOfficialStyles';
 
 /** Word-wrap party lines into ≤maxLines × maxChars for measured shipper/consignee slots. */
 function wrapPartyLines(rows: string[], maxLines = 3, maxChars = 52): string[] {
@@ -52,12 +52,8 @@ export function mapHawbToOfficialFaceData(
   const prepaid = hawbIsPrepaid(model.handling, model.accounting);
   const byCarrier = hawbFirstFlightCode(model.flightDate, model.carrier);
   const arranged = model.pieces || model.grossWeight ? 'AS ARRANGED' : '';
-  const nature = (model.natureOfGoods || '')
-    .split(/\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
+  const nature = hawbNatureLines(model.natureOfGoods || '', model.handling || '', 2)
     .filter((l) => !/^DIMS\b/i.test(l))
-    .slice(0, 2)
     .join('\n');
 
   const shipperLines = wrapPartyLines(model.shipperLines);

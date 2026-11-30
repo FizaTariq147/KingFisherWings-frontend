@@ -90,6 +90,23 @@ export type InvoiceFormatPdfData = {
   containerNo?: string;
   containerType?: string;
   sealNo?: string;
+  /** Ocean HBL cargo marks / totals-in-words. */
+  marks?: string;
+  containersInWords?: string;
+  /** Multi-container rows for HBL Draft Format-6. */
+  containerRows?: Array<{
+    marks: string;
+    packages: string;
+    description: string;
+    weight: string;
+    measurement: string;
+  }>;
+  placeOfReceipt?: string;
+  portOfLoading?: string;
+  placeOfDelivery?: string;
+  portOfDischarge?: string;
+  preCarriage?: string;
+  numberOfBls?: string;
   /** Default organization bank account. Omitted when none is stored. */
   bankName?: string;
   bankAccountName?: string;
@@ -105,6 +122,9 @@ export type InvoiceFormatPdfData = {
   accounting?: string;
   otherCharges?: string;
   executedAt?: string;
+  executedOn?: string;
+  /** Optional measured-face footer override (e.g. Page 1 of 2). */
+  pageLabel?: string;
 };
 
 export const REPORT_FIELD_NA = 'N/A';

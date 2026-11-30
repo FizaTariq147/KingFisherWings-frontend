@@ -28,7 +28,8 @@ export const HAWB_ORIGINAL2_OVERLAY_SLOTS: HawbOverlaySlot[] = [
   { id: 'kg', topPct: 50.6, leftPct: 16.8, widthPct: 4, fontSizePx: 9, fontWeight: 700 },
   { id: 'rateClass', topPct: 50.6, leftPct: 19.6, widthPct: 4, fontSizePx: 9, fontWeight: 700 },
   { id: 'chargeable', topPct: 50.6, leftPct: 34.8, widthPct: 10, fontSizePx: 9, fontWeight: 700 },
-  { id: 'nature', topPct: 50.5, leftPct: 72.6, widthPct: 24, fontSizePx: 8, fontWeight: 600 },
+  // Goods column (Fresa pin ~mid-right) — was 72.6/24 and hard-cut long commodities.
+  { id: 'nature', topPct: 50.5, leftPct: 55, widthPct: 40, fontSizePx: 8, fontWeight: 600 },
   { id: 'carrierSign', topPct: 82.0, leftPct: 60.5, widthPct: 35, fontSizePx: 8, fontWeight: 700 },
   { id: 'executedOn', topPct: 89.1, leftPct: 46.2, widthPct: 12, fontSizePx: 8, fontWeight: 700 },
   { id: 'executedAt', topPct: 89.1, leftPct: 59.7, widthPct: 14, fontSizePx: 8, fontWeight: 700 },

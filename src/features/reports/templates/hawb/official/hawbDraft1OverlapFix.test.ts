@@ -68,4 +68,51 @@ describe('HAWB Draft-1 overlap fix', () => {
       await doc.destroy();
     },
   );
+
+  it(
+    'keeps nature inside the page and does not stamp full airline name as By-carrier',
+    { timeout: 45000 },
+    async () => {
+      const longNature =
+        'GENERAL MERCHANDISE STC ELECTRONIC COMPONENTS AND ACCESSORIES PACKED IN CARTONS AS PER INVOICE';
+      const { blob } = await generateHawbOfficialPdf(
+        'HAWB_DRAFT_REPORT_FORMAT_1',
+        {
+          entityBound: true,
+          companyName: 'Zoyan Logistics',
+          carrier: 'EMIRATES',
+          hawbNo: '176-99998888',
+          pieces: '2',
+          grossWeight: '10',
+          commodity: longNature,
+          pol: 'AEAUH',
+          pod: 'AUABP',
+        },
+        { appendCustomerTerms: false },
+      );
+      const doc = await getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+      const page = await doc.getPage(1);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const items = content.items
+        .filter((i): i is { str: string; transform: number[]; width?: number } => 'str' in i && 'transform' in i)
+        .map((i) => ({
+          str: i.str,
+          x: i.transform[4] ?? 0,
+          y: i.transform[5] ?? 0,
+          w: i.width ?? 0,
+        }));
+      // Nature must not exit the right page edge.
+      for (const it of items) {
+        if (!/GENERAL|MERCHANDISE|ELECTRONIC|COMPONENTS|CARTONS/i.test(it.str)) continue;
+        expect(it.x + it.w, `nature overflow: ${it.str}`).toBeLessThanOrEqual(viewport.width + 1);
+      }
+      // By-first-Carrier cell (~y 512) must not get the full airline name.
+      const byCarrierBand = items.filter(
+        (i) => i.y > 505 && i.y < 520 && i.x < 120 && /\bEMIRATES\b/i.test(i.str),
+      );
+      expect(byCarrierBand.length).toBe(0);
+      await doc.destroy();
+    },
+  );
 });

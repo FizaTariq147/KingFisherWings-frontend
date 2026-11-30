@@ -14,9 +14,12 @@ describe('FG_HBL_FORMAT_1 House Air Waybill letterhead', () => {
     expect(slots).toBeTruthy();
     // Shipper band is the top-left (~y>800, x<200). Chrome must not sit there.
     if (slots!.logo) {
+      // Above Agent's IATA Code row (~y 581) and below Shipper band.
+      expect(slots!.logo.y).toBeGreaterThanOrEqual(588);
       expect(slots!.logo.y + slots!.logo.height).toBeLessThan(780);
     }
     if (slots!.company) {
+      expect(slots!.company.y).toBeGreaterThanOrEqual(588);
       expect(slots!.company.y).toBeLessThan(780);
     }
 
@@ -31,10 +34,27 @@ describe('FG_HBL_FORMAT_1 House Air Waybill letterhead', () => {
     });
     expect(result.blob.size).toBeGreaterThan(5000);
     mkdirSync('tools/tmp-hbl-f1', { recursive: true });
-    writeFileSync(
-      'tools/tmp-hbl-f1/system.pdf',
-      Buffer.from(await result.blob.arrayBuffer()),
-    );
+    const pdfPath = 'tools/tmp-hbl-f1/system.pdf';
+    writeFileSync(pdfPath, Buffer.from(await result.blob.arrayBuffer()));
+
+    let extract = '';
+    try {
+      extract = execFileSync(POPPLER, ['-layout', pdfPath, '-'], {
+        encoding: 'utf8',
+        maxBuffer: 2 * 1024 * 1024,
+      });
+    } catch {
+      return;
+    }
+    // Title band + right-mid legalese must survive agent-slot branding.
+    expect(extract).toMatch(/HOUSE AIR WAYBILL/i);
+    expect(extract).toMatch(/Non Negotiable/i);
+    expect(extract).toMatch(/Issued by/i);
+    expect(extract).toMatch(/Accounting Information/i);
+    expect(extract).toMatch(/CONDITIONS OF CONTRACT|accepted in apparent good order/i);
+    expect(extract).toMatch(/Zoyan Logistics/);
+    expect(extract).not.toMatch(/CHENNAI FREIGHT FORWARDING/i);
+    expect(extract).not.toMatch(/SHANMUGAM/i);
   });
 
   it('maps bound job parties + cargo onto Format-1 without pin leftovers', async () => {
@@ -91,7 +111,10 @@ describe('FG_HBL_FORMAT_1 House Air Waybill letterhead', () => {
     expect(extract).not.toMatch(/AS ARRANGED/i);
     expect(extract).not.toMatch(/VALVE MATERIALS FOR MACHINERY/i);
     expect(extract).not.toMatch(/EVERGREEN MARINE/i);
-    expect(extract).not.toMatch(/CMA CGM/i);
+    // Title-band "Issued by" + CMA CGM stay (layout may split across columns).
+    expect(extract).toMatch(/Issued by/i);
+    expect(extract).toMatch(/CMA CGM/i);
+    expect(extract).toMatch(/\bMSC\b/);
     // Issuing Carrier Agent letterhead — org name next to logo (not the "Company" stub).
     expect(extract).toMatch(/Zoyan Logistics/);
     expect(extract).not.toMatch(/(^|\n)\s*Company\s*(\n|$)/);

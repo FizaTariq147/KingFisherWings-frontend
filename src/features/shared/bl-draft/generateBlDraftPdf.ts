@@ -15,14 +15,21 @@ import {
 } from './BlDraftClassicDocument';
 
 /**
- * From-job HBL draft (Bill of Lading → Generate HBL draft).
- * Measured face `FG_HBL_FORMAT_1` — catalogue name "HBL Draft Jasper 1".
+ * From-job HBL draft (sea Bill of Lading → Generate HBL draft).
+ * Measured face `HBL_DRAFT_REPORT_FORMAT_6` — Fresa "HBL Draft Report Format-6".
  * Classic FG_HBL_HKG React capture remains available via generateBlDraftPdf for
  * Documents → HBL / Express Release.
  */
-export const BL_DRAFT_FORMAT_CODE = 'FG_HBL_FORMAT_1';
-/** From-job airway bill / HAWB draft (Air jobs → Generate HAWB). */
+export const BL_DRAFT_FORMAT_CODE = 'HBL_DRAFT_REPORT_FORMAT_6';
+/** Legacy Jasper-1 face (still catalogue-reachable). */
+export const BL_DRAFT_JASPER1_FORMAT_CODE = 'FG_HBL_FORMAT_1';
+/** From-job house airway bill draft (Air jobs → Generate HAWB). */
 export const HAWB_DRAFT_FORMAT_CODE = 'HAWB_DRAFT_REPORT_FORMAT';
+/**
+ * From-job master airway bill (IATA AWB — MAWB: / ORIGINAL 3 FOR SHIPPER).
+ * Job Air Waybills panel → Generate MAWB draft.
+ */
+export const MAWB_DRAFT_FORMAT_CODE = 'MAWB_DRAFT_REPORT_FORMAT';
 /** Legacy classic ocean HBL shell (Documents panel HBL / Express Release). */
 export const BL_DRAFT_CLASSIC_FORMAT_CODE = 'FG_HBL_HKG';
 

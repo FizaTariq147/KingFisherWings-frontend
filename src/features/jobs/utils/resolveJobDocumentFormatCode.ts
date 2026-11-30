@@ -1,19 +1,20 @@
 /**
  * Default FRESA / catalog template codes for job document layout PDF + format-payload.
  * Codes must exist in *FormatUiLayouts.json (or classic BL path for FG_HBL_HKG).
- * HBL draft from job Bill of Lading → FG_HBL_FORMAT_1 (HBL Draft Jasper 1).
+ * HBL draft from job Bill of Lading → HBL_DRAFT_REPORT_FORMAT_6.
  * Airway bill / HAWB draft from air jobs → HAWB_DRAFT_REPORT_FORMAT.
+ * Master airway bill (IATA, ORIGINAL 3 copy set) from air jobs → MAWB_DRAFT_REPORT_FORMAT.
  */
 const FORMAT_CODE_BY_KEY: Record<string, string> = {
   hawb: 'HAWB_DRAFT_REPORT_FORMAT',
   'hawb-draft': 'HAWB_DRAFT_REPORT_FORMAT',
-  mawb: 'MAWB_DRAFT_REPORT_FORMAT_1',
+  mawb: 'MAWB_DRAFT_REPORT_FORMAT',
   'hawb-draft-gated': 'HAWB_DRAFT_REPORT_FORMAT',
   'hawb-final-gated': 'HAWB_DRAFT_REPORT_FORMAT_1',
   hbl: 'FG_HBL_HKG',
   'hbl-er': 'FG_HBL_HKG',
-  'hbl-draft': 'FG_HBL_FORMAT_1',
-  'bl-draft': 'FG_HBL_FORMAT_1',
+  'hbl-draft': 'HBL_DRAFT_REPORT_FORMAT_6',
+  'bl-draft': 'HBL_DRAFT_REPORT_FORMAT_6',
   'hbl-original': 'FG_HBL_ORIGINAL_FORMAT_87',
   mbl: 'MBL_DRAFT_REPORT_FORMAT_1',
   can: 'CARGO_ARRIVAL_NOTICE_REPORT_FORMAT_1',
@@ -44,6 +45,7 @@ export const CATALOG_LAYOUT_JOB_DOCUMENT_KEYS = new Set([
   ...CLASSIC_BL_DRAFT_DOCUMENT_KEYS,
   'hbl-original',
   'hawb',
+  'mawb',
   'hawb-draft-gated',
   'hawb-final-gated',
   'can',

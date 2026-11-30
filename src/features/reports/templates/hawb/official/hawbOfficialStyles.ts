@@ -145,10 +145,19 @@ export function hawbCapLines(lines: string[], max = 4): string[] {
   return lines.filter(Boolean).slice(0, max);
 }
 
-/** Fresa To/By first Carrier prints the flight designator (e.g. EK9876), not the airline name. */
+/**
+ * Fresa "By first Carrier" cell is narrow — flight designator only (e.g. EK9876).
+ * Never fall back to a full airline name (that overlaps To/airport codes).
+ */
 export function hawbFirstFlightCode(flightDate: string, carrierFallback = ''): string {
-  const m = String(flightDate || '').match(/[A-Z]{2}\d{2,4}/i);
-  return m?.[0] ? m[0].toUpperCase() : carrierFallback.trim();
+  const fromFlight = String(flightDate || '').match(/[A-Z]{2}\d{2,4}/i);
+  if (fromFlight?.[0]) return fromFlight[0].toUpperCase();
+  const carrier = String(carrierFallback || '').trim();
+  if (!carrier) return '';
+  // Accept only a compact designator already in the carrier field (EK / EK9876).
+  if (/^[A-Z0-9]{2}$/i.test(carrier)) return carrier.toUpperCase();
+  if (/^[A-Z]{2}\d{2,4}$/i.test(carrier)) return carrier.toUpperCase();
+  return '';
 }
 
 export function hawbIsPrepaid(handling: string, accounting: string): boolean {

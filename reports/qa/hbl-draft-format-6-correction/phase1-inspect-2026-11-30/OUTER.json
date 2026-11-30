@@ -1,0 +1,16 @@
+{
+  "nearLeft": [],
+  "nearRight": [],
+  "nearBottom": [
+    {
+      "y": 25,
+      "x1": 121,
+      "x2": 386,
+      "dy": 0,
+      "len": 265,
+      "th": 0.5
+    }
+  ],
+  "strokeRects": [],
+  "totalLines": 93
+}

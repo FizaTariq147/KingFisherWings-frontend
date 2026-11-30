@@ -124,6 +124,26 @@ export type OfficialFaceData = {
   handling?: string;
   accounting?: string;
   packagesLine?: string;
+  /** Ocean HBL cargo marks / container identity. */
+  marks?: string;
+  containerNo?: string;
+  containerType?: string;
+  containersInWords?: string;
+  /** Multi-container cargo rows (HBL Draft Format-6). */
+  containerRows?: Array<{
+    marks: string;
+    packages: string;
+    description: string;
+    weight: string;
+    measurement: string;
+  }>;
+  /** Distinct ocean routing (Format-6); fall back to departure/destination when unset. */
+  placeOfReceipt?: string;
+  portOfLoading?: string;
+  placeOfDelivery?: string;
+  portOfDischarge?: string;
+  preCarriage?: string;
+  numberOfBls?: string;
   departure?: string;
   destination?: string;
   flightDate?: string;
