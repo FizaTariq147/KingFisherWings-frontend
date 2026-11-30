@@ -85,6 +85,13 @@ export function JobAirWaybillsPanel({ jobId }: JobAirWaybillsPanelProps) {
       )}
       <BlDraftFromBookingPanel
         jobId={jobId}
+        kind="mawb"
+        onGenerated={() => {
+          void refetch();
+        }}
+      />
+      <BlDraftFromBookingPanel
+        jobId={jobId}
         kind="hawb"
         onGenerated={() => {
           void refetch();

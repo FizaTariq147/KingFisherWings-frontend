@@ -39,6 +39,20 @@ import {
   generateOfficialMeasuredPdf,
   isOfficialMeasuredNativeCode,
 } from '../templates/official';
+import { isMawbDraftMeasuredCode } from '../templates/official/mawb/mawbDraftStamp';
+import { mapMawbToOfficialFaceData } from '../templates/official/mawb/mapMawbToOfficialFaceData';
+import { isHblDraftFormat6Code } from '../templates/official/hblDraftFormat6/hblDraftFormat6.types';
+import { mapHblDraftFormat6FaceData } from '../templates/official/hblDraftFormat6/mapHblDraftFormat6FaceData';
+import { isFgHblHkgCode } from '../templates/official/fgHblHkg/fgHblHkg.types';
+import { mapFgHblHkgFaceData } from '../templates/official/fgHblHkg/mapFgHblHkgFaceData';
+import { isFgHblFormat1Code } from '../templates/official/fgHblFormat1/fgHblFormat1.types';
+import { mapFgHblFormat1FaceData } from '../templates/official/fgHblFormat1/mapFgHblFormat1FaceData';
+import { isFgHblMagiclogisysCode } from '../templates/official/fgHblMagiclogisys/fgHblMagiclogisys.types';
+import { mapFgHblMagiclogisysFaceData } from '../templates/official/fgHblMagiclogisys/mapFgHblMagiclogisysFaceData';
+import { isFgHblFormat14Code } from '../templates/official/fgHblFormat14/fgHblFormat14.types';
+import { mapFgHblFormat14FaceData } from '../templates/official/fgHblFormat14/mapFgHblFormat14FaceData';
+import { appendHblDraftFormat6ReversePdf } from '../templates/official/hblDraftFormat6/appendHblDraftFormat6ReversePdf';
+import { shouldAppendCustomerTermsPage } from './shouldAppendCustomerTermsPage';
 import {
   generateReferenceAccuratePdf,
   isReferenceAccuratePdfCode,
@@ -251,6 +265,20 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // MAWB Draft (IATA AWB): measured vector face with its own live-data mapper.
+  // From-job / entity-bound → single ORIGINAL 3 page (not the full 9-copy set).
+  // Catalogue browse keeps all 9 designation pages to match the Fresa pin.
+  if (isMawbDraftMeasuredCode(code) && isOfficialMeasuredNativeCode(code)) {
+    const { blob } = await generateOfficialMeasuredPdf(
+      code,
+      mapMawbToOfficialFaceData({ ...data, logoUrl: options.logoUrl || data.logoUrl }),
+      data.entityBound || workflow === REPORT_PDF_WORKFLOW.FREIGHTNEST_GENERATE
+        ? { maxPages: 1 }
+        : undefined,
+    );
+    return { blob, preview: enrichmentPreviewMeta(code) };
+  }
+
   // Measured Fresa faces first (invoices/HBL/etc.).
   // Official HAWB stays on dense React faces — measured stamp slots still collide
   // with pin labels (routing/currency/destination overlap). See PROGRESS.md.
@@ -283,45 +311,94 @@ export async function generateCatalogLayoutPdf(
       data.commodity ||
       [data.tableRows?.[0]?.[2], data.tableRows?.[0]?.[1]].filter(Boolean).join(' ') ||
       undefined;
-    const { blob } = await generateOfficialMeasuredPdf(code, {
-      companyName: data.companyName,
-      companyAddress: data.companyAddress,
-      companyPhone: data.companyPhone,
-      companyEmail: data.companyEmail,
-      companyWeb: data.companyWeb,
-      logoUrl: options.logoUrl || data.logoUrl,
-      printedBy: data.printedBy || data.companyEmail || data.companyName,
-      printedDate: data.printedDate,
-      entityBound: data.entityBound,
+    // Format-6: measured face page 1 only, then append pin Forwarder reverse (not Carrier T&C).
+    const isHblDraft6 = isHblDraftFormat6Code(code);
+    const partyBundle = {
+      ...data,
       shipperLines,
       consigneeLines,
       notifyLines: data.notifyLines,
-      billToLines: billToLines.length ? billToLines : undefined,
-      jobNumber: data.jobNumber,
-      referenceNo: data.referenceNo,
-      invoiceNumber: data.invoiceNumber,
-      hawbNo: data.hawbNo || (isBlOrAwb ? data.hblNo : undefined),
-      hblNo: data.hblNo,
-      mawbNo: data.mawbNo,
-      pieces: data.pieces,
-      grossWeight: data.grossWeight,
-      chargeableWeight: data.measurement,
-      nature,
-      packagesLine: data.pieces
-        ? `TOTAL : (${data.pieces}) PACKAGES ONLY`
-        : undefined,
-      departure: data.pol,
-      destination: data.pod,
-      flightDate: data.vesselFlight,
-      carrier: data.carrier || data.vesselFlight,
-      byCarrier: data.carrier || data.vesselFlight,
-      currency: data.currencyCode,
-      prepaidMark: data.incoterm,
-      executedAt: data.executedAt,
-      declaredCarriage: data.declaredCarriage,
-      declaredCustoms: data.declaredCustoms,
-      insurance: data.insurance,
-    });
+    };
+    const logoOpt = { logoUrl: options.logoUrl || data.logoUrl };
+    const faceData = isHblDraft6
+      ? mapHblDraftFormat6FaceData(
+          {
+            ...partyBundle,
+            pageLabel: data.pageLabel || 'Page 1 of 2',
+          },
+          logoOpt,
+        )
+      : isFgHblHkgCode(code)
+        ? mapFgHblHkgFaceData(partyBundle, logoOpt)
+        : isFgHblFormat1Code(code)
+          ? mapFgHblFormat1FaceData(partyBundle, logoOpt)
+          : isFgHblMagiclogisysCode(code)
+            ? mapFgHblMagiclogisysFaceData(partyBundle, logoOpt)
+            : isFgHblFormat14Code(code)
+              ? mapFgHblFormat14FaceData(partyBundle, logoOpt)
+              : {
+                  companyName: data.companyName,
+                  companyAddress: data.companyAddress,
+                  companyPhone: data.companyPhone,
+                  companyEmail: data.companyEmail,
+                  companyWeb: data.companyWeb,
+                  logoUrl: options.logoUrl || data.logoUrl,
+                  printedBy: data.printedBy || data.companyEmail || data.companyName,
+                  printedDate: data.printedDate,
+                  entityBound: data.entityBound,
+                  shipperLines,
+                  consigneeLines,
+                  notifyLines: data.notifyLines,
+                  billToLines: billToLines.length ? billToLines : undefined,
+                  jobNumber: data.jobNumber,
+                  referenceNo: data.referenceNo,
+                  invoiceNumber: data.invoiceNumber,
+                  hawbNo: data.hawbNo || (isBlOrAwb ? data.hblNo : undefined),
+                  hblNo: data.hblNo,
+                  mawbNo: data.mawbNo,
+                  pieces: data.pieces,
+                  grossWeight: data.grossWeight,
+                  chargeableWeight: data.measurement,
+                  nature,
+                  packagesLine: data.pieces
+                    ? `TOTAL : (${data.pieces}) PACKAGES ONLY`
+                    : undefined,
+                  marks: data.marks || data.handling,
+                  containerNo:
+                    [data.containerNo, data.sealNo ? `SEAL NO. : ${data.sealNo}` : '']
+                      .filter(Boolean)
+                      .join(' / ') || data.containerNo,
+                  containerType: data.containerType,
+                  containersInWords: data.containersInWords,
+                  handling: data.handling,
+                  departure: data.pol,
+                  destination: data.pod,
+                  flightDate: data.vesselFlight,
+                  carrier: data.carrier || data.vesselFlight,
+                  byCarrier: data.carrier || data.vesselFlight,
+                  currency: data.currencyCode,
+                  prepaidMark: data.incoterm,
+                  executedOn: data.executedOn || data.invoiceDate,
+                  executedAt: data.executedAt,
+                  declaredCarriage: data.declaredCarriage,
+                  declaredCustoms: data.declaredCustoms,
+                  insurance: data.insurance,
+                };
+    const { blob: faceBlob } = await generateOfficialMeasuredPdf(
+      code,
+      faceData,
+      isHblDraft6 ? { maxPages: 1 } : undefined,
+    );
+    let blob = faceBlob;
+    if (isHblDraft6) {
+      const appendReverse =
+        typeof options.appendCustomerTerms === 'boolean'
+          ? options.appendCustomerTerms
+          : shouldAppendCustomerTermsPage(code);
+      if (appendReverse) {
+        blob = await appendHblDraftFormat6ReversePdf(faceBlob);
+      }
+    }
     return { blob, preview: enrichmentPreviewMeta(code) };
   }
 

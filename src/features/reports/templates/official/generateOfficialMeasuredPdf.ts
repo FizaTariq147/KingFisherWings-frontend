@@ -14,6 +14,17 @@ import {
   replaceSampleCompanyPlaceholder,
 } from './officialBranding';
 import { getOfficialMeasuredFace } from './officialFaceRegistry';
+import { isMawbDraftMeasuredCode, stampMawbDraftFace } from './mawb/mawbDraftStamp';
+import { stampHblDraftFormat6BoundChrome } from './hblDraftFormat6/stampHblDraftFormat6BoundChrome';
+import {
+  HBL_DRAFT_FORMAT_6_OUTER_FRAME,
+  HBL_DRAFT_FORMAT_6_PLACE_DATE_RULE,
+  isHblDraftFormat6Code,
+} from './hblDraftFormat6/hblDraftFormat6.types';
+import { stampFgHblHkgBoundChrome } from './fgHblHkg/stampFgHblHkgBoundChrome';
+import { stampFgHblFormat1BoundChrome } from './fgHblFormat1/stampFgHblFormat1BoundChrome';
+import { stampFgHblMagiclogisysBoundChrome } from './fgHblMagiclogisys/stampFgHblMagiclogisysBoundChrome';
+import { stampFgHblFormat14BoundChrome } from './fgHblFormat14/stampFgHblFormat14BoundChrome';
 import type {
   OfficialFaceData,
   OfficialMeasuredFace,
@@ -105,31 +116,41 @@ function wrapTextToWidth(
   maxWidth: number,
   maxLines: number,
 ): string[] {
-  const cleaned = winAnsiLabel(text) || plainLabel(text);
-  if (!cleaned) return [];
-  if (maxLines < 2 || font.widthOfTextAtSize(cleaned, size) <= maxWidth) {
-    return [cleaned];
-  }
-  const words = cleaned.split(/\s+/).filter(Boolean);
+  // Split on hard breaks BEFORE WinAnsi/plain collapse (\s+ → space), otherwise
+  // Bill To name/address rows merge into one run (Format-1 party clutter).
+  const rawParagraphs = String(text || '')
+    .split(/\n/)
+    .map((p) => winAnsiLabel(p) || plainLabel(p))
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (!rawParagraphs.length) return [];
   const lines: string[] = [];
-  let current = '';
-  let i = 0;
-  while (i < words.length) {
-    const word = words[i]!;
-    const next = current ? `${current} ${word}` : word;
-    if (current && font.widthOfTextAtSize(next, size) > maxWidth) {
-      lines.push(current);
-      current = '';
-      if (lines.length >= maxLines - 1) {
-        lines.push(words.slice(i).join(' '));
-        return lines.slice(0, maxLines);
-      }
+  for (const paragraph of rawParagraphs) {
+    if (lines.length >= maxLines) break;
+    if (maxLines - lines.length < 2 || font.widthOfTextAtSize(paragraph, size) <= maxWidth) {
+      lines.push(paragraph);
       continue;
     }
-    current = next;
-    i += 1;
+    const words = paragraph.split(/\s+/).filter(Boolean);
+    let current = '';
+    let i = 0;
+    while (i < words.length) {
+      const word = words[i]!;
+      const next = current ? `${current} ${word}` : word;
+      if (current && font.widthOfTextAtSize(next, size) > maxWidth) {
+        lines.push(current);
+        current = '';
+        if (lines.length >= maxLines - 1) {
+          lines.push(words.slice(i).join(' '));
+          return lines.slice(0, maxLines);
+        }
+        continue;
+      }
+      current = next;
+      i += 1;
+    }
+    if (current) lines.push(current);
   }
-  if (current) lines.push(current);
   return lines.slice(0, maxLines);
 }
 
@@ -150,13 +171,20 @@ function drawSafeText(
   const cleaned = plainLabel(text).replace(new RegExp(CHECK_MARK.source, 'g'), '').trim();
   if (!cleaned) return;
   const font = pickFont(fonts, cleaned, bold);
-  const printable =
+  let printable =
     font === fonts.arabic
       ? cleaned.slice(0, 180)
       : winAnsiLabel(cleaned).slice(0, 180);
   if (!printable) return;
   // HAWB Draft-1 pin uses 4–5pt legal/micro labels — do not clamp those up to 6.
   const fontSize = Math.max(4, Math.min(size || 8, 18));
+  // boxWidth clips both alignments — right letterhead (Format-1 hub/email) must
+  // not spill into the next contact baseline or past the logo column.
+  if (boxWidth && boxWidth > 0) {
+    while (printable.length > 1 && font.widthOfTextAtSize(printable, fontSize) > boxWidth) {
+      printable = printable.slice(0, -1);
+    }
+  }
   let drawX = x;
   let drawY = y;
   if (align === 'right') {
@@ -223,14 +251,30 @@ function inferOuterFrame(
   const longV = lines
     .filter((l) => Math.abs(l[0] - l[2]) < 0.75 && Math.abs(l[3] - l[1]) > heightPt * 0.45)
     .map((l) => ({ x: (l[0] + l[2]) / 2, y1: Math.min(l[1], l[3]), y2: Math.max(l[1], l[3]) }));
-  if (longH.length < 2 || longV.length < 2) return null;
-  const top = longH.reduce((best, row) => (row.y > best.y ? row : best), longH[0]);
-  const bottom = longH.reduce((best, row) => (row.y < best.y ? row : best), longH[0]);
+  if (longV.length < 2) return null;
   const left = longV.reduce((best, col) => (col.x < best.x ? col : best), longV[0]);
   const right = longV.reduce((best, col) => (col.x > best.x ? col : best), longV[0]);
-  if (top.y - bottom.y < heightPt * 0.4) return null;
   if (right.x - left.x < widthPt * 0.4) return null;
-  return { left: left.x, right: right.x, top: top.y, bottom: bottom.y };
+  // Format-2 and peers sometimes omit one outer horizontal (top wiped from the
+  // pin extract). Synthesize top/bottom from the longest vertical extents.
+  let topY: number;
+  let bottomY: number;
+  if (longH.length >= 2) {
+    const top = longH.reduce((best, row) => (row.y > best.y ? row : best), longH[0]);
+    const bottom = longH.reduce((best, row) => (row.y < best.y ? row : best), longH[0]);
+    topY = top.y;
+    bottomY = bottom.y;
+  } else {
+    topY = Math.max(left.y2, right.y2);
+    bottomY = Math.min(left.y1, right.y1);
+    if (longH.length === 1) {
+      const only = longH[0].y;
+      if (Math.abs(only - bottomY) <= 2) bottomY = only;
+      if (Math.abs(only - topY) <= 2) topY = only;
+    }
+  }
+  if (topY - bottomY < heightPt * 0.4) return null;
+  return { left: left.x, right: right.x, top: topY, bottom: bottomY };
 }
 
 /** Re-stroke the outer frame so branding wipes cannot leave a broken box. */
@@ -241,6 +285,28 @@ function strokeOuterFrame(page: PDFPage, frame: PageFrame, thickness = 0.6): voi
   page.drawLine({ start: { x: left, y: bottom }, end: { x: right, y: bottom }, thickness, color });
   page.drawLine({ start: { x: left, y: bottom }, end: { x: left, y: top }, thickness, color });
   page.drawLine({ start: { x: right, y: bottom }, end: { x: right, y: top }, thickness, color });
+}
+
+/**
+ * Format-6 pin chrome: top content rule + place/date underline only.
+ * Do not invent a full-width bottom outer stroke — it cuts through Printed By.
+ */
+function strokeHblDraftFormat6PinChrome(page: PDFPage, frame: PageFrame): void {
+  const color = ink(0, 0, 0);
+  const th = 0.5;
+  page.drawLine({
+    start: { x: frame.left, y: frame.top },
+    end: { x: frame.right, y: frame.top },
+    thickness: th,
+    color,
+  });
+  const rule = HBL_DRAFT_FORMAT_6_PLACE_DATE_RULE;
+  page.drawLine({
+    start: { x: rule.x1, y: rule.y },
+    end: { x: rule.x2, y: rule.y },
+    thickness: rule.thickness,
+    color,
+  });
 }
 
 /** Re-stroke letterhead band edges after logo/company wipes nick the box. */
@@ -263,6 +329,27 @@ function strokeHeaderBandBox(
     height: h,
     borderWidth: thickness,
     borderColor: color,
+  });
+}
+
+/**
+ * Format-1 Tax Invoice India: measured pin only has a partial letterhead rule
+ * (x≈180→578 @ y≈780.4), leaving a gap under the logo. Restroke full-width.
+ */
+function strokeInvoiceFormat1LetterheadBottom(
+  page: PDFPage,
+  frame: PageFrame | null,
+  thickness = 0.55,
+): void {
+  const color = ink(0, 0, 0);
+  const y = 780.4;
+  const left = frame?.left ?? 16;
+  const right = frame?.right ?? 578;
+  page.drawLine({
+    start: { x: left, y },
+    end: { x: right, y },
+    thickness,
+    color,
   });
 }
 
@@ -290,12 +377,25 @@ function shouldSkipSampleBrandingGlyph(
   textRotateDeg: number,
 ): boolean {
   if (!slots?.company && !slots?.logo) return false;
-  // Keep form titles / section labels.
+  const companyInTopRight =
+    Boolean(slots.company) &&
+    slots.company!.y > face.heightPt * 0.78 &&
+    slots.company!.x > face.widthPt * 0.42;
+  // Keep form titles / section labels — except Format-1's stray letterhead
+  // "TAX INVOICE" (@ y≈820) which collides with the org company name. The real
+  // title lives in the blue bar (@ y≈759).
   if (
     /^(tax\s*invoice|invoice|quotation|bill of lading|multimodal|shipper|consignee|notify|client|bill\s*to)$/i.test(
       text,
     )
   ) {
+    if (
+      /^tax\s*invoice$/i.test(text) &&
+      companyInTopRight &&
+      y > face.heightPt * 0.95
+    ) {
+      return true;
+    }
     return false;
   }
   const boxes: Array<ReportBrandingBox | null | undefined> = [
@@ -311,9 +411,16 @@ function shouldSkipSampleBrandingGlyph(
 
   // Invoice / ASN letterhead: right-side sample company+address under the header band.
   // Do not drop form field labels (Invoice No., Job No., Shipper, …).
-  if (!textRotateDeg && slots.company && y > face.heightPt * 0.78 && x > face.widthPt * 0.42) {
+  // Only when org chrome itself lives in that top-right band — FG_HBL_FORMAT_1 stamps
+  // org in Issuing Carrier Agent (~y 580) and must keep HOUSE AIR WAYBILL / Issued by.
+  if (
+    !textRotateDeg &&
+    companyInTopRight &&
+    y > face.heightPt * 0.78 &&
+    x > face.widthPt * 0.42
+  ) {
     if (
-      /^(Invoice|Job|Shipper|Consignee|Bill|Client|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Currency|Reference|IGM|TRN)/i.test(
+      /^(Invoice|Job|Shipper|Consignee|Bill|Client|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Currency|Reference|IGM|TRN|HOUSE|Non\s*Negotiable|Issued)/i.test(
         text,
       )
     ) {
@@ -322,8 +429,11 @@ function shouldSkipSampleBrandingGlyph(
     return true;
   }
   // Ocean HBL agent column sample address (MAGIC FRESA DEMO block) — not legal body.
+  // FG_HBL_FORMAT_1 stamps org on the LEFT (Issuing Carrier Agent); the right mid
+  // band is Accounting Information + HAWB contract legalese — never skip it.
   if (
     /^(HBL_|FG_HBL_)/i.test(face.code) &&
+    !/^FG_HBL_FORMAT_1$/i.test(face.code) &&
     x > face.widthPt * 0.48 &&
     y > face.heightPt * 0.68 &&
     y < face.heightPt * 0.92
@@ -667,15 +777,29 @@ async function drawOrgLogoInSlot(
   const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1);
   const width = Math.max(1, image.width * scale);
   const height = Math.max(1, image.height * scale);
-  const x = box.x + Math.max(0, (boxW - width) / 2);
-  const y = box.y + Math.max(0, (boxH - height) / 2);
-  // Tight wipe — avoid eating the outer letterhead frame.
-  wipeBox(
-    page,
-    { x: x - 1, y: y - 1, width: width + 2, height: height + 2 },
-    0,
-    clamp,
-  );
+  let x = box.x + Math.max(0, (boxW - width) / 2);
+  let y = box.y + Math.max(0, (boxH - height) / 2);
+  // /Rotate 90: pdf-lib rotates CCW around (x,y) so the image occupies
+  // [x-height, x] × [y, y+width]. Keep the origin far enough from the outer
+  // left (landscape top) that the wipe cannot nick the page frame.
+  if (textRotateDeg === 90) {
+    const minOriginX = (clamp?.left ?? 0) + height + 2;
+    if (x < minOriginX) x = minOriginX;
+    wipeBox(
+      page,
+      { x: x - height, y, width: height, height: width },
+      1,
+      clamp,
+    );
+  } else {
+    // Tight wipe — avoid eating the outer letterhead frame.
+    wipeBox(
+      page,
+      { x: x - 1, y: y - 1, width: width + 2, height: height + 2 },
+      0,
+      clamp,
+    );
+  }
   // Rotated Fresa samples paint chrome along +Y; rotate the logo so it reads
   // upright after the page /Rotate flag is applied by the viewer.
   page.drawImage(image, {
@@ -748,6 +872,116 @@ function boxesOverlap(
   );
 }
 
+/**
+ * FG_HBL_HKG agent column (right of Notify): Tel / Email / Prepared By.
+ * Pin divider is x≈299.5 — keep wipes at x≥301 so the vertical rule stays intact.
+ * Line wipes must not overlap (Email wipe was clipping Tel glyph bottoms).
+ */
+function stampFgHblHkgAgentContactChrome(
+  page: PDFPage,
+  fonts: FaceFonts,
+  slots: ReportBrandingSlots,
+  data: OfficialFaceData,
+  company: string,
+  textRotateDeg: number,
+  clamp?: PageFrame | null,
+): void {
+  const AGENT_LEFT = 301;
+  const AGENT_RIGHT = 572;
+  const colW = AGENT_RIGHT - AGENT_LEFT;
+  const issuer = slots.issuerCompany;
+  const issuerY = issuer?.y ?? 618.7;
+  const size = issuer?.size || 8;
+  // One inset wipe for the contact stack only (issuer name → Prepared By).
+  wipeBox(
+    page,
+    {
+      x: AGENT_LEFT,
+      y: 566,
+      width: colW,
+      height: Math.max(20, issuerY - 566 + size + 2),
+    },
+    0,
+    clamp,
+  );
+  drawSafeText(
+    page,
+    fonts,
+    company,
+    AGENT_LEFT + 1,
+    issuerY,
+    size,
+    true,
+    rgb(0, 0, 0),
+    'left',
+    colW - 4,
+    textRotateDeg,
+  );
+  const telY = 606.5;
+  const emailY = 594.5;
+  const prepY = slots.preparedByValue?.y ?? 572.7;
+  if (data.companyPhone) {
+    drawSafeText(
+      page,
+      fonts,
+      `Tel: ${data.companyPhone}`.slice(0, 42),
+      AGENT_LEFT + 1,
+      telY,
+      8,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      colW - 4,
+      textRotateDeg,
+    );
+  }
+  if (data.companyEmail) {
+    drawSafeText(
+      page,
+      fonts,
+      `Email: ${data.companyEmail}`.slice(0, 48),
+      AGENT_LEFT + 1,
+      emailY,
+      8,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      colW - 4,
+      textRotateDeg,
+    );
+  }
+  const preparedBy = (data.printedBy || data.companyEmail || company || '').trim();
+  if (preparedBy) {
+    drawSafeText(
+      page,
+      fonts,
+      'Prepared By :',
+      AGENT_LEFT + 1,
+      prepY,
+      8,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      72,
+      textRotateDeg,
+    );
+    const valueX = Math.max(slots.preparedByValue?.x ?? 363, AGENT_LEFT + 74);
+    drawSafeText(
+      page,
+      fonts,
+      preparedBy.slice(0, 48),
+      valueX,
+      prepY,
+      8,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      Math.max(40, AGENT_RIGHT - valueX - 2),
+      textRotateDeg,
+    );
+  }
+}
+
 /** Wipe sample branding and redraw org logo / company / footer at measured slots. */
 function applyBrandingSlots(
   page: PDFPage,
@@ -763,14 +997,25 @@ function applyBrandingSlots(
   const pageWidth = pageSize?.width ?? 595;
   const pageHeight = pageSize?.height ?? 842;
   // Wipe only letterhead branding — never body Client/IGM cells.
+  // HKG: clamp wipes into the agent column so x≈299.5 divider is not erased.
+  const isFgHblHkgWipe = /^FG_HBL_HKG$/i.test(slots.code || '');
+  const clampHkgAgentWipe = (wipe: ReportBrandingBox): ReportBrandingBox => {
+    if (!isFgHblHkgWipe) return wipe;
+    const x = Math.max(wipe.x, 301);
+    return {
+      ...wipe,
+      x,
+      width: Math.min(wipe.width || 40, Math.max(4, 572 - x)),
+    };
+  };
   for (const wipe of slots.companyWipes || []) {
     if (!wipeIsInHeaderBand(wipe, slots, textRotateDeg)) continue;
-    wipeTextSlot(page, wipe, textRotateDeg, 1, clamp);
+    wipeTextSlot(page, clampHkgAgentWipe(wipe), textRotateDeg, 1, clamp);
   }
   for (const line of slots.addressLines || []) {
     if (slots.company && boxesOverlap(line, slots.company, 4, textRotateDeg)) continue;
     if (!wipeIsInHeaderBand(line, slots, textRotateDeg)) continue;
-    wipeTextSlot(page, line, textRotateDeg, 1, clamp);
+    wipeTextSlot(page, clampHkgAgentWipe(line), textRotateDeg, 1, clamp);
   }
   wipeTextSlot(page, slots.company, textRotateDeg, 1, clamp);
   // Coloured chip footers (Format-1/3): sample footer glyphs are already skipped in
@@ -817,11 +1062,56 @@ function applyBrandingSlots(
   const company = officialCompanyName(data.companyName);
   const letterheadStyle = isRotatedTallHeader(slots.headerBand);
   const isHblFace = /^(HBL_|FG_HBL_)/i.test(slots.code || '');
+  const isHblDraft29 = /^HBL_DRAFT_REPORT_FORMAT_29$/i.test(slots.code || '');
+  const isFgHblFormat1 = /^FG_HBL_FORMAT_1$/i.test(slots.code || '');
+  const isInvoiceFmt1 = /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$/i.test(
+    slots.code || '',
+  );
   // HKG-style: F/Agent gets city only; Tel/Email sit under the logo issuer block.
-  const lines =
-    isHblFace && slots.issuerCompany
-      ? [(data.companyAddress || '').trim()].filter(Boolean)
-      : contactLines(data, letterheadStyle);
+  // Format-29: keep a multi-line right stack under company (never one long title-row run).
+  // Format-1 HAWB: Issuing Carrier Agent cell is tight — short city/hub line only.
+  // Invoice Format-1: right letterhead stack — hub, phone, email (3 distinct lines).
+  // Hub is first comma segment only (pin density); long runs clip in drawSafeText.
+  const lines = isInvoiceFmt1
+    ? [
+        (data.companyAddress || '')
+          .split(/[,\n]/)[0]
+          ?.trim()
+          .replace(/\s+/g, ' ')
+          .slice(0, 56) || '',
+        data.companyPhone ? String(data.companyPhone).trim().slice(0, 28) : '',
+        data.companyEmail
+          ? String(data.companyEmail).trim().slice(0, 42)
+          : data.companyWeb
+            ? String(data.companyWeb).trim().slice(0, 42)
+            : '',
+      ]
+        .filter(Boolean)
+        .slice(0, 3)
+    : isFgHblFormat1
+      ? [
+          (data.companyAddress || '')
+            .split(/[,\n]/)[0]
+            ?.trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 36) || '',
+        ]
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .slice(0, 1)
+      : isHblFace && slots.issuerCompany && !isHblDraft29
+        ? [(data.companyAddress || '').trim()].filter(Boolean)
+        : isHblDraft29
+          ? [
+              ...(data.companyAddress || '')
+                .split(/,\s*/)
+                .map((p) => p.trim())
+                .filter(Boolean)
+                .slice(0, 3),
+              data.companyPhone ? `Tel: ${data.companyPhone}` : '',
+              data.companyEmail ? `Email: ${data.companyEmail}` : '',
+            ].filter(Boolean)
+          : contactLines(data, letterheadStyle);
   const companyAlign = slots.company?.align === 'right' ? 'right' : 'left';
   const band = slots.headerBand;
   // Clamp company into the letterhead strip so chrome never lands on IGM/body.
@@ -849,6 +1139,12 @@ function applyBrandingSlots(
   const addressSlots = (slots.addressLines || []).filter((box) => {
     if (!wipeIsInHeaderBand(box, slots, textRotateDeg)) return false;
     if (!companySlot) return true;
+    // Format-1: pin hub @800.4 sits under company @811.7 size 15.8. boxesOverlap
+    // with pad=4 false-positives and drops the hub slot → address/phone shift onto
+    // email baselines (catalogue overlap). Use baseline gap instead.
+    if (isInvoiceFmt1 && !textRotateDeg) {
+      return box.y < companySlot.y - 8;
+    }
     if (boxesOverlap(box, companySlot, 4, textRotateDeg)) return false;
     return (
       Math.abs(box.x - companySlot.x) > 2 ||
@@ -863,21 +1159,32 @@ function applyBrandingSlots(
       if (!companySlot) return true;
       // Rotated letterhead: "below" company is toward +X (visual down).
       if (textRotateDeg === 90) return b.x > companySlot.x + 4;
-      return b.y < companySlot.y - 4;
+      // Format-1 pin hub is ~11pt under company baseline.
+      return b.y < companySlot.y - (isInvoiceFmt1 ? 8 : 4);
     });
     const targets = (belowCompany.length >= 1 ? belowCompany : uniqueY).slice(0, lines.length);
     // One contiguous wipe clears leftover sample address fragments (overlap fix).
     if (!textRotateDeg && targets.length > 0) {
       const left = Math.min(...targets.map((b) => b.x)) - 2;
-      const right = Math.max(...targets.map((b) => b.x + (b.width || 160)));
-      const top = Math.max(...targets.map((b) => b.y + (b.size || 8))) + 2;
-      const bottom = Math.min(...targets.map((b) => b.y)) - 2;
+      const rightEdge = Math.max(
+        ...targets.map((b) => b.x + (b.width || 160)),
+        isInvoiceFmt1 ? 575 : 0,
+      );
+      const top =
+        Math.max(
+          ...targets.map((b) => b.y + (b.size || 8)),
+          isInvoiceFmt1 ? 808 : 0,
+        ) + 2;
+      // Format-1: wipe through the letterhead rule so sample WEB/city cannot peek.
+      const bottom = isInvoiceFmt1
+        ? 780.4
+        : Math.min(...targets.map((b) => b.y)) - 2;
       wipeBox(
         page,
         {
           x: left,
           y: bottom,
-          width: Math.max(40, right - left),
+          width: Math.max(40, rightEdge - left),
           height: Math.max(10, top - bottom),
         },
         1,
@@ -885,6 +1192,8 @@ function applyBrandingSlots(
       );
     }
     let lastY = companySlot?.y ?? targets[0]?.y ?? 0;
+    // Format-1 pin leading ≈9pt; never let live hub wrap/crowd into phone/email.
+    const minContactGap = isInvoiceFmt1 ? 9 : 8;
     targets.forEach((box, index) => {
       const value = lines[index];
       if (!value) return;
@@ -897,18 +1206,26 @@ function applyBrandingSlots(
           : box;
       // Keep contact lines on distinct baselines (avoids "Dubai, UAE+971" glue).
       let drawY = drawBox.y;
-      if (!textRotateDeg && index > 0 && Math.abs(drawY - lastY) < 8) {
-        drawY = lastY - 9;
+      if (!textRotateDeg && index > 0 && lastY - drawY < minContactGap) {
+        drawY = lastY - (isInvoiceFmt1 ? 9.1 : 9);
+      }
+      // Format-1: never drop a contact baseline through the letterhead rule (~780.4).
+      if (isInvoiceFmt1 && !textRotateDeg && drawY < 782.3) {
+        drawY = 782.3;
       }
       lastY = drawY;
       wipeTextSlot(
         page,
-        { ...drawBox, y: drawY },
+        { ...drawBox, y: drawY, width: Math.max(drawBox.width || 200, isInvoiceFmt1 ? 222 : 40) },
         textRotateDeg,
         1,
         clamp,
       );
       const align = drawBox.align === 'right' || companyAlign === 'right' ? 'right' : 'left';
+      const maxW = Math.min(
+        drawBox.width || 200,
+        textRotateDeg === 90 ? pageHeight - drawY - 16 : isInvoiceFmt1 ? 222 : 220,
+      );
       drawSafeText(
         page,
         fonts,
@@ -919,7 +1236,7 @@ function applyBrandingSlots(
         false,
         colorFromHex(drawBox.color || companySlot?.color, rgb(0.06, 0.3, 0.59)),
         align,
-        Math.min(drawBox.width || 200, textRotateDeg === 90 ? pageHeight - drawY - 16 : 220),
+        maxW,
         textRotateDeg,
       );
     });
@@ -1036,26 +1353,45 @@ function applyBrandingSlots(
     });
   }
 
-  // Ocean HBL issuer block under the agent logo (Fresa FRESA DEMO INDIA band).
+  // Format-6 / HKG: logo sits in the mid-right Notify / agent band; stamp issuer
+  // name + Tel/Email under the logo. Avoid wiping into Prepared By.
+  const isHblDraft6 = /^HBL_DRAFT_REPORT_FORMAT_6$/i.test(slots.code || '');
+  const isFgHblHkg = /^FG_HBL_HKG$/i.test(slots.code || '');
+  const hasLiveLogo = Boolean(data.logoUrl && !/fresa/i.test(data.logoUrl));
   const issuer = slots.issuerCompany;
-  if (issuer && company) {
+  // HKG with a live logo: agent Tel/Email is painted once after logo draw
+  // (avoids duplicate extractable Email runs from stamp-then-restamp).
+  const hkgDeferAgentChrome =
+    isFgHblHkg && Boolean(data.logoUrl && !/fresa/i.test(data.logoUrl));
+  if (isFgHblHkg && company && !hkgDeferAgentChrome) {
+    stampFgHblHkgAgentContactChrome(page, fonts, slots, data, company, textRotateDeg, clamp);
+  } else if (issuer && company && !isFgHblHkg) {
     const size = issuer.size || issuer.height || 8;
     const advance = Math.min(
       220,
       Math.max(issuer.width || 0, company.length * size * 0.55) + 8,
     );
-    // Clear sample FRESA DEMO / Mumbai address so Tel/Email do not stack on it.
-    wipeBox(
-      page,
-      {
-        x: issuer.x - 2,
-        y: Math.max(8, issuer.y - 48),
-        width: Math.min(240, advance + 40),
-        height: 56,
-      },
-      1,
-      clamp,
-    );
+    // Clear sample FRESA DEMO address so Tel/Email do not stack — but stop above
+    // Prepared By (HKG pin label ~y 573). A tall wipe was erasing "Prepared By :"
+    // and left a naked second email that looked like duplication.
+    if (!(isHblDraft6 && hasLiveLogo)) {
+      const preparedFloor = slots.preparedByValue
+        ? slots.preparedByValue.y + (slots.preparedByValue.size || 8) + 2
+        : Math.max(8, issuer.y - 48);
+      const wipeBottom = Math.max(preparedFloor, Math.max(8, issuer.y - 36));
+      const wipeTop = issuer.y + size + 2;
+      wipeBox(
+        page,
+        {
+          x: issuer.x - 2,
+          y: wipeBottom,
+          width: Math.min(240, advance + 40),
+          height: Math.max(12, wipeTop - wipeBottom),
+        },
+        1,
+        clamp,
+      );
+    }
     wipeTextSlot(
       page,
       { ...issuer, width: advance, height: size + 2, size },
@@ -1081,11 +1417,19 @@ function applyBrandingSlots(
       data.companyEmail ? `Email: ${data.companyEmail}` : '',
     ].filter(Boolean);
     const issuerSlots = (slots.issuerAddressLines || []).slice(0, issuerTexts.length);
+    const issuerLineWidth = isHblDraft6 ? 210 : 220;
     if (issuerSlots.length > 0) {
       issuerSlots.forEach((box, index) => {
         const text = issuerTexts[index];
         if (!text) return;
-        wipeTextSlot(page, box, textRotateDeg, 1, clamp);
+        const lineW = Math.max(box.width || 0, issuerLineWidth);
+        wipeTextSlot(
+          page,
+          { ...box, width: lineW, height: (box.size || 7) + 2 },
+          textRotateDeg,
+          1,
+          clamp,
+        );
         drawSafeText(
           page,
           fonts,
@@ -1096,7 +1440,7 @@ function applyBrandingSlots(
           false,
           rgb(0.05, 0.05, 0.08),
           'left',
-          Math.min(box.width || 200, 220),
+          lineW,
           textRotateDeg,
         );
       });
@@ -1112,43 +1456,74 @@ function applyBrandingSlots(
           false,
           rgb(0.05, 0.05, 0.08),
           'left',
-          220,
+          issuerLineWidth,
           textRotateDeg,
         );
       });
     }
   }
 
-  const preparedBy = (data.printedBy || data.companyEmail || company || '').trim();
-  if (preparedBy && slots.preparedByValue) {
+  // Prepared By (non-HKG). HKG paints label+value inside stampFgHblHkgAgentContactChrome.
+  const preparedByRaw = (data.printedBy || data.companyEmail || company || '').trim();
+  const preparedBy = preparedByRaw;
+  if (preparedBy && slots.preparedByValue && !isFgHblHkg) {
     const box = slots.preparedByValue;
-    wipeTextSlot(page, box, textRotateDeg, 1, clamp);
+    const prepSize = box.size || 8;
+    if (isHblDraft6) {
+      wipeBox(
+        page,
+        {
+          x: Math.min(issuer?.x ?? box.x, 300) - 2,
+          y: box.y - 1,
+          width: 260,
+          height: prepSize + 4,
+        },
+        1,
+        clamp,
+      );
+      drawSafeText(
+        page,
+        fonts,
+        'Prepared By :',
+        issuer?.x ?? 302,
+        box.y,
+        prepSize,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        70,
+        textRotateDeg,
+      );
+    } else {
+      wipeTextSlot(page, box, textRotateDeg, 1, clamp);
+    }
     drawSafeText(
       page,
       fonts,
       preparedBy.slice(0, 48),
       box.x,
       box.y,
-      box.size || 8,
+      prepSize,
       false,
       rgb(0.05, 0.05, 0.08),
       'left',
-      Math.min(box.width || 160, 200),
+      Math.max(box.width || 0, isHblDraft6 ? 200 : 160),
       textRotateDeg,
     );
   }
-
   if (company && slots.signatureBy) {
     const box = slots.signatureBy;
     const byLine = `By ${company}`;
     // Wipe static "By" label + sample issuer so we redraw a single Fresa-style line.
+    // Format-6: widen left so pin "By" @ x=313 cannot leave a doubled glyph.
+    const wipeX = isHblDraftFormat6Code(slots.code || '') ? 308 : 310;
     wipeTextSlot(
       page,
       {
-        x: 310,
-        y: box.y,
-        width: Math.max(box.width || 160, byLine.length * (box.size || 8) * 0.55 + 12),
-        height: (box.size || 8) + 2,
+        x: wipeX,
+        y: box.y - 1,
+        width: Math.max(box.width || 160, byLine.length * (box.size || 8) * 0.55 + 16),
+        height: (box.size || 8) + 4,
         size: box.size || 8,
       },
       textRotateDeg,
@@ -1311,6 +1686,9 @@ function paintFresaFooterStrip(
 
   // Clear sample User:/emails/Powered By. Skip full wipe on coloured chip footers
   // so Format-1/3 blue/amber/red bars are not erased.
+  // Do not clamp to the outer frame here: Format-6 Printed By sits just under the
+  // content bottom (y≈22 vs frame y=25); clamp would shove the wipe into the box.
+  // strokeOuterFrame after branding restores the nicked bottom edge.
   if (!textRotateDeg && !lightOnDark) {
     wipeBox(
       page,
@@ -1515,9 +1893,13 @@ function drawFacePage(
   // misses same-column Consignee blocks and rotated Format 2 value glyphs.
   const invoiceDemoLeftover =
     /BABU|AL NASER|FRESA\s*DEMO|YOUR COMPANY NAME|4G\s*LOGISTICS|GLOBAL EXPORT|GULF IMPORT/i;
-  // FG_HBL_FORMAT_1 (and siblings): pin parties / cargo / issuer that band skip can miss.
+  // Format-1: pin Narration shares the ETA row — drop sample narration value runs
+  // when bound so leftover MBL/HBL text cannot collide with the right column.
+  const invoiceFmt1NarrationLeftover =
+    /B\/EXP\/\d+.*MBL NO|MBL NO\.?\s*MBLC|\/\s*HBL NO\.|JOB NO\.?\s*CEX/i;
+  // FG_HBL_* + HBL_DRAFT_* siblings: pin parties / cargo / issuer leftovers.
   const hblDemoLeftover =
-    /BABU|AL NASER|FRESA\s*DEMO|4G\s*LOGISTICS|GLOBAL EXPORT|GULF IMPORT|MAKTHOOM|NUNGAMBAKKAM|DBS CENTRE|CHENNAI FREIGHT FORWARDING|SHANMUGAM|MBL\|INMAA|MBL-COPY|COPY87667888|TAMILNADU\s*600084|CHENNAI\s*\(EX MADRAS\)|JEBEL ALI|EVERGREEN MARINE|CMA CGM|STC:\s*VALVE|VALVE MATERIALS|ALL DESTINATION CHARGES|AS ARRANGED|^N\.V\.D\.?$|^AS PER INV$|^NIL$|^INR$|^NIL MARKS$|TOTAL\s*:\s*\(\s*125\s*\)|PACKAGES ONLY|^125$|^18,?000\.00$|^24\.00$/i;
+    /BABU|AL NASER|FRESA\s*DEMO|4G\s*LOGISTICS|GLOBAL EXPORT|GULF IMPORT|MAKTHOOM|NUNGAMBAKKAM|DBS CENTRE|CHENNAI FREIGHT FORWARDING|SHANMUGAM|MBL\|INMAA|MBL-COPY|COPY87667888|MBLCOPY|TAMILNADU\s*600084|CHENNAI\s*\(EX MADRAS\)|JEBEL ALI|EVERGREEN MARINE|CMA CGM|STC:\s*VALVE|VALVE MATERIALS|ALL DESTINATION CHARGES|AS ARRANGED|^N\.V\.D\.?$|^AS PER INV$|^NIL$|^INR$|^NIL MARKS$|TOTAL\s*:\s*\(\s*125\s*\)|PACKAGES ONLY|^125$|^18,?000\.00$|^24\.00$|Job ref:\s*CEXP|CEXP190150|ABCU9877666|SL345566|125\s*PACKAGES|18,?000\.000|24\.000\s*CBM|1\s*\(\s*ONE\s*\)|^FCL$|20'\s*DC|ONE\s*\(\s*1X|Prepared By\s*:|RAM@FRESA|USER@FRESADEMO|demo@fresatechnologies|16-JAN-19|28-JAN-19|CHENNAI\s+28-JAN|PAYABLE AT\s*:\s*CHENNAI|^FREIGHT PREPAID$|DEMO-SHIPPER|DEMO\s*STEEL|NSAJED85630124277|BOM\/EXP\/23|CAP\s*SAN\s*JUAN|^310W$|TTNU0712894|INMAA-?CHENNAI|NHAVA\s*SHEVA|JEDDAH,?\s*SAUDI|JEDDAH\s*SAUDI|^JEDDAH$|22,?700|GENERAL\s*CARGO|^3\s*PACKAGES$|3\s*\(\s*THREE\s*\)|3\(THREE\)|^COLLECT$|FREIGHT\s*COLLECT|MUMBAI--1111|FOR\s*FRESA|SAID\s*TO\s*CONTAIN|40'\s*FLAT|GRACE\s*WORLDWIDE|Shiv\s*Shakthi|Support@graceworld|U63011MH2008|~?BL_SERVICE_TYPE~?|--BL_SERVICE_TYPE--|B\/EXP\/19\/0254|18,?000\.00\s*KGS|^24\s*CBM$|17,?000\.000/i;
   // When the job/invoice is bound, drop Fresa demo party glyphs so live stamps
   // do not stack on top of 4G / AL NASER sample lines (wipe alone is unreliable).
   const skipHblPartySamples = isHblFacePage && Boolean(data.entityBound);
@@ -1535,7 +1917,54 @@ function drawFacePage(
     // HAWB measured faces: never leave pin demo cargo glyphs under live stamps.
     if (isHawbFacePage && hawbDemoLeftover.test(text)) continue;
     if (isInvoiceFacePage && data.entityBound && invoiceDemoLeftover.test(text)) continue;
-    if (isHblFacePage && data.entityBound && hblDemoLeftover.test(text)) continue;
+    if (
+      isInvoiceFacePage &&
+      data.entityBound &&
+      /^INVOICE_REPORT_FORMAT_1_/i.test(face.code) &&
+      x < face.widthPt * 0.5 &&
+      y > 590 &&
+      y < 625 &&
+      invoiceFmt1NarrationLeftover.test(text)
+    ) {
+      continue;
+    }
+    // Format-29: never print ~BL_SERVICE_TYPE~; always drop Grace pin issuer when
+    // org chrome will redraw that band. Other HBL demo leftovers skip when bound.
+    if (isHblFacePage && hblDemoLeftover.test(text)) {
+      const isFmt29 = /^HBL_DRAFT_REPORT_FORMAT_29$/i.test(face.code);
+      const isPlaceholder = /~?BL_SERVICE_TYPE~?|--BL_SERVICE_TYPE--/i.test(text);
+      const isGraceIssuer =
+        isFmt29 && /GRACE\s*WORLDWIDE|Shiv\s*Shakthi|Support@graceworld|U63011MH2008/i.test(text);
+      // FORMAT_1 HAWB: keep title-band "Issued by CMA CGM" (y≈786); routing CMA is
+      // wiped/replaced by stampFgHblFormat1BoundChrome instead.
+      const keepFmt1TitleCarrier =
+        /^FG_HBL_FORMAT_1$/i.test(face.code) &&
+        /^CMA CGM$/i.test(text) &&
+        y > 750;
+      // FORMAT_1: when org is branded, drop pin signature issuer glyphs so
+      // stampFgHblFormat1BoundChrome can redraw without pdftotext still seeing
+      // covered sample text under the white wipe.
+      const dropFmt1PinIssuer =
+        /^FG_HBL_FORMAT_1$/i.test(face.code) &&
+        Boolean(officialCompanyName(data.companyName)) &&
+        (/CHENNAI\s*FREIGHT\s*FORWARDING/i.test(text) || /SHANMUGAM/i.test(text));
+      if (
+        dropFmt1PinIssuer ||
+        (!keepFmt1TitleCarrier && (data.entityBound || isPlaceholder || isGraceIssuer))
+      ) {
+        continue;
+      }
+    }
+    // Format-6: pin paints bare KGS/CBM beside cargo values; live stamp uses
+    // "n KGS" / "n CBM" — skip the unit-only glyphs to avoid dual units.
+    if (
+      isHblFacePage &&
+      data.entityBound &&
+      isHblDraftFormat6Code(face.code) &&
+      /^(KGS|CBM)$/i.test(text)
+    ) {
+      continue;
+    }
     if (
       skipHblPartySamples &&
       isInsideHblPartyBand(x, y, text, face.widthPt, hblPartyBands)
@@ -1614,8 +2043,13 @@ function drawFacePage(
       frame,
       { width: face.widthPt, height: face.heightPt },
     );
-  } else if (pageIndex === 0 && !/^HAWB_/i.test(face.code)) {
+  } else if (
+    pageIndex === 0 &&
+    !/^HAWB_/i.test(face.code) &&
+    !isMawbDraftMeasuredCode(face.code)
+  ) {
     // HAWB Issued-by sits right of shipper — heuristic top-left letterhead would overlap.
+    // MAWB Draft stamps the org as Issuing Carrier's Agent (no top-left letterhead).
     drawHeuristicLetterhead(
       page,
       fonts,
@@ -1624,6 +2058,12 @@ function drawFacePage(
       data,
       Boolean(opts.shiftLetterheadForLogo),
     );
+  }
+
+  // MAWB Draft is a copy set with demo-free chrome: stamp live data on every copy.
+  if (isMawbDraftMeasuredCode(face.code)) {
+    stampMawbDraftFace(page, fonts, face, data);
+    return;
   }
 
   const isHawbFaceEarly = /^HAWB_/i.test(face.code);
@@ -1651,6 +2091,16 @@ function drawFacePage(
     handling: data.handling || '',
     accounting: data.accounting || '',
     packagesLine: data.packagesLine || '',
+    marks: data.marks || '',
+    containerNo: data.containerNo || '',
+    containerType: data.containerType || '',
+    containersInWords: data.containersInWords || '',
+    placeOfReceipt: data.placeOfReceipt || '',
+    portOfLoading: data.portOfLoading || '',
+    placeOfDelivery: data.placeOfDelivery || '',
+    portOfDischarge: data.portOfDischarge || '',
+    preCarriage: data.preCarriage || '',
+    numberOfBls: data.numberOfBls || '',
     departure: data.departure || '',
     destination: data.destination || '',
     flightDate: data.flightDate || '',
@@ -1660,7 +2110,8 @@ function drawFacePage(
     declaredCustoms: data.declaredCustoms || '',
     insurance: data.insurance || '',
     carrier: data.carrier || '',
-    byCarrier: data.byCarrier || data.carrier || '',
+    // Never fall back to full airline name — By-carrier cell is flight-designator only.
+    byCarrier: data.byCarrier || '',
     executedOn: data.executedOn || '',
     executedAt: data.executedAt || '',
     total: data.total || '',
@@ -1732,18 +2183,31 @@ function drawFacePage(
         textRotateDeg,
       );
     }
-    // FG_HBL_FORMAT_1: sparse fieldSlots — stamp routing / cargo at pin anchors.
+    // Format-6 / Magic / Format-14: sparse fieldSlots — stamp at pin anchors.
+    stampHblDraftFormat6BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampFgHblMagiclogisysBoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampFgHblFormat14BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
+  // Format-1: signature issuer chrome runs unbound (catalogue branding); cargo
+  // swaps stay entityBound-gated inside the stamp.
+  if (isHblFace) {
     stampFgHblFormat1BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
+  // HKG: DRAFT (+ bound live stamps) — must run unbound so catalogue preview
+  // keeps the pin DRAFT mark after branding wipes.
+  if (isHblFace) {
+    stampFgHblHkgBoundChrome(page, fonts, facePage, face, data, values, frame);
   }
 
   // Invoice portrait: stamp Bill To / Shipper / Consignee / Invoice No at sample
   // value anchors (fieldSlots often sit on the label, not the value cell).
   const isInvoiceFace = /^INVOICE_REPORT_FORMAT_/i.test(face.code);
   if (isInvoiceFace && data.entityBound) {
+    // Prefer hard line breaks so wrapTextToWidth keeps address rows (pin Bill To).
     const billTo =
-      (data.billToLines || []).filter(Boolean).join(', ') ||
-      (data.consigneeLines || []).filter(Boolean).join(', ') ||
-      (data.shipperLines || []).filter(Boolean).join(', ');
+      (data.billToLines || []).filter(Boolean).join('\n') ||
+      (data.consigneeLines || []).filter(Boolean).join('\n') ||
+      (data.shipperLines || []).filter(Boolean).join('\n');
     stampInvoiceLabeledValue(page, fonts, facePage, face, 'Bill\\s*To', billTo, frame);
     stampInvoiceLabeledValue(
       page,
@@ -1751,7 +2215,7 @@ function drawFacePage(
       facePage,
       face,
       'Shipper',
-      (data.shipperLines || []).filter(Boolean).join(', '),
+      (data.shipperLines || []).filter(Boolean).join('\n'),
       frame,
     );
     stampInvoiceLabeledValue(
@@ -1760,7 +2224,7 @@ function drawFacePage(
       facePage,
       face,
       'Consignee',
-      (data.consigneeLines || []).filter(Boolean).join(', '),
+      (data.consigneeLines || []).filter(Boolean).join('\n'),
       frame,
     );
     stampInvoiceLabeledValue(
@@ -1800,6 +2264,38 @@ function drawFacePage(
       frame,
     );
   }
+  // Catalogue unbound with explicit party lines (preview fixtures): still wrap
+  // into columns so Bill To cannot spill into Invoice No.
+  if (isInvoiceFace && !data.entityBound) {
+    const previewBill =
+      (data.billToLines || []).filter(Boolean).join('\n') ||
+      (data.consigneeLines || []).filter(Boolean).join('\n');
+    if (previewBill) {
+      stampInvoiceLabeledValue(page, fonts, facePage, face, 'Bill\\s*To', previewBill, frame);
+    }
+    if ((data.consigneeLines || []).filter(Boolean).length) {
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Consignee',
+        (data.consigneeLines || []).filter(Boolean).join('\n'),
+        frame,
+      );
+    }
+    if ((data.shipperLines || []).filter(Boolean).length) {
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Shipper',
+        (data.shipperLines || []).filter(Boolean).join('\n'),
+        frame,
+      );
+    }
+  }
 
   for (const field of face.fieldSlots) {
     // HBL parties / hblNo handled above via sample anchors when entity-bound.
@@ -1810,7 +2306,9 @@ function drawFacePage(
         field.key === 'consignee' ||
         field.key === 'notify' ||
         field.key === 'hblNo' ||
-        (/^FG_HBL_FORMAT_1$/i.test(face.code) && field.key === 'hawbNo'))
+        (/^FG_HBL_FORMAT_1$/i.test(face.code) && field.key === 'hawbNo') ||
+        // Format-6 jobNumber is stamped in bound chrome at the Job No. band.
+        (/^HBL_DRAFT_REPORT_FORMAT_6$/i.test(face.code) && field.key === 'jobNumber'))
     ) {
       continue;
     }
@@ -1871,8 +2369,14 @@ function drawFacePage(
     }
     // toCode + destination both get airport codes and collide in the routing band.
     if (isHawbFace && field.key === 'toCode' && values.destination) continue;
-    // Draft-1 footer HAWB NO is drawn in stampHawbDraft1Chrome at pin size 11.
-    if (/HAWB_DRAFT_REPORT_FORMAT_1$/i.test(face.code) && field.key === 'hawbNo') continue;
+    // Draft-1 / Draft-2 HAWB NO owned by chrome stampers (avoid dual paint).
+    if (
+      (/HAWB_DRAFT_REPORT_FORMAT_1$/i.test(face.code) ||
+        /HAWB_DRAFT_REPORT_FORMAT_2$/i.test(face.code)) &&
+      field.key === 'hawbNo'
+    ) {
+      continue;
+    }
     // Job numbers belong in jobNumber slots only — never as HAWB/MAWB face text.
     if (
       isHawbFace &&
@@ -1884,11 +2388,12 @@ function drawFacePage(
     const value = values[field.key];
     if (!value || isFresaIdentityText(value)) continue;
     const size = field.size || 8;
+    const colMax = isHawbFace ? hawbFieldSlotMaxWidth(field.key, field.x, face.widthPt) : 220;
     const lines = value.split(/\n/).map((l) => l.trim()).filter(Boolean);
     lines.slice(0, 3).forEach((line, lineIndex) => {
       const y = field.y - lineIndex * (size * 1.15);
       const advance = Math.min(
-        isHawbFace ? 280 : 220,
+        colMax,
         Math.max(40, line.length * size * 0.55 + 10),
       );
       wipeTextSlot(
@@ -1914,7 +2419,7 @@ function drawFacePage(
         false,
         rgb(0.05, 0.05, 0.08),
         'left',
-        undefined,
+        colMax,
         textRotateDeg,
       );
     });
@@ -2088,7 +2593,15 @@ function stampHawbDraftDenseChrome(
         : '';
     if (awbSource) {
       const digits = awbSource.replace(/\D/g, '');
-      const airport = String(data.toCode || data.departure || 'XXX')
+      // Pin uses origin airport (MAA), not destination (DXB). Prefer HAWB
+      // "MAA/DXB/…" prefix, then a bare code in departure — never toCode.
+      const hawbOrigin = String(hawbRaw || '').match(/^([A-Za-z]{3})\//);
+      const depCode = String(data.departure || '').match(/\b([A-Z]{3})\b/i);
+      const airport = (
+        hawbOrigin?.[1] ||
+        depCode?.[1] ||
+        'XXX'
+      )
         .replace(/[^A-Za-z0-9]/g, '')
         .slice(0, 5)
         .toUpperCase() || 'XXX';
@@ -2180,11 +2693,80 @@ function stampHawbDraftDenseChrome(
     );
   }
 
+  // Pin CHGS/WT/VAL/Other prepaid marks (fieldSlots only has one prepaidMark slot).
+  if (!isDraft2 && String(data.prepaidMark || '').trim()) {
+    wipe(345, 520, 50, 12, 7);
+    wipe(382, 520, 50, 12, 7);
+    drawSafeText(page, fonts, 'PP', 348.8, 524.2, 7, false, rgb(0.05, 0.05, 0.08), 'left', 16, textRotateDeg);
+    drawSafeText(page, fonts, 'PP', 385.8, 524.2, 7, false, rgb(0.05, 0.05, 0.08), 'left', 16, textRotateDeg);
+  }
+
+  // By first Carrier — flight designator only (pin EK9876 @ 40,523.5).
+  if (!isDraft2) {
+    const flightCode =
+      String(data.byCarrier || '').trim() ||
+      String(data.flightDate || '').match(/[A-Z]{2}\d{2,4}/i)?.[0]?.toUpperCase() ||
+      '';
+    if (flightCode) {
+      wipe(36, 519, 50, 12, 7);
+      drawSafeText(
+        page,
+        fonts,
+        flightCode.slice(0, 8),
+        40,
+        523.5,
+        7,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        48,
+        textRotateDeg,
+      );
+    }
+  }
+
+  // Executed at (Place) — pin CHENNAI @ 360.8,66.9; issuing sign @ 492.2,66.9.
+  if (!isDraft2) {
+    const place = String(data.executedAt || '').trim();
+    if (place) {
+      wipe(355, 62, 90, 12, 7);
+      drawSafeText(
+        page,
+        fonts,
+        place.slice(0, 18),
+        360.8,
+        66.9,
+        7,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        85,
+        textRotateDeg,
+      );
+    }
+    if (company && !isFresaIdentityText(company) && company !== 'Company') {
+      wipe(488, 62, 90, 12, 7);
+      drawSafeText(
+        page,
+        fonts,
+        company.slice(0, 16),
+        492.2,
+        66.9,
+        7,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        85,
+        textRotateDeg,
+      );
+    }
+  }
+
   // Cargo marks: K + rate class S (Draft S@138; Draft-2 S@140) + charge zeros
-  if (data.pieces || data.grossWeight) {
+  if (data.pieces || data.grossWeight || data.total) {
     wipe(120, 401, 30, 12, 8);
     drawSafeText(page, fonts, 'K', 124, 403.4, 8, false, rgb(0.05, 0.05, 0.08), 'left', 12, textRotateDeg);
-    if (data.nature) {
+    if (data.nature || data.pieces) {
       drawSafeText(
         page,
         fonts,
@@ -2218,6 +2800,39 @@ function stampHawbDraftDenseChrome(
   void face;
 }
 
+/** Column clip widths for HAWB measured fieldSlots (keeps neighbors from colliding). */
+function hawbFieldSlotMaxWidth(key: string, x: number, pageWidth: number): number {
+  const pageCap = Math.max(40, pageWidth - x - 12);
+  const byKey: Record<string, number> = {
+    // Pin: "DUBAI INTERNATIONAL AIRPORT," / "EK9876EK9876 20-FEB-19" must not clip.
+    destination: 200,
+    flightDate: 170,
+    byCarrier: 72,
+    toCode: 36,
+    insurance: 70,
+    currency: 36,
+    total: 48,
+    rateCharge: 70,
+    departure: 160,
+    executedOn: 72,
+    executedAt: 90,
+    pieces: 36,
+    grossWeight: 48,
+    chargeableWeight: 48,
+    declaredCarriage: 70,
+    declaredCustoms: 80,
+    handling: 140,
+    accounting: 140,
+    packagesLine: 200,
+    jobNumber: 160,
+    carrier: 150,
+    companyName: 180,
+    companyPhone: 160,
+  };
+  const preferred = byKey[key] ?? 200;
+  return Math.min(preferred, pageCap);
+}
+
 /** Stamp successive HAWB party/nature lines onto measured fieldSlots (top→bottom). */
 function stampHawbMultiLine(
   page: PDFPage,
@@ -2237,23 +2852,30 @@ function stampHawbMultiLine(
   // Never stack multiple lines on the same baseline (was causing phone/email
   // to paint over city on the last shipper/consignee slot).
   const capped = rows.slice(0, slots.length);
-  // Left party column must not spill into JOB/AGENT (≈ x 280).
-  // Nature stays inside the goods column (pin x≈363 → right edge ≈560).
-  const maxWidth =
-    key === 'shipper' || key === 'consignee' || key === 'notify'
-      ? 250
-      : key === 'nature'
-        ? 190
-        : 280;
   capped.forEach((line, index) => {
     const slot = slots[index];
     if (!slot || isFresaIdentityText(line)) return;
     const size = slot.size || 8;
+    // Left party column must not spill into JOB/AGENT (≈ x 280).
+    // Nature stays inside the goods column and must never exit the page.
+    const maxWidth =
+      key === 'shipper' || key === 'consignee' || key === 'notify'
+        ? Math.min(250, Math.max(80, face.widthPt - slot.x - 14))
+        : key === 'nature'
+          ? Math.min(190, Math.max(80, face.widthPt - slot.x - 14))
+          : 280;
     let draw = line;
     while (draw.length > 4 && fonts.latin.widthOfTextAtSize(draw, size) > maxWidth - 4) {
       draw = draw.slice(0, -1);
     }
-    if (draw.length < line.length) draw = `${draw.slice(0, -1)}…`;
+    if (draw.length < line.length) {
+      const space = draw.lastIndexOf(' ');
+      if (space > Math.floor(draw.length * 0.4)) draw = draw.slice(0, space).trimEnd();
+      while (draw.length > 4 && fonts.latin.widthOfTextAtSize(`${draw}…`, size) > maxWidth - 4) {
+        draw = draw.slice(0, -1);
+      }
+      draw = `${draw}…`;
+    }
     const advance = Math.min(maxWidth, Math.max(40, draw.length * size * 0.55 + 8));
     wipeTextSlot(
       page,
@@ -2272,7 +2894,7 @@ function stampHawbMultiLine(
       false,
       rgb(0.05, 0.05, 0.08),
       'left',
-      undefined,
+      maxWidth,
       textRotateDeg,
     );
   });
@@ -2425,233 +3047,6 @@ function stampHblPartyBlock(
   });
 }
 
-/**
- * FG_HBL_FORMAT_1 has only shipper/consignee/hawbNo fieldSlots. When a job is
- * bound, replace pin routing + cargo sample values with live job fields and
- * wipe leftover AS ARRANGED / demo freight tokens so nothing overlaps.
- */
-function stampFgHblFormat1BoundChrome(
-  page: PDFPage,
-  fonts: FaceFonts,
-  facePage: OfficialMeasuredFace['pages'][number],
-  face: OfficialMeasuredFace,
-  data: OfficialFaceData,
-  values: Record<string, string>,
-  frame?: PageFrame | null,
-): void {
-  if (!/^FG_HBL_FORMAT_1$/i.test(face.code) || !data.entityBound) return;
-
-  const replaceAt = (
-    sampleRe: RegExp,
-    live: string | undefined,
-    opts?: {
-      width?: number;
-      lines?: string[];
-      wipeH?: number;
-      yMin?: number;
-      yMax?: number;
-      xMax?: number;
-    },
-  ) => {
-    const run = facePage.texts.find((t) => {
-      if (!sampleRe.test(String(t[0] || ''))) return false;
-      const y = t[2] || 0;
-      const x = t[1] || 0;
-      if (opts?.yMin != null && y < opts.yMin) return false;
-      if (opts?.yMax != null && y > opts.yMax) return false;
-      if (opts?.xMax != null && x > opts.xMax) return false;
-      return true;
-    });
-    if (!run) return;
-    const x = run[1] || 0;
-    const y = run[2] || 0;
-    const size = run[3] || 8;
-    const lines = (opts?.lines || [live || ''])
-      .map((l) => String(l || '').trim())
-      .filter(Boolean);
-    const width = opts?.width ?? Math.max(60, String(run[0] || '').length * size * 0.55 + 12);
-    const wipeH = opts?.wipeH ?? size + 2 + Math.max(0, lines.length - 1) * (size + 2);
-    wipeTextSlot(
-      page,
-      { x: Math.max(0, x - 1), y: y - Math.max(0, wipeH - size - 1), width, height: wipeH, size },
-      0,
-      1,
-      frame,
-    );
-    lines.slice(0, 4).forEach((line, index) => {
-      drawSafeText(
-        page,
-        fonts,
-        line.slice(0, 90),
-        x,
-        y - index * (size + 2),
-        size,
-        false,
-        rgb(0.05, 0.05, 0.08),
-        'left',
-        width,
-        0,
-      );
-    });
-  };
-
-  const wipeSample = (sampleRe: RegExp, padW = 8, padH = 2) => {
-    for (const run of facePage.texts) {
-      if (!sampleRe.test(String(run[0] || ''))) continue;
-      const size = run[3] || 8;
-      const width = Math.max(40, String(run[0] || '').length * size * 0.55 + padW);
-      wipeTextSlot(
-        page,
-        {
-          x: Math.max(0, (run[1] || 0) - 1),
-          y: (run[2] || 0) - 1,
-          width,
-          height: size + padH,
-          size,
-        },
-        0,
-        1,
-        frame,
-      );
-    }
-  };
-
-  // Always clear pin demo cargo / charge tokens (live values optional).
-  wipeSample(/AS ARRANGED/i, 10, 3);
-  wipeSample(/^N\.V\.D\.?$/i);
-  wipeSample(/^AS PER INV$/i);
-  wipeSample(/^NIL$/i);
-  wipeSample(/^INR$/i);
-  wipeSample(/^NIL MARKS$/i);
-  wipeSample(/ALL DESTINATION CHARGES/i, 12, 3);
-  wipeSample(/^FREIGHT PREPAID$/i, 10, 3);
-  wipeSample(/STC:\s*VALVE|VALVE MATERIALS/i, 12, 3);
-  wipeSample(/CHENNAI\s*\(EX MADRAS\)/i, 12, 3);
-  wipeSample(/JEBEL ALI/i, 12, 3);
-  wipeSample(/EVERGREEN MARINE/i, 12, 3);
-  wipeSample(/^CMA CGM$/i, 10, 3);
-  wipeSample(/TOTAL\s*:\s*\(\s*125\s*\)/i, 12, 3);
-  wipeSample(/^125$/i);
-  wipeSample(/^18,?000\.00$/i);
-  wipeSample(/^24\.00$/i);
-  wipeSample(/MBL\|INMAA|MBL-COPY|COPY87667888/i, 10, 3);
-
-  const docNo = values.hblNo || values.hawbNo || values.jobNumber || '';
-  if (docNo) {
-    replaceAt(/MBL-COPY|COPY87667888/i, docNo.slice(0, 28), {
-      width: 160,
-      yMin: 800,
-    });
-    replaceAt(/MBL\|INMAA/i, docNo.slice(0, 28), { width: 180, yMin: 800 });
-  }
-  if (values.departure) {
-    replaceAt(/CHENNAI\s*\(EX MADRAS\)/i, values.departure, {
-      width: 220,
-      yMin: 520,
-      yMax: 560,
-    });
-  }
-  if (values.destination) {
-    replaceAt(/JEBEL ALI/i, values.destination, { width: 220, yMin: 480, yMax: 520 });
-  }
-  if (values.byCarrier || values.carrier) {
-    replaceAt(/^CMA CGM$/i, (values.byCarrier || values.carrier).slice(0, 24), {
-      width: 120,
-      yMin: 500,
-      yMax: 540,
-      xMax: 120,
-    });
-  }
-  if (values.flightDate) {
-    replaceAt(/EVERGREEN MARINE/i, values.flightDate.slice(0, 32), {
-      width: 160,
-      yMin: 480,
-      yMax: 520,
-    });
-  }
-  if (values.pieces) {
-    replaceAt(/^125$/i, values.pieces, { width: 40, yMin: 390, yMax: 420, xMax: 60 });
-  }
-  if (values.grossWeight) {
-    replaceAt(/^18,?000\.00$/i, values.grossWeight, {
-      width: 70,
-      yMin: 390,
-      yMax: 420,
-    });
-  }
-  if (values.chargeableWeight) {
-    replaceAt(/^24\.00$/i, values.chargeableWeight, {
-      width: 50,
-      yMin: 390,
-      yMax: 420,
-    });
-  }
-  if (values.packagesLine || values.pieces) {
-    replaceAt(
-      /TOTAL\s*:\s*\(\s*125\s*\)/i,
-      values.packagesLine || `TOTAL : (${values.pieces}) PACKAGES ONLY`,
-      { width: 200, yMin: 430, yMax: 470 },
-    );
-  }
-  if (values.currency) {
-    replaceAt(/^INR$/i, values.currency.slice(0, 6), {
-      width: 36,
-      yMin: 500,
-      yMax: 540,
-    });
-  }
-  if (values.declaredCarriage) {
-    replaceAt(/^N\.V\.D\.?$/i, values.declaredCarriage.slice(0, 16), { width: 50 });
-  }
-  if (values.declaredCustoms) {
-    replaceAt(/^AS PER INV$/i, values.declaredCustoms.slice(0, 16), { width: 60 });
-  }
-  if (values.insurance) {
-    replaceAt(/^NIL$/i, values.insurance.slice(0, 12), {
-      width: 40,
-      yMin: 480,
-      yMax: 520,
-    });
-  }
-  if (values.prepaidMark) {
-    replaceAt(/^FREIGHT PREPAID$/i, values.prepaidMark.slice(0, 24), {
-      width: 120,
-      yMin: 530,
-      yMax: 570,
-    });
-  }
-  if (values.nature) {
-    const natureLines = wrapTextToWidth(
-      fonts.latin,
-      values.nature.replace(/\s+/g, ' ').trim(),
-      7,
-      200,
-      3,
-    );
-    replaceAt(/STC:\s*VALVE|VALVE MATERIALS|ALL DESTINATION CHARGES/i, natureLines[0], {
-      lines: natureLines,
-      width: 210,
-      wipeH: 7 + 2 + Math.max(0, natureLines.length - 1) * 9 + 4,
-      yMin: 360,
-      yMax: 430,
-    });
-  }
-  const issuer = officialCompanyName(data.companyName);
-  if (issuer) {
-    replaceAt(/CHENNAI FREIGHT FORWARDING/i, issuer.slice(0, 40), {
-      width: 200,
-      yMin: 100,
-      yMax: 140,
-    });
-  }
-}
-
-/**
- * Invoice faces: sample party/doc values sit to the right of labels OR in the
- * same column under Shipper/Consignee headers (Format 14/15/17). fieldSlots
- * often land on the label. Skip those sample glyphs when bound, then stamp
- * live values at the sample anchors.
- */
 function isInvoiceSampleNearLabel(
   lx: number,
   ly: number,
@@ -2660,10 +3055,17 @@ function isInvoiceSampleNearLabel(
   labelText: string,
 ): boolean {
   const partyHeader = /^(Shipper|Consignee|Bill\s*To|Client)\b/i.test(labelText);
+  // Bill To pin wraps name + ~3 addr + Phone + GSTIN (~741→696). Wipe that band
+  // so sample Phone/GSTIN do not sit under live stamps. Consignee stays tight.
+  const belowPad = /^(Bill\s*To|Client)\b/i.test(labelText)
+    ? 48
+    : partyHeader
+      ? 14
+      : 28;
   // Same row, value to the right of the label.
   if (tx > lx + 8 && tx < lx + 240 && Math.abs(ty - ly) <= 3) return true;
   // Value block under the label (multi-line Bill To / Client).
-  if (tx > lx + 8 && tx < lx + 240 && ty < ly - 2 && ty > ly - 52) return true;
+  if (tx > lx + 8 && tx < lx + 240 && ty < ly - 2 && ty > ly - belowPad) return true;
   // Same-column party block under SHIPPER / CONSIGNEE headers (Format 14 family).
   if (
     partyHeader &&
@@ -2720,26 +3122,30 @@ function stampInvoiceLabeledValue(
   const ly = label[2] || 0;
   const labelText = String(label[0] || '');
   const samples = facePage.texts
-    .filter(
-      (run) =>
-        !labelRe.test(String(run[0] || '')) &&
-        isInvoiceSampleNearLabel(lx, ly, run[1] || 0, run[2] || 0, labelText),
-    )
-    .sort((a, b) => (b[2] || 0) - (a[2] || 0) || (a[1] || 0) - (b[1] || 0));
+    .filter((run) => {
+      const raw = String(run[0] || '').trim();
+      if (!raw || labelRe.test(raw) || /^[:.\-–—]$/.test(raw)) return false;
+      return isInvoiceSampleNearLabel(lx, ly, run[1] || 0, run[2] || 0, labelText);
+    })
+    .sort(
+      (a, b) =>
+        (b[2] || 0) - (a[2] || 0) ||
+        String(b[0] || '').length - String(a[0] || '').length ||
+        (a[1] || 0) - (b[1] || 0),
+    );
   const sample = samples[0];
   const sameColumn = sample != null && Math.abs((sample[1] || 0) - lx) <= 6;
-  const x = sample?.[1] ?? (sameColumn ? lx : lx + 110);
+  // Pin Format-1 values sit at x≈134.2 (after the ":"); never anchor on the colon glyph.
+  const x = sample?.[1] ?? (sameColumn ? lx : Math.max(lx + 110, 134));
   const y = sample?.[2] ?? ly;
   const size = sample?.[3] || 8;
-  const wipeBottom = Math.min(y, ...samples.map((s) => s[2] || y)) - 2;
-  const wipeTop = Math.max(y + size, ly + 2);
   // Stop before the next label on the same row (Bill To must not erase Invoice No.).
   const nextLabelX = facePage.texts
     .filter(
       (run) =>
         Math.abs((run[2] || 0) - ly) <= 4 &&
         (run[1] || 0) > x + 24 &&
-        /^(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Client|Bill)/i.test(
+        /^(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Client|Bill|ETD|ETA|Currency|INCO|Narration)/i.test(
           String(run[0] || ''),
         ),
     )
@@ -2753,6 +3159,26 @@ function stampInvoiceLabeledValue(
       nextLabelX != null ? nextLabelX - x - 6 : sameColumn ? 220 : 180,
     ),
   );
+  // Party cells (Bill To / Consignee / Shipper): wrap into the left/right column
+  // like the pin — never one long run into Invoice No / Job No.
+  const isParty =
+    /^(Bill\s*To|Client|Shipper|Consignee)\b/i.test(labelText) ||
+    /Bill\\s\*To|Client|Shipper|Consignee/i.test(labelWord);
+  // Pin Bill To leading ≈9pt; stop before Due Date (~685.7) / next party row.
+  const leading = isParty ? Math.max(size + 1.1, 9) : size + 1.2;
+  const isBillTo = /^(Bill\s*To|Client)\b/i.test(labelText) || /Bill\\s\*To|Client/i.test(labelWord);
+  // Pin Consignee is a single row above Shipment No (~665); extra wrap collides.
+  const isConsignee = /^Consignee\b/i.test(labelText) || /Consignee/i.test(labelWord);
+  const maxLines = isBillTo ? 5 : isConsignee ? 1 : isParty ? 3 : 1;
+  const lines = isParty
+    ? wrapTextToWidth(fonts.latin, live, size, wipeW - 2, maxLines)
+    : [live.slice(0, 55)];
+  const lineCount = Math.max(1, lines.length);
+  const wipeBottom = Math.min(
+    y - (lineCount - 1) * leading - 2,
+    ...samples.map((s) => s[2] || y),
+  );
+  const wipeTop = Math.max(y + size, ly + 2);
   wipeBox(
     page,
     {
@@ -2764,19 +3190,22 @@ function stampInvoiceLabeledValue(
     1,
     frame,
   );
-  drawSafeText(
-    page,
-    fonts,
-    live.slice(0, 55),
-    x,
-    y,
-    size,
-    false,
-    rgb(0.05, 0.05, 0.08),
-    'left',
-    wipeW,
-    0,
-  );
+  lines.forEach((line, index) => {
+    if (!line) return;
+    drawSafeText(
+      page,
+      fonts,
+      line,
+      x,
+      y - index * leading,
+      size,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      wipeW,
+      0,
+    );
+  });
 }
 
 function drawMeasuredBarcode(
@@ -2820,6 +3249,15 @@ function drawMeasuredBarcode(
   }
 }
 
+export type GenerateOfficialMeasuredPdfOptions = {
+  /**
+   * Cap how many face pages are emitted. MAWB Draft pin is a 9-page IATA copy
+   * set; from-job generate uses 1 (ORIGINAL 3 FOR SHIPPER) so drafts are not a
+   * full carrier set.
+   */
+  maxPages?: number;
+};
+
 /**
  * Draw one measured face. Preview and download share this blob.
  * The Fresa sample is not copied into the file.
@@ -2827,6 +3265,7 @@ function drawMeasuredBarcode(
 export async function generateOfficialMeasuredPdf(
   code: string,
   data: OfficialFaceData = {},
+  options: GenerateOfficialMeasuredPdfOptions = {},
 ): Promise<{ blob: Blob; fileName: string; face: OfficialMeasuredFace }> {
   const face = getOfficialMeasuredFace(code);
   if (!face) {
@@ -2852,19 +3291,41 @@ export async function generateOfficialMeasuredPdf(
     ? await doc.embedFont(arabicBytes, { subset: true })
     : null;
   const fonts: FaceFonts = { latin, latinBold, arabic };
-  const pages = face.pages.length > 0 ? face.pages : [{ rects: [], lines: [], texts: [] }];
+  const allPages = face.pages.length > 0 ? face.pages : [{ rects: [], lines: [], texts: [] }];
+  const pageCap =
+    typeof options.maxPages === 'number' && options.maxPages > 0
+      ? Math.min(options.maxPages, allPages.length)
+      : allPages.length;
+  const pages = allPages.slice(0, pageCap);
   const isHawbFaceDoc = /^HAWB_/i.test(face.code);
-  // HAWB Fresa samples have no invoice Printed-By footer / blue letterhead chrome.
-  const rawSlots = isHawbFaceDoc
-    ? null
-    : getReportBrandingSlots(face.code) || getReportBrandingSlots(code);
+  const isMawbDraftDoc = isMawbDraftMeasuredCode(face.code);
+  // HAWB/MAWB Fresa samples have no invoice Printed-By footer / blue letterhead chrome.
+  const rawSlots =
+    isHawbFaceDoc || isMawbDraftDoc
+      ? null
+      : getReportBrandingSlots(face.code) || getReportBrandingSlots(code);
   const rotateDeg = Number(face.rotateDeg) || 0;
   const firstPage = pages[0];
-  const frame =
-    !rotateDeg && firstPage
+  const isHblDraft6Doc = isHblDraftFormat6Code(face.code);
+  // Format-6 measured face omits continuous outer verticals / full bottom stroke —
+  // inferOuterFrame returns null; use the pin content box so wipes clamp + restroke.
+  // Rotated faces (Format-2) keep mediaBox-space geometry — infer + restroke so
+  // letterhead/logo wipes cannot leave a broken page box (pin may omit one side).
+  const inferredFrame =
+    firstPage && !isMawbDraftDoc
       ? inferOuterFrame(firstPage, face.widthPt, face.heightPt)
       : null;
-  const slots = isHawbFaceDoc
+  const frame: PageFrame | null =
+    inferredFrame ||
+    (isHblDraft6Doc && !rotateDeg
+      ? {
+          left: HBL_DRAFT_FORMAT_6_OUTER_FRAME.left,
+          right: HBL_DRAFT_FORMAT_6_OUTER_FRAME.right,
+          top: HBL_DRAFT_FORMAT_6_OUTER_FRAME.top,
+          bottom: HBL_DRAFT_FORMAT_6_OUTER_FRAME.bottom,
+        }
+      : null);
+  const slots = isHawbFaceDoc || isMawbDraftDoc
     ? undefined
     : fitSlotsInsideHeaderBand(ensureReportBrandingChrome(rawSlots, face), frame);
   const hasLogo = Boolean(data.logoUrl && !/fresa/i.test(data.logoUrl));
@@ -2883,26 +3344,68 @@ export async function generateOfficialMeasuredPdf(
       const isHawbFace = /^HAWB_/i.test(face.code);
       // HBL/HAWB: never invent a top-left invoice logo (lands in Shipper). Measured
       // agent/carrier / Issued-by logo slots are still painted when present.
-      if (slots?.logo || (!isHblFace && !isHawbFace)) {
+      if (slots?.logo || (!isHblFace && !isHawbFace && !isMawbDraftDoc)) {
+        const isHblDraft6Face = /^HBL_DRAFT_REPORT_FORMAT_6$/i.test(face.code);
+        const isFgHblHkgFace = /^FG_HBL_HKG$/i.test(face.code);
+        // Format-6 / HKG pin marks are compact — measured HKG logo slot (155×75)
+        // overfills the agent band and crowds Tel/Email.
+        const logoBox =
+          (isHblDraft6Face || isFgHblHkgFace) && slots?.logo
+            ? {
+                x: slots.logo.x + Math.max(0, (slots.logo.width - 70) / 2),
+                // Sit above issuer Tel/Email (~y 595–618); pin sailboat band.
+                y: isFgHblHkgFace
+                  ? Math.max(620, slots.logo.y + Math.max(0, (slots.logo.height - 32) / 2))
+                  : slots.logo.y + Math.max(0, (slots.logo.height - 32) / 2),
+                width: 70,
+                height: 32,
+              }
+            : slots?.logo
+              ? {
+                  x: slots.logo.x,
+                  y: slots.logo.y,
+                  width: slots.logo.width,
+                  height: slots.logo.height,
+                }
+              : defaultLogoFallback(face, rotateDeg);
         await drawOrgLogoInSlot(
           doc,
           page,
           data.logoUrl,
-          slots?.logo ?? null,
-          isHblFace || isHawbFace
-            ? {
-                x: slots!.logo!.x,
-                y: slots!.logo!.y,
-                width: slots!.logo!.width,
-                height: slots!.logo!.height,
-              }
-            : defaultLogoFallback(face, rotateDeg),
+          logoBox,
+          logoBox,
           rotateDeg,
           frame,
         );
+        // Logo wipe can nick HKG Tel/Email — repaint agent contact on top.
+        if (isFgHblHkgFace && slots) {
+          const companyName = officialCompanyName(data.companyName);
+          if (companyName) {
+            stampFgHblHkgAgentContactChrome(
+              page,
+              fonts,
+              slots,
+              data,
+              companyName,
+              rotateDeg,
+              frame,
+            );
+          }
+        }
       }
       // Re-stamp company after the logo wipe so letterhead text is never clipped.
-      if (slots?.company) {
+      // Skip when logo is clearly left of company (Format-1) — a second stamp
+      // doubles the name at a slightly different right-align advance.
+      // /Rotate 90 tall strip: logo sits at lower x than company; rotate-aware
+      // wipe ends at logo origin so company is not erased — skip re-stamp.
+      const logoLeftOfCompany =
+        Boolean(slots?.logo && slots?.company) &&
+        (slots!.logo!.x + (slots!.logo!.width || 0) + 12) < slots!.company!.x;
+      const logoAboveCompanyRotated =
+        rotateDeg === 90 &&
+        Boolean(slots?.logo && slots?.company) &&
+        slots!.logo!.x <= slots!.company!.x;
+      if (slots?.company && !logoLeftOfCompany && !logoAboveCompanyRotated) {
         const company = officialCompanyName(data.companyName);
         const band = slots.headerBand;
         const companySlot =
@@ -2962,7 +3465,39 @@ export async function generateOfficialMeasuredPdf(
       }
       // Branding wipes can nick letterhead / page boxes — restore frames last.
       strokeHeaderBandBox(page, slots?.headerBand, 0.55);
-      if (frame) strokeOuterFrame(page, frame, 0.55);
+      if (/^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$/i.test(face.code)) {
+        strokeInvoiceFormat1LetterheadBottom(page, frame, 0.55);
+      }
+      if (frame) {
+        if (isHblDraft6Doc) {
+          // Pin: top rule + place/date underline only (no full bottom outer).
+          strokeHblDraftFormat6PinChrome(page, frame);
+        } else {
+          strokeOuterFrame(page, frame, 0.55);
+        }
+      }
+      // HKG: restore Notify|Agent vertical after agent-band wipes (pin x≈299.5).
+      if (/^FG_HBL_HKG$/i.test(face.code)) {
+        page.drawLine({
+          start: { x: 299.5, y: 512 },
+          end: { x: 299.5, y: 791 },
+          thickness: 0.55,
+          color: rgb(0.05, 0.05, 0.08),
+        });
+        // Horizontal rules that meet that divider (Notify bottom / Job band top).
+        page.drawLine({
+          start: { x: 20, y: 565.5 },
+          end: { x: 575, y: 565.5 },
+          thickness: 0.55,
+          color: rgb(0.05, 0.05, 0.08),
+        });
+        page.drawLine({
+          start: { x: 299, y: 701.5 },
+          end: { x: 574, y: 701.5 },
+          thickness: 0.55,
+          color: rgb(0.05, 0.05, 0.08),
+        });
+      }
     }
   }
   const bytes = await doc.save();

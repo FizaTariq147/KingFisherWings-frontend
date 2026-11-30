@@ -1,0 +1,68 @@
+{
+  "code": "INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA",
+  "name": "Invoice Report Format-1 Tax Invoice India",
+  "family": "invoice",
+  "referenceFile": "invoice-report-format-1-tax-invoice-india.pdf",
+  "samplePdfUrl": "https://fresatechnologies.com/wp-content/uploads/report-formats/invoice-report-format-1-tax-invoice-india.pdf",
+  "pageCount": 1,
+  "widthPt": 594,
+  "heightPt": 841.9,
+  "rotateDeg": 0,
+  "branding": {
+    "x": 26.5,
+    "y": 819.9,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "invoiceNumber",
+      "x": 371.5,
+      "y": 741.1,
+      "size": 7.9
+    },
+    {
+      "key": "shipper",
+      "x": 371.5,
+      "y": 685.7,
+      "size": 7.9
+    },
+    {
+      "key": "consignee",
+      "x": 91.7,
+      "y": 675.5,
+      "size": 7.9
+    },
+    {
+      "key": "jobNumber",
+      "x": 371.5,
+      "y": 675.5,
+      "size": 7.9
+    },
+    {
+      "key": "mawbNo",
+      "x": 371.5,
+      "y": 665.3,
+      "size": 7.9
+    },
+    {
+      "key": "hawbNo",
+      "x": 91.7,
+      "y": 655.2,
+      "size": 7.9
+    },
+    {
+      "key": "hblNo",
+      "x": 91.7,
+      "y": 655.2,
+      "size": 7.9
+    },
+    {
+      "key": "referenceNo",
+      "x": 91.7,
+      "y": 586.2,
+      "size": 7.9
+    }
+  ],
+  "fieldSlotCount": 8,
+  "textCount": 199
+}

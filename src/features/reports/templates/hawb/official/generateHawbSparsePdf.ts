@@ -30,6 +30,43 @@ async function loadFontBytes(path: string): Promise<Uint8Array | null> {
   }
 }
 
+/** Word-wrap one logical line into ≤maxLines that fit maxWidth (last line may …). */
+function wrapSparseLine(
+  font: PDFFont,
+  text: string,
+  size: number,
+  maxWidth: number,
+  maxLines: number,
+): string[] {
+  const cleaned = text.trim();
+  if (!cleaned) return [];
+  if (font.widthOfTextAtSize(cleaned, size) <= maxWidth) return [cleaned];
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  const out: string[] = [];
+  let current = '';
+  for (let i = 0; i < words.length; i += 1) {
+    const word = words[i]!;
+    const next = current ? `${current} ${word}` : word;
+    if (current && font.widthOfTextAtSize(next, size) > maxWidth) {
+      out.push(current);
+      current = word;
+      if (out.length >= maxLines) {
+        const rest = [word, ...words.slice(i + 1)].join(' ');
+        let last = rest;
+        while (last.length > 1 && font.widthOfTextAtSize(`${last}…`, size) > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        out[maxLines - 1] = `${last}…`;
+        return out.slice(0, maxLines);
+      }
+      continue;
+    }
+    current = next;
+  }
+  if (current) out.push(current);
+  return out.slice(0, maxLines);
+}
+
 function drawMultiline(
   page: PDFPage,
   text: string,
@@ -40,13 +77,14 @@ function drawMultiline(
   maxWidth: number,
   align: 'left' | 'right' | 'center' = 'left',
 ): void {
-  const lines = text.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  const logical = text.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  const lines: string[] = [];
+  for (const row of logical) {
+    if (lines.length >= 6) break;
+    lines.push(...wrapSparseLine(font, row, size, maxWidth, 6 - lines.length));
+  }
   let y = yTop;
-  for (const line of lines.slice(0, 6)) {
-    let draw = line;
-    while (draw.length > 1 && font.widthOfTextAtSize(draw, size) > maxWidth) {
-      draw = draw.slice(0, -1);
-    }
+  for (const draw of lines.slice(0, 6)) {
     let drawX = x;
     const w = font.widthOfTextAtSize(draw, size);
     if (align === 'right') drawX = x + maxWidth - w;

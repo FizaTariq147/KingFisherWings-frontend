@@ -1,4 +1,5 @@
 import type { HawbOfficialLayoutConfig, HawbOfficialModel } from './hawbOfficial.types';
+import { hawbFirstFlightCode } from './hawbOfficialStyles';
 
 /** Short airport name for Original-1 destination band (pin: "DUBAI INTERNATIONAL"). */
 function shortDestination(dest: string): string {
@@ -9,11 +10,6 @@ function shortDestination(dest: string): string {
     .replace(/\s*\([^)]*\)\s*$/, '')
     .replace(/\s+AIRPORT\s*$/i, '')
     .trim();
-}
-
-function flightCode(model: HawbOfficialModel): string {
-  const m = model.flightDate.match(/[A-Z]{2}\d{2,4}/i);
-  return m?.[0]?.toUpperCase() || model.carrier;
 }
 
 function ctnLine(model: HawbOfficialModel): string {
@@ -35,6 +31,7 @@ export function sparseValueForSlot(
 ): string {
   switch (id) {
     case 'branding':
+      // Issued-by (right of shipper) — company + phone; distinct from left agent box.
       return [model.companyName, model.companyPhone ? `PHONE: ${model.companyPhone}` : '']
         .filter(Boolean)
         .slice(0, 2)
@@ -53,9 +50,8 @@ export function sparseValueForSlot(
     case 'agent':
       return model.companyName || model.agentLines[0] || '';
     case 'agentRight':
-      return [model.companyName || model.agentLines[0], model.companyPhone ? `PHONE: ${model.companyPhone}` : '']
-        .filter(Boolean)
-        .join('\n');
+      // Right of agent is PHONE only — company already stamps in `agent`.
+      return model.companyPhone ? `PHONE: ${model.companyPhone}` : '';
     case 'departure':
       return model.departure;
     case 'destination':
@@ -63,7 +59,7 @@ export function sparseValueForSlot(
     case 'toCode':
       return model.toCode;
     case 'flight':
-      return flightCode(model);
+      return hawbFirstFlightCode(model.flightDate, model.carrier);
     case 'flightDate':
       return model.flightDate;
     case 'currency':

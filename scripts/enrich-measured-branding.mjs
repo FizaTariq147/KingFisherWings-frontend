@@ -367,11 +367,12 @@ function fromSpec(code, spec) {
   // chrome in the empty "Issuing Carrier's Agent" box — never Shipper.
   if (isHbl && isAirWaybill && !logo && issuingAgentLabel) {
     const labelY = issuingAgentLabel.y || pageHeight * 0.74;
+    // Keep bottom of logo above Agent's IATA Code row (~y 581 on FORMAT_1).
     logo = {
       x: round((issuingAgentLabel.x || 13) + 4),
-      y: round(labelY - 48),
-      width: 68,
-      height: 32,
+      y: round(Math.max(588, labelY - 40)),
+      width: 60,
+      height: 26,
     };
   }
 
@@ -391,16 +392,16 @@ function fromSpec(code, spec) {
   if (isHbl && isAirWaybill && issuingAgentLabel) {
     const labelY = issuingAgentLabel.y || pageHeight * 0.74;
     const companyX = round(
-      (logo?.x || issuingAgentLabel.x || 13) + (logo ? logo.width + 8 : 4),
+      (logo?.x || issuingAgentLabel.x || 13) + (logo ? logo.width + 6 : 4),
     );
     // Sit company name beside the logo (same band), not floating above it.
     const companyY = logo
-      ? round(logo.y + logo.height - 10)
-      : round(labelY - 18);
+      ? round(logo.y + logo.height - 8)
+      : round(Math.max(588, labelY - 18));
     company = {
       x: companyX,
       y: companyY,
-      width: 200,
+      width: 190,
       height: 9,
       size: 9,
       color: '#0F4D96',

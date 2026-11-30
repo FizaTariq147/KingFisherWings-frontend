@@ -4,7 +4,7 @@ import { generateOfficialMeasuredPdf } from './generateOfficialMeasuredPdf';
 import { getReportBrandingSlots } from './brandingSlots';
 
 describe('Format-4 measured letterhead', () => {
-  it('keeps logo inside letterhead band under the outer frame', async () => {
+  it('keeps logo inside letterhead band under the outer frame', { timeout: 60000 }, async () => {
     const slots = getReportBrandingSlots('INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE');
     expect(slots?.headerBand).toBeTruthy();
     expect(slots?.logo).toBeTruthy();

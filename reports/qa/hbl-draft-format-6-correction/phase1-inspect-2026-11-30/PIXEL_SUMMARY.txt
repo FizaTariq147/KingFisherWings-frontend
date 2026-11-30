@@ -1,0 +1,9 @@
+ref vs job page 1: 68959/2176200 (3.17%)
+ref vs job page 2: 559327/2176200 (25.70%)
+ref vs gen page 1: 52245/2176200 (2.40%)
+ref vs gen page 2: 0/2176200 (0.00%)
+job vs gen page 1: 26471/2176200 (1.22%)
+job vs gen page 2: 559327/2176200 (25.70%)
+ref bottom ink: [{"y":1702,"dens":0.476}]
+job bottom ink: []
+gen bottom ink: []

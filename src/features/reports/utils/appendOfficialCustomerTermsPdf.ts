@@ -13,16 +13,43 @@ const TERMS_URL_BY_KIND: Record<CustomerTermsKind, string> = {
 
 const cachedTermsBytes: Partial<Record<CustomerTermsKind, ArrayBuffer>> = {};
 
+async function loadTermsPdfBytesFromDisk(kind: CustomerTermsKind, url: string): Promise<ArrayBuffer> {
+  const { readFile } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const assetRel =
+    kind === 'bl'
+      ? 'src/features/reports/assets/BL_Terms_and_Conditions.pdf'
+      : 'src/features/reports/assets/Airway_Terms_and_Conditions.pdf';
+  let filePath = join(process.cwd(), assetRel);
+  if (typeof url === 'string' && url.includes('assets/')) {
+    const idx = url.indexOf('src/features/reports/assets/');
+    if (idx >= 0) {
+      filePath = join(process.cwd(), url.slice(idx).split('?')[0]);
+    } else if (url.startsWith('/') && !url.startsWith('//')) {
+      filePath = join(process.cwd(), url.replace(/^\//, '').split('?')[0]);
+    }
+  }
+  const buf = await readFile(filePath);
+  return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+}
+
 async function loadTermsPdfBytes(kind: CustomerTermsKind): Promise<ArrayBuffer> {
   const cached = cachedTermsBytes[kind];
   if (cached) return cached.slice(0);
 
-  const res = await fetch(TERMS_URL_BY_KIND[kind]);
-  if (!res.ok) {
-    const label = kind === 'bl' ? 'BL' : 'Airway';
-    throw new Error(`Could not load ${label} Terms & Conditions PDF (${res.status}).`);
+  const url = TERMS_URL_BY_KIND[kind];
+  let bytes: ArrayBuffer | undefined;
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      bytes = await res.arrayBuffer();
+    }
+  } catch {
+    // Vitest/Node: Vite `?url` often yields a path fetch cannot parse.
   }
-  const bytes = await res.arrayBuffer();
+  if (!bytes) {
+    bytes = await loadTermsPdfBytesFromDisk(kind, url);
+  }
   cachedTermsBytes[kind] = bytes.slice(0);
   return bytes.slice(0);
 }

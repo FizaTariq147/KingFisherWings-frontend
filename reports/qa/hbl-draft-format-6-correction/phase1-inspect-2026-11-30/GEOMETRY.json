@@ -1,0 +1,357 @@
+{
+  "size": {
+    "w": 595,
+    "h": 842,
+    "pages": 2
+  },
+  "longHCount": 8,
+  "longVCount": 0,
+  "edgeVCount": 1,
+  "frame": {
+    "left": 299.5,
+    "right": 299.5,
+    "top": 790.5,
+    "bottom": 119.5,
+    "bottomTh": 0.5,
+    "topTh": 0.5
+  },
+  "nearBottomH": [],
+  "top2": [
+    {
+      "y": 790.5,
+      "x1": 20,
+      "x2": 575,
+      "th": 0.5
+    },
+    {
+      "y": 565.5,
+      "x1": 20,
+      "x2": 575,
+      "th": 0.5
+    }
+  ],
+  "bottom5": [
+    {
+      "y": 511.5,
+      "x1": 20,
+      "x2": 575,
+      "th": 0.5
+    },
+    {
+      "y": 488.5,
+      "x1": 20,
+      "x2": 575,
+      "th": 0.5
+    },
+    {
+      "y": 204,
+      "x1": 20,
+      "x2": 575,
+      "th": 0.5
+    },
+    {
+      "y": 179.5,
+      "x1": 20,
+      "x2": 575,
+      "th": 0.5
+    },
+    {
+      "y": 119.5,
+      "x1": 20,
+      "x2": 575,
+      "th": 0.5
+    }
+  ],
+  "longV": [],
+  "edgeVSample": [
+    {
+      "x": 299.5,
+      "y1": 512,
+      "y2": 791,
+      "th": 0.5,
+      "len": 279
+    },
+    {
+      "x": 299.5,
+      "y1": 512,
+      "y2": 791,
+      "th": 0.5,
+      "len": 279
+    }
+  ],
+  "footerTexts": [
+    {
+      "t": "same being accomplished the other(s). If any, to",
+      "x": 20,
+      "y": 50.4,
+      "s": 6
+    },
+    {
+      "t": "of Lading must be surrendered duty andorsed in e",
+      "x": 20,
+      "y": 42.9,
+      "s": 6
+    },
+    {
+      "t": "Place and Date of Issue",
+      "x": 21,
+      "y": 29.7,
+      "s": 8
+    },
+    {
+      "t": "CHENNAI 28-JAN-19",
+      "x": 121,
+      "y": 29.5,
+      "s": 8
+    },
+    {
+      "t": "CMA CGM",
+      "x": 309,
+      "y": 44.5,
+      "s": 8
+    },
+    {
+      "t": "DRAFT",
+      "x": 461.7,
+      "y": 30,
+      "s": 11
+    }
+  ],
+  "cargoTexts": [
+    {
+      "t": "JEBEL ALI, UNITED ARAB",
+      "x": 302,
+      "y": 515.5,
+      "s": 8
+    },
+    {
+      "t": "JEBEL ALI, UNITED ARAB",
+      "x": 170,
+      "y": 515.5,
+      "s": 8
+    },
+    {
+      "t": "CMA CGM/9887",
+      "x": 20,
+      "y": 515.5,
+      "s": 8
+    },
+    {
+      "t": "1(ONE)",
+      "x": 478.5,
+      "y": 515.5,
+      "s": 8
+    },
+    {
+      "t": "Container No. / Seal No./",
+      "x": 20,
+      "y": 502.7,
+      "s": 8
+    },
+    {
+      "t": "Mark & No.",
+      "x": 20,
+      "y": 492.6,
+      "s": 8
+    },
+    {
+      "t": "No. of Pkgs or",
+      "x": 170.2,
+      "y": 502.7,
+      "s": 8
+    },
+    {
+      "t": "Shipping Units",
+      "x": 169.7,
+      "y": 492.6,
+      "s": 8
+    },
+    {
+      "t": "Description of Goods & Pkgs.",
+      "x": 230,
+      "y": 502.7,
+      "s": 8
+    },
+    {
+      "t": "Gross Weight",
+      "x": 449.5,
+      "y": 502.7,
+      "s": 8
+    },
+    {
+      "t": "Measurement",
+      "x": 523.1,
+      "y": 502.7,
+      "s": 8
+    },
+    {
+      "t": "125 PACKAGES",
+      "x": 166.2,
+      "y": 479.5,
+      "s": 8
+    },
+    {
+      "t": "18,000.000 KGS",
+      "x": 423.9,
+      "y": 479.5,
+      "s": 8
+    },
+    {
+      "t": "24.000 CBM",
+      "x": 510.6,
+      "y": 479.5,
+      "s": 8
+    },
+    {
+      "t": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+      "x": 233,
+      "y": 442.5,
+      "s": 8
+    },
+    {
+      "t": "FREIGHT PREPAID",
+      "x": 233,
+      "y": 421,
+      "s": 8
+    },
+    {
+      "t": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+      "x": 233,
+      "y": 410.3,
+      "s": 8
+    },
+    {
+      "t": "FCL",
+      "x": 233,
+      "y": 478.5,
+      "s": 8
+    },
+    {
+      "t": "ABCU9877666 / SEAL NO. : SL345566",
+      "x": 21,
+      "y": 479.5,
+      "s": 8
+    },
+    {
+      "t": "/ 20' DC X 1",
+      "x": 21,
+      "y": 468.7,
+      "s": 8
+    },
+    {
+      "t": "NIL MARKS",
+      "x": 21,
+      "y": 436.6,
+      "s": 8
+    },
+    {
+      "t": "KGS",
+      "x": 484.1,
+      "y": 479.5,
+      "s": 8
+    },
+    {
+      "t": "CBM",
+      "x": 555.2,
+      "y": 479.5,
+      "s": 8
+    }
+  ],
+  "branding": {
+    "footer": {
+      "printedByLabel": {
+        "x": 24,
+        "y": 22,
+        "width": 48,
+        "height": 7,
+        "size": 7,
+        "color": "#000000"
+      },
+      "printedByValue": {
+        "x": 76,
+        "y": 22,
+        "width": 120,
+        "height": 7,
+        "size": 7,
+        "color": "#101010"
+      },
+      "printedDateLabel": {
+        "x": 226.1,
+        "y": 22,
+        "width": 55,
+        "height": 7,
+        "size": 7,
+        "color": "#000000"
+      },
+      "printedDateValue": {
+        "x": 284.1,
+        "y": 22,
+        "width": 100,
+        "height": 7,
+        "size": 7,
+        "color": "#101010"
+      },
+      "pageLabel": {
+        "x": 505,
+        "y": 22,
+        "width": 70,
+        "height": 7,
+        "size": 7,
+        "color": "#000000"
+      },
+      "poweredByWipe": null
+    },
+    "logo": {
+      "x": 360,
+      "y": 627,
+      "width": 155.4,
+      "height": 75
+    },
+    "issuerCompany": {
+      "x": 302,
+      "y": 618.5,
+      "width": 160,
+      "height": 8,
+      "size": 8,
+      "color": "#000000",
+      "align": "left"
+    },
+    "issuerAddressLines": [
+      {
+        "x": 302,
+        "y": 605.5,
+        "width": 60,
+        "height": 8,
+        "size": 8,
+        "color": "#000000"
+      },
+      {
+        "x": 302,
+        "y": 594.7,
+        "width": 240.7,
+        "height": 8,
+        "size": 8,
+        "color": "#000000"
+      }
+    ],
+    "preparedByValue": {
+      "x": 363,
+      "y": 572.7,
+      "width": 101.9,
+      "height": 8,
+      "size": 8,
+      "color": "#000000",
+      "align": "left"
+    },
+    "signatureBy": {
+      "x": 330,
+      "y": 77.5,
+      "width": 160,
+      "height": 8,
+      "size": 8,
+      "color": "#000000",
+      "align": "left"
+    },
+    "headerBand": null
+  }
+}
