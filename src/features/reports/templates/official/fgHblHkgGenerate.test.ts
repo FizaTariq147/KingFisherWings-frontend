@@ -75,6 +75,27 @@ describe('FG_HBL_HKG measured generate', () => {
       expect(text).toMatch(/DRAFT/);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(/AL NASER|4G LOGISTICS|CEXP190150|VALVE MATERIALS/i);
+
+      // Section grid must be restroked after branding wipes (pin rpm_ref_245).
+      const ops = await page.getOperatorList();
+      const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      const paths: number[][] = [];
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        if (ops.fnArray[i] !== OPS.constructPath) continue;
+        const args = ops.argsArray[i] as [number[], number[], number[]?];
+        if (Array.isArray(args?.[1]) && args[1].length >= 4) paths.push(args[1]);
+      }
+      const hasRule = (a: number, b: number, c: number) =>
+        paths.some((coords) => coords.includes(a) && coords.includes(b) && coords.includes(c));
+      expect(hasRule(713.5, 20, 300), 'missing Shipper|Consignee rule').toBe(true);
+      expect(hasRule(640.5, 20, 300), 'missing Consignee|Notify rule').toBe(true);
+      expect(hasRule(565.5, 20, 575), 'missing Notify bottom / routing top').toBe(true);
+      expect(hasRule(299.5, 512, 791), 'missing party|agent divider').toBe(true);
+      expect(hasRule(701.5, 299, 574), 'missing agent band floor').toBe(true);
+      expect(hasRule(776.5, 300, 575), 'missing BL-cell floor').toBe(true);
+      expect(hasRule(536.5, 20, 575), 'missing routing H 536.5').toBe(true);
+      expect(hasRule(511.5, 20, 575), 'missing routing H 511.5').toBe(true);
+      expect(hasRule(488.5, 20, 575), 'missing routing H 488.5').toBe(true);
       await doc.destroy();
     },
   );

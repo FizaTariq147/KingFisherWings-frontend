@@ -17,7 +17,7 @@ Ocean HBL grid / Multimodal Transport Document.
 1. **Top AWB strip** — `MBL|INMAA|…` left; `MBL-COPY…` right (~y 828).
 2. **Shipper / Consignee** — left column Name and Address boxes.
 3. **Title** — HOUSE AIR WAYBILL; Issued by carrier (right).
-4. **Issuing Carrier Agent** — logo + org (not shipper cell).
+4. **Issuing Carrier Agent** — org company text only; pin has **no logo** image.
 5. **Airport of Departure** / Routing / By first Carrier / Currency / Declared values.
 6. **Airport of Destination** / Requested Flight/Date / Insurance.
 7. **Cargo** — Pieces, Gross Weight, Chargeable Weight, Nature of Goods, Marks.

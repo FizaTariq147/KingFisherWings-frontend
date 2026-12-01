@@ -7,6 +7,104 @@ type PageFrame = { left: number; right: number; top: number; bottom: number };
 
 const INK = rgb(0.05, 0.05, 0.08);
 
+/** Pin rpm_ref_388 section grid (measured extract). */
+const PAGE_LEFT = 10;
+const PAGE_RIGHT = 585;
+const COL_DIVIDER_X = 291.5;
+const LEFT_COL_RIGHT = 291;
+const SECTION_TH = 0.55;
+
+/**
+ * Restore HAWB section boxes after branding / party / cargo wipes nick them
+ * (same pattern as strokeFgHblHkgSectionGrid).
+ */
+export function strokeFgHblFormat1SectionGrid(page: PDFPage): void {
+  const color = INK;
+  const th = SECTION_TH;
+  const h = (y: number, x1: number, x2: number) =>
+    page.drawLine({
+      start: { x: x1, y },
+      end: { x: x2, y },
+      thickness: th,
+      color,
+    });
+  const v = (x: number, y1: number, y2: number) =>
+    page.drawLine({
+      start: { x, y: y1 },
+      end: { x, y: y2 },
+      thickness: th,
+      color,
+    });
+
+  // Outer verticals + top / charges-top horizontals (pin).
+  v(10.5, 34, 825);
+  v(584.5, 50, 825);
+  h(825.5, PAGE_LEFT, PAGE_RIGHT);
+  h(49.5, PAGE_LEFT, PAGE_RIGHT);
+
+  // Shipper / Consignee / title band.
+  h(722.5, PAGE_LEFT, PAGE_RIGHT);
+  // Account-number chip floors + left edges (shipper / consignee).
+  h(813, 183.8, 291);
+  h(710, 183.8, 291);
+  v(184, 812.8, 825);
+  v(184, 709.8, 722);
+
+  // Agent | Accounting band top (full) + IATA / Account floors (left).
+  h(637.5, PAGE_LEFT, PAGE_RIGHT);
+  h(589, PAGE_LEFT, LEFT_COL_RIGHT);
+  h(566, PAGE_LEFT, LEFT_COL_RIGHT);
+  // IATA Code | Account No. divider.
+  v(151, 566, 589);
+
+  // Center party | title/agent divider (full stack into handling).
+  v(COL_DIVIDER_X, 496, 825);
+
+  // Departure / routing / destination / handling / cargo band.
+  h(541.5, PAGE_LEFT, PAGE_RIGHT);
+  h(519.5, PAGE_LEFT, PAGE_RIGHT);
+  h(495.5, PAGE_LEFT, PAGE_RIGHT);
+  h(444.5, PAGE_LEFT, PAGE_RIGHT);
+  h(417.5, PAGE_LEFT, PAGE_RIGHT);
+  h(239.5, PAGE_LEFT, PAGE_RIGHT);
+
+  // Routing column dividers (Currency / CHGS / WT/VAL / Other / Declared…).
+  v(37.5, 519, 541);
+  v(168.5, 496, 542);
+  v(209.5, 520, 541);
+  v(234.5, 520, 541);
+  v(259.5, 520, 541);
+  v(325.5, 520, 541);
+  v(344.5, 520, 541);
+  v(362.5, 519, 535);
+  v(376.5, 496, 519);
+  v(380.5, 520, 541);
+  v(400.5, 519, 535);
+  v(420.5, 520, 541);
+  v(514.5, 520, 541);
+
+  // Cargo table column dividers.
+  v(63.5, 240, 445);
+  v(121.5, 240, 445);
+  v(147.5, 239, 435);
+
+  // Charges / signature mid rules + prepaid/collect stubs (pin).
+  h(213.5, PAGE_LEFT, 217);
+  h(187.5, PAGE_LEFT, 217);
+  h(164.5, PAGE_LEFT, PAGE_RIGHT);
+  h(139.5, PAGE_LEFT, 217);
+  h(115.5, PAGE_LEFT, 217);
+  h(99.5, PAGE_LEFT, 584);
+  h(74.5, 11, 218);
+  h(66, 11, 117);
+  h(66, 118, 217);
+  h(33.5, PAGE_LEFT, 320);
+  v(117.5, 34, 129);
+  v(117.5, 140, 227);
+  v(217.5, 34, 238);
+  v(320.5, 33, 49);
+}
+
 function printable(text: string): string {
   return String(text || '')
     .normalize('NFKD')
@@ -175,6 +273,15 @@ export function stampFgHblFormat1BoundChrome(
   // Org-branded output: replace pin signature issuer (allowed chrome difference).
   const issuer = officialCompanyName(data.companyName);
   if (issuer) {
+    // Title-band "Issued by" — pin paints CMA CGM @ 345,786.3; use org company.
+    wipe(page, 340, 782, 200, 14, frame);
+    page.drawText(issuer.slice(0, 36), {
+      x: 345,
+      y: 786.3,
+      size: 10,
+      font: fonts.latinBold || fonts.latin,
+      color: INK,
+    });
     replaceAt(/CHENNAI FREIGHT FORWARDING/i, issuer.slice(0, 40), {
       width: 200,
       yMin: 100,
@@ -202,7 +309,7 @@ export function stampFgHblFormat1BoundChrome(
   wipeSample(/CHENNAI\s*\(EX MADRAS\)/i, 12, 3);
   wipeSample(/JEBEL ALI/i, 12, 3);
   wipeSample(/EVERGREEN MARINE/i, 12, 3);
-  // Routing "by first Carrier" only — keep title-band "Issued by CMA CGM".
+  // Routing "by first Carrier" only — title-band CMA already cleared for org Issued-by.
   wipeSample(/^CMA CGM$/i, 10, 3, { yMin: 500, yMax: 540, xMax: 120 });
   wipeSample(/TOTAL\s*:\s*\(\s*125\s*\)/i, 12, 3);
   wipeSample(/^125$/i);

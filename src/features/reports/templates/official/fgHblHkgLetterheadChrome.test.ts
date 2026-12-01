@@ -70,6 +70,22 @@ describe('FG_HBL_HKG issuer Email / Prepared By chrome', () => {
       const emailLines = items.filter((i) => /^Email:/i.test(i.str));
       expect(emailLines.length).toBeLessThanOrEqual(1);
       expect(text).not.toMatch(/Email:[^\n]{0,40}oliviacontentmarketing@gmail[^. ]*\s+oliviacontentmarketing@gm(?!ail\.com)/i);
+
+      // Logo + agent wipes must not leave floating party / Notify borders.
+      const ops = await page.getOperatorList();
+      const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      const paths: number[][] = [];
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        if (ops.fnArray[i] !== OPS.constructPath) continue;
+        const args = ops.argsArray[i] as [number[], number[], number[]?];
+        if (Array.isArray(args?.[1]) && args[1].length >= 4) paths.push(args[1]);
+      }
+      const hasRule = (a: number, b: number, c: number) =>
+        paths.some((coords) => coords.includes(a) && coords.includes(b) && coords.includes(c));
+      expect(hasRule(713.5, 20, 300), 'missing Shipper|Consignee rule').toBe(true);
+      expect(hasRule(640.5, 20, 300), 'missing Consignee|Notify rule').toBe(true);
+      expect(hasRule(565.5, 20, 575), 'missing Notify bottom').toBe(true);
+      expect(hasRule(299.5, 512, 791), 'missing party|agent divider').toBe(true);
       await doc.destroy();
     },
   );

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getReportBrandingSlots } from './brandingSlots';
+import {
+  ensureReportBrandingChrome,
+  getReportBrandingSlots,
+} from './brandingSlots';
 
 /**
  * Logo must stay inside the measured Fresa box. Drawer uses ~78% inset and
@@ -14,9 +17,20 @@ describe('measured logo slots fit Fresa boxes', () => {
     'INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA',
     'INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE',
   ])('%s logo slot has positive box inside page', (code) => {
-    const slots = getReportBrandingSlots(code);
-    expect(slots).toBeTruthy();
-    if (!slots?.logo) return;
+    const raw = getReportBrandingSlots(code);
+    expect(raw).toBeTruthy();
+    const slots = ensureReportBrandingChrome(raw, {
+      code,
+      widthPt: 595,
+      heightPt: 845,
+      rotateDeg: 0,
+    });
+    // Pin rpm_ref_388 has no logo — Format-1 must stay logo-less.
+    if (/^FG_HBL_FORMAT_1$/i.test(code)) {
+      expect(slots.logo).toBeNull();
+      return;
+    }
+    if (!slots.logo) return;
     expect(slots.logo.width).toBeGreaterThan(12);
     expect(slots.logo.height).toBeGreaterThan(8);
     // HKG agent box is large (~155×75); still a measured slot, not shipper chrome.

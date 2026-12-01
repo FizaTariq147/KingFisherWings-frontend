@@ -1,0 +1,604 @@
+[
+  {
+    "t": "DRAFT",
+    "x": 275,
+    "y": 808.4,
+    "s": 9,
+    "w": 30
+  },
+  {
+    "t": "Shipper",
+    "x": 23,
+    "y": 797.7,
+    "s": 7,
+    "w": 26.1
+  },
+  {
+    "t": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 783.5,
+    "s": 7,
+    "w": 99.8
+  },
+  {
+    "t": "10DBS CENTRE",
+    "x": 23,
+    "y": 774.1,
+    "s": 7,
+    "w": 52.9
+  },
+  {
+    "t": "NUNGAMBAKKAM HIGH ROAD",
+    "x": 23,
+    "y": 764.8,
+    "s": 7,
+    "w": 101.8
+  },
+  {
+    "t": "NUNGAMBAKKAM",
+    "x": 23,
+    "y": 755.4,
+    "s": 7,
+    "w": 60.2
+  },
+  {
+    "t": "CHENNAI TAMILNADU",
+    "x": 23,
+    "y": 746,
+    "s": 7,
+    "w": 73.8
+  },
+  {
+    "t": "INDIA 600084",
+    "x": 23,
+    "y": 736.6,
+    "s": 7,
+    "w": 43.9
+  },
+  {
+    "t": "Consignee",
+    "x": 23,
+    "y": 723.7,
+    "s": 7,
+    "w": 35.8
+  },
+  {
+    "t": "for combined transport",
+    "x": 472,
+    "y": 710.7,
+    "s": 5,
+    "w": 50
+  },
+  {
+    "t": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 708.5,
+    "s": 7,
+    "w": 120.1
+  },
+  {
+    "t": "Bill of Lading",
+    "x": 310,
+    "y": 705.6,
+    "s": 10,
+    "w": 63.3
+  },
+  {
+    "t": "and port to port shipment",
+    "x": 472,
+    "y": 704,
+    "s": 5,
+    "w": 55.5
+  },
+  {
+    "t": "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 699.1,
+    "s": 7,
+    "w": 157.4
+  },
+  {
+    "t": "NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 689.8,
+    "s": 7,
+    "w": 140.3
+  },
+  {
+    "t": "AL NABHA",
+    "x": 23,
+    "y": 680.4,
+    "s": 7,
+    "w": 34.6
+  },
+  {
+    "t": "Issued according to ICC Uniform Rules for a Combined",
+    "x": 320,
+    "y": 679.5,
+    "s": 7,
+    "w": 170.7
+  },
+  {
+    "t": "SHARJAH SHARJAH",
+    "x": 23,
+    "y": 671,
+    "s": 7,
+    "w": 67.2
+  },
+  {
+    "t": "Transport Document (ICC Publication 298)",
+    "x": 320,
+    "y": 670.1,
+    "s": 7,
+    "w": 132.2
+  },
+  {
+    "t": "UAE",
+    "x": 23,
+    "y": 661.6,
+    "s": 7,
+    "w": 14.4
+  },
+  {
+    "t": "Delivery Agent",
+    "x": 303,
+    "y": 650.7,
+    "s": 7,
+    "w": 49
+  },
+  {
+    "t": "Notify Party",
+    "x": 23,
+    "y": 648.7,
+    "s": 7,
+    "w": 39.3
+  },
+  {
+    "t": "FRESA DEMO DUBAI UAE LLC",
+    "x": 302,
+    "y": 638.5,
+    "s": 7,
+    "w": 100.6
+  },
+  {
+    "t": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 636.5,
+    "s": 7,
+    "w": 120.1
+  },
+  {
+    "t": "DUBAI UAE",
+    "x": 302,
+    "y": 629.1,
+    "s": 7,
+    "w": 37.7
+  },
+  {
+    "t": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
+    "x": 23,
+    "y": 627.1,
+    "s": 7,
+    "w": 247.9
+  },
+  {
+    "t": "TEL: 04-2339876 EMAIL: USER@FRESADEMOCOMPANY.COM",
+    "x": 302,
+    "y": 619.8,
+    "s": 7,
+    "w": 205.3
+  },
+  {
+    "t": "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 23,
+    "y": 617.8,
+    "s": 7,
+    "w": 173.7
+  },
+  {
+    "t": "Place of receipt/Pre-carriage by",
+    "x": 22,
+    "y": 570.7,
+    "s": 7,
+    "w": 104.7
+  },
+  {
+    "t": "Combined transport-Pre-carriage form*",
+    "x": 163,
+    "y": 570.7,
+    "s": 7,
+    "w": 130.3
+  },
+  {
+    "t": "Place of issue",
+    "x": 303,
+    "y": 570.7,
+    "s": 7,
+    "w": 46.7
+  },
+  {
+    "t": "CHENNAI (EX MADRAS), INDIA",
+    "x": 22,
+    "y": 556.5,
+    "s": 7,
+    "w": 101.8
+  },
+  {
+    "t": "B/L - No.",
+    "x": 428,
+    "y": 549.7,
+    "s": 7,
+    "w": 28.8
+  },
+  {
+    "t": "PLMAAJEA00081",
+    "x": 489.5,
+    "y": 549.5,
+    "s": 8,
+    "w": 64
+  },
+  {
+    "t": "Vessel",
+    "x": 22,
+    "y": 541.7,
+    "s": 7,
+    "w": 22.2
+  },
+  {
+    "t": "Port of loading",
+    "x": 163,
+    "y": 541.7,
+    "s": 7,
+    "w": 49.4
+  },
+  {
+    "t": "Date of issue",
+    "x": 303,
+    "y": 541.7,
+    "s": 7,
+    "w": 43.6
+  },
+  {
+    "t": "28-JAN-19",
+    "x": 303,
+    "y": 529.6,
+    "s": 6,
+    "w": 28.7
+  },
+  {
+    "t": "CMA CGM/9887",
+    "x": 22,
+    "y": 528.5,
+    "s": 7,
+    "w": 51.3
+  },
+  {
+    "t": "CHENNAI (EX MADRAS), INDIA",
+    "x": 163,
+    "y": 528.5,
+    "s": 7,
+    "w": 101.8
+  },
+  {
+    "t": "Final destination(for merchant's reference only)",
+    "x": 162,
+    "y": 515.8,
+    "s": 6,
+    "w": 135.8
+  },
+  {
+    "t": "Combined transport - Onward carriage to*",
+    "x": 302,
+    "y": 514.8,
+    "s": 6,
+    "w": 119.7
+  },
+  {
+    "t": "Port of discharge",
+    "x": 22,
+    "y": 514.7,
+    "s": 7,
+    "w": 57.6
+  },
+  {
+    "t": "Freight payable at",
+    "x": 425,
+    "y": 513.7,
+    "s": 7,
+    "w": 59.9
+  },
+  {
+    "t": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 22,
+    "y": 500.5,
+    "s": 7,
+    "w": 122.4
+  },
+  {
+    "t": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 162,
+    "y": 500.5,
+    "s": 7,
+    "w": 122.4
+  },
+  {
+    "t": "FCL",
+    "x": 303,
+    "y": 500.5,
+    "s": 7,
+    "w": 13.2
+  },
+  {
+    "t": "CHENNAI",
+    "x": 425,
+    "y": 500.5,
+    "s": 7,
+    "w": 31.5
+  },
+  {
+    "t": "Marks & Numbers",
+    "x": 52.7,
+    "y": 486.7,
+    "s": 7,
+    "w": 59.5
+  },
+  {
+    "t": "Number and kind of packages / description of goods",
+    "x": 202.7,
+    "y": 486.7,
+    "s": 7,
+    "w": 174.7
+  },
+  {
+    "t": "Gross Weight kos",
+    "x": 441.7,
+    "y": 486.7,
+    "s": 7,
+    "w": 59.5
+  },
+  {
+    "t": "Measurment",
+    "x": 520.9,
+    "y": 486.7,
+    "s": 7,
+    "w": 41.2
+  },
+  {
+    "t": "NIL MARKS",
+    "x": 23,
+    "y": 473.5,
+    "s": 7,
+    "w": 37.7
+  },
+  {
+    "t": "125 PACKAGES",
+    "x": 149,
+    "y": 473.5,
+    "s": 7,
+    "w": 52.1
+  },
+  {
+    "t": "GR.WT : 18,000.000",
+    "x": 443.9,
+    "y": 473.5,
+    "s": 7,
+    "w": 64.1
+  },
+  {
+    "t": "24.000 CBM",
+    "x": 534.1,
+    "y": 473.5,
+    "s": 7,
+    "w": 38.9
+  },
+  {
+    "t": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 149,
+    "y": 464.1,
+    "s": 7,
+    "w": 167.8
+  },
+  {
+    "t": "KGS",
+    "x": 493.2,
+    "y": 464.1,
+    "s": 7,
+    "w": 14.8
+  },
+  {
+    "t": "Net Weight :",
+    "x": 475,
+    "y": 456.6,
+    "s": 6,
+    "w": 33
+  },
+  {
+    "t": "17,000.000 KGS",
+    "x": 463.7,
+    "y": 448.6,
+    "s": 6,
+    "w": 44.3
+  },
+  {
+    "t": "CONTAINER NO / SEAL NO",
+    "x": 23,
+    "y": 445.4,
+    "s": 7,
+    "w": 89.7
+  },
+  {
+    "t": "FREIGHT PREPAID",
+    "x": 149,
+    "y": 445.4,
+    "s": 7,
+    "w": 63.3
+  },
+  {
+    "t": "ABCU9877666 - 20' DC",
+    "x": 23,
+    "y": 436,
+    "s": 7,
+    "w": 74
+  },
+  {
+    "t": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+    "x": 149,
+    "y": 436,
+    "s": 7,
+    "w": 200.7
+  },
+  {
+    "t": "SL345566",
+    "x": 23,
+    "y": 426.6,
+    "s": 7,
+    "w": 31.9
+  },
+  {
+    "t": "SL3455689",
+    "x": 23,
+    "y": 417.2,
+    "s": 7,
+    "w": 35.8
+  },
+  {
+    "t": "Above particular as declared by shipper.",
+    "x": 23,
+    "y": 173.6,
+    "s": 6,
+    "w": 107
+  },
+  {
+    "t": "if the pre-carriage or Onward carriage boxes are filled out, shipment will be treated as Through combined Transport.",
+    "x": 265.1,
+    "y": 173.6,
+    "s": 6,
+    "w": 306.9
+  },
+  {
+    "t": "OCEANFREIGHT AND CHARGES Rates, Weight",
+    "x": 24,
+    "y": 161.8,
+    "s": 6,
+    "w": 132.7
+  },
+  {
+    "t": "Received for shipment in apparent good order and condtion. Terms of this Bill of",
+    "x": 302,
+    "y": 160.5,
+    "s": 7,
+    "w": 272
+  },
+  {
+    "t": "and/or Measurement Subject to correction",
+    "x": 24,
+    "y": 154.2,
+    "s": 6,
+    "w": 111.7
+  },
+  {
+    "t": "Prepaid",
+    "x": 180.4,
+    "y": 153.6,
+    "s": 7,
+    "w": 24.1
+  },
+  {
+    "t": "Collect",
+    "x": 251.8,
+    "y": 153.6,
+    "s": 7,
+    "w": 21.4
+  },
+  {
+    "t": "Lading continued on reverse side hereof. IN WITNESS WHEREOF, the carrier by its",
+    "x": 302,
+    "y": 151.1,
+    "s": 7,
+    "w": 271.9
+  },
+  {
+    "t": "agents has signed three (3) original Bils of Lading all of this tenor and date. one of",
+    "x": 302,
+    "y": 141.8,
+    "s": 7,
+    "w": 271.9
+  },
+  {
+    "t": "which being accomplished the others to stand void.",
+    "x": 302,
+    "y": 132.4,
+    "s": 7,
+    "w": 159.1
+  },
+  {
+    "t": "28-JAN-19",
+    "x": 310,
+    "y": 109.5,
+    "s": 7,
+    "w": 33.4
+  },
+  {
+    "t": "Total amount due",
+    "x": 65.7,
+    "y": 97.1,
+    "s": 6,
+    "w": 46.7
+  },
+  {
+    "t": "Placed and date of issue as indicaed",
+    "x": 310,
+    "y": 96.3,
+    "s": 6,
+    "w": 104.4
+  },
+  {
+    "t": "For and on behalf of",
+    "x": 324,
+    "y": 84.7,
+    "s": 7,
+    "w": 62.7
+  },
+  {
+    "t": "16-JAN-19",
+    "x": 55.3,
+    "y": 49.9,
+    "s": 7,
+    "w": 33.4
+  },
+  {
+    "t": "Date",
+    "x": 24,
+    "y": 49.7,
+    "s": 7,
+    "w": 15.2
+  },
+  {
+    "t": "by",
+    "x": 104.4,
+    "y": 49.7,
+    "s": 7,
+    "w": 8.2
+  },
+  {
+    "t": "by FRESA DEMO INDIA PVT LTD",
+    "x": 324,
+    "y": 43.3,
+    "s": 8,
+    "w": 122.1
+  },
+  {
+    "t": "As agents only",
+    "x": 183,
+    "y": 32.7,
+    "s": 7,
+    "w": 45.9
+  },
+  {
+    "t": "As agents only",
+    "x": 360,
+    "y": 32.7,
+    "s": 7,
+    "w": 45.9
+  }
+]
