@@ -1,0 +1,500 @@
+[
+  {
+    "str": "COMBINED TRANSPORT DOCUMENT BILL OF LADING",
+    "x": 102,
+    "y": 798.1,
+    "s": 11
+  },
+  {
+    "str": " ",
+    "x": 386.5,
+    "y": 798.1,
+    "s": 11
+  },
+  {
+    "str": "DRAFT",
+    "x": 483.2,
+    "y": 799.2,
+    "s": 11
+  },
+  {
+    "str": "Marks and Numbers",
+    "x": 163,
+    "y": 493.5,
+    "s": 7
+  },
+  {
+    "str": "Reference #",
+    "x": 316,
+    "y": 784.7,
+    "s": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 316,
+    "y": 506.5,
+    "s": 7
+  },
+  {
+    "str": "Place of Delivery",
+    "x": 316,
+    "y": 518.5,
+    "s": 7
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 187,
+    "y": 518.5,
+    "s": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 187,
+    "y": 506.5,
+    "s": 7
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 444,
+    "y": 773.7,
+    "s": 7
+  },
+  {
+    "str": "Place Receipt",
+    "x": 187,
+    "y": 568.5,
+    "s": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 187,
+    "y": 556.5,
+    "s": 7
+  },
+  {
+    "str": "Pre-Carriage",
+    "x": 63,
+    "y": 568.5,
+    "s": 7
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 63,
+    "y": 774.5,
+    "s": 7
+  },
+  {
+    "str": "10 DBS CENTRE",
+    "x": 63,
+    "y": 765.1,
+    "s": 7
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+    "x": 63,
+    "y": 755.8,
+    "s": 7
+  },
+  {
+    "str": "CHENNAI, TAMILNADU, INDIA 600084",
+    "x": 63,
+    "y": 746.4,
+    "s": 7
+  },
+  {
+    "str": "EMAIL: RAM@FRESATECHNOLOGIES.COM",
+    "x": 63,
+    "y": 737,
+    "s": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 63,
+    "y": 506.5,
+    "s": 7
+  },
+  {
+    "str": "9887",
+    "x": 187,
+    "y": 531.5,
+    "s": 7
+  },
+  {
+    "str": "CMA CGM",
+    "x": 63,
+    "y": 531.5,
+    "s": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 63,
+    "y": 629.5,
+    "s": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 63,
+    "y": 620.1,
+    "s": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 63,
+    "y": 610.8,
+    "s": 7
+  },
+  {
+    "str": "SHARJAH, SHARJAH, UAE",
+    "x": 63,
+    "y": 601.4,
+    "s": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 63,
+    "y": 701.5,
+    "s": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 63,
+    "y": 692.1,
+    "s": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 63,
+    "y": 682.8,
+    "s": 7
+  },
+  {
+    "str": "SHARJAH, SHARJAH, UAE",
+    "x": 63,
+    "y": 673.4,
+    "s": 7
+  },
+  {
+    "str": "Port of Loading",
+    "x": 63,
+    "y": 518.5,
+    "s": 7
+  },
+  {
+    "str": "Voyage No.",
+    "x": 187,
+    "y": 543.5,
+    "s": 7
+  },
+  {
+    "str": "Ocean Vessel",
+    "x": 63,
+    "y": 543.5,
+    "s": 7
+  },
+  {
+    "str": "Notify Party (see clause 22)",
+    "x": 63,
+    "y": 640.5,
+    "s": 7
+  },
+  {
+    "str": "Bill of Lading No.",
+    "x": 444,
+    "y": 784.7,
+    "s": 7
+  },
+  {
+    "str": "Consignee ( Negotiable only if consigned 'To Order', 'To Order of' )",
+    "x": 63,
+    "y": 713.5,
+    "s": 7
+  },
+  {
+    "str": "Shipper's Name and Address",
+    "x": 63,
+    "y": 786.5,
+    "s": 7
+  },
+  {
+    "str": "Number of Packages / Kind of Packages",
+    "x": 291.2,
+    "y": 493.5,
+    "s": 7
+  },
+  {
+    "str": "General Description of Goods",
+    "x": 307.9,
+    "y": 484.1,
+    "s": 7
+  },
+  {
+    "str": "Measurement",
+    "x": 514.1,
+    "y": 493.5,
+    "s": 7
+  },
+  {
+    "str": "(CBM)",
+    "x": 525.4,
+    "y": 484.1,
+    "s": 7
+  },
+  {
+    "str": "Container No.(s) /",
+    "x": 63,
+    "y": 493.5,
+    "s": 7
+  },
+  {
+    "str": "Seal No.",
+    "x": 63,
+    "y": 484.1,
+    "s": 7
+  },
+  {
+    "str": "Gross Weight",
+    "x": 456.8,
+    "y": 493.5,
+    "s": 7
+  },
+  {
+    "str": "(KGS)",
+    "x": 468.3,
+    "y": 484.1,
+    "s": 7
+  },
+  {
+    "str": "Delivery Agent",
+    "x": 317,
+    "y": 592.5,
+    "s": 7
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 317,
+    "y": 580.5,
+    "s": 7
+  },
+  {
+    "str": "DUBAI, UAE",
+    "x": 317,
+    "y": 571.1,
+    "s": 7
+  },
+  {
+    "str": "TEL: 04-2339876",
+    "x": 317,
+    "y": 561.8,
+    "s": 7
+  },
+  {
+    "str": "EMAIL: USER@FRESADEMOCOMPANY.COM",
+    "x": 317,
+    "y": 552.4,
+    "s": 7
+  },
+  {
+    "str": "FILE #",
+    "x": 317,
+    "y": 665.5,
+    "s": 7
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 63,
+    "y": 471.5,
+    "s": 7
+  },
+  {
+    "str": "Seal No: SL345566",
+    "x": 63,
+    "y": 462.1,
+    "s": 7
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 163,
+    "y": 471.5,
+    "s": 7
+  },
+  {
+    "str": " ",
+    "x": 200.7,
+    "y": 471.5,
+    "s": 7
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 263,
+    "y": 471.5,
+    "s": 7
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 263,
+    "y": 452.8,
+    "s": 7
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S",
+    "x": 263,
+    "y": 443.4,
+    "s": 7
+  },
+  {
+    "str": "ACCOUNT",
+    "x": 263,
+    "y": 434,
+    "s": 7
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 453.1,
+    "y": 471.5,
+    "s": 7
+  },
+  {
+    "str": "Net Weight",
+    "x": 461.7,
+    "y": 421.5,
+    "s": 7
+  },
+  {
+    "str": "17,000.000 KGS",
+    "x": 453.1,
+    "y": 412.1,
+    "s": 7
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 518.6,
+    "y": 471.5,
+    "s": 7
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 63,
+    "y": 317.5,
+    "s": 7
+  },
+  {
+    "str": "FCL",
+    "x": 63,
+    "y": 329.5,
+    "s": 7
+  },
+  {
+    "str": "Received by the carrier in apparent good order and condition unless otherwise stated here in the total no of Container / Packages or units indicated in the box entitled Carrier's Receipt for",
+    "x": 63,
+    "y": 199.6,
+    "s": 6
+  },
+  {
+    "str": "carriage subject to all the terms and conditions hereof from the Place of Receipt or Port of Loading to the Port of Discharge or Place of Delivery, whichever is applicable IN ACCEPTING",
+    "x": 63,
+    "y": 191.6,
+    "s": 6
+  },
+  {
+    "str": "THIS BILL OF LADING THE MERCHANT EXPRESSLY ACCEPTS AND AGREES TO ALL THE TERMS AND CONDITION, WHETHER PRINTED STAMPED OR OTHERWISE",
+    "x": 63,
+    "y": 183.5,
+    "s": 6
+  },
+  {
+    "str": "INCORPORATED ON THIS SIDE AND ON THE REVERSE SIDE OF THIS BILL OF LADING AND THE TERMS AND CONDITION OF THE CARRIER'S APPLICABLE TARRIF AS IF",
+    "x": 63,
+    "y": 175.5,
+    "s": 6
+  },
+  {
+    "str": "THEY WERE ALL SIGNED BY THE MERCHANT.",
+    "x": 63,
+    "y": 167.4,
+    "s": 6
+  },
+  {
+    "str": "If this is a negotiable (To Order/ of) Bill of Lading, one original Bill of Lading duly endorsed must be surrendered by the Merchant to the Carrier(together with outstanding Freight and",
+    "x": 63,
+    "y": 159.4,
+    "s": 6
+  },
+  {
+    "str": "charges) in exchange for the goods or a Delivery Order. If this is a non-negotiable (straight) Bill of Lading, the carrier shall deliver the goods or such a Delivery Order (after payment of",
+    "x": 63,
+    "y": 151.3,
+    "s": 6
+  },
+  {
+    "str": "outstanding freight and charges) against the surrender of one original Bill of Lading or in accordance with National law at the port of discharge or place of delivery whichever is applicable.",
+    "x": 63,
+    "y": 143.3,
+    "s": 6
+  },
+  {
+    "str": "IN WITNESS whereof teh Carrier, Master or their Agent has signed the number of original Bills of Lading stated below right, all of the hence and date wherever, one original.",
+    "x": 63,
+    "y": 135.3,
+    "s": 6
+  },
+  {
+    "str": "CARRIER'S RECEIPT (No. of Containers, or Pkgs, recv by Carrier-see clause 14.1)",
+    "x": 63,
+    "y": 94.5,
+    "s": 7
+  },
+  {
+    "str": "Number & sequence of Original B/L(s)",
+    "x": 63,
+    "y": 119.5,
+    "s": 7
+  },
+  {
+    "str": "ZERO (0)",
+    "x": 114,
+    "y": 107.5,
+    "s": 7
+  },
+  {
+    "str": "Place of Issue of B/L",
+    "x": 202,
+    "y": 119.5,
+    "s": 7
+  },
+  {
+    "str": "CHENNAI",
+    "x": 248.3,
+    "y": 107.5,
+    "s": 7
+  },
+  {
+    "str": "1 X 20' DC / 125 PACKAGES",
+    "x": 63,
+    "y": 82.5,
+    "s": 7
+  },
+  {
+    "str": "For FRESA DEMO INDIA PVT LTD",
+    "x": 333,
+    "y": 93.5,
+    "s": 8
+  },
+  {
+    "str": "Above particulars as declared by shipper, but without responsibility of or representation by Carrier (see clause 14)",
+    "x": 62,
+    "y": 211.6,
+    "s": 6
+  },
+  {
+    "str": "Date of Issue of B/L",
+    "x": 334,
+    "y": 119.5,
+    "s": 7
+  },
+  {
+    "str": "28-JANUARY-2019",
+    "x": 399.7,
+    "y": 107.5,
+    "s": 7
+  }
+]

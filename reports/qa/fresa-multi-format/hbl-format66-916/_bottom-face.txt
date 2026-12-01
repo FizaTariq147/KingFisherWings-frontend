@@ -1,0 +1,62 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_66",
+  "w": 595,
+  "h": 862,
+  "texts": 85,
+  "lines": 37,
+  "fields": [
+    {
+      "key": "hblNo",
+      "x": 552,
+      "y": 806.7,
+      "size": 9
+    },
+    {
+      "key": "consignee",
+      "x": 92,
+      "y": 660.7,
+      "size": 7
+    },
+    {
+      "key": "notify",
+      "x": 92,
+      "y": 660.7,
+      "size": 7
+    },
+    {
+      "key": "referenceNo",
+      "x": 369,
+      "y": 761.5,
+      "size": 7
+    },
+    {
+      "key": "shipper",
+      "x": 369,
+      "y": 192.4,
+      "size": 6
+    }
+  ]
+}
+KEEP 252.5 21 7 "Carrier has a policy against payment, solicitation, or receipt of any rebate directly or indirectly "
+KEEP 243.1 21 7 "DECLARED VALUE__________________READ CLAUSE 26 HEREOF CONERNING EXTRA FREIGHT AND CARRIER'S LIMITATI"
+SKIP 232.6 299 6 "Received by carrier for shipment by ocean vessel between port of loading and port of discharge and f"
+KEEP 231.5 20 7 "FREIGHT RATES, CHARGES, WEIGHTS AND/OR MEASUREMENTS"
+SKIP 224.6 299 6 "arrangement of procurement of pre-carriage from place of receipt and on carriage to place of deliver"
+KEEP 218.7 22 7 "SUBJECT TO CORRECTION"
+KEEP 218.7 177.7 7 "PREPAID"
+KEEP 218.7 229 7 "COLLECT"
+SKIP 216.5 299 6 "where stated above, the goods as specified above in apparent good order and condition unless"
+SKIP 208.5 299 6 "otherwise stated. The goods to be delivered at the above mentioned port of discharge or place of"
+SKIP 200.4 299 6 "delivery, whichever is applicable, subject always to the exceptions, limitations, conditions and lib"
+SKIP 192.4 299 6 "set out on reverse side here of, to which the shipper and/or Consignee agree to accepting this Bill "
+SKIP 184.4 299 6 "lading."
+SKIP 176.3 299 6 "IN WITNESS WHEREOF three (3) original Bills of Lading have been signed not otherwise stated"
+SKIP 168.3 299 6 "above, one of which being accomplished the others shall be void."
+KEEP 151.9 298 7 "DATED AT"
+KEEP 131.5 299 7 "BY"
+KEEP 116.5 299 7 "AS AGENT FOR THE CARRIER"
+KEEP 89.5 299 7 "MO"
+KEEP 89.5 339 7 "DAY"
+KEEP 89.5 379 7 "YEAR"
+KEEP 61.5 469 7 "SERIAL #"
+KEEP 43.7 67.1 7 "GRAND TOTAL"

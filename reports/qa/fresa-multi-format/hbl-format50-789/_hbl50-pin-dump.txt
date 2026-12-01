@@ -1,0 +1,120 @@
+page 595 842 pages 1
+--- all texts ---
+  810.3  301.0 s= 8.0  "FOR MULTIMODAL TRANSPORT OR PORT TO PORT SHIPMENT"
+  809.9   70.0 s= 9.0  "DRAFT HBL"
+  795.5   23.0 s= 7.0  "SHIPPER"
+  795.5  303.0 s= 7.0  "SHIPPPER'S REFERENCE"
+  795.5  441.0 s= 7.0  "B/L -NO."
+  781.5   31.0 s= 7.0  "4G LOGISTICS INDIA PVT LTD"
+  780.5  449.0 s= 7.0  "PLMAAJEA00081"
+  772.1   31.0 s= 7.0  "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI"
+  762.8   31.0 s= 7.0  "TAMILNADU INDIA600084 EMAIL: ram@fresatechnologies.com"
+  758.5  303.0 s= 7.0  "CARRIER"
+  732.4  372.0 s= 9.0  "FRESA DEMO INDIA PVT LTD"
+  721.5   23.0 s= 7.0  "CONSIGNEE OR ORDER"
+  721.5  372.0 s= 7.0  "MUMBAI--1111"
+  712.1  372.0 s= 7.0  "INDIA"
+  706.5   31.0 s= 7.0  "AL NASER TRADING COMPANY LLC"
+  702.8  372.0 s= 7.0  "Phone : Level-1 : +91 7806805429 Email :"
+  697.1   31.0 s= 7.0  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE"
+  693.4  372.0 s= 7.0  "support@fresatechnologies.com"
+  687.8   31.0 s= 7.0  "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+  646.5   23.0 s= 7.0  "NOTIFY ADDRESS & PARTY"
+  646.5  302.0 s= 7.0  "DESTINATION AGENT -"
+  634.5   31.0 s= 7.0  "AL NASER TRADING COMPANY LLC"
+  634.5  311.0 s= 7.0  "FRESA DEMO DUBAI UAE LLC"
+  625.1   31.0 s= 7.0  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE"
+  625.1  311.0 s= 7.0  "DUBAI UAE"
+  615.8   31.0 s= 7.0  "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+  615.8  311.0 s= 7.0  "TEL: 04-2339876 EMAIL: user@fresademocompany.com"
+  568.7  380.0 s= 5.0  "(Applicable only when document used for MULTIMODAL Transport)"
+  568.5  303.0 s= 7.0  "PLACE OF RECEIPT"
+  540.7  385.0 s= 5.0  "(Applicable only when document used for MULTIMODAL Transport)"
+  540.5   22.0 s= 7.0  "OCEAN VESSEL"
+  540.5   76.0 s= 7.0  " "
+  540.5  162.0 s= 7.0  "VOYAGE"
+  539.5  303.0 s= 7.0  "PLACE OF DELIVERY"
+  527.5   30.0 s= 7.0  "EVERGREEN MARINE"
+  527.5  162.0 s= 7.0  "9887"
+  526.5  311.0 s= 7.0  "JEBEL ALI, UNITED ARAB EMIRATES"
+  511.5   22.0 s= 7.0  "PORT OF LOADING"
+  511.5  162.0 s= 7.0  "PORT OF DISCHARGE"
+  511.5  309.0 s= 7.0  "FREIGHT TERMS"
+  498.5   30.0 s= 7.0  "CHENNAI (EX MADRAS), INDIA"
+  498.5  162.0 s= 7.0  "JEBEL ALI, UNITED ARAB EMIRATES"
+  498.5  317.0 s= 7.0  "PREPAID"
+  484.5   22.0 s= 7.0  "Container Nos, Seal-Nos,Marks and No"
+  484.5  144.9 s= 7.0  " "
+  484.5  163.0 s= 7.0  "Number"
+  484.5  232.0 s= 7.0  "Description of Packages and Goods as stated by Shipper,"
+  484.5  438.0 s= 7.0  "Gross Weight"
+  484.5  480.4 s= 7.0  " "
+  484.5  502.0 s= 7.0  "Measurement(CBM)"
+  475.1  232.0 s= 7.0  "Shipper's Load Stow and Count. Said to Contain"
+  464.5   30.0 s= 7.0  "ABCU9877666 - 20' DC"
+  464.5  163.0 s= 7.0  "125 PACKAGES"
+  464.5  232.0 s= 7.0  "STC: VALVE MATERIALS FOR MACHINERY PARTS"
+  464.5  438.0 s= 7.0  "18,000.000 KGS"
+  464.5  502.0 s= 7.0  "24 CBM"
+  455.1   30.0 s= 7.0  "Actual Seal : SL345566"
+  445.8   30.0 s= 7.0  "Custom Seal : SL3455689"
+  445.8  232.0 s= 7.0  "FREIGHT PREPAID"
+  436.4   30.0 s= 7.0  "Manifest Seal : SL345567"
+  436.4  232.0 s= 7.0  "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT"
+  427.0   30.0 s= 7.0  "Line Seal : SL345566"
+  408.2   30.0 s= 7.0  "NIL MARKS"
+  177.1  184.9 s= 6.0  "ABOVE PARTICULARS DECLARED BY SHIPPER,CARRIER NOT RESPONSIBLE"
+  164.5   22.0 s= 7.0  "FREIGHT PAYABLE AT"
+  164.5  137.0 s= 7.0  "CONTAINER TYPE"
+  163.5  254.0 s= 7.0  "Number of ORIGINAL Bills of Lading"
+  163.5  403.0 s= 7.0  "Date of Shipped on Board"
+  151.5   30.0 s= 7.0  "CHENNAI"
+  150.5  262.0 s= 7.0  "ZERO (0)"
+  150.5  411.0 s= 7.0  "16-JAN-19"
+  125.5   22.0 s= 3.3  "-Cargo at Port is at merchant risk, expenses and responsibility."
+  121.1   22.0 s= 3.3  "-FCL"
+  116.7   22.0 s= 3.3  "-THC at destination payable by consignees as per line/port tariff."
+  112.3   22.0 s= 3.3  "-Demurrage and detention shall be calculated and paid as per general tariff of the carrier.However if special free time conditions are granted,these rates applicable as per general tariff grid shall start from the day following the last free day."
+  107.9   22.0 s= 3.3  "-Mis-declaration of cargo weight endangers crew, port workers and vessels safety. Your cargo may be weighed at any place and time of carriage and any mis-declaration will expose you to claims for all losses, expenses or damages whatsoever resulting thereof and be subject to freight surcharge."
+  103.5   22.0 s= 3.3  "-The shipper acknowledges that the Carrier may carry the goods identified in this bill of lading on the deck of any vessel and in taking remittance of this bill of lading the Merchant (including the shipper, the consignee and the holder of the bill of lading, as the case may be) confirms his express acceptance of all the terms and conditions of this bill of lading and expressly confirms"
+   99.1   22.0 s= 3.3  "his unconditional and irrevocable consent to the possible carriage of the goods on the deck of any vessel."
+   94.7   22.0 s= 3.3  "RECEIVED by the Carrier from the shipper in apparent good order and condition (unless otherwise noted herein) the total number of quantity of Containers or other packages or units as indicated above for Carriage subject to all the terms and conditions hereof (INCLUDING THE TERMS AND CONDITIONS ON THE REVERSE HEREOF AND THE TERMS AND CONDITIONS"
+   90.3   22.0 s= 3.3  "OF THE CARRIERS APPLICABLE TARIFF)"
+   85.9   22.0 s= 3.3  "from the place of Receipt or the port of Loading, whichever is applicable to the port of All claims and actions arising between the Carrier and the Merchant in relation with the contract of Carriage evidenced by this Bill of Lading shall be brought before the Courts of Dubai (UAE) and no other Court shall have jurisdiction with regards to any such claim or action."
+   81.5   22.0 s= 3.3  "Notwithstanding the above, the Carrier is also entitled to bring the claim of action before the Discharge or the Place of Delivery, whichever is applicable. One original Bill of Lading duty endorsed must be surrendered by the Merchant to the Carrier in exchange for the Goods or Delivery order, in accepting this Bill of Lading, the Merchant expressly accepts and agress to all it's"
+   77.1   22.0 s= 3.3  "terms and conditions."
+   72.7   22.0 s= 3.3  "IN WITNESS WHEREOF, the number of original Bills of Lading stated above all of this service date has been signed, one of which accomplished the other to stand void (OTHER TERMS AND CONDITIONS OF THE CONTRACT ON PAGE ONE/RIDER SHEET)"
+   62.5   22.0 s= 7.0  "DISBURSEMENTS"
+   62.5   82.2 s= 7.0  " "
+   62.5  256.0 s= 7.0  "PLACE AND DATE OF ISSUE :"
+   62.5  380.0 s= 7.0  "28-JAN-19"
+   44.5  256.0 s= 7.0  "For"
+   44.5  266.5 s= 7.0  " "
+   44.5  275.0 s= 7.0  "FRESA DEMO INDIA PVT LTD"
+   25.5  256.0 s= 7.0  "(as agents on behalf of carrier)"
+--- H ---
+H y=804.5 x=20.0-575.0
+H y=771.5 x=300.0-575.0
+H y=730.5 x=20.0-300.0
+H y=654.5 x=20.0-575.0
+H y=576.5 x=20.0-575.0
+H y=548.5 x=20.0-575.0
+H y=520.5 x=20.0-575.0
+H y=492.5 x=20.0-575.0
+H y=472.5 x=20.0-575.0
+H y=185.0 x=20.0-575.0
+H y=173.0 x=20.0-575.0
+H y=129.5 x=20.0-575.0
+H y=70.5 x=20.0-575.0
+H y=20.0 x=19.8-575.3
+--- V ---
+V x=20.0 y=19.8-805.0
+V x=132.5 y=130.0-173.0
+V x=159.5 y=493.0-576.0
+V x=250.5 y=130.0-173.0
+V x=250.5 y=20.0-70.0
+V x=300.5 y=493.0-804.0
+V x=399.5 y=130.0-173.0
+V x=438.5 y=772.0-805.0
+V x=575.0 y=19.8-805.0
+--- images ops --- 1

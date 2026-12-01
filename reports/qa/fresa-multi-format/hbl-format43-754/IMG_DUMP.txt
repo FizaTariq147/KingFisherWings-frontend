@@ -1,0 +1,17 @@
+﻿Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+[
+  {
+    "name": "img_p0_1",
+    "a": 149.14,
+    "b": 0,
+    "c": 0,
+    "d": 72,
+    "e": 363,
+    "f": 702,
+    "w": 149.14,
+    "h": 72,
+    "x": 363,
+    "y": 702
+  }
+]

@@ -390,7 +390,7 @@ export function ReportGeneratePanel({
       setJobId(job.id);
       setMessage(
         entityBound
-          ? `Generating Fresa-parity pack with this record's data… (${job.status})`
+          ? `Generating backend pack with this record's data… (${job.status})`
           : job.status === 'ready'
             ? 'Report ready (backend pack).'
             : `Pack job ${job.status}…`,
@@ -475,7 +475,7 @@ export function ReportGeneratePanel({
         });
         if (!generated) {
           setError(
-            'No Freightnest generate path for this format (native / template-v2 / JSON). Browse the official Fresa reference sample separately if needed.',
+            'No Freightnest generate path for this format (native / template-v2 / JSON). Use an external public sample for layout comparison if needed.',
           );
           return;
         }
@@ -491,7 +491,7 @@ export function ReportGeneratePanel({
         setMessage(
           entityBound
             ? 'Freightnest report ready (registered organization branding + live record data).'
-            : 'Freightnest report ready (registered organization branding). Official Fresa PDFs remain browse-only references.',
+            : 'Freightnest report ready (registered organization branding). Public sample PDFs are not opened or shipped by this app.',
         );
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not generate sample PDF.');
@@ -514,7 +514,7 @@ export function ReportGeneratePanel({
             suggestReportPackKey(working.code, working.family, packOptions) ||
             '';
           if (packKey) {
-            setMessage(`Binding Fresa pack ${packKey}…`);
+            setMessage(`Binding backend pack ${packKey}…`);
             try {
               working = await bindRenderer.mutateAsync({
                 code: working.code,
@@ -549,7 +549,7 @@ export function ReportGeneratePanel({
         setError(
           err instanceof Error
             ? err.message
-            : 'Generate failed. Bind a Fresa pack on the backend, then retry.',
+            : 'Generate failed. Bind a backend pack, then retry.',
         );
         return;
       }
@@ -581,7 +581,7 @@ export function ReportGeneratePanel({
     setError(
       workingPackReady
         ? 'Pack is ready but generate did not start. Retry or check /reports/generate.'
-        : 'No active Fresa pack for this format yet (backend). Many codes share one shell — bind sea.hbl_draft / air.hawb_draft|final when available, or use sample browse / client fallback.',
+        : 'No active backend pack for this format yet. Many codes share one shell — bind sea.hbl_draft / air.hawb_draft|final when available, or use client fallback.',
     );
   };
 
@@ -815,7 +815,7 @@ export function ReportGeneratePanel({
         >
           {FRESA_REFERENCE_SAMPLE_LABEL}. Preview and generate always use Freightnest native,
           template-v2, JSON, or a backend pack with your organization logo and company name —
-          never a Fresa sample PDF.
+          never that public sample PDF.
         </div>
       ) : null}
 
@@ -838,7 +838,7 @@ export function ReportGeneratePanel({
           {canClientLayoutPdf || flowClientPdf
             ? entityBoundForUi
               ? 'Freightnest client PDF uses this record and organization branding. Binding a backend pack is optional.'
-              : 'Freightnest client PDF uses organization branding. Official Fresa PDFs are browse-only references. No Activate step is required.'
+              : 'Freightnest client PDF uses organization branding. Public reference samples are not opened in the app. No Activate step is required.'
             : 'Format not enabled for print yet. Bind a Puppeteer pack, then Activate to enable Generate (organization branding on packs).'}
         </div>
       ) : null}
@@ -889,7 +889,7 @@ export function ReportGeneratePanel({
           role="status"
           className="rounded-md border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-900"
         >
-          Fresa-sample layout PDF is available via Generate (sample data + registered company
+          Catalogue layout PDF is available via Generate (sample data + registered company
           name/logo). Binding a Puppeteer pack remains optional for live backend print — default
           invoice/quotation PDFs stay unchanged.
         </div>

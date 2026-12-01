@@ -57,6 +57,7 @@ describe('Phase 3 branding separation', () => {
     }
     expect(FRESA_REFERENCE_SAMPLE_LABEL.toLowerCase()).toContain('never opens');
     expect(FRESA_REFERENCE_SAMPLE_LABEL.toLowerCase()).toContain('layout comparison');
+    expect(FRESA_REFERENCE_SAMPLE_LABEL.toLowerCase()).not.toMatch(/fresa|fresatechnologies/);
   });
 
 
@@ -151,8 +152,9 @@ describe('Phase 3 branding separation', () => {
   it('official-sample catalogue status marks external comparison only (never open Fresa PDF)', () => {
     const st = resolveCatalogFormatStatus('DELIVERY_ORDER_REPORT_FORMAT_17');
     expect(st.id).toBe('official_sample');
-    expect(st.detail.toLowerCase()).toMatch(/layout comparison|fresatechnologies/);
+    expect(st.detail.toLowerCase()).toMatch(/layout comparison/);
     expect(st.detail.toLowerCase()).toMatch(/never/);
+    expect(st.detail.toLowerCase()).not.toMatch(/fresa|fresatechnologies/);
   });
 });
 

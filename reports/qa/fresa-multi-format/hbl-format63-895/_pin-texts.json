@@ -1,0 +1,562 @@
+[
+  {
+    "str": "Bill of Lading",
+    "x": 165,
+    "y": 799.3
+  },
+  {
+    "str": " ",
+    "x": 268,
+    "y": 799.3
+  },
+  {
+    "str": "FOR COMBINED TRANSPORT OR PORT TO PORT SHIPMENT",
+    "x": 272,
+    "y": 800.8
+  },
+  {
+    "str": "ZERO (0)",
+    "x": 451,
+    "y": 487.5
+  },
+  {
+    "str": "NO. OF ORIGINAL B/L",
+    "x": 451,
+    "y": 499.5
+  },
+  {
+    "str": "CHENNAI",
+    "x": 323,
+    "y": 487.5
+  },
+  {
+    "str": "FREIGHT CHARGES",
+    "x": 323,
+    "y": 499.5
+  },
+  {
+    "str": "PLACE OF DELIVERY",
+    "x": 197,
+    "y": 499.5
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 197,
+    "y": 487.5
+  },
+  {
+    "str": "EMIRATES",
+    "x": 197,
+    "y": 478.1
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 424,
+    "y": 782.7
+  },
+  {
+    "str": "VOYAGE NO:",
+    "x": 197,
+    "y": 567.5
+  },
+  {
+    "str": "9887",
+    "x": 197,
+    "y": 555.5
+  },
+  {
+    "str": "CMA CGM",
+    "x": 63,
+    "y": 555.5
+  },
+  {
+    "str": "OCEAN VESSEL",
+    "x": 63,
+    "y": 567.5
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 63,
+    "y": 773.5
+  },
+  {
+    "str": "10 DBS CENTRE",
+    "x": 63,
+    "y": 764.1
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+    "x": 63,
+    "y": 754.8
+  },
+  {
+    "str": "CHENNAI TAMILNADU, INDIA 600084",
+    "x": 63,
+    "y": 745.4
+  },
+  {
+    "str": "EMAIL: RAM@FRESATECHNOLOGIES.COM",
+    "x": 63,
+    "y": 736
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 63,
+    "y": 487.5
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 197,
+    "y": 521.5
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 63,
+    "y": 521.5
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 63,
+    "y": 628.5
+  },
+  {
+    "str": "30 AL MAKTHOOM BUILDING",
+    "x": 63,
+    "y": 619.1
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 63,
+    "y": 609.8
+  },
+  {
+    "str": "SHARJAH, SHARJAH, UAE",
+    "x": 63,
+    "y": 600.4
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 63,
+    "y": 701.5
+  },
+  {
+    "str": "30 AL MAKTHOOM BUILDING",
+    "x": 63,
+    "y": 692.1
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 63,
+    "y": 682.8
+  },
+  {
+    "str": "SHARJAH, SHARJAH, UAE",
+    "x": 63,
+    "y": 673.4
+  },
+  {
+    "str": "PORT OF DISCHARGE",
+    "x": 63,
+    "y": 499.5
+  },
+  {
+    "str": "PORT OF LOADING",
+    "x": 197,
+    "y": 533.5
+  },
+  {
+    "str": "PLACE OF RECEIPT",
+    "x": 63,
+    "y": 533.5
+  },
+  {
+    "str": "NOTIFY ADDRESS",
+    "x": 63,
+    "y": 639.5
+  },
+  {
+    "str": "BILL OF LADING NO:",
+    "x": 351.6,
+    "y": 782.7
+  },
+  {
+    "str": "CONSIGNEE OR ORDER",
+    "x": 63,
+    "y": 712.5
+  },
+  {
+    "str": "SHIPPER",
+    "x": 63,
+    "y": 784.5
+  },
+  {
+    "str": "Numbers and kind of packages: description of goods",
+    "x": 228.5,
+    "y": 466.5
+  },
+  {
+    "str": " ",
+    "x": 391.5,
+    "y": 466.5
+  },
+  {
+    "str": "Gross Weight (KG)",
+    "x": 420.5,
+    "y": 466.5
+  },
+  {
+    "str": "Container Nos, Seal Nos, Mark and Nos",
+    "x": 63,
+    "y": 466.5
+  },
+  {
+    "str": "APPLICATION FOR DELIVERY AT DESTINATION MUST BE MADE TO:",
+    "x": 323,
+    "y": 605.5
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 323,
+    "y": 594.5
+  },
+  {
+    "str": "DUBAI, UAE",
+    "x": 323,
+    "y": 585.1
+  },
+  {
+    "str": "TEL: 04-2339876",
+    "x": 323,
+    "y": 575.8
+  },
+  {
+    "str": "EMAIL: USER@FRESADEMOCOMPANY.COM",
+    "x": 323,
+    "y": 566.4
+  },
+  {
+    "str": "Measurement (CBM)",
+    "x": 499,
+    "y": 466.5
+  },
+  {
+    "str": "(carrier not responsible for failure to notify: see clause 20(1) here of)",
+    "x": 138,
+    "y": 641.7
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 63,
+    "y": 443.5
+  },
+  {
+    "str": "Seal No: SL345566",
+    "x": 63,
+    "y": 434.1
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 63,
+    "y": 406
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 213,
+    "y": 423.5
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 213,
+    "y": 404.8
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S",
+    "x": 213,
+    "y": 395.4
+  },
+  {
+    "str": "ACCOUNT",
+    "x": 213,
+    "y": 386
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 418,
+    "y": 443.5
+  },
+  {
+    "str": "Net Weight",
+    "x": 418,
+    "y": 393.5
+  },
+  {
+    "str": "17,000.000 KGS",
+    "x": 418,
+    "y": 384.1
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 502,
+    "y": 443.5
+  },
+  {
+    "str": "CMA CGM 9887",
+    "x": 213,
+    "y": 443.5
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 213,
+    "y": 433.5
+  },
+  {
+    "str": "ABOVE PARTICULARS AS DECLARED BY SHIPPER",
+    "x": 63,
+    "y": 162.5
+  },
+  {
+    "str": " ",
+    "x": 233.2,
+    "y": 162.5
+  },
+  {
+    "str": "NON-NEGOTIABLE",
+    "x": 426,
+    "y": 168
+  },
+  {
+    "str": "CHARGES",
+    "x": 106.7,
+    "y": 149.5
+  },
+  {
+    "str": " ",
+    "x": 141.3,
+    "y": 149.5
+  },
+  {
+    "str": "'The",
+    "x": 313,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 324.5,
+    "y": 150.6
+  },
+  {
+    "str": "goods",
+    "x": 328.1,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 344.4,
+    "y": 150.6
+  },
+  {
+    "str": "and",
+    "x": 348.1,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 358.1,
+    "y": 150.6
+  },
+  {
+    "str": "instructions",
+    "x": 361.7,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 392.1,
+    "y": 150.6
+  },
+  {
+    "str": "are",
+    "x": 395.7,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 404.4,
+    "y": 150.6
+  },
+  {
+    "str": "accepted",
+    "x": 408,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 432.3,
+    "y": 150.6
+  },
+  {
+    "str": "and",
+    "x": 436,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 446,
+    "y": 150.6
+  },
+  {
+    "str": "carried",
+    "x": 449.6,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 467.9,
+    "y": 150.6
+  },
+  {
+    "str": "out",
+    "x": 471.6,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 479.9,
+    "y": 150.6
+  },
+  {
+    "str": "subject",
+    "x": 483.5,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 502.5,
+    "y": 150.6
+  },
+  {
+    "str": "to",
+    "x": 506.2,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 511.2,
+    "y": 150.6
+  },
+  {
+    "str": "the",
+    "x": 514.8,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 523.1,
+    "y": 150.6
+  },
+  {
+    "str": "NAFL",
+    "x": 530.4,
+    "y": 150.6
+  },
+  {
+    "str": " ",
+    "x": 545.7,
+    "y": 150.6
+  },
+  {
+    "str": "Standard",
+    "x": 549.4,
+    "y": 150.6
+  },
+  {
+    "str": "Conditions Printed overleaf. Taken in charge in apparent good order and condition, Unless",
+    "x": 313,
+    "y": 142.6
+  },
+  {
+    "str": "otherwise noted herein, at the place of receipt for transport and delivery as mentioned above.",
+    "x": 313,
+    "y": 134.5
+  },
+  {
+    "str": "One of these _____ Bills of Lading must be surrendered duly endorsed in exchange for the goods,",
+    "x": 313,
+    "y": 126.5
+  },
+  {
+    "str": "in Witness whereof the original Multimodal Transport Bills of Lading and all of this tenor and date",
+    "x": 313,
+    "y": 118.4
+  },
+  {
+    "str": "have been signed. in the number stated below, one which being accomplished the other(s) to be",
+    "x": 313,
+    "y": 110.4
+  },
+  {
+    "str": "void'",
+    "x": 313,
+    "y": 102.3
+  },
+  {
+    "str": "PLACE AND DATE OF ISSUE:",
+    "x": 313,
+    "y": 87.5
+  },
+  {
+    "str": " ",
+    "x": 409.7,
+    "y": 87.5
+  },
+  {
+    "str": "CHENNAI 28-JAN-19",
+    "x": 430,
+    "y": 87.5
+  },
+  {
+    "str": "As Agents for the Carrier",
+    "x": 313,
+    "y": 72.5
+  },
+  {
+    "str": "CMA CGM",
+    "x": 313,
+    "y": 59.5
+  },
+  {
+    "str": "PREPAID",
+    "x": 204.2,
+    "y": 149.5
+  },
+  {
+    "str": " ",
+    "x": 234.8,
+    "y": 149.5
+  },
+  {
+    "str": "COLLECT",
+    "x": 263.4,
+    "y": 149.5
+  },
+  {
+    "str": "GRAND TOTAL",
+    "x": 63,
+    "y": 39.5
+  },
+  {
+    "str": "PREPAID",
+    "x": 203.7,
+    "y": 119.5
+  },
+  {
+    "str": "DRAFT",
+    "x": 214,
+    "y": 175.4
+  },
+  {
+    "str": "* APPLICABLE ONLY WHEN USED AS A COMBINED TRANSPORT BILL OF LADING",
+    "x": 63,
+    "y": 27.5
+  }
+]

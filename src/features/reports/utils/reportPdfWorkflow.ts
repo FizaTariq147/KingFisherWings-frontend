@@ -14,9 +14,9 @@ export const REPORT_PDF_WORKFLOW = {
   FREIGHTNEST_GENERATE: 'freightnest_generate' as const,
 };
 
-/** Copy when a Fresa CDN sample exists for external comparison only. */
+/** Copy when a public reference sample exists for external comparison only. */
 export const FRESA_REFERENCE_SAMPLE_LABEL =
-  'Fresa publishes a public sample for layout comparison on fresatechnologies.com. This app never opens or ships that PDF';
+  'A public sample exists for layout comparison. This app never opens or ships that PDF';
 
 export type ResolveReportPdfWorkflowInput = {
   /** Live job/shipment/invoice bound into the report. */

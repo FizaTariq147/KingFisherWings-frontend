@@ -1,0 +1,238 @@
+﻿{
+  "code": "HBL_DRAFT_REPORT_FORMAT_43",
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 24,
+    "y": 812.5,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 92,
+      "y": 812.5,
+      "size": 7
+    },
+    {
+      "key": "hblNo",
+      "x": 373,
+      "y": 646.4,
+      "size": 7
+    },
+    {
+      "key": "consignee",
+      "x": 92,
+      "y": 728.5,
+      "size": 7
+    },
+    {
+      "key": "notify",
+      "x": 92,
+      "y": 644.5,
+      "size": 7
+    }
+  ],
+  "rectCount": 0,
+  "lineCount": 22,
+  "textCount": 103
+}
+--- H lines ---
+H y=821.0 x=451.8-574.3 th=0
+H y=820.5 x=20.0-300.0 th=0
+H y=796.0 x=451.8-574.3 th=0
+H y=736.5 x=20.0-300.0 th=0
+H y=652.5 x=20.0-299.0 th=0
+H y=569.5 x=20.0-575.0 th=0
+H y=541.5 x=20.0-575.0 th=0
+H y=513.5 x=20.0-575.0 th=0
+H y=501.5 x=20.0-575.0 th=0
+H y=184.5 x=20.0-575.0 th=0
+H y=129.5 x=20.0-383.0 th=0
+H y=90.5 x=20.0-383.0 th=0
+H y=62.5 x=20.0-383.0 th=0
+H y=42.5 x=384.0-575.0 th=0
+--- V lines ---
+V x=179.5 y=513.0-542.0 th=0
+V x=200.5 y=62.0-91.0 th=0
+V x=300.5 y=570.0-820.0 th=0
+V x=300.5 y=514.0-570.0 th=0
+V x=383.5 y=42.0-184.0 th=0
+V x=452.0 y=795.8-821.3 th=0
+V x=455.5 y=514.0-570.0 th=0
+V x=574.0 y=795.8-821.3 th=0
+--- all texts (face) ---
+["CHENNAI (EX MADRAS), INDIA",304,548.5,7,0]
+["Port of Loading",304,561.5,7,0]
+["Shipper",22,812.5,7,0]
+["JEBEL ALI, UNITED ARAB EMIRATES",22,520.5,7,0]
+["Destination (if on-carriage)",181,533.5,7,0]
+["JEBEL ALI, UNITED ARAB",181,520.5,7,0]
+["Number and Kind of Packages / Description of Goods",218,505.5,7,0]
+["Gross Weight Kgs.",437.9,505.5,7,0]
+["Measurement M3",510.3,505.5,7,0]
+["Marks and Numbers",22,505.5,7,0]
+["Received by the Carrier, the Goods as specified below in apparent good order and",303,674.5,7,0]
+["condition",303,665.1,7,0]
+["unless",336.1,665.1,7,0]
+["otherwise",361.4,665.1,7,0]
+["stated,",396.5,665.1,7,0]
+["to",422.6,665.1,7,0]
+["be",433.5,665.1,7,0]
+["transported",446.4,665.1,7,0]
+["to",486.9,665.1,7,0]
+["such",497.8,665.1,7,0]
+["place",517.7,665.1,7,0]
+["as",539.5,665.1,7,0]
+["agreed,",552,665.1,7,0]
+["authorized or permitted herein and subject to all the terms and conditions appearing on",303,655.8,7,0]
+["the front and reverse of this Bill of Lading to which the Merchant agrees by accepting",303,646.4,7,0]
+["this Bill of Lading, any local privileges and customs notwithstanding.",303,637,7,0]
+["The",303,627.6,7,0]
+["particulars",319.6,627.6,7,0]
+["given",356.3,627.6,7,0]
+["below",377.6,627.6,7,0]
+["as",400.4,627.6,7,0]
+["stated",412.3,627.6,7,0]
+["by",435.8,627.6,7,0]
+["the",447.7,627.6,7,0]
+["shipper",462,627.6,7,0]
+["and",489.4,627.6,7,0]
+["the",505.6,627.6,7,0]
+["weight,",519.9,627.6,7,0]
+["measure,",546.5,627.6,7,0]
+["quantity, condition, contents and value of the Goods are unknown to the Carrier.",303,618.2,7,0]
+["In WITNESS whereof one(1) original Bill of Lading has been signed if not otherwise",303,608.9,7,0]
+["stated below, the same being accomplished the other(s), if any to be void, if required",303,599.5,7,0]
+["by the Carrier. One(1) original Bill of Lading must be surrendered duly endorsed in",303,590.1,7,0]
+["exchange for the Goods or delivery order.",303,580.7,7,0]
+["Vessel",22,561.5,7,0]
+["CMA CGM/9887",22,548.5,7,0]
+["4G LOGISTICS INDIA PVT LTD",22,802.5,7,0]
+["10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",22,793.1,7,0]
+["Consignee (if 'To order' so indicate)",22,728.5,7,0]
+["Notify party (No claim shall attach for failure to notify)",22,644.5,7,0]
+["AL NASER TRADING COMPANY LLC",22,718.5,7,0]
+["POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND",22,709.1,7,0]
+["ABOUT AL NABHA SHARJAH SHARJAH UAE",22,699.8,7,0]
+["AL NASER TRADING COMPANY LLC",22,634.5,7,0]
+["POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND",22,625.1,7,0]
+["ABOUT AL NABHA SHARJAH SHARJAH UAE",22,615.8,7,0]
+["Port of Discharge",22,533.5,7,0]
+["BILL OF LADING",302,805,14,1]
+["Bill/Lading Number",454,811.5,8,0]
+["PLMAAJEA00081",454,801.5,7,0]
+["DRAFT",302,784.3,10,0]
+["DRAFT BILL OF LADING",476.4,786.5,8,0]
+["Excess Value Declaration",458,561.5,7,0]
+["Freight Payable at:",304,533.5,7,0]
+["CHENNAI",304,520.5,7,0]
+["No. of Originals",458,533.5,7,0]
+["1(ONE)",458,520.5,7,0]
+["18,000.000 KGS",447.3,492.5,7,0]
+["24.000 CBM",534.1,492.5,7,0]
+["NIL MARKS",22,492.5,7,0]
+["125 PACKAGES",182,492.5,7,0]
+["STC: VALVE MATERIALS FOR MACHINERY PARTS",182,473.8,7,0]
+["FREIGHT PREPAID",182,455,7,0]
+["ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",182,445.6,7,0]
+["CHENNAI 28-JAN-19",24,110.5,7,0]
+["Place and Date of issue",24,120.5,7,0]
+["The Contract evidenced by or contained in this Bill of Lading shall be governed by the law in Singapore and any claim or",22,43.7,5,0]
+["connection herewith shall (without prejudice to the Carrier's rights to commence proceedings in any other jurisdiction) ",22,37,5,0]
+["of Singapore.",22,30.3,5,0]
+["Bill of Lading must be surrendered to:",23,176.5,7,0]
+["Place of Receipt",23,82.5,7,0]
+["CHENNAI (EX MADRAS), INDIA",23,72.5,7,0]
+["Place of Delivery",205,82.5,7,0]
+["JEBEL ALI, UNITED ARAB EMIRATES",205,72.5,7,0]
+["LAW AND JURISDICTION CLAUSE",23,52.5,7,0]
+["Total No. of Packages (in words)",386,66.5,7,0]
+["ONE HUNDRED TWENTY-FIVE",386,55.5,7,0]
+["Note:",386,45.5,7,0]
+["The Merchant's attention is called to the fact that according to Clauses 10, 11 and",386,36.7,5,0]
+["12 of this Bill of Lading, the liability of the Carrier is, in most cases, limited in the",386,30,5,0]
+["respect of loss of or damage to the goods and delay.",386,23.3,5,0]
+["Freight Details, Charges, etc",387,176.5,7,0]
+["FREIGHT PREPAID",387,165.5,7,0]
+["INCOTERM:",23,199.5,7,0]
+["CFR",71,199.5,7,0]
+["CEXP190150",248,199.5,7,0]
+["Consol Ref:",200,199.5,7,0]
+["16-JAN-19",248,188.5,7,0]
+["SHIPPED ON BOARD:",172.1,188.5,7,0]
+["*Shipper Load and Count",446.7,199.5,7,0]
+["Delivery Agent",23,165.5,7,0]
+["DUBAI UAE",23,146.8,7,0]
+["AS CARRIER",24,93.5,7,0]
+--- branding slots ---
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_43",
+  "logo": {
+    "x": 363,
+    "y": 702,
+    "width": 149.1,
+    "height": 72
+  },
+  "company": {
+    "x": 363,
+    "y": 691,
+    "width": 160,
+    "height": 9,
+    "size": 9,
+    "color": "#000000",
+    "align": "left"
+  },
+  "addressLines": [],
+  "companyWipes": [],
+  "headerBand": null,
+  "issuerCompany": null,
+  "issuerAddressLines": [],
+  "preparedByValue": null,
+  "signatureBy": null,
+  "barcode": null,
+  "footer": {
+    "printedByLabel": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedByValue": {
+      "x": 76,
+      "y": 22,
+      "width": 120,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "printedDateLabel": {
+      "x": 226.1,
+      "y": 22,
+      "width": 55,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateValue": {
+      "x": 284.1,
+      "y": 22,
+      "width": 100,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "pageLabel": {
+      "x": 505,
+      "y": 22,
+      "width": 70,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "poweredByWipe": null
+  }
+}
