@@ -112,6 +112,9 @@ export function jobRecordToFormatPdfData(job: {
   mawb_number?: string | null;
   mawb_no?: string | null;
   hbl_number?: string | null;
+  bl_number?: string | null;
+  sea_fcl_details?: { hbl_number?: string | null; mbl_number?: string | null } | null;
+  sea_lcl_details?: { hbl_number?: string | null; mbl_number?: string | null } | null;
   pieces?: number | null;
   gross_weight?: number | null;
   volume_cbm?: number | null;
@@ -126,6 +129,15 @@ export function jobRecordToFormatPdfData(job: {
     : undefined;
   const pieces = job.pieces != null ? String(job.pieces) : undefined;
   const grossWeight = job.gross_weight != null ? String(job.gross_weight) : undefined;
+  // Job detail stores HBL on sea FCL/LCL (and sometimes bl_number) — not only job.hbl_number.
+  const hblNo =
+    job.hbl_number ||
+    job.sea_fcl_details?.hbl_number ||
+    job.sea_lcl_details?.hbl_number ||
+    job.bl_number ||
+    job.sea_fcl_details?.mbl_number ||
+    job.sea_lcl_details?.mbl_number ||
+    undefined;
   return {
     invoiceNumber: jobNo,
     jobNumber: jobNo,
@@ -147,7 +159,7 @@ export function jobRecordToFormatPdfData(job: {
     currencyCode: job.currency_code || undefined,
     hawbNo: job.hawb_number || job.hawb_no || undefined,
     mawbNo: job.mawb_number || job.mawb_no || undefined,
-    hblNo: job.hbl_number || undefined,
+    hblNo: hblNo || undefined,
     pieces,
     grossWeight,
     // Air chargeable weight often equals gross when volume is the only extra metric.

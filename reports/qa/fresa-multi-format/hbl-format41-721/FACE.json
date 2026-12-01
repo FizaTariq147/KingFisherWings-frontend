@@ -1,0 +1,48 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_41",
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 275,
+    "y": 808.4,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 797.7,
+      "size": 7
+    },
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 723.7,
+      "size": 7
+    },
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 648.7,
+      "size": 7
+    },
+    {
+      "key": "referenceNo",
+      "x": 232,
+      "y": 515.8,
+      "size": 6
+    },
+    {
+      "key": "hblNo",
+      "x": 380,
+      "y": 705.6,
+      "size": 9
+    }
+  ],
+  "page0": {
+    "lines": 25,
+    "rects": 0,
+    "texts": 83
+  }
+}

@@ -13,6 +13,67 @@ const INK = rgb(0.05, 0.05, 0.08);
 const CARGO_FLOOR_Y = 210;
 const ROW_STEP = 28;
 
+/** Pin rpm_ref_245 section grid (measured face lines). */
+const PAGE_LEFT = 20;
+const PAGE_RIGHT = 575;
+const COL_DIVIDER_X = 299.5;
+const PARTY_RIGHT = 300;
+const AGENT_LEFT = 299;
+const AGENT_RIGHT = 574;
+const AGENT_BAND_RIGHT = 575;
+const SECTION_TH = 0.55;
+
+/**
+ * Restore Shipper / Consignee / Notify / Agent / routing cell rules after
+ * branding + party wipes nick them (Format-29 strokeIssuerGrid pattern).
+ */
+export function strokeFgHblHkgSectionGrid(page: PDFPage): void {
+  const color = INK;
+  const th = SECTION_TH;
+  const h = (y: number, x1: number, x2: number) =>
+    page.drawLine({
+      start: { x: x1, y },
+      end: { x: x2, y },
+      thickness: th,
+      color,
+    });
+  const v = (x: number, y1: number, y2: number) =>
+    page.drawLine({
+      start: { x, y: y1 },
+      end: { x, y: y2 },
+      thickness: th,
+      color,
+    });
+
+  // Center party | agent divider (full party+routing stack).
+  v(COL_DIVIDER_X, 512, 791);
+
+  // Header / BL band top + agent BL-cell floor.
+  h(790.5, PAGE_LEFT, PAGE_RIGHT);
+  h(776.5, PARTY_RIGHT, AGENT_BAND_RIGHT);
+
+  // Shipper | Consignee (left only) — must meet center V.
+  h(713.5, PAGE_LEFT, PARTY_RIGHT);
+  // Consignee | Notify Party (left only) — Notify top.
+  h(640.5, PAGE_LEFT, PARTY_RIGHT);
+  // Agent band under logo (right of divider).
+  h(701.5, AGENT_LEFT, AGENT_RIGHT);
+
+  // Notify bottom / Place-of-Receipt top — full width (Notify cell closes here).
+  h(565.5, PAGE_LEFT, PAGE_RIGHT);
+
+  // Routing mid-grid horizontals.
+  h(536.5, PAGE_LEFT, PAGE_RIGHT);
+  h(511.5, PAGE_LEFT, PAGE_RIGHT);
+  h(488.5, PAGE_LEFT, PAGE_RIGHT);
+
+  // Routing column dividers (pin).
+  v(168.5, 512, 566);
+  v(420.5, 512, 537);
+  v(420.5, 488, 512);
+  v(500.5, 488, 512);
+}
+
 function printable(text: string): string {
   return String(text || '')
     .normalize('NFKD')
