@@ -1,0 +1,299 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_45",
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 838,
+  "branding": {
+    "x": 24,
+    "y": 808.5,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "notify",
+      "x": 91,
+      "y": 644.5,
+      "size": 7
+    },
+    {
+      "key": "consignee",
+      "x": 91,
+      "y": 726.5,
+      "size": 7
+    },
+    {
+      "key": "shipper",
+      "x": 91,
+      "y": 808.5,
+      "size": 7
+    },
+    {
+      "key": "hblNo",
+      "x": 472,
+      "y": 802.9,
+      "size": 9
+    }
+  ],
+  "rectCount": 1,
+  "lineCount": 40,
+  "textCount": 117
+}
+--- H lines ---
+H y=817.5 x=20.0-575.0 th=0
+H y=796.0 x=399.8-575.0 th=0
+H y=735.5 x=20.0-300.0 th=0
+H y=652.5 x=20.0-575.0 th=0
+H y=564.5 x=20.0-575.0 th=0
+H y=530.5 x=20.0-299.0 th=0
+H y=496.5 x=20.0-299.0 th=0
+H y=461.5 x=20.0-575.0 th=0
+H y=437.5 x=20.0-575.0 th=0
+H y=411.5 x=20.0-575.0 th=0
+H y=231.0 x=20.0-122.1 th=0
+H y=231.0 x=121.9-230.1 th=0
+H y=231.0 x=229.9-430.1 th=0
+H y=231.0 x=429.9-501.1 th=0
+H y=231.0 x=500.9-575.0 th=0
+H y=225.5 x=20.0-575.0 th=0
+H y=194.5 x=20.0-400.0 th=0
+H y=179.5 x=20.0-400.0 th=0
+H y=175.5 x=400.0-575.0 th=0
+H y=148.5 x=400.0-575.0 th=0
+H y=122.5 x=400.0-575.0 th=0
+H y=93.5 x=20.0-575.0 th=0
+H y=20.5 x=230.0-365.0 th=0
+--- V lines ---
+V x=122.0 y=412.0-437.0 th=0
+V x=122.0 y=230.8-411.0 th=0
+V x=122.5 y=94.0-194.0 th=0
+V x=159.5 y=462.0-564.0 th=0
+V x=230.0 y=412.0-437.0 th=0
+V x=230.0 y=230.8-411.0 th=0
+V x=230.5 y=21.0-225.0 th=0
+V x=274.5 y=94.0-225.0 th=0
+V x=299.5 y=462.0-817.0 th=0
+V x=300.5 y=21.0-94.0 th=0
+V x=364.5 y=21.0-94.0 th=0
+V x=400.0 y=795.8-817.0 th=0
+V x=400.5 y=94.0-225.0 th=0
+V x=430.0 y=412.0-437.0 th=0
+V x=430.0 y=230.8-411.0 th=0
+V x=501.0 y=412.0-437.0 th=0
+V x=501.0 y=230.8-411.0 th=0
+--- all texts (face) ---
+["Notify Party (Complete Name & Address)(It is agreed that no responsibility shall be",21,644.5,7,0]
+["attached to the Carrier or it’s Agents, for failure to notify)",21,635.1,7,0]
+["AL NASER TRADING COMPANY LLC",23,623.5,7,0]
+["POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",23,614.1,7,0]
+["ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",23,604.8,7,0]
+["Consignee (Complete Name & Address)",21,726.5,7,0]
+["NON NEGOTIABLE",310.5,801.9,9,0]
+["Shipper/Exporter (Complete Name & Address)",21,808.5,7,0]
+["4G LOGISTICS INDIA PVT LTD",23,797.5,7,0]
+["10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",23,788.1,7,0]
+["B/L No. PLMAAJEA00081",402,802.9,9,0]
+["AL NASER TRADING COMPANY LLC",23,715.5,7,0]
+["POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",23,706.1,7,0]
+["ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",23,696.8,7,0]
+["CHENNAI (EX MADRAS), INDIA",23,545.5,7,0]
+["Place of Receipt",23,556.5,7,0]
+["Pre-carriage By",162,556.5,7,0]
+["Vessel & Voyage Number",23,522.5,7,0]
+["CMA CGM/9887",23,511.5,7,0]
+["Port of Loading",163,522.5,7,0]
+["CHENNAI (EX MADRAS), INDIA",163,511.5,7,0]
+["Description of Goods",296.3,429.5,7,0]
+["Gross Weight(KGs)",437.4,429.5,7,0]
+["Measurement(M3)",514.8,429.5,7,0]
+["Quantity &",158.7,429.5,7,0]
+["Packages",159.6,420.1,7,0]
+["For Delivery of Goods, please apply to:",303,644.6,6,0]
+["Container Nos. & Seal Nos.",27.2,429.5,7,0]
+["Marks & Numbers",42,420.1,7,0]
+["JEBEL ALI, UNITED ARAB EMIRATES",163,476.5,7,0]
+["JEBEL ALI, UNITED ARAB EMIRATES",23,476.5,7,0]
+["Port of Discharge",23,487.5,7,0]
+["Final Destination (If Applicable)",163,487.5,7,0]
+["Subject further to the conditions of the vessel’s Bill of Lading covering this Shipment.",303,556.6,6,0]
+["PARTICULARS DECLARED BY THE SHIPPER BUT NOT ACKNOWLEDGED BY THE CARRIER",144.4,453.5,7,0]
+["( Weight/s, Measurement/s, Quantity/s, Condition/s, Content/s, Value of Good/s are unknown to the Carrier )",129.2,442.5,7,0]
+["DUBAI UAE",303,623.1,7,0]
+["ABCU9877666",22,403.5,7,0]
+["-",73.2,403.5,7,0]
+["22G0GP",80.1,403.5,7,0]
+["Seal",111.8,403.5,7,0]
+["No : SL345566",22,394.1,7,0]
+["NIL MARKS",22,384.8,7,0]
+["125 PACKAGES",124,403.5,7,0]
+["STC: VALVE MATERIALS FOR MACHINERY PARTS",232,403.5,7,0]
+["FREIGHT PREPAID",232,384.8,7,0]
+["ALL DESTINATION CHARGES ARE CONSIGNEE'S",232,375.4,7,0]
+["ACCOUNT",232,366,7,0]
+["18,000.000 KGS",447.3,403.5,7,0]
+["24.000 CBM",534.1,403.5,7,0]
+["RECEIVED by the Carrier, Goods as specified above in apparent",21,83.5,7,0]
+["good",21,74.1,7,0]
+["order",43.6,74.1,7,0]
+["and",67,74.1,7,0]
+["condition",85.8,74.1,7,0]
+["unless",120.8,74.1,7,0]
+["otherwise",148.1,74.1,7,0]
+["stated,",185.1,74.1,7,0]
+["to",213.2,74.1,7,0]
+["be",226.1,74.1,7,0]
+["tran",240.9,74.1,7,0]
+["ported",21,64.8,7,0]
+["to",46.3,64.8,7,0]
+["such",57.5,64.8,7,0]
+["place",77.7,64.8,7,0]
+["as",99.9,64.8,7,0]
+["agreed,",112.7,64.8,7,0]
+["authorized",141.8,64.8,7,0]
+["or",179.9,64.8,7,0]
+["permitted",191.6,64.8,7,0]
+["herein",226.2,64.8,7,0]
+["and",21,55.4,7,0]
+["s",37.3,55.4,7,0]
+["subject",45.5,55.4,7,0]
+["to",72.3,55.4,7,0]
+["all",82.8,55.4,7,0]
+["terms",94.4,55.4,7,0]
+["and",116.5,55.4,7,0]
+["conditions",132.9,55.4,7,0]
+["appearing",169,55.4,7,0]
+["on",204.8,55.4,7,0]
+["the",217.2,55.4,7,0]
+["face",231.6,55.4,7,0]
+["and reverse of this Bill of Lading, to which the Merchant agrees by",21,46,7,0]
+["accepting and/or surrendering this Bill of Lading, not withstanding",21,36.6,7,0]
+["to any local privileges & customs.",21,27.2,7,0]
+["Freight & Charges Payable at / By:",21,216.5,7,0]
+["Type of",232,217.5,7,0]
+["Movement",232,208.1,7,0]
+["FCL/FCL",232,198.8,7,0]
+["Originals To Be Released At:",275,217.5,7,0]
+["Tariff Item",55.3,185.5,7,0]
+["Freighted As",156.2,185.5,7,0]
+["Rate",244.6,185.5,7,0]
+["Prepaid",293.4,185.5,7,0]
+["Collect",357.8,185.5,7,0]
+["In witness whereof 03 Original Bills of Lading has been",402,210.5,7,0]
+["signed,",402,201.1,7,0]
+["one",429,201.1,7,0]
+["of",445,201.1,7,0]
+["which",455.3,201.1,7,0]
+["being",477.6,201.1,7,0]
+["accomplished",499.1,201.1,7,0]
+["other(s)",546.3,201.1,7,0]
+["to",574.8,201.1,7,0]
+["be",402,191.8,7,0]
+["void.",414.2,191.8,7,0]
+["Date Laden On-Board",403,167.5,7,0]
+["16-JAN-19",403,155.5,7,0]
+["Bill of Lading Dated",403,139.5,7,0]
+["28-JAN-19",403,127.5,7,0]
+["Signed By :",403,114.5,7,0]
+["AS CARRIER / AGENTS FOR THE CARRIER",379,23.5,7,0]
+["CHENNAI",23,203.5,7,0]
+["1(ONE)",277,206.5,7,0]
+["PREPAID",277,171.5,7,0]
+["CMA CGM",379,36.5,7,0]
+--- branding slots ---
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_45",
+  "logo": null,
+  "company": {
+    "x": 303,
+    "y": 632.5,
+    "width": 160,
+    "height": 7,
+    "size": 7,
+    "color": "#000000",
+    "align": "left"
+  },
+  "addressLines": [
+    {
+      "x": 303,
+      "y": 623.1,
+      "width": 37.7,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    {
+      "x": 303,
+      "y": 613.8,
+      "width": 205.3,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    }
+  ],
+  "companyWipes": [
+    {
+      "x": 303,
+      "y": 632.5,
+      "width": 100.6,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    {
+      "x": 303,
+      "y": 613.8,
+      "width": 205.3,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    }
+  ],
+  "headerBand": null,
+  "issuerCompany": null,
+  "issuerAddressLines": [],
+  "preparedByValue": null,
+  "signatureBy": null,
+  "barcode": null,
+  "footer": {
+    "printedByLabel": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedByValue": {
+      "x": 76,
+      "y": 22,
+      "width": 120,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "printedDateLabel": {
+      "x": 226.1,
+      "y": 22,
+      "width": 55,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateValue": {
+      "x": 284.1,
+      "y": 22,
+      "width": 100,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "pageLabel": {
+      "x": 505,
+      "y": 22,
+      "width": 70,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "poweredByWipe": null
+  }
+}

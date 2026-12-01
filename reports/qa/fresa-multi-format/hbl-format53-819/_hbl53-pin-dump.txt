@@ -1,0 +1,113 @@
+page 595 842 pages 1
+--- all texts ---
+   797.7  111.7 s=13.4  "MULTIMODAL TRANSPORT DOCUMENT / BILL OF LADING"
+   785.5     83 s=   7  "Consignor / Shipper"
+   782.7  388.3 s=   7  "MTD / BL NUMBER :"
+   782.7    480 s=   7  "PLMAAJEA00081"
+   773.5     83 s=   7  "4G LOGISTICS INDIA PVT LTD"
+   764.1     83 s=   7  "10 DBS CENTRE"
+   763.7  372.8 s=   7  "SHIPMENT REFERENCE"
+   754.8     83 s=   7  "NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM"
+   745.4     83 s=   7  "CHENNAI, TAMILNADU, INDIA 600084"
+     736     83 s=   7  "EMAIL: RAM@FRESATECHNOLOGIES.COM"
+   712.5     83 s=   7  "Consignee ( or order)"
+   700.5     83 s=   7  "AL NASER TRADING COMPANY LLC"
+   691.1     83 s=   7  "POST BOX : 12356 30 AL MAKTHOOM BUILDING"
+   681.8     83 s=   7  "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA"
+   672.4     83 s=   7  "SHARJAH, SHARJAH, UAE"
+   639.5     83 s=   7  "Notify Address"
+   627.5     83 s=   7  "AL NASER TRADING COMPANY LLC"
+   618.1     83 s=   7  "POST BOX : 12356 30 AL MAKTHOOM BUILDING"
+   608.8     83 s=   7  "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA"
+   599.4     83 s=   7  "SHARJAH, SHARJAH, UAE"
+   567.5     83 s=   7  "Place of Acceptance"
+   567.5    207 s=   7  "Port of Loading"
+   555.5     83 s=   7  "CHENNAI (EX MADRAS), INDIA"
+   555.5    207 s=   7  "CHENNAI (EX MADRAS), INDIA"
+   542.5     83 s=   7  "Vessel & Voyage No."
+   542.5    207 s=   7  "Port of Discharge"
+   530.5     83 s=   7  "CMA CGM / 9887"
+   530.5    207 s=   7  "JEBEL ALI, UNITED ARAB"
+   517.5     83 s=   7  "Place of Delivery"
+   517.5    207 s=   7  "Date of Period of Delivery"
+   517.5    333 s=   7  "Modes means of Transport"
+   517.5    456 s=   7  "Route / Place of Transhipment"
+   505.5     83 s=   7  "JEBEL ALI, UNITED ARAB"
+   505.5    207 s=   7  "JEBEL ALI, UNITED ARAB"
+   505.5    333 s=   7  "FCL"
+   492.5     83 s=   7  "Container No.(s)"
+   492.5    163 s=   7  "Marks & Numbers"
+   492.5    243 s=   7  "No. of Packages"
+   492.5  330.3 s=   7  "Kind of packages, General Description"
+   492.5    471 s=   7  "Gross Weight / Measurement"
+   483.1  341.8 s=   7  "of Goods (SAID TO CONTAIN)"
+   483.1    467 s=   7  "(SAID TO WEIGHT/MEASURE)"
+   470.5     83 s=   7  "ABCU9877666 - 20' DC"
+   470.5    163 s=   7  "NIL MARKS"
+   470.5  200.7 s=   7  " "
+   470.5    243 s=   7  "125 PACKAGES"
+   470.5    323 s=   7  "STC: VALVE MATERIALS FOR"
+   470.5    463 s=   7  "Gross Weight"
+   470.5    523 s=   7  "Volume :"
+   461.1     83 s=   7  "Seal No: SL345566"
+   461.1    323 s=   7  "MACHINERY PARTS"
+   461.1    463 s=   7  "18,000.000 KGS"
+   461.1    523 s=   7  "24.000 CBM"
+   442.4    323 s=   7  "FREIGHT PREPAID"
+     433    323 s=   7  "ALL DESTINATION CHARGES ARE"
+   423.6    323 s=   7  "CONSIGNEE'S ACCOUNT"
+   420.5    463 s=   7  "Net Weight"
+   411.1    463 s=   7  "17,000.000 KGS"
+   359.5    463 s=   7  "FREIGHT PREPAID"
+   196.5     84 s=   7  "Origin Inland Haulage Charge"
+   182.5     84 s=   7  "Origin Terminal Handling / L.C.L Service Charges"
+   168.5     84 s=   7  "Ocean Freight"
+   154.5     84 s=   7  "Destination Terminal Handling / L.C.L Charges"
+   140.5     84 s=   7  "Destination Inland Haulage Charges"
+   126.5     84 s=   7  "For Delivery Apply to :"
+   126.5  152.8 s=   7  " "
+   126.5    334 s=   7  "Number of Original BL / MTD(s)"
+   126.5    459 s=   7  "Place & Date of Issue"
+   114.5    334 s=   7  "ZERO (0)"
+   114.5    459 s=   7  "CHENNAI 28-JAN-19"
+   112.4     84 s=   9  "FRESA DEMO DUBAI UAE LLC"
+   101.5    334 s=   7  "Freight Amount"
+   101.5    459 s=   7  "Freight Payable at"
+   100.3     84 s=   9  "DUBAI, UAE"
+    89.5    459 s=   7  "CHENNAI"
+    88.3     84 s=   9  "TEL: 04-2339876"
+    76.2     84 s=   9  "EMAIL: USER@FRESADEMOCOMPANY.COM"
+    73.5  444.4 s=   8  "For FRESA DEMO INDIA PVT LTD"
+    56.5  505.1 s=   7  "Authorised Signatory"
+--- H ---
+H y=792 x=19.8-575.3
+H y=775.5 x=458-575
+H y=757.5 x=331-575
+H y=720.5 x=80-330
+H y=685.5 x=331-575
+H y=647.5 x=80-330
+H y=575.5 x=80-330
+H y=550.5 x=80-330
+H y=525.5 x=80-575
+H y=500.5 x=80-575
+H y=204.5 x=81-331
+H y=190.5 x=81-331
+H y=176.5 x=81-331
+H y=162.5 x=81-331
+H y=148.5 x=81-331
+H y=134.5 x=81-575
+H y=109.5 x=331-575
+H y=83.5 x=331-575
+H y=50 x=19.8-575.3
+--- V ---
+V x=20 y=49.8-792.3
+V x=80.5 y=50-792
+V x=204.5 y=501-575
+V x=271.5 y=135-205
+V x=330.5 y=500-792
+V x=331.5 y=50-205
+V x=453.5 y=501-526
+V x=456.5 y=84-134
+V x=457.5 y=757-792
+V x=575 y=49.8-792.3
+--- images ops --- 1

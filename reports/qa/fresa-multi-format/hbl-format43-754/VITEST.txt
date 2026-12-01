@@ -1,0 +1,46 @@
+﻿node.exe : Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The 
+following esbuild options were set: `{ drop: [] }`
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Both esbuild an... `{ drop: [] }`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following 
+esbuild options were set: `{ drop: [] }`
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following 
+esbuild options were set: `{ drop: [] }`
+|
+!  No story files found for the specified pattern: src\**\*.mdx
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following 
+esbuild options were set: `{ drop: [] }`
+
+ RUN  v4.1.11 D:/KingFisherWings-frontend
+
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > aliases booking / ASN / delivery-order codes to measured slots 3ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > synthesizes logo+company+footer for non-HBL faces without slots 1ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > never invents a top-left logo for ocean HBL 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_20 page-only footer (no invented Printed By) 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > clears invented logo for FG_HBL_FORMAT_1 (pin has none) 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_25 logo + Delivery Agent; no invented Printed By 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_26 logo + issuer; no invented Printed By 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_27 logo + issuer (not delivery agent); no invented Printed By 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_36 logo + issuer above logo; no invented Printed By 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_40 logo + issuer under logo; no invented Printed By 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_41 logo + Delivery Agent; no invented Printed By 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_42 issuer logo + Delivery Agent; no invented Printed By 0ms
+ ✓ |unit| src/features/reports/templates/official/brandingChrome.test.ts > report branding chrome > keeps FORMAT_43 logo + left Delivery Agent; no invented Printed By 0ms
+stdout | src/features/reports/templates/official/hblDraftFormat43Generate.test.ts > HBL_DRAFT_REPORT_FORMAT_43 measured generate > restores pin section borders and stamps DRAFT + parties + legal + BL
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+stdout | src/features/reports/templates/official/hblDraftFormat43Generate.test.ts > HBL_DRAFT_REPORT_FORMAT_43 measured generate > restores pin section borders and stamps DRAFT + parties + legal + BL
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+ ✓ |unit| src/features/reports/templates/official/hblDraftFormat43Generate.test.ts > HBL_DRAFT_REPORT_FORMAT_43 measured generate > has measured face 595x842 and logo + left Delivery Agent chrome (no Printed By) 8ms
+ ✓ |unit| src/features/reports/templates/official/hblDraftFormat43Generate.test.ts > HBL_DRAFT_REPORT_FORMAT_43 measured generate > restores pin section borders and stamps DRAFT + parties + legal + BL 263ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  09:50:58
+   Duration  24.86s (transform 15.90s, setup 0ms, import 24.77s, tests 287ms, environment 1ms)
+

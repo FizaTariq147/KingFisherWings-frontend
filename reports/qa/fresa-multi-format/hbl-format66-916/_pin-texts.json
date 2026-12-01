@@ -1,0 +1,618 @@
+[
+  {
+    "str": "BILL OF LADING",
+    "x": 482,
+    "y": 806.7,
+    "w": 77.2,
+    "size": 10
+  },
+  {
+    "str": "DRAFT",
+    "x": 312,
+    "y": 806.7,
+    "w": 33.3,
+    "size": 10
+  },
+  {
+    "str": "4. DOCUMENT NUMBER",
+    "x": 300,
+    "y": 792.7,
+    "w": 80.4,
+    "size": 7
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 438,
+    "y": 777.2,
+    "w": 56,
+    "size": 7
+  },
+  {
+    "str": "4A. B/L NUMBER",
+    "x": 438,
+    "y": 792.7,
+    "w": 55.2,
+    "size": 7
+  },
+  {
+    "str": "3. NOTIFY PARTY/INTERMEDIATE CONSIGNEE (Nome and address)",
+    "x": 22,
+    "y": 660.7,
+    "w": 222.3,
+    "size": 7
+  },
+  {
+    "str": "1. Exporter (Principal of seller-licensee and address including ZIP Code)",
+    "x": 22,
+    "y": 792.7,
+    "w": 223.6,
+    "size": 7
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 22,
+    "y": 782.5,
+    "w": 99.8,
+    "size": 7
+  },
+  {
+    "str": "10 DBS CENTRE",
+    "x": 22,
+    "y": 773.1,
+    "w": 54.8,
+    "size": 7
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+    "x": 22,
+    "y": 763.8,
+    "w": 164,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI TAMILNADU INDIA600084",
+    "x": 22,
+    "y": 754.4,
+    "w": 117.8,
+    "size": 7
+  },
+  {
+    "str": "EMAIL: RAM@FRESATECHNOLOGIES.COM",
+    "x": 22,
+    "y": 745,
+    "w": 144.7,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 22,
+    "y": 716.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 22,
+    "y": 707.1,
+    "w": 159.3,
+    "size": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 22,
+    "y": 697.8,
+    "w": 176.8,
+    "size": 7
+  },
+  {
+    "str": "SHARJAH SHARJAH UAE",
+    "x": 22,
+    "y": 688.4,
+    "w": 83.6,
+    "size": 7
+  },
+  {
+    "str": "2. CONSIGNEE",
+    "x": 22,
+    "y": 726.7,
+    "w": 49.7,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 22,
+    "y": 650.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 22,
+    "y": 641.1,
+    "w": 159.3,
+    "size": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 22,
+    "y": 631.8,
+    "w": 176.8,
+    "size": 7
+  },
+  {
+    "str": "SHARJAH SHARJAH UAE",
+    "x": 22,
+    "y": 622.4,
+    "w": 83.6,
+    "size": 7
+  },
+  {
+    "str": "11. PRE.CARRIER BY",
+    "x": 23,
+    "y": 596.5,
+    "w": 70.7,
+    "size": 7
+  },
+  {
+    "str": "CMA CGM/9887",
+    "x": 23,
+    "y": 557.5,
+    "w": 51.3,
+    "size": 7
+  },
+  {
+    "str": "12. EXPORTING CARRIER",
+    "x": 23,
+    "y": 570.5,
+    "w": 86.3,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 23,
+    "y": 530.5,
+    "w": 84.7,
+    "size": 7
+  },
+  {
+    "str": "13. PORT OF DISCHARGE",
+    "x": 23,
+    "y": 543.5,
+    "w": 86.3,
+    "size": 7
+  },
+  {
+    "str": "15. PORT OF LOADING/EXPORT",
+    "x": 148,
+    "y": 570.5,
+    "w": 106.8,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 148,
+    "y": 530.5,
+    "w": 122.4,
+    "size": 7
+  },
+  {
+    "str": "16. PLACE OF DELIVERY",
+    "x": 148,
+    "y": 543.5,
+    "w": 82.8,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 148,
+    "y": 557.5,
+    "w": 101.8,
+    "size": 7
+  },
+  {
+    "str": "14. PLACE OF RECEIPT BY PRE-CARRIER",
+    "x": 148,
+    "y": 597.5,
+    "w": 139.9,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 148,
+    "y": 584.5,
+    "w": 101.8,
+    "size": 7
+  },
+  {
+    "str": "5. EXPORT REFERENCE",
+    "x": 299,
+    "y": 761.5,
+    "w": 81.6,
+    "size": 7
+  },
+  {
+    "str": "MBLCOPY87667888",
+    "x": 299,
+    "y": 748.5,
+    "w": 65.3,
+    "size": 7
+  },
+  {
+    "str": "6. DELIVERY AGENT",
+    "x": 299,
+    "y": 726.7,
+    "w": 68.4,
+    "size": 7
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 299,
+    "y": 716.5,
+    "w": 100.6,
+    "size": 7
+  },
+  {
+    "str": "DUBAI UAE",
+    "x": 299,
+    "y": 707.1,
+    "w": 37.7,
+    "size": 7
+  },
+  {
+    "str": "TEL: 04-2339876",
+    "x": 299,
+    "y": 697.8,
+    "w": 54.1,
+    "size": 7
+  },
+  {
+    "str": "EMAIL: USER@FRESADEMOCOMPANY.COM",
+    "x": 299,
+    "y": 688.4,
+    "w": 149.3,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 299,
+    "y": 648.5,
+    "w": 101.8,
+    "size": 7
+  },
+  {
+    "str": "7. POINT STATE OF ORIGIN",
+    "x": 299,
+    "y": 661.5,
+    "w": 92.1,
+    "size": 7
+  },
+  {
+    "str": "8. ALSO NOTIFY PARTY",
+    "x": 299,
+    "y": 626.7,
+    "w": 79.2,
+    "size": 7
+  },
+  {
+    "str": "9. LOADING PIER TERMINAL",
+    "x": 299,
+    "y": 570.5,
+    "w": 94.8,
+    "size": 7
+  },
+  {
+    "str": "10. NUMBER OF ORIGINALS",
+    "x": 299,
+    "y": 543.5,
+    "w": 93.6,
+    "size": 7
+  },
+  {
+    "str": "0(ZERO)",
+    "x": 299,
+    "y": 530.5,
+    "w": 28,
+    "size": 7
+  },
+  {
+    "str": "10 A. TYPE OF MOVE",
+    "x": 436,
+    "y": 543.5,
+    "w": 70.7,
+    "size": 7
+  },
+  {
+    "str": "FCL",
+    "x": 436,
+    "y": 530.5,
+    "w": 13.2,
+    "size": 7
+  },
+  {
+    "str": "/FINAL DESTINATION",
+    "x": 231,
+    "y": 543.6,
+    "w": 60.6,
+    "size": 6
+  },
+  {
+    "str": "NUMBER OF PACKAGES",
+    "x": 145.3,
+    "y": 517.5,
+    "w": 82.4,
+    "size": 7
+  },
+  {
+    "str": "(l8)",
+    "x": 181.4,
+    "y": 508.1,
+    "w": 10.1,
+    "size": 7
+  },
+  {
+    "str": "MARKS AND NUMBERS (l7)",
+    "x": 27,
+    "y": 497.5,
+    "w": 90.5,
+    "size": 7
+  },
+  {
+    "str": "GROSS WEIGHT",
+    "x": 451.9,
+    "y": 497.5,
+    "w": 55.2,
+    "size": 7
+  },
+  {
+    "str": "(20)",
+    "x": 473.3,
+    "y": 488.1,
+    "w": 12.4,
+    "size": 7
+  },
+  {
+    "str": "MEASUREMEN",
+    "x": 518.9,
+    "y": 497.5,
+    "w": 50.1,
+    "size": 7
+  },
+  {
+    "str": "T (21)",
+    "x": 534.7,
+    "y": 488.1,
+    "w": 18.7,
+    "size": 7
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 145,
+    "y": 477.5,
+    "w": 52.1,
+    "size": 7
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 233,
+    "y": 477.5,
+    "w": 167.8,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 233,
+    "y": 458.8,
+    "w": 63.3,
+    "size": 7
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+    "x": 233,
+    "y": 449.4,
+    "w": 200.7,
+    "size": 7
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 462.3,
+    "y": 477.5,
+    "w": 51.7,
+    "size": 7
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 533.1,
+    "y": 477.5,
+    "w": 38.9,
+    "size": 7
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 27,
+    "y": 476.5,
+    "w": 37.7,
+    "size": 7
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 27,
+    "y": 467.1,
+    "w": 74,
+    "size": 7
+  },
+  {
+    "str": "SL345566",
+    "x": 27,
+    "y": 457.8,
+    "w": 31.9,
+    "size": 7
+  },
+  {
+    "str": "Carrier has a policy against payment, solicitation, or receipt of any rebate directly or indirectly , which would be unlawful under the United States Shipping Act 1984 as amended",
+    "x": 21,
+    "y": 252.5,
+    "w": 543.6,
+    "size": 7
+  },
+  {
+    "str": "DECLARED VALUE__________________READ CLAUSE 26 HEREOF CONERNING EXTRA FREIGHT AND CARRIER'S LIMITATION OF LIABILITY",
+    "x": 21,
+    "y": 243.1,
+    "w": 461.4,
+    "size": 7
+  },
+  {
+    "str": "DESCRIPTIONT OF COMMODITIES in schedule B detail (19)",
+    "x": 240.6,
+    "y": 497.5,
+    "w": 192.8,
+    "size": 7
+  },
+  {
+    "str": "SUBJECT TO CORRECTION",
+    "x": 22,
+    "y": 218.7,
+    "w": 92.5,
+    "size": 7
+  },
+  {
+    "str": "GRAND TOTAL",
+    "x": 67.1,
+    "y": 43.7,
+    "w": 49.7,
+    "size": 7
+  },
+  {
+    "str": "PREPAID",
+    "x": 177.7,
+    "y": 218.7,
+    "w": 30.7,
+    "size": 7
+  },
+  {
+    "str": "COLLECT",
+    "x": 229,
+    "y": 218.7,
+    "w": 32.3,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT RATES, CHARGES, WEIGHTS AND/OR MEASUREMENTS",
+    "x": 20,
+    "y": 231.5,
+    "w": 221.1,
+    "size": 7
+  },
+  {
+    "str": "Received by carrier for shipment by ocean vessel between port of loading and port of discharge and for",
+    "x": 299,
+    "y": 232.6,
+    "w": 273.3,
+    "size": 6
+  },
+  {
+    "str": "arrangement of procurement of pre-carriage from place of receipt and on carriage to place of delivery,",
+    "x": 299,
+    "y": 224.6,
+    "w": 269.3,
+    "size": 6
+  },
+  {
+    "str": "where stated above, the goods as specified above in apparent good order and condition unless",
+    "x": 299,
+    "y": 216.5,
+    "w": 252,
+    "size": 6
+  },
+  {
+    "str": "otherwise stated. The goods to be delivered at the above mentioned port of discharge or place of",
+    "x": 299,
+    "y": 208.5,
+    "w": 256.6,
+    "size": 6
+  },
+  {
+    "str": "delivery, whichever is applicable, subject always to the exceptions, limitations, conditions and liberties",
+    "x": 299,
+    "y": 200.4,
+    "w": 269.3,
+    "size": 6
+  },
+  {
+    "str": "set out on reverse side here of, to which the shipper and/or Consignee agree to accepting this Bill of",
+    "x": 299,
+    "y": 192.4,
+    "w": 265,
+    "size": 6
+  },
+  {
+    "str": "lading.",
+    "x": 299,
+    "y": 184.3,
+    "w": 17.7,
+    "size": 6
+  },
+  {
+    "str": "IN WITNESS WHEREOF three (3) original Bills of Lading have been signed not otherwise stated",
+    "x": 299,
+    "y": 176.3,
+    "w": 257.6,
+    "size": 6
+  },
+  {
+    "str": "above, one of which being accomplished the others shall be void.",
+    "x": 299,
+    "y": 168.3,
+    "w": 173,
+    "size": 6
+  },
+  {
+    "str": "DATED AT",
+    "x": 298,
+    "y": 151.9,
+    "w": 34.6,
+    "size": 7
+  },
+  {
+    "str": "BY",
+    "x": 299,
+    "y": 131.5,
+    "w": 9.3,
+    "size": 7
+  },
+  {
+    "str": "AS AGENT FOR THE CARRIER",
+    "x": 299,
+    "y": 116.5,
+    "w": 101.4,
+    "size": 7
+  },
+  {
+    "str": "MO",
+    "x": 299,
+    "y": 89.5,
+    "w": 11.3,
+    "size": 7
+  },
+  {
+    "str": "DAY",
+    "x": 339,
+    "y": 89.5,
+    "w": 14.4,
+    "size": 7
+  },
+  {
+    "str": "YEAR",
+    "x": 379,
+    "y": 89.5,
+    "w": 19,
+    "size": 7
+  },
+  {
+    "str": "SERIAL #",
+    "x": 469,
+    "y": 61.5,
+    "w": 30.7,
+    "size": 7
+  }
+]

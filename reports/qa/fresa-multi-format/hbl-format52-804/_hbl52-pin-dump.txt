@@ -1,0 +1,159 @@
+page 595 842 pages 2
+--- all texts ---
+   797.7     22 s=   8  "BILL OF LADING"
+   797.7     86 s=   8  " "
+   797.7  220.6 s=   8  "MULTI-MODAL TRANSPORT DOCUMENT"
+   797.7  545.9 s=   8  "DRAFT"
+   784.7     23 s=   7  "Shipper"
+   782.6    302 s=   7  "MTD / B.L. No."
+   782.6    430 s=   7  "Reference"
+   772.7     23 s=   7  "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI"
+   769.6    302 s=   7  "PLMAAJEA00081"
+   769.6    430 s=   7  "B/EXP/19/0254"
+   763.9     23 s=   7  "TAMILNADU INDIA600084 EMAIL: RAM@FRESATECHNOLOGIES.COM"
+   754.6    302 s=   7  "MTO Reg No."
+   741.6    302 s=   7  "MTO/DGS/1544/MAR/2022"
+   711.7     23 s=   7  "Consignee ( or order)"
+   699.7     23 s=   7  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE"
+   690.9     23 s=   7  "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+   685.7  380.1 s=   8  "FRESA DEMO INDIA PVT LTD"
+   675.6  384.9 s=   8  "CHROMPET, BRANCH ADD"
+   665.6  387.1 s=   8  "INDIATAMILNADU, 600100"
+   655.5  315.5 s=   8  "+91 7806805429+91 7806805429, support@fresatechnologies.com,"
+   645.5  346.9 s=   8  "MTO Registration No.: MTO/DGS/1544/MAR/2022"
+   638.7     23 s=   7  "Notify Address"
+   635.4  378.9 s=   8  "FMC Organization No. # 030093"
+   626.7     23 s=   7  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE"
+   617.9     23 s=   7  "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+   613.7    303 s=   7  "Destination Agent"
+   603.7    303 s=   7  "DUBAI UAE"
+   594.9    303 s=   7  "TEL: 04-2339876 EMAIL: USER@FRESADEMOCOMPANY.COM"
+   566.7     23 s=   7  "Per-Carriage by"
+   566.7    172 s=   7  "Place of Receipt"
+   554.7    172 s=   7  "CHENNAI (EX MADRAS), INDIA"
+   541.7     23 s=   7  "Vessel Name"
+   541.7   66.2 s=   7  " "
+   541.7    172 s=   7  "Voyage No"
+   541.7    302 s=   7  "Move Type :"
+   541.7    448 s=   7  "Trans Shipment (If any)"
+   529.7     23 s=   7  "CMA CGM"
+   529.7   56.8 s=   7  " "
+   529.7    172 s=   7  "9887"
+   529.7    302 s=   7  "FCL"
+   516.7     23 s=   7  "Port of Loading"
+   516.7    172 s=   7  "Port of Discharge"
+   516.7    302 s=   7  "Place of Delivery"
+   516.7    448 s=   7  "Final Destination"
+   504.7     23 s=   7  "CHENNAI (EX MADRAS), INDIA"
+   504.7    172 s=   7  "JEBEL ALI, UNITED ARAB EMIRATES"
+   504.7    302 s=   7  "JEBEL ALI, UNITED ARAB EMIRATES"
+   504.7    448 s=   7  "JEBEL ALI, UNITED ARAB EMIRATES"
+   491.7   40.2 s=   7  "Marks & Numbers"
+   491.7  147.5 s=   7  "No. of Packages"
+   491.7  288.4 s=   7  "Description of Goods"
+   491.7  359.6 s=   7  " "
+   491.7  429.3 s=   7  "Gross Weight(Kg)"
+   491.7  546.7 s=   7  "Volume"
+   470.7    233 s=   7  "STC: VALVE MATERIALS FOR MACHINERY PARTS"
+   470.7  534.1 s=   7  "24.000 CBM"
+   469.7     24 s=   7  "NIL MARKS"
+   469.7   61.7 s=   7  " "
+   469.7  148.9 s=   7  "125 PACKAGES"
+   469.7  201.1 s=   7  " "
+   469.7  434.1 s=   7  "18,000.000 KGS"
+   453.1    233 s=   7  "FREIGHT PREPAID"
+   444.3    233 s=   7  "ALL DESTINATION CHARGES ARE CONSIGNEE'S"
+   435.5    233 s=   7  "ACCOUNT"
+   419.7  440.7 s=   7  "Net Weight :"
+   417.9    233 s=   7  "FREIGHT PREPAID"
+   410.9  434.1 s=   7  "17,000.000 KGS"
+   268.7    233 s=   7  "SHIPPED ON BOARD: 16-JAN-19"
+   258.7    233 s=   7  "SHIPPER'S LOAD,STOW,COUNT & SEAL"
+   247.7     43 s=   7  "CONTAINER NO."
+   247.7     99 s=   7  " "
+   247.7  151.9 s=   7  "TYPE"
+   247.7  170.1 s=   7  " "
+   247.7  204.8 s=   7  "MANIFEST SEAL"
+   247.7  261.2 s=   7  " "
+   247.7  269.5 s=   7  "CUSTOM SEAL"
+   247.7  320.5 s=   7  " "
+   247.7  329.5 s=   7  "NO. OF PCKGS"
+   247.7  380.5 s=   7  " "
+   247.7    400 s=   7  "PACK TYPE"
+   247.7    440 s=   7  " "
+   247.7  461.8 s=   7  "GROSS WEIGHT"
+   247.7    517 s=   7  " "
+   247.7    542 s=   7  "VOLUME"
+   232.7   46.6 s=   7  "ABCU9877666"
+   232.7   93.3 s=   7  " "
+   232.7  149.4 s=   7  "20' DC"
+   232.7  170.6 s=   7  " "
+   232.7    216 s=   7  "SL345567"
+   232.7    248 s=   7  " "
+   232.7  276.1 s=   7  "SL3455689"
+   232.7  311.9 s=   7  " "
+   232.7  348.2 s=   7  "125"
+   232.7  359.8 s=   7  " "
+   232.7  399.7 s=   7  "PACKAGES"
+   232.7  438.3 s=   7  " "
+   232.7    482 s=   7  "18,000.000"
+   232.7    517 s=   7  " "
+   232.7  550.6 s=   7  "24.000"
+   188.7  216.3 s=   7  "Particulars above furnished by Consignor / Consignee"
+   176.7   29.3 s=   7  "CHARGES PARTICULAR"
+   176.7  111.7 s=   7  " "
+   176.7  160.6 s=   7  "AMOUNT"
+   176.7  191.4 s=   7  " "
+   176.7  260.2 s=   7  "Number of Origin MTD"
+   176.7    376 s=   7  "Place and Date of Issue"
+   163.7  285.6 s=   7  "1(ONE)"
+   163.7  309.4 s=   7  " "
+   163.7    376 s=   7  "CHENNAI 28-JAN-19"
+   150.8    233 s=   6  "Taken in charge in apparently good condition herein at the place of receipt for transport and delivery as mentioned above"
+   143.2    233 s=   6  "unless stated. The MTO in accordance with the provisions contained in the MTD undertakes to perform or to procure the"
+   135.7    233 s=   6  "performance of the multimodal transport from the place at which the goods are taken in charge, to the place designated for"
+   128.1    233 s=   6  "delivery and assumes responsibility for such transport. One of the MTD(s) must be surrendered, duly endorsed in exchange for"
+   120.6    233 s=   6  "the goods. In witness where of the original MTD all of this tenor and the date have been signed in the number indicated below"
+     113    233 s=   6  "one of which being accomplished the other(s) to be void."
+    82.7     23 s=   7  "Other Particulars (if any)"
+    82.7  104.7 s=   7  " "
+    82.7    460 s=   7  "For FRESA DEMO INDIA PVT LTD"
+    67.7     22 s=   7  "Consignor/ Consignee are advised to purchase comprehensive insurance cover to"
+    58.9     22 s=   7  "protect their interest in all events. Demmmurage/ Detention charges at port of"
+    50.1     22 s=   7  "destination payable by consignee as per lines tariff"
+    36.7     77 s=   7  "Weight and measurment of container not to be included"
+    24.7  111.5 s=   7  "(Terms continued on back hereof)"
+--- H ---
+H y=792 x=19.8-575.3
+H y=764.5 x=299-575
+H y=736.5 x=299-575
+H y=719.5 x=20-300
+H y=646.5 x=20-300
+H y=622.5 x=300-575
+H y=574.5 x=20-300
+H y=549.5 x=20-575
+H y=524.5 x=20-575
+H y=499.5 x=20-575
+H y=478.5 x=20-575
+H y=185 x=20-575
+H y=157.5 x=20-575
+H y=90.5 x=20-575
+H y=20 x=19.8-575.3
+--- V ---
+V x=20 y=19.8-792.3
+V x=121 y=479-499
+V x=122.5 y=92-185
+V x=168.5 y=500-574
+V x=176.5 y=91-158
+V x=229.5 y=91-184
+V x=230 y=479-499
+V x=299.5 y=500-792
+V x=300.5 y=20-91
+V x=372.5 y=158-185
+V x=420 y=479-499
+V x=427.5 y=737-792
+V x=445.5 y=499-549
+V x=500 y=479-499
+V x=575 y=19.8-792.3
+--- images ops --- 1
+census logo hint: 395,695 84.9x41

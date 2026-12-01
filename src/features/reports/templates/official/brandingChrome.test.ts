@@ -206,4 +206,518 @@ describe('report branding chrome', () => {
     expect(chrome.addressLines.every((l) => l.y < 720)).toBe(true);
     expect(chrome.signatureBy).toBeNull();
   });
+
+  it('keeps FORMAT_43 logo + left Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_43');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_43',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(363, 0);
+    expect(chrome.logo!.y).toBeCloseTo(702, 0);
+    expect(chrome.logo!.width).toBeCloseTo(149.1, 0);
+    expect(chrome.company?.x).toBeCloseTo(23, 0);
+    expect(chrome.company?.y).toBeCloseTo(156.1, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 131)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 162)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.signatureBy).toBeNull();
+  });
+
+  it('keeps FORMAT_44 logo + issuer + Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_44');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_44',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(375, 0);
+    expect(chrome.logo!.y).toBeCloseTo(732, 0);
+    expect(chrome.logo!.width).toBeCloseTo(124.3, 0);
+    expect(chrome.issuerCompany?.x).toBeCloseTo(380.8, 0);
+    expect(chrome.issuerCompany?.y).toBeCloseTo(723.5, 0);
+    expect(chrome.company?.x).toBeCloseTo(303, 0);
+    expect(chrome.company?.y).toBeCloseTo(628.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 580)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 638)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(66.5, 0);
+  });
+
+  it('keeps FORMAT_45 logo + Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_45');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_45',
+      widthPt: 595,
+      heightPt: 838,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(300, 0);
+    expect(chrome.logo!.y).toBeCloseTo(661.24, 0);
+    expect(chrome.logo!.width).toBeCloseTo(275, 0);
+    expect(chrome.logo!.height).toBeCloseTo(132.76, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(303, 0);
+    expect(chrome.company?.y).toBeCloseTo(632.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 600)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 643)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy).toBeNull();
+  });
+
+  it('keeps FORMAT_46 logo + Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_46');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_46',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(341, 0);
+    expect(chrome.logo!.y).toBeCloseTo(675, 0);
+    expect(chrome.logo!.width).toBeCloseTo(192.6, 0);
+    expect(chrome.logo!.height).toBeCloseTo(93, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(317, 0);
+    expect(chrome.company?.y).toBeCloseTo(580.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 550)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 590)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 314)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(93.5, 0);
+  });
+
+  it('keeps FORMAT_47 logo + Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_47');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_47',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(385, 0);
+    expect(chrome.logo!.y).toBeCloseTo(721, 0);
+    expect(chrome.logo!.width).toBeCloseTo(101.5, 0);
+    expect(chrome.logo!.height).toBeCloseTo(49, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(304, 0);
+    expect(chrome.company?.y).toBeCloseTo(555.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 520)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 560)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(97.5, 0);
+  });
+
+  it('keeps FORMAT_48 logo + left Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_48');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_48',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(302, 0);
+    expect(chrome.logo!.y).toBeCloseTo(661.8, 0);
+    expect(chrome.logo!.width).toBeCloseTo(265, 0);
+    expect(chrome.logo!.height).toBeCloseTo(125.2, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(23, 0);
+    expect(chrome.company?.y).toBeCloseTo(169.4, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 140)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 180)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(107.5, 0);
+  });
+
+  it('keeps FORMAT_49 logo + issuer + For Delivery agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_49');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_49',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(361, 0);
+    expect(chrome.logo!.y).toBeCloseTo(631, 0);
+    expect(chrome.logo!.width).toBeCloseTo(151.2, 0);
+    expect(chrome.logo!.height).toBeCloseTo(73, 0);
+    expect(chrome.issuerCompany?.x).toBeCloseTo(380.8, 0);
+    expect(chrome.issuerCompany?.y).toBeCloseTo(619.8, 0);
+    expect(chrome.company?.x).toBeCloseTo(41, 0);
+    expect(chrome.company?.y).toBeCloseTo(77.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 50)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 90)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(99.5, 0);
+  });
+
+  it('keeps FORMAT_50 logo + carrier + Destination Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_50');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_50',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(301, 0);
+    expect(chrome.logo!.y).toBeCloseTo(698.7, 0);
+    expect(chrome.logo!.width).toBeCloseTo(69, 0);
+    expect(chrome.logo!.height).toBeCloseTo(33.3, 0);
+    expect(chrome.issuerCompany?.x).toBeCloseTo(372, 0);
+    expect(chrome.issuerCompany?.y).toBeCloseTo(732.4, 0);
+    expect(chrome.company?.x).toBeCloseTo(311, 0);
+    expect(chrome.company?.y).toBeCloseTo(634.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 610)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 643)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(44.5, 0);
+  });
+
+  it('keeps FORMAT_51 logo + Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_51');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_51',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(352, 0);
+    expect(chrome.logo!.y).toBeCloseTo(660, 0);
+    expect(chrome.logo!.width).toBeCloseTo(167.8, 0);
+    expect(chrome.logo!.height).toBeCloseTo(81, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(304, 0);
+    expect(chrome.company?.y).toBeCloseTo(552, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 520)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 550)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(98.5, 0);
+  });
+
+  it('keeps FORMAT_52 logo + issuer + Destination Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_52');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_52',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(395, 0);
+    expect(chrome.logo!.y).toBeCloseTo(695, 0);
+    expect(chrome.logo!.width).toBeCloseTo(84.9, 0);
+    expect(chrome.logo!.height).toBeCloseTo(41, 0);
+    expect(chrome.issuerCompany?.x).toBeCloseTo(380.1, 0);
+    expect(chrome.issuerCompany?.y).toBeCloseTo(685.7, 0);
+    expect(chrome.company?.x).toBeCloseTo(303, 0);
+    expect(chrome.company?.y).toBeCloseTo(600, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 575)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 607)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(82.7, 0);
+  });
+
+  it('keeps FORMAT_53 logo + left For Delivery; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_53');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_53',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(332, 0);
+    expect(chrome.logo!.y).toBeCloseTo(547.2, 0);
+    expect(chrome.logo!.width).toBeCloseTo(242, 0);
+    expect(chrome.logo!.height).toBeCloseTo(116.8, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(84, 0);
+    expect(chrome.company?.y).toBeCloseTo(112.4, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 80)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 120)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(73.5, 0);
+  });
+
+  it('keeps FORMAT_54 logo + For Delivery; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_54');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_54',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(362, 0);
+    expect(chrome.logo!.y).toBeCloseTo(647, 0);
+    expect(chrome.logo!.width).toBeCloseTo(150.3, 0);
+    expect(chrome.logo!.height).toBeCloseTo(71, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(303, 0);
+    expect(chrome.company?.y).toBeCloseTo(623.4, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 575)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 635)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(56.5, 0);
+  });
+
+  it('keeps FORMAT_55 logo + left For Delivery; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_55');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_55',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(332, 0);
+    expect(chrome.logo!.y).toBeCloseTo(547.2, 0);
+    expect(chrome.logo!.width).toBeCloseTo(242, 0);
+    expect(chrome.logo!.height).toBeCloseTo(116.8, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(84, 0);
+    expect(chrome.company?.y).toBeCloseTo(123.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 95)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 130)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(85.5, 0);
+  });
+
+  it('keeps FORMAT_56 logo + left Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_56');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_56',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(321, 0);
+    expect(chrome.logo!.y).toBeCloseTo(631, 0);
+    expect(chrome.logo!.width).toBeCloseTo(232.8, 0);
+    expect(chrome.logo!.height).toBeCloseTo(110, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(23, 0);
+    expect(chrome.company?.y).toBeCloseTo(82.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 55)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 90)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(34.7, 0);
+  });
+
+  it('keeps FORMAT_59 logo + issuer + left Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_59');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_59',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(386, 0);
+    expect(chrome.logo!.y).toBeCloseTo(705, 0);
+    expect(chrome.logo!.width).toBeCloseTo(101.5, 0);
+    expect(chrome.logo!.height).toBeCloseTo(49, 0);
+    expect(chrome.issuerCompany?.x).toBeCloseTo(386, 0);
+    expect(chrome.issuerCompany?.y).toBeCloseTo(694, 0);
+    expect(chrome.company?.x).toBeCloseTo(22, 0);
+    expect(chrome.company?.y).toBeCloseTo(73.7, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 50)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 80)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(97.5, 0);
+  });
+
+  it('keeps FORMAT_60 logo + Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_60');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_60',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(341, 0);
+    expect(chrome.logo!.y).toBeCloseTo(675, 0);
+    expect(chrome.logo!.width).toBeCloseTo(192.6, 0);
+    expect(chrome.logo!.height).toBeCloseTo(93, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(317, 0);
+    expect(chrome.company?.y).toBeCloseTo(580.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 550)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 590)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 314)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(93.5, 0);
+  });
+
+  it('keeps FORMAT_61 logo + Delivery Agent; no invented Printed By or signature', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_61');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_61',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(303, 0);
+    expect(chrome.logo!.y).toBeCloseTo(618, 0);
+    expect(chrome.logo!.width).toBeCloseTo(265.1, 0);
+    expect(chrome.logo!.height).toBeCloseTo(128, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(303, 0);
+    expect(chrome.company?.y).toBeCloseTo(597.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.signatureBy).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 555)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 605)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+  });
+
+  it('keeps FORMAT_63 logo + Delivery apply-to; no invented Printed By / signature', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_63');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_63',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(322, 0);
+    expect(chrome.logo!.y).toBeCloseTo(632.8, 0);
+    expect(chrome.logo!.width).toBeCloseTo(251, 0);
+    expect(chrome.logo!.height).toBeCloseTo(121.2, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(323, 0);
+    expect(chrome.company?.y).toBeCloseTo(594.5, 0);
+    expect(chrome.signatureBy).toBeNull();
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 555)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 600)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 321)).toBe(true);
+  });
+
+  it('keeps FORMAT_64 logo + Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_64');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_64',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(384, 0);
+    expect(chrome.logo!.y).toBeCloseTo(741, 0);
+    expect(chrome.logo!.width).toBeCloseTo(107.7, 0);
+    expect(chrome.logo!.height).toBeCloseTo(52, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(302, 0);
+    expect(chrome.company?.y).toBeCloseTo(638.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 615)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 650)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(33.3, 0);
+  });
+
+  it('keeps FORMAT_65 logo + Delivery Agent; no invented Printed By', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_65');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_65',
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(350, 0);
+    expect(chrome.logo!.y).toBeCloseTo(660, 0);
+    expect(chrome.logo!.width).toBeCloseTo(182.3, 0);
+    expect(chrome.logo!.height).toBeCloseTo(88, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(306, 0);
+    expect(chrome.company?.y).toBeCloseTo(577.5, 0);
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 520)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 590)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 301)).toBe(true);
+    expect(chrome.signatureBy?.y).toBeCloseTo(85.5, 0);
+  });
+
+  it('keeps FORMAT_66 logo + Delivery Agent; no invented Printed By / signature', () => {
+    const raw = getReportBrandingSlots('HBL_DRAFT_REPORT_FORMAT_66');
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: 'HBL_DRAFT_REPORT_FORMAT_66',
+      widthPt: 595,
+      heightPt: 862,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(21, 0);
+    expect(chrome.logo!.y).toBeCloseTo(802, 0);
+    expect(chrome.logo!.width).toBeCloseTo(78.7, 0);
+    expect(chrome.logo!.height).toBeCloseTo(38, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(299, 0);
+    expect(chrome.company?.y).toBeCloseTo(716.5, 0);
+    expect(chrome.signatureBy).toBeNull();
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.every((l) => l.y >= 680)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 725)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x >= 297)).toBe(true);
+  });
 });
+
+
+
+
+
+
+

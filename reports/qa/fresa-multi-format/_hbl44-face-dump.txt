@@ -1,0 +1,302 @@
+﻿{
+  "code": "HBL_DRAFT_REPORT_FORMAT_44",
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 24,
+    "y": 813.5,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "hblNo",
+      "x": 333.1,
+      "y": 812.8,
+      "size": 8
+    },
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 798.5,
+      "size": 8
+    },
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 715.5,
+      "size": 8
+    },
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 641.5,
+      "size": 8
+    }
+  ],
+  "rectCount": 0,
+  "lineCount": 16,
+  "textCount": 91
+}
+--- H lines ---
+H y=809.5 x=20.0-575.0 th=0
+H y=793.5 x=300.0-575.0 th=0
+H y=724.5 x=20.0-300.0 th=0
+H y=651.5 x=20.0-575.0 th=0
+H y=577.5 x=20.0-575.0 th=0
+H y=538.5 x=20.0-575.0 th=0
+H y=502.5 x=20.0-575.0 th=0
+H y=478.5 x=20.0-575.0 th=0
+H y=128.0 x=20.0-575.0 th=0
+H y=105.0 x=20.0-575.0 th=0
+H y=90.5 x=20.0-575.0 th=0
+H y=62.0 x=328.0-528.0 th=0
+H y=20.0 x=111.0-300.0 th=0
+--- V lines ---
+V x=299.5 y=578.0-810.0 th=0
+V x=300.5 y=20.0-90.0 th=0
+V x=368.5 y=503.0-578.0 th=0
+--- all texts (face) ---
+["BILL OF LADING",263.1,812.8,8,0]
+["Shipper",23,798.5,8,0]
+["Consignee (if \"to order\" so indicate)",23,715.5,8,0]
+["Bill of Lading No.",321.6,798.3,8,0]
+["Notify Address (Carrier not responsible for failure to notify)",23,641.5,8,0]
+["Port of Discharge",23,529.5,8,0]
+["Place of Delivery",189,529.5,8,0]
+["Vessel",372,567.5,8,0]
+["AL NASER TRADING COMPANY LLC",23,702.5,8,0]
+["POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",23,691.7,8,0]
+["CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",23,681,8,0]
+["AL NASER TRADING COMPANY LLC",23,628.5,8,0]
+["POST BOX : 12356 30AL MAKTHOOM BUILDING",23,617.7,8,0]
+["NEAR MUBARAK CENTRE ROUND ABOUT",23,607,8,0]
+["AL NABHA",23,596.3,8,0]
+["SHARJAH SHARJAH",23,585.6,8,0]
+["JEBEL ALI, UNITED ARAB EMIRATES",23,517.5,8,0]
+["JEBEL ALI, UNITED ARAB EMIRATES",189,517.5,8,0]
+["CMA CGM",372,553.5,8,0]
+["4G LOGISTICS INDIA PVT LTD",23,786.5,8,0]
+["10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",23,775.7,8,0]
+["CHENNAI TAMILNADU INDIA 600084",23,765,8,0]
+["PLMAAJEA00081",385,798.3,8,0]
+["DUBAI UAE",303,617.7,8,0]
+["TEL: 04-2339876",303,607,8,0]
+["Place of Receipt",23,567.5,8,0]
+["CHENNAI (EX MADRAS), INDIA",23,553.5,8,0]
+["CHENNAI (EX MADRAS), INDIA",189,553.5,8,0]
+["Port of Loading",189,567.5,8,0]
+["CHROMPET, BRANCH ADD",385,712.7,8,0]
+["INDIA",425.8,702,8,0]
+["TAMILNADU, 600100,",396.7,691.3,8,0]
+["Agent at Destination",301,641.5,8,0]
+["Combined Transport or Port to Port",22,813.5,8,0]
+["Not Negotiable unless consigned \"To Order\"",387,813.5,8,0]
+["Voyage No.",511,567.5,8,0]
+["9887",511,553.5,8,0]
+["Number of Original BL / copies",372,529.5,8,0]
+["3(THREE)",372,517.5,8,0]
+["1 copies",445,517.5,8,0]
+["&",435.3,517.5,8,0]
+["Type of Service",511,529.5,8,0]
+["FCL",511,517.5,8,0]
+["Mark and Number",23,493.5,8,0]
+["Container and Seal",23,482.7,8,0]
+["No. of packages",103,493.5,8,0]
+["Description",172,493.5,8,0]
+["of",218.5,493.5,8,0]
+["packages",231.7,493.5,8,0]
+["and",272.4,493.5,8,0]
+["goods",292.2,493.5,8,0]
+["as",320.5,493.5,8,0]
+["stated",335.5,493.5,8,0]
+["by",363.8,493.5,8,0]
+["shipper load stow and count said to contain",172,482.7,8,0]
+["Gross Weight",448.6,493.5,8,0]
+["Measurement",523.1,493.5,8,0]
+["ABCU9877666",25,467.5,8,0]
+["SEAL SL345566",25,456.7,8,0]
+["1 X 20' DC",105,467.5,8,0]
+["125 PACKAGES OF STC: VALVE MATERIALS FOR MACHINERY",174,467.5,8,0]
+["PARTS",174,456.7,8,0]
+["FREIGHT PREPAID",174,435.3,8,0]
+["ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",174,424.6,8,0]
+["18,000.000 KGS",435.9,467.5,8,0]
+["24.000 CBM",524.6,467.5,8,0]
+["Freight Details, Charges etc :",23,95.7,8,0]
+["By Authorise Signatory",370.6,39.7,8,0]
+["Shipped on Board Date :",353,95.7,8,0]
+["CHENNAI 28-JAN-19",113,24.5,8,0]
+["FREIGHT PREPAID",134,95.5,8,0]
+["16-JAN-19",445,95.5,8,0]
+["CHENNAI",222,95.5,8,0]
+["Place and Date of Issue",23,24.5,8,0]
+["Signed on behalf of the Carrier.",303,81.5,8,0]
+["By",314,66.5,8,0]
+["AS AGENT FOR THE CARRIER",303,53.5,7,0]
+["DRAFT",493.7,25.3,8,0]
+["Excess Value Declaration: Refer to Clause 6(4)(B) + (C) on reverse side",22,81.5,8,0]
+["CARRIER IS NOT RESPONSIBLE FOR DAMAGE - SHORTAGE - WEIGHT - DESCRIPTION AND CONTENTS OF",22,73.7,5,0]
+["CARGO AS DECLARED BY SHIPPER.",22,67,5,0]
+["DEMURRAGE SCALE PER DRY TEU : FIRST 10 DAYS : FREE",22,60.3,5,0]
+["FROM 11 AND BACK TO EMPTY",22,53.6,5,0]
+[": 10 USD PER DAY PER TEU",148.9,53.6,5,0]
+["DEMURRAGE SCALE PER REEFER TEU : FIRST 7 DAYS : FREE",22,46.9,5,0]
+["FROM 8TH AND BACK TO EMPTY",22,40.2,5,0]
+[": 25 USD PER DAY PER TEU",155.8,40.2,5,0]
+["ONE(1X20' DC) CONTAINER ONLY",133,119.7,7,0]
+["Total No. of Containers SAY :",22,119.5,8,0]
+["or Packages(in words)",22,108.7,8,0]
+["ONE HUNDRED TWENTY-FIVEPACKAGES",133,108.5,7,0]
+--- branding slots ---
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_44",
+  "logo": {
+    "x": 375,
+    "y": 732,
+    "width": 124.3,
+    "height": 60
+  },
+  "company": {
+    "x": 303,
+    "y": 628.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  },
+  "addressLines": [
+    {
+      "x": 303,
+      "y": 617.7,
+      "width": 43.1,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 303,
+      "y": 607,
+      "width": 61.8,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 372,
+      "y": 567.5,
+      "width": 24,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 511,
+      "y": 567.5,
+      "width": 41.8,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    }
+  ],
+  "companyWipes": [
+    {
+      "x": 303,
+      "y": 628.5,
+      "width": 115,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 303,
+      "y": 607,
+      "width": 61.8,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 380.8,
+      "y": 723.5,
+      "width": 111.4,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 315.5,
+      "y": 680.6,
+      "width": 242,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    }
+  ],
+  "headerBand": null,
+  "issuerCompany": {
+    "x": 380.8,
+    "y": 723.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  },
+  "issuerAddressLines": [],
+  "preparedByValue": null,
+  "signatureBy": {
+    "x": 330,
+    "y": 66.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  },
+  "barcode": null,
+  "footer": {
+    "printedByLabel": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedByValue": {
+      "x": 76,
+      "y": 22,
+      "width": 120,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "printedDateLabel": {
+      "x": 226.1,
+      "y": 22,
+      "width": 55,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateValue": {
+      "x": 284.1,
+      "y": 22,
+      "width": 100,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "pageLabel": {
+      "x": 505,
+      "y": 22,
+      "width": 70,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "poweredByWipe": null
+  }
+}

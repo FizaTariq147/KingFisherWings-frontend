@@ -50,7 +50,7 @@ export function resolveCatalogFormatStatus(code: string): CatalogFormatStatus {
       id: 'native_layout',
       label: LABEL.native_layout,
       detail:
-        'Printed by the flow renderer from the open job or invoice. Not a signed-off FRESA sample match.',
+        'Printed by the flow renderer from the open job or invoice. Not a signed-off public sample match.',
     };
   }
   if (!needle) {
@@ -66,7 +66,7 @@ export function resolveCatalogFormatStatus(code: string): CatalogFormatStatus {
       id: 'native_layout',
       label: LABEL.native_layout,
       detail:
-        'Freightnest native face measured from the Fresa sample. Generate draws our geometry with organization logo and company name.',
+        'Freightnest native face measured from the public sample. Generate draws our geometry with organization logo and company name.',
     };
   }
 
@@ -109,7 +109,7 @@ export function resolveCatalogFormatStatus(code: string): CatalogFormatStatus {
       id: 'native_layout',
       label: LABEL.native_layout,
       detail:
-        'Freightnest native HAWB layout. Preview and generate use organization branding — never a Fresa sample PDF.',
+        'Freightnest native HAWB layout. Preview and generate use organization branding — never a public sample PDF.',
     };
   }
 
@@ -121,7 +121,7 @@ export function resolveCatalogFormatStatus(code: string): CatalogFormatStatus {
         id: 'official_sample',
         label: LABEL.official_sample,
         detail:
-          'A Fresa public sample exists for layout comparison on fresatechnologies.com. In-app preview/generate use Freightnest native / template-v2 / JSON / pack with your organization branding — never that Fresa PDF.',
+          'A public sample exists for layout comparison. In-app preview/generate use Freightnest native / template-v2 / JSON / pack with your organization branding — never that public sample PDF.',
       };
     }
   }
@@ -181,7 +181,7 @@ export function catalogPreviewSourceLabel(opts: {
       id: 'official_sample',
       label: 'Freightnest Preview',
       detail:
-        'Freightnest-generated preview with organization branding. Fresa CDN samples are not opened in the app.',
+        'Freightnest-generated preview with organization branding. Public sample PDFs are not opened in the app.',
     };
   }
   if (opts.isSharedLayout) {
@@ -194,7 +194,7 @@ export function catalogPreviewSourceLabel(opts: {
   return {
     id: 'client_layout',
     label: 'Client Layout',
-    detail: 'Client JSON/template preview — not a Fresa pixel-match claim.',
+    detail: 'Client JSON/template preview — not a public-sample pixel-match claim.',
   };
 }
 

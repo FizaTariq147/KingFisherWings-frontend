@@ -1,0 +1,154 @@
+page 595 842 pages 1
+--- all texts ---
+  809.1  191.8 s=11.0  "MULTIMODAL TRANSPORT DOCUMENT"
+  795.5   23.0 s= 7.0  "Shipper / Consignor"
+  791.5  373.0 s= 8.0  "MTD Number"
+  791.5  465.5 s= 8.0  "PLMAAJEA00081"
+  780.5   23.0 s= 8.0  "4G LOGISTICS INDIA PVT LTD"
+  776.5  335.7 s= 8.0  "Shipment Reference No"
+  776.5  473.3 s= 8.0  "CEXP190150"
+  769.7   23.0 s= 8.0  "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM"
+  759.0   23.0 s= 8.0  "CHENNAI TAMILNADU INDIA600084 EMAIL:"
+  750.5  433.4 s=10.0  "DRAFT"
+  748.3   23.0 s= 8.0  "RAM@FRESATECHNOLOGIES.COM"
+  721.5   23.0 s= 7.0  "Consignee"
+  706.5   23.0 s= 7.0  "AL NASER TRADING COMPANY LLC"
+  697.1   23.0 s= 7.0  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE"
+  687.8   23.0 s= 7.0  "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+  648.7  303.0 s= 4.0  "Received in apparent good order and condition, weight, measure, marks, numbers, quality. up contents and value unknown, for carriage to the Port of"
+  646.5   23.0 s= 7.0  "Notify Party"
+  643.4  303.0 s= 4.0  "Discharge or so near thereunto as the vessel may safely get and lie always afloat, to be delivered in the like good order and condition at the aforesaid"
+  638.0  303.0 s= 4.0  "Port unto Consignees or their Assigns, or their Bailee they paying freight as indicated to the left plus other charges incurred in accordance with the"
+  634.5   23.0 s= 7.0  "AL NASER TRADING COMPANY LLC"
+  632.6  303.0 s= 4.0  "provisions contained in this Bill of Lading. The term apparent good order & condition used in this Bill of Lading with reference to iron, steel, metal"
+  627.3  303.0 s= 4.0  "products, wood & wood products does not mean that the goods when received were free from visible rust, moisture, staining, chaffing and / or"
+  625.1   23.0 s= 7.0  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE"
+  621.9  303.0 s= 4.0  "breakage, and this term used for containerised cargo doesnot mean that the Carriers have checked contents / packages stuffed by the shipper into the"
+  616.6  303.0 s= 4.0  "container unless specifically mentioned in this B/L the cargo stuffed in container/s having been checked by the Carrier. In accepting this Bill of Lading"
+  615.8   23.0 s= 7.0  "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+  611.2  303.0 s= 4.0  "the Merchant expressly accepts and agrees to all its stipulations on both pages, whether written, printed stamped or otherwise incorporated, as fully as"
+  605.9  303.0 s= 4.0  "if they were all signed by the Merchant One original Bill of Lading must be surrendered duly endorsed in exchange for the goods or delivery order. IN"
+  600.5  303.0 s= 4.0  "WITNESS whereof the Master of the said Vessel has signed the number of original Bills of Lading stated below, all of this tenor and date, one of which"
+  595.1  303.0 s= 4.0  "being accomplished, the others to stand void."
+  568.5   22.0 s= 7.0  "Pre-Carriage by"
+  568.5  164.0 s= 7.0  "Place of Receipt"
+  567.5  304.0 s= 7.0  "Delivery Agent"
+  556.5  304.0 s= 7.0  "FRESA DEMO DUBAI UAE LLC"
+  554.5  164.0 s= 7.0  "CHENNAI (EX MADRAS), INDIA"
+  547.1  304.0 s= 7.0  "DUBAI UAE"
+  539.5   22.0 s= 7.0  "Ocean Vessel"
+  539.5  164.0 s= 7.0  "Port of Loading"
+  537.8  304.0 s= 7.0  "TEL: 04-2339876 EMAIL: USER@FRESADEMOCOMPANY.COM"
+  526.5   22.0 s= 7.0  "CMA CGM / 9887"
+  525.5  164.0 s= 7.0  "CHENNAI (EX MADRAS), INDIA"
+  511.5   22.0 s= 7.0  "Port of Discharge"
+  511.5   76.0 s= 7.0  " "
+  511.5  164.0 s= 7.0  "Place of Delivery"
+  511.5  302.0 s= 7.0  "Mode / Means of Transport"
+  511.5  441.0 s= 7.0  "Route / Place of Transshipment"
+  498.5   22.0 s= 7.0  "JEBEL ALI, UNITED ARAB EMIRATES"
+  498.5  144.4 s= 7.0  " "
+  498.5  164.0 s= 7.0  "JEBEL ALI, UNITED ARAB EMIRATES"
+  498.5  302.0 s= 7.0  "FCL"
+  484.5  227.3 s= 7.0  "According to the declaration of the consignor"
+  470.5   41.5 s= 7.0  "Marks & Numbers"
+  470.5   97.5 s= 7.0  " "
+  470.5  149.4 s= 7.0  "No of Pkgs"
+  470.5  183.6 s= 7.0  " "
+  470.5  290.8 s= 7.0  "Description of Goods"
+  470.5  356.2 s= 7.0  " "
+  470.5  443.7 s= 7.0  "Gross Weight(Kg)"
+  470.5  499.3 s= 7.0  " "
+  470.5  529.6 s= 7.0  "Volume"
+  454.5   23.0 s= 7.0  "ABCU9877666 - 20' DC"
+  454.5  123.0 s= 7.0  "(ONE HUNDRED TWENTY-"
+  454.5  216.0 s= 7.0  "STC: VALVE MATERIALS FOR MACHINERY PARTS"
+  454.5  471.8 s= 7.0  "18000 KGS"
+  454.5  547.7 s= 7.0  "24 CBM"
+  445.1   23.0 s= 7.0  "Actual Seal : SL345566"
+  445.1  123.0 s= 7.0  "FIVE) 125 PACKAGES"
+  435.8   23.0 s= 7.0  "Custom Seal : SL3455689"
+  435.8  123.0 s= 7.0  "ONLY"
+  435.8  216.0 s= 7.0  "FREIGHT PREPAID"
+  426.4   23.0 s= 7.0  "Manifest Seal : SL345567"
+  426.4  216.0 s= 7.0  "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT"
+  417.0   23.0 s= 7.0  "Line Seal : SL345566"
+  398.2   23.0 s= 7.0  "NIL MARKS"
+  389.5   22.0 s= 7.0  "CONTAINER NO."
+  389.5   77.6 s= 7.0  " "
+  389.5   92.0 s= 7.0  "TYPE"
+  389.5  110.3 s= 7.0  " "
+  389.5  172.0 s= 7.0  "MANIFEST SEAL"
+  389.5  227.2 s= 7.0  " "
+  389.5  242.0 s= 7.0  "CUSTOM SEAL"
+  389.5  292.1 s= 7.0  " "
+  389.5  327.6 s= 7.0  "NO. OF PCS PACK TYPE"
+  389.5  411.2 s= 7.0  " "
+  389.5  452.8 s= 7.0  "GROSS WEIGHT"
+  389.5  508.0 s= 7.0  " "
+  389.5  542.5 s= 7.0  "VOLUME"
+  374.5   22.0 s= 7.0  "ABCU9877666"
+  374.5   68.7 s= 7.0  " "
+  374.5   92.0 s= 7.0  "20' DC"
+  374.5  113.2 s= 7.0  " "
+  374.5  172.0 s= 7.0  "SL345567"
+  374.5  203.9 s= 7.0  " "
+  374.5  242.0 s= 7.0  "SL3455689"
+  374.5  277.8 s= 7.0  " "
+  374.5  356.3 s= 7.0  "125 PACKAGES"
+  374.5  410.5 s= 7.0  " "
+  374.5  473.0 s= 7.0  "18,000.000"
+  374.5  508.0 s= 7.0  " "
+  374.5  550.6 s= 7.0  "24.000"
+  150.5  201.7 s= 7.0  "SHIPPER’S LOAD, STOW, COUNT, WEIGHT AND SEALED"
+  131.5   24.0 s= 7.0  "Freight & Charges Amount"
+  131.5  106.8 s= 7.0  " "
+  131.5  163.0 s= 7.0  "Freight Payable at"
+  131.5  304.0 s= 7.0  "Number of Original MTD(s)"
+  131.5  441.0 s= 7.0  "Place and Date of issue"
+  117.5  163.0 s= 7.0  "CHENNAI"
+  117.5  304.0 s= 7.0  "0 (ZERO)"
+  117.5  333.9 s= 7.0  " "
+  117.5  442.9 s= 7.0  "28-JAN-19"
+  116.5   24.0 s= 7.0  "FREIGHT PREPAID"
+   99.5   24.0 s= 7.0  "Other Particulars (if any)"
+   99.5   99.8 s= 7.0  " "
+   98.5  455.8 s= 7.0  "FOR FRESA DEMO INDIA PVT LTD"
+   50.5  505.1 s= 7.0  "Authorised Signatory"
+   38.5   24.0 s= 7.0  "Weight and measurement of container not to be included"
+   29.1   24.0 s= 7.0  "(TERMS CONTINUED ON BACK HEREOF)"
+   24.5  463.9 s= 7.0  "AS AGENTS FOR THE CARRIER"
+--- H ---
+H y=804.5 x=20.0-575.0
+H y=800.0 x=425.8-571.3
+H y=785.0 x=425.8-571.3
+H y=770.0 x=425.8-571.3
+H y=730.5 x=20.0-300.0
+H y=658.5 x=20.0-300.0
+H y=653.5 x=300.0-575.0
+H y=576.5 x=20.0-575.0
+H y=548.5 x=20.0-299.0
+H y=519.5 x=20.0-575.0
+H y=492.5 x=20.0-575.0
+H y=478.5 x=20.0-575.0
+H y=462.5 x=20.0-575.0
+H y=140.0 x=20.0-575.0
+H y=108.5 x=19.0-574.0
+H y=20.0 x=20.0-575.0
+--- V ---
+V x=121.0 y=463.0-478.0
+V x=159.5 y=109.0-140.0
+V x=160.5 y=493.0-576.0
+V x=214.0 y=463.0-478.0
+V x=298.5 y=21.0-140.0
+V x=300.5 y=493.0-805.0
+V x=426.0 y=784.8-800.3
+V x=426.0 y=769.8-785.3
+V x=435.0 y=463.0-478.0
+V x=437.5 y=493.0-519.0
+V x=437.5 y=110.0-140.0
+V x=510.0 y=463.0-478.0
+V x=571.0 y=784.8-800.3
+V x=571.0 y=769.8-785.3
+--- images ops --- 1
+census logo hint: 352,660 167.8x81

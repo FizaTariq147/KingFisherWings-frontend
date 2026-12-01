@@ -72,6 +72,136 @@ import {
   stampHblDraftFormat42LegalClause,
   strokeHblDraftFormat42SectionGrid,
 } from './hblDraftFormat42';
+import {
+  isFormat43LawNoteGlyph,
+  isFormat43LegalGlyph,
+  stampHblDraftFormat43BoundChrome,
+  stampHblDraftFormat43LegalClause,
+  strokeHblDraftFormat43SectionGrid,
+} from './hblDraftFormat43';
+import {
+  stampHblDraftFormat44BoundChrome,
+  strokeHblDraftFormat44SectionGrid,
+} from './hblDraftFormat44';
+import {
+  isFormat45LegalGlyph,
+  stampHblDraftFormat45BoundChrome,
+  stampHblDraftFormat45LegalClause,
+  strokeHblDraftFormat45SectionGrid,
+} from './hblDraftFormat45';
+import {
+  isFormat46LegalGlyph,
+  stampHblDraftFormat46BoundChrome,
+  stampHblDraftFormat46LegalClause,
+  strokeHblDraftFormat46SectionGrid,
+} from './hblDraftFormat46';
+import {
+  isFormat47LegalGlyph,
+  stampHblDraftFormat47BoundChrome,
+  stampHblDraftFormat47LegalClause,
+  strokeHblDraftFormat47SectionGrid,
+} from './hblDraftFormat47';
+import {
+  isFormat48BottomLegalGlyph,
+  isFormat48ReceivedGlyph,
+  isFormat48TariffGlyph,
+  stampHblDraftFormat48BoundChrome,
+  stampHblDraftFormat48LegalClause,
+  strokeHblDraftFormat48SectionGrid,
+} from './hblDraftFormat48';
+import {
+  isFormat49LegalGlyph,
+  stampHblDraftFormat49BoundChrome,
+  stampHblDraftFormat49LegalClause,
+  strokeHblDraftFormat49SectionGrid,
+} from './hblDraftFormat49';
+import {
+  isFormat50LegalGlyph,
+  stampHblDraftFormat50BoundChrome,
+  stampHblDraftFormat50LegalClause,
+  strokeHblDraftFormat50SectionGrid,
+} from './hblDraftFormat50';
+import {
+  isFormat51DeliveryAgentLabelGlyph,
+  isFormat51LegalGlyph,
+  stampHblDraftFormat51BoundChrome,
+  stampHblDraftFormat51DeliveryAgentLabel,
+  stampHblDraftFormat51LegalClause,
+  strokeHblDraftFormat51SectionGrid,
+} from './hblDraftFormat51';
+import {
+  isFormat52DestinationAgentLabelGlyph,
+  isFormat52LegalGlyph,
+  stampHblDraftFormat52BoundChrome,
+  stampHblDraftFormat52DestinationAgentLabel,
+  stampHblDraftFormat52LegalClause,
+  strokeHblDraftFormat52SectionGrid,
+} from './hblDraftFormat52';
+import {
+  stampHblDraftFormat53BoundChrome,
+  strokeHblDraftFormat53SectionGrid,
+} from './hblDraftFormat53';
+import {
+  isFormat54LegalGlyph,
+  stampHblDraftFormat54BoundChrome,
+  stampHblDraftFormat54LegalClause,
+  strokeHblDraftFormat54SectionGrid,
+} from './hblDraftFormat54';
+import {
+  stampHblDraftFormat55BoundChrome,
+  strokeHblDraftFormat55SectionGrid,
+} from './hblDraftFormat55';
+import {
+  isFormat56LawGlyph,
+  isFormat56ReceivedGlyph,
+  isFormat56WitnessGlyph,
+  stampHblDraftFormat56BoundChrome,
+  stampHblDraftFormat56LegalClause,
+  strokeHblDraftFormat56SectionGrid,
+} from './hblDraftFormat56';
+import {
+  isFormat59LegalGlyph,
+  stampHblDraftFormat59BoundChrome,
+  stampHblDraftFormat59LegalClause,
+  strokeHblDraftFormat59SectionGrid,
+} from './hblDraftFormat59';
+import {
+  isFormat60LegalGlyph,
+  stampHblDraftFormat60BoundChrome,
+  stampHblDraftFormat60LegalClause,
+  strokeHblDraftFormat60SectionGrid,
+} from './hblDraftFormat60';
+import {
+  isFormat61LawGlyph,
+  stampHblDraftFormat61BoundChrome,
+  stampHblDraftFormat61LegalClause,
+  strokeHblDraftFormat61SectionGrid,
+} from './hblDraftFormat61';
+import {
+  isFormat63LegalGlyph,
+  isFormat63TitleGlyph,
+  stampHblDraftFormat63BoundChrome,
+  stampHblDraftFormat63LegalClause,
+  strokeHblDraftFormat63SectionGrid,
+} from './hblDraftFormat63';
+import {
+  isFormat64LegalGlyph,
+  stampHblDraftFormat64BoundChrome,
+  stampHblDraftFormat64LegalClause,
+  strokeHblDraftFormat64SectionGrid,
+} from './hblDraftFormat64';
+import {
+  isFormat65LegalGlyph,
+  stampHblDraftFormat65BoundChrome,
+  stampHblDraftFormat65LegalClause,
+  strokeHblDraftFormat65SectionGrid,
+} from './hblDraftFormat65';
+import {
+  isFormat66LegalGlyph,
+  stampHblDraftFormat66BoundChrome,
+  stampHblDraftFormat66LegalClause,
+  strokeHblDraftFormat66SectionGrid,
+} from './hblDraftFormat66';
 import { stampFgHblMagiclogisysBoundChrome } from './fgHblMagiclogisys/stampFgHblMagiclogisysBoundChrome';
 import { stampFgHblFormat14BoundChrome } from './fgHblFormat14/stampFgHblFormat14BoundChrome';
 import type {
@@ -448,7 +578,7 @@ function shouldSkipSampleBrandingGlyph(
   // FORMAT_40: Destination Agent @622.7 sits just above agent value wipes
   // (@609.5) — overlap pad must not treat the section label as letterhead.
   if (
-    /^(tax\s*invoice|invoice|quotation|bill of lading|multimodal|shipper|consignee|notify|client|bill\s*to|destination\s*agent|delivery\s*agent)$/i.test(
+    /^(tax\s*invoice|invoice|quotation|bill of lading|multimodal|shipper|consignee|notify|client|bill\s*to|destination\s*agent|delivery\s*agent|agent at destination)$/i.test(
       text,
     )
   ) {
@@ -516,15 +646,143 @@ function shouldSkipSampleBrandingGlyph(
     ) {
       return false;
     }
-    // FORMAT_40: keep MTD / Bill of Lading chips + DRAFT (logo @374×712 under
-    // DRAFT @779.6; issuer under logo @690.7).
-    if (
-      /^HBL_DRAFT_REPORT_FORMAT_40$/i.test(face.code) &&
-      y >= 770 &&
-      x >= 300
-    ) {
-      return false;
-    }
+  // FORMAT_40: keep MTD / Bill of Lading chips + DRAFT (logo @374×712 under
+  // DRAFT @779.6; issuer under logo @690.7).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_40$/i.test(face.code) &&
+    y >= 770 &&
+    x >= 300
+  ) {
+    return false;
+  }
+  // FORMAT_47: keep MTD Number / Shipment Reference chips (logo @385×721 under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(face.code) &&
+    y >= 770 &&
+    x >= 300
+  ) {
+    return false;
+  }
+  // FORMAT_51: keep MTD Number / Shipment Reference chips (logo @352×660 under DRAFT).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(face.code) &&
+    y >= 770 &&
+    x >= 300
+  ) {
+    return false;
+  }
+  // FORMAT_52: keep DRAFT + MTD / Reference chips (logo @395×695 under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code) &&
+    y >= 760 &&
+    x >= 280
+  ) {
+    return false;
+  }
+  // FORMAT_53: keep title + MTD / Shipment Reference chips (logo mid-right under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(face.code) &&
+    y >= 750 &&
+    x >= 100
+  ) {
+    return false;
+  }
+  // FORMAT_54: keep title + Country / BL / F-Agent chips (logo under H 646.5).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(face.code) &&
+    y >= 740 &&
+    x >= 100
+  ) {
+    return false;
+  }
+  // FORMAT_55: keep title + MTD / Shipment Reference chips (logo mid-right under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code) &&
+    y >= 750 &&
+    x >= 100
+  ) {
+    return false;
+  }
+  // FORMAT_56: keep title + Bill/Lading Number / Shipper's Reference chips.
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code) &&
+    y >= 740 &&
+    x >= 100
+  ) {
+    return false;
+  }
+  // FORMAT_59: keep DRAFT + MTD / Shipment Reference chips (logo @386×705 under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code) &&
+    y >= 750 &&
+    x >= 280
+  ) {
+    return false;
+  }
+  // FORMAT_65: keep MULTI-MODAL title + MTO Number / HBL chips (logo @350×660 under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(face.code) &&
+    y >= 740 &&
+    x >= 12
+  ) {
+    return false;
+  }
+  // FORMAT_66: keep DRAFT / BILL OF LADING + Document / B/L / Export Reference chips.
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code) &&
+    y >= 740 &&
+    x >= 20
+  ) {
+    return false;
+  }
+  // FORMAT_60: keep DRAFT + Reference / BL chips (logo @341×675 under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(face.code) &&
+    y >= 760 &&
+    x >= 300
+  ) {
+    return false;
+  }
+  // FORMAT_61: keep DRAFT + BILL OF LADING title stack + BL/Ref chips.
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code) &&
+    y >= 745 &&
+    x >= 290
+  ) {
+    return false;
+  }
+  // FORMAT_63: keep title + BILL OF LADING NO chip (logo under H 614.5).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(face.code) &&
+    y >= 770 &&
+    x >= 150
+  ) {
+    return false;
+  }
+  // FORMAT_48: keep Booking / BL chips + DRAFT (logo @302×661.8 under chips).
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_48$/i.test(face.code) &&
+    y >= 790 &&
+    x >= 300
+  ) {
+    return false;
+  }
+  // FORMAT_49: keep BILL OF LADING NO. / Customs / Shipper / Forwarder chips.
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_49$/i.test(face.code) &&
+    y >= 700 &&
+    x >= 300
+  ) {
+    return false;
+  }
+  // FORMAT_50: keep DRAFT HBL title band + SHIPPPER'S REFERENCE / B/L / CARRIER.
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(face.code) &&
+    y >= 750 &&
+    x >= 70
+  ) {
+    return false;
+  }
     // FORMAT_42: keep BILL OF LADING FOR / OCEAN / MULTIMODAL + Bill of Lading
     // No. chip (Delivery Agent company @706.5 trips companyInTopRight).
     if (
@@ -554,6 +812,48 @@ function shouldSkipSampleBrandingGlyph(
   // Agent — blanket skip erased "for combined transport" / ICC / Delivery Agent.
   // FORMAT_42 right column is title + DRAFT + Delivery Agent + Country of Origin
   // / Pre carriage / Place of Receipt — blanket skip erased those labels.
+  // FORMAT_43 right column is title + DRAFT + logo + mid-right legal — blanket
+  // skip erased the Received-by-the-Carrier clause above routing.
+  // FORMAT_44 right column is BL chip + logo/issuer + Agent at Destination —
+  // blanket skip erased Bill of Lading No. / Agent at Destination labels.
+  // FORMAT_45 right column is NON NEGOTIABLE / B/L chip + logo + For Delivery —
+  // blanket skip erased "For Delivery of Goods, please apply to:".
+  // FORMAT_46 right column is BL chip + logo + Delivery Agent —
+  // blanket skip erased Delivery Agent / BL labels.
+  // FORMAT_47 right column is MTD chips + logo + mid-right legal + Delivery Agent —
+  // blanket skip erased MTD / Shipment Reference / Delivery Agent / legal.
+  // FORMAT_48 right column is DRAFT + Booking/BL + logo + RECEIVED/tariff legal —
+  // blanket skip erased those labels (Delivery Agent is bottom LEFT).
+  // FORMAT_49 right column is BL/Customs chips + logo/issuer + HOUSE BILL title —
+  // blanket skip erased those labels (For Delivery agent is bottom LEFT).
+  // FORMAT_50 right column is B/L chips + CARRIER logo/issuer + Destination Agent —
+  // blanket skip erased those labels.
+  // FORMAT_51 right column is MTD chips + DRAFT + logo + Received legal + Delivery Agent —
+  // blanket skip erased those labels.
+  // FORMAT_52 right column is DRAFT + MTD chips + logo/issuer + Destination Agent —
+  // blanket skip erased those labels.
+  // FORMAT_53 right column is title + MTD chips + large logo cell —
+  // blanket skip erased those labels (For Delivery Apply to is bottom LEFT).
+  // FORMAT_54 right column is Country/BL chips + logo + For Delivery Please apply to —
+  // blanket skip erased those labels / Jurisdiction header.
+  // FORMAT_55 right column is title + MTD chips + large logo cell —
+  // blanket skip erased those labels (For Delivery Apply to is bottom LEFT).
+  // FORMAT_56 right column is BL chips + logo + RECEIVED legal + DRAFT —
+  // blanket skip erased those labels (Delivery Agent is bottom LEFT).
+  // FORMAT_59 right column is DRAFT + MTD chips + logo/issuer + Taken-in-charge —
+  // blanket skip erased those labels (Delivery Agent is bottom LEFT).
+  // FORMAT_60 right column is BL/Reference chips + logo + Delivery Agent —
+  // blanket skip erased those labels.
+  // FORMAT_61 right column is title + DRAFT + BL/Ref chips + logo + Delivery Agent —
+  // blanket skip erased those labels.
+  // FORMAT_63 right column is BL chip + logo + Delivery apply-to —
+  // blanket skip erased those labels (DRAFT/NON-NEGOTIABLE sit mid-page).
+  // FORMAT_64 right column is logo + Bill of Lading title + ICC + Delivery Agent —
+  // blanket skip erased "for combined transport" / ICC / Delivery Agent.
+  // FORMAT_65 right column is MTO/HBL chips + logo + Taken-in-charge + Delivery Agent —
+  // blanket skip erased those labels / legal.
+  // FORMAT_66 right column is Document/B/L/Export chips + Delivery Agent —
+  // blanket skip erased those labels.
   if (
     /^(HBL_|FG_HBL_)/i.test(face.code) &&
     !/^FG_HBL_FORMAT_1$/i.test(face.code) &&
@@ -565,6 +865,27 @@ function shouldSkipSampleBrandingGlyph(
     !/^HBL_DRAFT_REPORT_FORMAT_40$/i.test(face.code) &&
     !/^HBL_DRAFT_REPORT_FORMAT_41$/i.test(face.code) &&
     !/^HBL_DRAFT_REPORT_FORMAT_42$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_43$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_44$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_45$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_46$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_47$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_48$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_49$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_50$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_51$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_53$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_54$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_60$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_63$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_64$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_65$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code) &&
     x > face.widthPt * 0.48 &&
     y > face.heightPt * 0.68 &&
     y < face.heightPt * 0.92
@@ -1144,10 +1465,33 @@ function applyBrandingSlots(
     /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(slots.code || '') ||
     /^HBL_DRAFT_REPORT_FORMAT_40$/i.test(slots.code || '') ||
     /^HBL_DRAFT_REPORT_FORMAT_41$/i.test(slots.code || '') ||
-    /^HBL_DRAFT_REPORT_FORMAT_42$/i.test(slots.code || '');
+    /^HBL_DRAFT_REPORT_FORMAT_42$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_44$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_45$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_46$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_64$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(slots.code || '') ||
+    /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(slots.code || '');
   const clampHkgAgentWipe = (wipe: ReportBrandingBox): ReportBrandingBox => {
     if (!isFgHblAgentColWipe) return wipe;
-    const x = Math.max(wipe.x, 301);
+    // FORMAT_46 / 60 party|agent divider is V 313.5 — clamp into right column at x≥314.
+    // FORMAT_63 party|agent divider is V 320.5 — clamp at x≥321.
+    // FORMAT_47 / 50 / 51 / 52 / 61 party|agent divider is V ~299.5–300.5 — clamp at x≥301.
+    const agentFloor = /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(slots.code || '')
+      ? 321
+      : /^HBL_DRAFT_REPORT_FORMAT_46$/i.test(slots.code || '') ||
+          /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(slots.code || '')
+        ? 314
+        : 301;
+    const x = Math.max(wipe.x, agentFloor);
     return {
       ...wipe,
       x,
@@ -1210,6 +1554,26 @@ function applyBrandingSlots(
   const isHblFace = /^(HBL_|FG_HBL_)/i.test(slots.code || '');
   const isHblDraft29 = /^HBL_DRAFT_REPORT_FORMAT_29$/i.test(slots.code || '');
   const isHblDraft42 = /^HBL_DRAFT_REPORT_FORMAT_42$/i.test(slots.code || '');
+  const isHblDraft44 = /^HBL_DRAFT_REPORT_FORMAT_44$/i.test(slots.code || '');
+  const isHblDraft45 = /^HBL_DRAFT_REPORT_FORMAT_45$/i.test(slots.code || '');
+  const isHblDraft46 = /^HBL_DRAFT_REPORT_FORMAT_46$/i.test(slots.code || '');
+  const isHblDraft47 = /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(slots.code || '');
+  const isHblDraft48 = /^HBL_DRAFT_REPORT_FORMAT_48$/i.test(slots.code || '');
+  const isHblDraft49 = /^HBL_DRAFT_REPORT_FORMAT_49$/i.test(slots.code || '');
+  const isHblDraft50 = /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(slots.code || '');
+  const isHblDraft51 = /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(slots.code || '');
+  const isHblDraft52 = /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(slots.code || '');
+  const isHblDraft53 = /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(slots.code || '');
+  const isHblDraft54 = /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(slots.code || '');
+  const isHblDraft55 = /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(slots.code || '');
+  const isHblDraft56 = /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(slots.code || '');
+  const isHblDraft59 = /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(slots.code || '');
+  const isHblDraft60 = /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(slots.code || '');
+  const isHblDraft61 = /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(slots.code || '');
+  const isHblDraft63 = /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(slots.code || '');
+  const isHblDraft64 = /^HBL_DRAFT_REPORT_FORMAT_64$/i.test(slots.code || '');
+  const isHblDraft65 = /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(slots.code || '');
+  const isHblDraft66 = /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(slots.code || '');
   const isFgHblFormat1 = /^FG_HBL_FORMAT_1$/i.test(slots.code || '');
   const isInvoiceFmt1 = /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$/i.test(
     slots.code || '',
@@ -1221,6 +1585,28 @@ function applyBrandingSlots(
   // Hub is first comma segment only (pin density); long runs clip in drawSafeText.
   // FORMAT_42: issuerCompany is left letterhead only — Delivery Agent still needs
   // hub + combined TEL/EMAIL (pin density, 2 addressLines above H 662.5).
+  // FORMAT_44: issuer under logo gets Tel/Email via issuerAddressLines; Agent at
+  // Destination still needs hub + combined TEL/EMAIL (2 addressLines above H 577.5).
+  // FORMAT_45: logo fills letterhead cell; Delivery Agent needs hub + TEL/EMAIL
+  // (2 addressLines above H 564.5).
+  // FORMAT_46: Delivery Agent needs hub + TEL/EMAIL above H 514.5.
+  // FORMAT_47: Delivery Agent needs hub + TEL/EMAIL above H 519.5.
+  // FORMAT_48: left Delivery Agent needs hub + TEL/EMAIL above H 101.5.
+  // FORMAT_49: left For Delivery agent needs hub + TEL/EMAIL above H 20.
+  // FORMAT_50: Destination Agent needs hub + TEL/EMAIL above H 576.5.
+  // FORMAT_51: Delivery Agent needs hub + TEL/EMAIL above H 519.5.
+  // FORMAT_52: Destination Agent needs hub + TEL/EMAIL above H 574.5.
+  // FORMAT_53: left For Delivery Apply to needs hub + TEL/EMAIL above H 50.
+  // FORMAT_54: For Delivery Please apply to needs hub + TEL/EMAIL above H 536.5.
+  // FORMAT_55: left For Delivery Apply to needs hub + TEL/EMAIL above H 50.
+  // FORMAT_56: left Delivery Agent needs hub + TEL/EMAIL above H 20.
+  // FORMAT_59: left Delivery Agent needs hub + TEL/EMAIL above H 31.
+  // FORMAT_60: Delivery Agent needs hub + TEL/EMAIL above H 514.5.
+  // FORMAT_61: Delivery Agent needs hub + TEL/EMAIL above Mode/Means @544.5.
+  // FORMAT_63: Delivery apply-to needs hub + TEL/EMAIL above H 555.
+  // FORMAT_64: Delivery Agent needs hub + TEL/EMAIL above Place of issue @570.7.
+  // FORMAT_65: Delivery Agent needs hub + TEL/EMAIL above Mode / Means @520.5.
+  // FORMAT_66: Delivery Agent needs hub + TEL/EMAIL above POINT STATE @661.5.
   const lines = isInvoiceFmt1
     ? [
         (data.companyAddress || '')
@@ -1248,7 +1634,27 @@ function applyBrandingSlots(
           .map((s) => s.trim())
           .filter(Boolean)
           .slice(0, 1)
-      : isHblDraft42
+      : isHblDraft42 ||
+          isHblDraft44 ||
+          isHblDraft45 ||
+          isHblDraft46 ||
+          isHblDraft47 ||
+          isHblDraft48 ||
+          isHblDraft49 ||
+          isHblDraft50 ||
+          isHblDraft51 ||
+          isHblDraft52 ||
+          isHblDraft53 ||
+          isHblDraft54 ||
+          isHblDraft55 ||
+          isHblDraft56 ||
+          isHblDraft59 ||
+          isHblDraft60 ||
+          isHblDraft61 ||
+          isHblDraft63 ||
+          isHblDraft64 ||
+          isHblDraft65 ||
+          isHblDraft66
         ? [
             (data.companyAddress || '')
               .split(/[,\n]/)[0]
@@ -1300,11 +1706,16 @@ function applyBrandingSlots(
       : slots.company;
   // Ocean HBL (HKG): left column is Shipper — never stamp org name there.
   // FG_HBL_FORMAT_1: org belongs in Issuing Carrier Agent (left mid, ~y 580–610).
+  // FORMAT_49 / 53 / 55 / 56: intentional left Delivery/For Delivery agent — keep companySlot.
   if (
     isHblFace &&
     companySlot &&
     companySlot.x < pageWidth * 0.4 &&
-    (Boolean(slots.issuerCompany) || companySlot.y > pageHeight * 0.85)
+    (Boolean(slots.issuerCompany) || companySlot.y > pageHeight * 0.85) &&
+    !isHblDraft49 &&
+    !isHblDraft53 &&
+    !isHblDraft55 &&
+    !isHblDraft56
   ) {
     companySlot = null;
   }
@@ -1348,16 +1759,54 @@ function applyBrandingSlots(
       const isHblDraft27 = /^HBL_DRAFT_REPORT_FORMAT_27$/i.test(slots.code || '');
       const isHblDraft36 = /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(slots.code || '');
       const isHblDraft40 = /^HBL_DRAFT_REPORT_FORMAT_40$/i.test(slots.code || '');
-      // FORMAT_20 / 25 / 26 / 27 / 36 / 40 / HKG: never cross the party|agent divider (~x 299.5).
-      const left =
-        isFgHblFormat20 ||
-        isHblDraft25 ||
-        isHblDraft26 ||
-        isHblDraft27 ||
-        isHblDraft36 ||
-        isHblDraft40
-          ? 301
-          : Math.min(...targets.map((b) => b.x)) - 2;
+      const isHblDraft43 = /^HBL_DRAFT_REPORT_FORMAT_43$/i.test(slots.code || '');
+      const isHblDraft44Wipe = /^HBL_DRAFT_REPORT_FORMAT_44$/i.test(slots.code || '');
+      const isHblDraft45Wipe = /^HBL_DRAFT_REPORT_FORMAT_45$/i.test(slots.code || '');
+      const isHblDraft46Wipe = /^HBL_DRAFT_REPORT_FORMAT_46$/i.test(slots.code || '');
+      const isHblDraft47Wipe = /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(slots.code || '');
+      const isHblDraft48Wipe = /^HBL_DRAFT_REPORT_FORMAT_48$/i.test(slots.code || '');
+      const isHblDraft49Wipe = /^HBL_DRAFT_REPORT_FORMAT_49$/i.test(slots.code || '');
+      const isHblDraft50Wipe = /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(slots.code || '');
+      const isHblDraft51Wipe = /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(slots.code || '');
+      const isHblDraft52Wipe = /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(slots.code || '');
+      const isHblDraft53Wipe = /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(slots.code || '');
+      const isHblDraft54Wipe = /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(slots.code || '');
+      const isHblDraft55Wipe = /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(slots.code || '');
+      const isHblDraft56Wipe = /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(slots.code || '');
+      const isHblDraft59Wipe = /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(slots.code || '');
+      const isHblDraft60Wipe = /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(slots.code || '');
+      const isHblDraft61Wipe = /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(slots.code || '');
+      const isHblDraft63Wipe = /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(slots.code || '');
+      const isHblDraft64Wipe = /^HBL_DRAFT_REPORT_FORMAT_64$/i.test(slots.code || '');
+      const isHblDraft65Wipe = /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(slots.code || '');
+      const isHblDraft66Wipe = /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(slots.code || '');
+      // FORMAT_20 / 25 / 26 / 27 / 36 / 40 / 44 / 45 / 47 / 50 / 51 / 52 / 54 / 61 / 64 / 65 / 66 / HKG: never cross the party|agent divider (~x 299.5).
+      // FORMAT_46 / 60 party|agent divider is V 313.5 — wipe left starts at 314.
+      // FORMAT_63 party|agent divider is V 320.5 — wipe left starts at 321.
+      // FORMAT_43 / 48 / 49 / 53 / 55 / 56 / 59 Delivery Agent is LEFT — do not force x≥301.
+      const left = isHblDraft63Wipe
+        ? 321
+        : isHblDraft46Wipe || isHblDraft60Wipe
+          ? 314
+          : isFgHblFormat20 ||
+              isHblDraft25 ||
+              isHblDraft26 ||
+              isHblDraft27 ||
+              isHblDraft36 ||
+              isHblDraft40 ||
+              isHblDraft44Wipe ||
+              isHblDraft45Wipe ||
+              isHblDraft47Wipe ||
+              isHblDraft50Wipe ||
+              isHblDraft51Wipe ||
+              isHblDraft52Wipe ||
+              isHblDraft54Wipe ||
+              isHblDraft61Wipe ||
+              isHblDraft64Wipe ||
+              isHblDraft65Wipe ||
+              isHblDraft66Wipe
+            ? 301
+            : Math.min(...targets.map((b) => b.x)) - 2;
       const rightEdge = Math.max(
         ...targets.map((b) => b.x + (b.width || 160)),
         isInvoiceFmt1 ? 575 : 0,
@@ -1374,6 +1823,21 @@ function applyBrandingSlots(
       // FORMAT_27: stay above LCL-FCL / delivery-agent floor (~641.5).
       // FORMAT_36: stay above legal floor (H 604.5 / clauses @590.6).
       // FORMAT_40: stay above Destination Agent floor (H 629.5).
+      // FORMAT_43: stay above Place and Date floor (H 129.5 / label @120.5).
+      // FORMAT_44: stay above routing floor (H 577.5) — agent contact @617.7/607.
+      // FORMAT_45: stay above routing floor (H 564.5) — agent contact @623.1/613.8.
+      // FORMAT_46: stay above routing floor (H 514.5).
+      // FORMAT_47: stay above routing floor (H 519.5).
+      // FORMAT_48: stay above signature floor (H 101.5).
+      // FORMAT_49: stay above outer floor (H 20) for For Delivery agent.
+      // FORMAT_50: stay above Place of Receipt floor (H 576.5).
+      // FORMAT_51: stay above routing floor (H 519.5).
+      // FORMAT_52: stay above routing floor (H 574.5).
+      // FORMAT_53: stay above outer floor (H 50) for For Delivery Apply to.
+      // FORMAT_54: stay above routing floor (H 536.5) for For Delivery Please apply to.
+      // FORMAT_55: stay above outer floor (H 50) for For Delivery Apply to.
+      // FORMAT_56: stay above outer floor (H 20) for Delivery Agent.
+      // FORMAT_59: stay above outer floor (H 31) for Delivery Agent.
       const bottom = isInvoiceFmt1
         ? 780.4
         : isFgHblFormat20
@@ -1386,7 +1850,37 @@ function applyBrandingSlots(
                 ? Math.max(610, Math.min(...targets.map((b) => b.y)) - 2)
                 : isHblDraft40
                   ? Math.max(632, Math.min(...targets.map((b) => b.y)) - 2)
-                  : Math.min(...targets.map((b) => b.y)) - 2;
+                  : isHblDraft43
+                    ? Math.max(131, Math.min(...targets.map((b) => b.y)) - 2)
+                    : isHblDraft44Wipe
+                      ? Math.max(580, Math.min(...targets.map((b) => b.y)) - 2)
+                      : isHblDraft45Wipe
+                        ? Math.max(566, Math.min(...targets.map((b) => b.y)) - 2)
+                        : isHblDraft46Wipe || isHblDraft60Wipe
+                          ? Math.max(516, Math.min(...targets.map((b) => b.y)) - 2)
+                          : isHblDraft47Wipe || isHblDraft51Wipe || isHblDraft65Wipe
+                            ? Math.max(521, Math.min(...targets.map((b) => b.y)) - 2)
+                            : isHblDraft66Wipe
+                              ? Math.max(665, Math.min(...targets.map((b) => b.y)) - 2)
+                            : isHblDraft48Wipe
+                              ? Math.max(103, Math.min(...targets.map((b) => b.y)) - 2)
+                              : isHblDraft49Wipe || isHblDraft56Wipe
+                                ? Math.max(22, Math.min(...targets.map((b) => b.y)) - 2)
+                                : isHblDraft50Wipe
+                                  ? Math.max(578, Math.min(...targets.map((b) => b.y)) - 2)
+                                  : isHblDraft52Wipe
+                                    ? Math.max(576, Math.min(...targets.map((b) => b.y)) - 2)
+                                    : isHblDraft53Wipe || isHblDraft55Wipe
+                                      ? Math.max(52, Math.min(...targets.map((b) => b.y)) - 2)
+                                      : isHblDraft54Wipe
+                                        ? Math.max(538, Math.min(...targets.map((b) => b.y)) - 2)
+                                        : isHblDraft59Wipe
+                                          ? Math.max(33, Math.min(...targets.map((b) => b.y)) - 2)
+                                          : isHblDraft61Wipe || isHblDraft63Wipe
+                                            ? Math.max(556, Math.min(...targets.map((b) => b.y)) - 2)
+                                            : isHblDraft64Wipe
+                                              ? Math.max(616, Math.min(...targets.map((b) => b.y)) - 2)
+                                              : Math.min(...targets.map((b) => b.y)) - 2;
       wipeBox(
         page,
         {
@@ -1744,18 +2238,69 @@ function applyBrandingSlots(
     const isFmt26Sig = /^HBL_DRAFT_REPORT_FORMAT_26$/i.test(slots.code || '');
     const isFmt36Sig = /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(slots.code || '');
     const isFmt40Sig = /^HBL_DRAFT_REPORT_FORMAT_40$/i.test(slots.code || '');
+    const isFmt46Sig = /^HBL_DRAFT_REPORT_FORMAT_46$/i.test(slots.code || '');
+    const isFmt47Sig = /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(slots.code || '');
+    const isFmt48Sig = /^HBL_DRAFT_REPORT_FORMAT_48$/i.test(slots.code || '');
+    const isFmt49Sig = /^HBL_DRAFT_REPORT_FORMAT_49$/i.test(slots.code || '');
+    const isFmt50Sig = /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(slots.code || '');
+    const isFmt51Sig = /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(slots.code || '');
+    const isFmt52Sig = /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(slots.code || '');
+    const isFmt53Sig = /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(slots.code || '');
+    const isFmt54Sig = /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(slots.code || '');
+    const isFmt55Sig = /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(slots.code || '');
+    const isFmt59Sig = /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(slots.code || '');
+    const isFmt60Sig = /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(slots.code || '');
+    const isFmt65Sig = /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(slots.code || '');
     const isFmt16Sig = /^FG_HBL_FORMAT_16$/i.test(slots.code || '');
     // Format-29 pin: "FOR GRACE…" @ ~418,76. Format-26 pin: "For FRESA DEMO…" @370,105.4.
     // Format-36 pin: "For FRESA DEMO" @448,131.3 + "INDIA PVT LTD" @458,114.9.
     // Format-40 pin: "For FRESA DEMO INDIA PVT LTD" @301,82.5.
-    const useForSig = isFmt29Sig || isFmt26Sig || isFmt36Sig || isFmt40Sig;
-    const byLine = useForSig ? `For ${company}`.slice(0, 48) : `By ${company}`;
+    // Format-46 / 60 pin: "For FRESA DEMO…" @333,93.5.
+    // Format-47 pin: "For FRESA DEMO INDIA PVT LTD" @312,97.5.
+    // Format-48 pin: "For, FRESA DEMO…" @312.8,107.5.
+    // Format-49 pin: org name only under "For and on behalf of" @403,99.5.
+    // Format-50 pin: "For FRESA DEMO…" @256/275,44.5.
+    // Format-51 pin: "FOR FRESA DEMO INDIA PVT LTD" @455.8,98.5.
+    // Format-52 pin: "For FRESA DEMO INDIA PVT LTD" @460,82.7.
+    // Format-53 pin: "For FRESA DEMO INDIA PVT LTD" @444.4,73.5.
+    // Format-54 pin: "For FRESA DEMO INDIA PVT LTD" @302,56.5.
+    // Format-55 pin: "For FRESA DEMO INDIA PVT LTD" @460.1,85.5.
+    // Format-59 pin: "FOR FRESA DEMO INDIA PVT LTD" @439.5,97.5.
+    // Format-65 pin: "For FRESA DEMO INDIA PVT LTD" @343,85.5.
+    const useForSig =
+      isFmt29Sig ||
+      isFmt26Sig ||
+      isFmt36Sig ||
+      isFmt40Sig ||
+      isFmt46Sig ||
+      isFmt47Sig ||
+      isFmt48Sig ||
+      isFmt50Sig ||
+      isFmt51Sig ||
+      isFmt52Sig ||
+      isFmt53Sig ||
+      isFmt54Sig ||
+      isFmt55Sig ||
+      isFmt59Sig ||
+      isFmt60Sig ||
+      isFmt65Sig;
+    const byLine = isFmt49Sig
+      ? company.slice(0, 48)
+      : isFmt51Sig || isFmt59Sig
+        ? `FOR ${company}`.slice(0, 48)
+        : isFmt48Sig
+          ? `For, ${company}`.slice(0, 48)
+          : useForSig
+            ? `For ${company}`.slice(0, 48)
+            : `By ${company}`;
+    // Format-48: keep signature wipe above H 101.5 so bottom legal cell closes.
+    // Format-49: name-only under label — wipe value row only (do not nick label @113.5).
     // Wipe static "By"/"For" label + sample issuer so we redraw a single Fresa-style line.
     // Format-6: widen left so pin "By" @ x=313 cannot leave a doubled glyph.
     // Format-29: keep wipe below Place/Date floor (~83.2) so those cell rules survive.
     // Format-16: keep wipe below freight-row floor (~108.5) so Original MTD / Place cells close.
     // Format-36: cover both signature lines so "INDIA PVT LTD" cannot remain.
-    const wipeX = useForSig
+    const wipeX = useForSig || isFmt49Sig
       ? box.x - 2
       : isHblDraftFormat6Code(slots.code || '')
         ? 308
@@ -1771,6 +2316,10 @@ function applyBrandingSlots(
     // Freight floor is y=108.5; pad=1 on wipeTextSlot → keep top ≤107.5.
     if (isFmt16Sig && wipeY + wipeH > 106.5) {
       wipeH = Math.max((box.size || 8) + 1, 106.5 - wipeY);
+    }
+    // Format-49: keep wipe below "For and on behalf of" label @113.5.
+    if (isFmt49Sig && wipeY + wipeH > 110) {
+      wipeH = Math.max((box.size || 8) + 1, 110 - wipeY);
     }
     wipeTextSlot(
       page,
@@ -1789,7 +2338,7 @@ function applyBrandingSlots(
       page,
       fonts,
       byLine.slice(0, 60),
-      useForSig ? box.x : 313,
+      useForSig || isFmt49Sig ? box.x : 313,
       box.y,
       box.size || 8,
       false,
@@ -2225,12 +2774,20 @@ function drawFacePage(
         /^FG_HBL_FORMAT_1$/i.test(face.code) &&
         Boolean(officialCompanyName(data.companyName)) &&
         (/CHENNAI\s*FREIGHT\s*FORWARDING/i.test(text) || /SHANMUGAM/i.test(text));
+      // FORMAT_66 freight-rates column header "COLLECT" @229,218.7 — not a demo mark.
+      const keepFmt66FreightCollectHeader =
+        /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code) &&
+        /^COLLECT$/i.test(text) &&
+        y > 210 &&
+        y < 230 &&
+        x < 297;
       if (
-        dropFmt1TitleCarrier ||
-        dropFmt1PinIssuer ||
-        data.entityBound ||
-        isPlaceholder ||
-        isGraceIssuer
+        !keepFmt66FreightCollectHeader &&
+        (dropFmt1TitleCarrier ||
+          dropFmt1PinIssuer ||
+          data.entityBound ||
+          isPlaceholder ||
+          isGraceIssuer)
       ) {
         continue;
       }
@@ -2254,6 +2811,18 @@ function drawFacePage(
     ) {
       continue;
     }
+    // FORMAT_47: never leave Fresa Registration No / MTO / Mumbai phone crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(face.code) &&
+      (/Registration No\.\s*:\s*MTO|MTO\s*\/\s*DGS|DGS\/\d+/i.test(text) ||
+        (x >= 300 &&
+          y >= 650 &&
+          y <= 720 &&
+          /MUMBAI|Phone\s*:|fresatechnologies|\+91\s*7806805429|^INDIA$/i.test(text)))
+    ) {
+      continue;
+    }
     // FORMAT_40: skip pin legal runs — restamped wrapped inside the cell
     // (Arimo @ pin 4pt overflows outer V 575 / signature floor H 90.5).
     if (
@@ -2272,12 +2841,367 @@ function drawFacePage(
     ) {
       continue;
     }
+    // FORMAT_64: skip pin legal runs — restamped wrapped inside the cell
+    // (Arimo @ pin 7pt overflows outer V 575 into place/date band).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_64$/i.test(face.code) &&
+      isFormat64LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_64: never leave Fresa MTO/DGS / FMC letterhead crumbs under logo.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_64$/i.test(face.code) &&
+      (x >= 350 &&
+        y >= 710 &&
+        y <= 740 &&
+        /Registration\s*NO\.|MTO\s*\/\s*DGS|FMC\s*-\s*OTI|NVOCC/i.test(text))
+    ) {
+      continue;
+    }
     // FORMAT_42: skip pin legal runs — restamped wrapped inside the cell
     // (Arimo @ pin 8pt overflows content right ~575).
     if (
       isHblFacePage &&
       /^HBL_DRAFT_REPORT_FORMAT_42$/i.test(face.code) &&
       isFormat42LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_45: skip pin RECEIVED runs — restamped wrapped left of V 230.5
+    // (Arimo @ pin 7pt overflows into middle signature columns).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_45$/i.test(face.code) &&
+      isFormat45LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_46: skip pin RECEIVED / IN WITNESS runs — restamped wrapped in legal clip.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_46$/i.test(face.code) &&
+      isFormat46LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_47: skip pin Taken-in-charge / MTD legal — restamped wrapped above Delivery Agent.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(face.code) &&
+      isFormat47LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_65: skip pin Taken-in-charge / MTD legal — restamped wrapped above Delivery Agent.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(face.code) &&
+      isFormat65LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_66: skip pin Received legal — restamped wrapped above DATED AT.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code) &&
+      isFormat66LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_66: skip pin AS AGENT — restamped unbound (avoids double-draw).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code) &&
+      x >= 290 &&
+      y >= 110 &&
+      y <= 122 &&
+      /^AS AGENT/i.test(text)
+    ) {
+      continue;
+    }
+    // FORMAT_66: skip pin BL / MBLCOPY demo + Delivery Agent sample crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code) &&
+      ((x >= 430 && y >= 770 && y <= 785 && /PLMAAJEA/i.test(text)) ||
+        (x >= 290 && y >= 742 && y <= 755 && /MBLCOPY/i.test(text)) ||
+        (x >= 290 &&
+          y >= 680 &&
+          y <= 725 &&
+          /FRESA DEMO|DUBAI|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_65: never leave Fresa MTO/DGS chip sample or HBL demo under logo.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(face.code) &&
+      ((x >= 340 &&
+        y >= 745 &&
+        y <= 760 &&
+        /MTO\s*\/\s*DGS|PLMAAJEA|HBL:\s*PLMAA/i.test(text)) ||
+        (x >= 300 &&
+          y >= 540 &&
+          y <= 585 &&
+          /FRESA DEMO|DUBAI|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_48: skip pin RECEIVED / tariff / bottom carriage legal — restamped in clips.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_48$/i.test(face.code) &&
+      (isFormat48ReceivedGlyph(x, y, text) ||
+        isFormat48TariffGlyph(x, y, text) ||
+        isFormat48BottomLegalGlyph(x, y, text))
+    ) {
+      continue;
+    }
+    // FORMAT_48: never leave Fresa sales@fresa.io footer crumb.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_48$/i.test(face.code) &&
+      /sales@fresa\.io|E-mail\s*:/i.test(text) &&
+      y < 40
+    ) {
+      continue;
+    }
+    // FORMAT_49: skip pin disclaimer — restamped wrapped above freight row.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_49$/i.test(face.code) &&
+      isFormat49LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_49: never leave Fresa Mumbai phone crumb under logo.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_49$/i.test(face.code) &&
+      x >= 300 &&
+      y >= 580 &&
+      y <= 625 &&
+      /MUMBAI|Phone\s*:|fresatechnologies|\+91\s*7806805429|^INDIA$/i.test(text)
+    ) {
+      continue;
+    }
+    // FORMAT_50: skip pin fine-print legal — restamped wrapped above issue row.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(face.code) &&
+      isFormat50LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_50: never leave Fresa Mumbai / phone crumbs under CARRIER.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(face.code) &&
+      x >= 360 &&
+      y >= 685 &&
+      y <= 735 &&
+      /MUMBAI|Phone\s*:|fresatechnologies|\+91\s*7806805429|^INDIA$|support@/i.test(text)
+    ) {
+      continue;
+    }
+    // FORMAT_51: skip pin Received legal — restamped wrapped above Delivery Agent.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(face.code) &&
+      isFormat51LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_51: skip pin Delivery Agent @567.5 — restamped lower after grid restroke
+    // (pin baseline clips under H 576.5 with Arimo; leave no clipped original).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(face.code) &&
+      isFormat51DeliveryAgentLabelGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_52: skip pin Taken-in-charge legal — restamped wrapped above Other Particulars.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code) &&
+      isFormat52LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_52: skip pin Destination Agent @613.7 — restamped lower after grid restroke.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code) &&
+      isFormat52DestinationAgentLabelGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_52: never leave Fresa MTO Reg / MTO/DGS chip sample or letterhead
+    // phone / FMC crumbs (white wipe alone still shows in pdfjs text extraction).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code) &&
+      (/MTO\s*Reg|MTO\s*\/\s*DGS|DGS\/\d+|Registration No\.\s*:\s*MTO|FMC Organization/i.test(
+        text,
+      ) ||
+        (x >= 300 &&
+          y >= 628 &&
+          y <= 660 &&
+          /fresatechnologies|\+91\s*7806805429|support@/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_54: skip pin Jurisdiction legal — restamped wrapped above Place and date.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(face.code) &&
+      isFormat54LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_54: skip pin BL / Country of Origin demo + For Delivery sample city/email crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(face.code) &&
+      ((x >= 420 && y >= 760 && y <= 780 && /PLMAAJEA/i.test(text)) ||
+        (x >= 300 && x < 420 && y >= 760 && y <= 780 && /^INDIA$/i.test(text)) ||
+        (x >= 300 &&
+          y >= 590 &&
+          y <= 635 &&
+          /DUBAI UAE|^COM$|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_55: skip pin BL / Ref demo + left For Delivery sample city/email crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code) &&
+      ((x >= 450 && y >= 755 && y <= 790 && /PLMAAJEA|B\/EXP/i.test(text)) ||
+        (x < 200 &&
+          y >= 100 &&
+          y <= 130 &&
+          /DUBAI UAE|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_56: skip pin RECEIVED / Singapore law / WITNESS — restamped wrapped.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code) &&
+      (isFormat56ReceivedGlyph(x, y, text) ||
+        isFormat56LawGlyph(x, y, text) ||
+        isFormat56WitnessGlyph(x, y, text))
+    ) {
+      continue;
+    }
+    // FORMAT_56: skip pin BL demo + left Delivery Agent sample crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code) &&
+      ((x >= 410 && y >= 765 && y <= 780 && /PLMAAJEA/i.test(text)) ||
+        (x < 200 &&
+          y >= 60 &&
+          y <= 90 &&
+          /FRESA DEMO|DUBAI TEL|fresademocompany|USER@/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_59: skip pin Taken-in-charge legal — restamped wrapped above routing.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code) &&
+      isFormat59LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_60: skip pin RECEIVED / IN WITNESS runs — restamped wrapped in legal clip.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(face.code) &&
+      isFormat60LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_60: skip pin BL demo + Delivery Agent sample crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(face.code) &&
+      ((x >= 430 && y >= 765 && y <= 780 && /PLMAAJEA/i.test(text)) ||
+        (x >= 310 &&
+          y >= 545 &&
+          y <= 590 &&
+          /FRESA DEMO|DUBAI|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_61: skip pin LAW body — restamped wrapped left of V 298.5.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code) &&
+      isFormat61LawGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_61: skip pin BL demo + Delivery Agent sample crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code) &&
+      ((x >= 490 && y >= 752 && y <= 768 && /PLMAAJEA/i.test(text)) ||
+        (x >= 300 &&
+          y >= 560 &&
+          y <= 610 &&
+          /FRESA DEMO|DUBAI|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_63: skip pin NAFL legal — restamped wrapped above Place and Date.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(face.code) &&
+      isFormat63LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_63: skip pin title — restamped fitted so Bill does not collide with FOR.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(face.code) &&
+      isFormat63TitleGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_63: skip pin BL demo + Delivery apply-to sample crumbs.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(face.code) &&
+      ((x >= 410 && y >= 775 && y <= 790 && /PLMAAJEA/i.test(text)) ||
+        (x >= 315 &&
+          y >= 555 &&
+          y <= 610 &&
+          /FRESA DEMO|DUBAI|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
+    ) {
+      continue;
+    }
+    // FORMAT_59: never leave Fresa MTO/DGS / Mumbai letterhead crumbs, BL demo,
+    // or combined Delivery Agent sample run (restamped label + org chrome).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code) &&
+      (/MTO\s*Reg|MTO\s*\/\s*DGS|DGS\/\d+|Registration No\.\s*:\s*MTO/i.test(text) ||
+        /^DELIVERY\s*AGENT\s*:/i.test(text) ||
+        (x >= 300 &&
+          y >= 615 &&
+          y <= 700 &&
+          /MUMBAI|INDIA|fresatechnologies|\+91|support@|Ph\.\s*:/i.test(text)) ||
+        (x >= 420 && y >= 750 && y <= 785 && /PLMAAJEA|B\/EXP/i.test(text)) ||
+        (x < 200 &&
+          y >= 50 &&
+          y <= 90 &&
+          /FRESA DEMO|DUBAI|fresademocompany|USER@|TEL:\s*04-/i.test(text)))
     ) {
       continue;
     }
@@ -2295,6 +3219,24 @@ function drawFacePage(
       data.entityBound &&
       /^HBL_DRAFT_REPORT_FORMAT_42$/i.test(face.code) &&
       isFormat42BlSequenceGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_43: skip pin legal runs — restamped wrapped inside the cell
+    // (Arimo @ pin 7pt overflows content right ~575).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_43$/i.test(face.code) &&
+      isFormat43LegalGlyph(x, y, text)
+    ) {
+      continue;
+    }
+    // FORMAT_43: skip pin Singapore law + Note body — restamped inside clips
+    // (Arimo @ pin 5pt can cross V 383.5 / invent-footer band).
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_43$/i.test(face.code) &&
+      isFormat43LawNoteGlyph(x, y, text)
     ) {
       continue;
     }
@@ -2330,11 +3272,17 @@ function drawFacePage(
       continue;
     }
     // Ocean HBL: sample Tel/Email/By/agent-city are org chrome — redraw from slots.
+    // FORMAT_66 pin form label "BY" @131.5 must stay (signature band, not agent By).
     if (
       isHblFacePage &&
       (/^Tel\s*:/i.test(text) ||
         /^Email\s*:/i.test(text) ||
-        /^By\s*$/i.test(text) ||
+        (/^By\s*$/i.test(text) &&
+          !(
+            /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code) &&
+            y < 160 &&
+            x >= 290
+          )) ||
         (/^DUBAI\b/i.test(text) && x > face.widthPt * 0.45))
     ) {
       continue;
@@ -2501,10 +3449,16 @@ function drawFacePage(
   // HBL: measured fieldSlots for parties often sit on the label row. When the
   // record is bound, stamp live parties at the sample value anchors (left column).
   if (isHblFace && data.entityBound) {
-    // FORMAT_26 / 36 pins use "Consignor" (not bare Shipper) for the top-left party.
+    // FORMAT_26 / 36 / 53 / 55 / 56 / 59 pins use "Consignor" / "Consignor / Shipper" (not bare Shipper).
     if (
       /^HBL_DRAFT_REPORT_FORMAT_26$/i.test(face.code) ||
-      /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(face.code)
+      /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(face.code) ||
+      /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(face.code) ||
+      /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code) ||
+      /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code) ||
+      /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code) ||
+      /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code) ||
+      /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(face.code)
     ) {
       stampHblPartyBlock(page, fonts, facePage, face, 'Consignor', data.shipperLines, frame);
     } else {
@@ -2512,10 +3466,10 @@ function drawFacePage(
     }
     stampHblPartyBlock(page, fonts, facePage, face, 'Consignee', data.consigneeLines, frame);
     stampHblPartyBlock(page, fonts, facePage, face, 'Notify', data.notifyLines, frame);
-    // FORMAT_25 / 26 / 27 / 36 / 40 / 41 / 42 stamp BL in dedicated bound-chrome helpers
+    // FORMAT_25 / 26 / 27 / 36 / 40 / 41 / 42 / 43 / 44 stamp BL in dedicated bound-chrome helpers
     // (fieldSlots mis-anchored or label+value share one pin run).
     const blAnchor =
-      /^HBL_DRAFT_REPORT_FORMAT_(2[567]|36|40|41|42)$/i.test(face.code)
+      /^HBL_DRAFT_REPORT_FORMAT_(2[567]|36|40|41|42|43|44)$/i.test(face.code)
         ? undefined
         : facePage.texts.find(
             (run) =>
@@ -2586,6 +3540,108 @@ function drawFacePage(
   if (isHblFace) {
     stampHblDraftFormat42BoundChrome(page, fonts, facePage, face, data, values, frame);
     stampHblDraftFormat42LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_43: DRAFT + Delivery Agent label unbound; BL value when entityBound.
+  if (isHblFace) {
+    stampHblDraftFormat43BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat43LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_44: DRAFT + Agent at Destination label unbound; BL value when entityBound.
+  if (isHblFace) {
+    stampHblDraftFormat44BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
+  // FORMAT_45: For Delivery / NON NEGOTIABLE unbound; BL + carrier when entityBound.
+  if (isHblFace) {
+    stampHblDraftFormat45BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat45LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_46: BL chip / Delivery Agent unbound; legal clause restamped.
+  if (isHblFace) {
+    stampHblDraftFormat46BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat46LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_47: MTD / Delivery Agent unbound; mid-right legal restamped.
+  if (isHblFace) {
+    stampHblDraftFormat47BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat47LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_48: DRAFT / Delivery Agent unbound; RECEIVED + tariff + bottom legal restamped.
+  if (isHblFace) {
+    stampHblDraftFormat48BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat48LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_49: For Delivery / For and on behalf of unbound; disclaimer restamped wrapped.
+  if (isHblFace) {
+    stampHblDraftFormat49BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat49LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_50: Destination Agent unbound; fine-print legal restamped wrapped.
+  if (isHblFace) {
+    stampHblDraftFormat50BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat50LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_51: MTD / Delivery Agent unbound; mid-right Received legal restamped.
+  if (isHblFace) {
+    stampHblDraftFormat51BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat51LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_52: DRAFT / Destination Agent unbound; Taken-in-charge legal restamped.
+  if (isHblFace) {
+    stampHblDraftFormat52BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat52LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_53: For Delivery Apply to unbound; BL/Ref when entityBound.
+  if (isHblFace) {
+    stampHblDraftFormat53BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
+  // FORMAT_54: For Delivery Please apply to unbound; Jurisdiction legal restamped; BL/Ref when entityBound.
+  if (isHblFace) {
+    stampHblDraftFormat54BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat54LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_55: For Delivery Apply to unbound; BL/Ref when entityBound.
+  if (isHblFace) {
+    stampHblDraftFormat55BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
+  // FORMAT_56: DRAFT / Delivery Agent unbound; RECEIVED + Singapore law + WITNESS restamped; BL/Ref when bound.
+  if (isHblFace) {
+    stampHblDraftFormat56BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat56LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_59: DRAFT / Delivery Agent unbound; Taken-in-charge legal restamped; BL/Ref when bound.
+  if (isHblFace) {
+    stampHblDraftFormat59BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat59LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_60: DRAFT / Delivery Agent unbound; RECEIVED legal restamped; BL/Ref when bound.
+  if (isHblFace) {
+    stampHblDraftFormat60BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat60LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_61: DRAFT / Delivery Agent unbound; LAW clause restamped; BL/Ref when bound.
+  if (isHblFace) {
+    stampHblDraftFormat61BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat61LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_63: DRAFT / NON-NEGOTIABLE / Delivery apply-to unbound; NAFL legal restamped; BL when bound.
+  if (isHblFace) {
+    stampHblDraftFormat63BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat63LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_64: DRAFT + Delivery Agent label unbound; Received legal restamped; BL when bound.
+  if (isHblFace) {
+    stampHblDraftFormat64BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat64LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_65: DRAFT + Delivery Agent unbound; Taken/MTD legal restamped; HBL when bound.
+  if (isHblFace) {
+    stampHblDraftFormat65BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat65LegalClause(page, fonts, face, frame);
+  }
+  // FORMAT_66: DRAFT + Delivery Agent + AS AGENT unbound; Received legal; BL/Ref when bound.
+  if (isHblFace) {
+    stampHblDraftFormat66BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat66LegalClause(page, fonts, face, frame);
   }
 
   // Invoice portrait: stamp Bill To / Shipper / Consignee / Invoice No at sample
@@ -2700,7 +3756,17 @@ function drawFacePage(
         // Format-36: referenceNo shares the "Shipment Reference No :" run —
         // stamped in bound chrome with the label.
         ((/^HBL_DRAFT_REPORT_FORMAT_25$/i.test(face.code) ||
-          /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(face.code)) &&
+          /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code) ||
+          /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code)) &&
           field.key === 'referenceNo') ||
         (/^FG_HBL_FORMAT_1$/i.test(face.code) && field.key === 'hawbNo') ||
         // Format-6 / 29: jobNumber stamped in bound chrome at the Job No. value cell.
@@ -3311,7 +4377,14 @@ function isHblPartySectionLabel(text: string): boolean {
   if (!t || /^Shipper'?s?\s+Load/i.test(t)) return false;
   // FORMAT_26 uses "Consignor" for the shipper cell.
   // FORMAT_40 uses "Consignee Address" / "Notify address".
-  return /^(Shipper|Consignor|Consignee(?:\s+Address)?|Notify Address|Notify Party|Notify)\s*$/i.test(
+  // FORMAT_50 uses "CONSIGNEE OR ORDER" / "NOTIFY ADDRESS & PARTY".
+  // FORMAT_51 uses "Shipper / Consignor".
+  // FORMAT_52 / 53 / 55 / 59 use "Consignee ( or order)" / "Notify Address".
+  // FORMAT_53 / 55 use "Consignor / Shipper".
+  // FORMAT_56 uses "Consignor/Shipper" / "Consignee (if 'To order'…)" / "Notify Party".
+  // FORMAT_59 uses "Consignor" / "Consignee (or Order)" / long "Notify Address :(…)".
+  // FORMAT_66 uses numbered "1. Exporter (…)" / "2. CONSIGNEE" / "3. NOTIFY PARTY/…".
+  return /^(?:\d+\.\s*)?(Exporter\b.*|Shipper(?:\s*\/\s*Consignor)?|Consignor(?:\s*\/\s*Shipper)?|Consignee(?:\s*\([^)]*\))?|Consignee(?:\s+(?:Address|OR\s+ORDER))?|NOTIFY\s+PARTY(?:\s*\/.*)?|Notify Address(?:\s*&\s*PARTY)?(?:\s*[:\(].*)?|Notify Party|Notify)\s*$/i.test(
     t,
   );
 }
@@ -3332,6 +4405,9 @@ function collectHblPartyBands(
   }
   for (const slot of face.fieldSlots || []) {
     if (HBL_PARTY_KEYS.includes(slot.key as (typeof HBL_PARTY_KEYS)[number])) {
+      // Mis-extracted slots on legal/footer text must not stretch the party-skip
+      // band through freight (FORMAT_66 "shipper" on Received clause @192.4).
+      if (slot.y < face.heightPt * 0.35) continue;
       anchors.push(slot.y);
     }
   }
@@ -3417,7 +4493,7 @@ function stampHblPartyBlock(
   const live = (lines || []).map((l) => String(l || '').trim()).filter(Boolean);
   if (!live.length) return;
   const labelRe = new RegExp(`^${labelWord}`, 'i');
-  const label = facePage.texts.find((run) => {
+  let label = facePage.texts.find((run) => {
     const raw = String(run[0] || '');
     if ((run[1] || 0) >= face.widthPt * 0.45) return false;
     if (!labelRe.test(raw)) return false;
@@ -3425,6 +4501,37 @@ function stampHblPartyBlock(
     if (/^Shipper$/i.test(labelWord) && !isHblPartySectionLabel(raw)) return false;
     return true;
   });
+  // Pins that title the shipper cell "Consignor" (FORMAT_59 etc.) when caller asked for Shipper.
+  if (!label && /^Shipper$/i.test(labelWord)) {
+    label = facePage.texts.find((run) => {
+      const raw = String(run[0] || '');
+      if ((run[1] || 0) >= face.widthPt * 0.45) return false;
+      return /^Consignor\b/i.test(raw) && isHblPartySectionLabel(raw);
+    });
+  }
+  // FORMAT_66 titles the shipper cell "1. Exporter (…)".
+  if (!label && /^Shipper$/i.test(labelWord)) {
+    label = facePage.texts.find((run) => {
+      const raw = String(run[0] || '');
+      if ((run[1] || 0) >= face.widthPt * 0.45) return false;
+      return /^(?:\d+\.\s*)?Exporter\b/i.test(raw) && isHblPartySectionLabel(raw);
+    });
+  }
+  // FORMAT_66 numbered Consignee / Notify Party labels.
+  if (!label && /^Consignee$/i.test(labelWord)) {
+    label = facePage.texts.find((run) => {
+      const raw = String(run[0] || '');
+      if ((run[1] || 0) >= face.widthPt * 0.45) return false;
+      return /^(?:\d+\.\s*)?CONSIGNEE\b/i.test(raw);
+    });
+  }
+  if (!label && /^Notify$/i.test(labelWord)) {
+    label = facePage.texts.find((run) => {
+      const raw = String(run[0] || '');
+      if ((run[1] || 0) >= face.widthPt * 0.45) return false;
+      return /^(?:\d+\.\s*)?NOTIFY\b/i.test(raw);
+    });
+  }
   const slotKey = hblPartyFieldKey(labelWord);
   const slot = slotKey
     ? face.fieldSlots.find((f) => f.key === slotKey)
@@ -3795,6 +4902,25 @@ export async function generateOfficialMeasuredPdf(
       if (slots?.logo || (!isHblFace && !isHawbFace && !isMawbDraftDoc)) {
         const isHblDraft6Face = /^HBL_DRAFT_REPORT_FORMAT_6$/i.test(face.code);
         const isFgHblHkgFace = /^FG_HBL_HKG$/i.test(face.code);
+        const isHblDraft45Face = /^HBL_DRAFT_REPORT_FORMAT_45$/i.test(face.code);
+        const isHblDraft46Face = /^HBL_DRAFT_REPORT_FORMAT_46$/i.test(face.code);
+        const isHblDraft47Face = /^HBL_DRAFT_REPORT_FORMAT_47$/i.test(face.code);
+        const isHblDraft48Face = /^HBL_DRAFT_REPORT_FORMAT_48$/i.test(face.code);
+        const isHblDraft49Face = /^HBL_DRAFT_REPORT_FORMAT_49$/i.test(face.code);
+        const isHblDraft50Face = /^HBL_DRAFT_REPORT_FORMAT_50$/i.test(face.code);
+        const isHblDraft51Face = /^HBL_DRAFT_REPORT_FORMAT_51$/i.test(face.code);
+        const isHblDraft52Face = /^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code);
+        const isHblDraft53Face = /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(face.code);
+        const isHblDraft54Face = /^HBL_DRAFT_REPORT_FORMAT_54$/i.test(face.code);
+        const isHblDraft55Face = /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code);
+        const isHblDraft56Face = /^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code);
+        const isHblDraft59Face = /^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code);
+        const isHblDraft60Face = /^HBL_DRAFT_REPORT_FORMAT_60$/i.test(face.code);
+        const isHblDraft61Face = /^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code);
+        const isHblDraft63Face = /^HBL_DRAFT_REPORT_FORMAT_63$/i.test(face.code);
+        const isHblDraft64Face = /^HBL_DRAFT_REPORT_FORMAT_64$/i.test(face.code);
+        const isHblDraft65Face = /^HBL_DRAFT_REPORT_FORMAT_65$/i.test(face.code);
+        const isHblDraft66Face = /^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code);
         // Format-6 / HKG pin marks are compact — measured HKG logo slot (155×75)
         // overfills the agent band and crowds Tel/Email.
         const logoBox =
@@ -3816,6 +4942,45 @@ export async function generateOfficialMeasuredPdf(
                   height: slots.logo.height,
                 }
               : defaultLogoFallback(face, rotateDeg);
+        // FORMAT_45: clear the full pin logo cell before paint so a failed prior
+        // fetch / empty letterhead cannot leave a blank-looking hole when the
+        // org/commercial logo then loads into the large 275×133 box.
+        // FORMAT_46–56 / 59 / 60: same full-cell clear before paint into the measured logo box
+        // (FORMAT_56 clears pin 7th Sea sample so only org logo remains).
+        if (
+          (isHblDraft45Face ||
+            isHblDraft46Face ||
+            isHblDraft47Face ||
+            isHblDraft48Face ||
+            isHblDraft49Face ||
+            isHblDraft50Face ||
+            isHblDraft51Face ||
+            isHblDraft52Face ||
+            isHblDraft53Face ||
+            isHblDraft54Face ||
+            isHblDraft55Face ||
+            isHblDraft56Face ||
+            isHblDraft59Face ||
+            isHblDraft60Face ||
+            isHblDraft61Face ||
+            isHblDraft63Face ||
+            isHblDraft64Face ||
+            isHblDraft65Face ||
+            isHblDraft66Face) &&
+          slots?.logo
+        ) {
+          wipeBox(
+            page,
+            {
+              x: slots.logo.x + 1,
+              y: slots.logo.y + 1,
+              width: Math.max(4, (slots.logo.width || 4) - 2),
+              height: Math.max(4, (slots.logo.height || 4) - 2),
+            },
+            0,
+            frame,
+          );
+        }
         await drawOrgLogoInSlot(
           doc,
           page,
@@ -3983,6 +5148,94 @@ export async function generateOfficialMeasuredPdf(
       // FORMAT_42 Jasper: logo / issuer / agent / footer wipes nick party divider + routing + cargo Vs — restore last.
       if (/^HBL_DRAFT_REPORT_FORMAT_42$/i.test(face.code)) {
         strokeHblDraftFormat42SectionGrid(page);
+      }
+      // FORMAT_43 Jasper SGSIN: logo / Delivery Agent / footer wipes nick party divider + routing + law/Note — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_43$/i.test(face.code)) {
+        strokeHblDraftFormat43SectionGrid(page);
+      }
+      // FORMAT_44 Combined Transport: logo / issuer / agent / signature / footer wipes nick party divider + routing — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_44$/i.test(face.code)) {
+        strokeHblDraftFormat44SectionGrid(page);
+      }
+      // FORMAT_45 NON NEGOTIABLE: logo / agent / footer wipes nick party divider + routing + freight — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_45$/i.test(face.code)) {
+        strokeHblDraftFormat45SectionGrid(page);
+      }
+      // FORMAT_46: logo / agent / footer wipes nick party divider + routing — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_46$/i.test(face.code)) {
+        strokeHblDraftFormat46SectionGrid(page);
+      }
+      // FORMAT_47 MULTI-MODAL: logo / agent / legal / signature wipes nick divider + routing — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_47$/i.test(face.code)) {
+        strokeHblDraftFormat47SectionGrid(page);
+      }
+      // FORMAT_48 Combined Transport: logo / left agent / signature / footer wipes nick divider + routing — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_48$/i.test(face.code)) {
+        strokeHblDraftFormat48SectionGrid(page);
+      }
+      // FORMAT_49 HOUSE BILL: logo / issuer / agent / signature / disclaimer wipes nick divider + freight — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_49$/i.test(face.code)) {
+        strokeHblDraftFormat49SectionGrid(page);
+      }
+      // FORMAT_50 DRAFT HBL: logo / carrier / Destination Agent / signature / legal wipes nick divider — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_50$/i.test(face.code)) {
+        strokeHblDraftFormat50SectionGrid(page);
+      }
+      // FORMAT_51 MULTIMODAL: logo / agent / legal / signature wipes nick divider + routing — restore last.
+      // Then restamp Delivery Agent above the cell-top rule so the label cannot be clipped.
+      if (/^HBL_DRAFT_REPORT_FORMAT_51$/i.test(face.code)) {
+        strokeHblDraftFormat51SectionGrid(page);
+        stampHblDraftFormat51DeliveryAgentLabel(page, fonts, face, frame);
+      }
+      // FORMAT_52 MULTI-MODAL: logo / issuer / Destination Agent / signature / legal wipes nick divider — restore last.
+      // Then restamp Destination Agent above H 622.5 so the label cannot be clipped.
+      if (/^HBL_DRAFT_REPORT_FORMAT_52$/i.test(face.code)) {
+        strokeHblDraftFormat52SectionGrid(page);
+        stampHblDraftFormat52DestinationAgentLabel(page, fonts, face, frame);
+      }
+      // FORMAT_53 MULTIMODAL: logo / For Delivery / signature wipes nick divider + charges — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_53$/i.test(face.code)) {
+        strokeHblDraftFormat53SectionGrid(page);
+      }
+      // FORMAT_54 MULTIMODAL/PORT: logo / For Delivery / signature / legal wipes nick divider — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_54$/i.test(face.code)) {
+        strokeHblDraftFormat54SectionGrid(page);
+      }
+      // FORMAT_55 MULTIMODAL: logo / For Delivery / signature wipes nick divider + charges — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code)) {
+        strokeHblDraftFormat55SectionGrid(page);
+      }
+      // FORMAT_56 NOT NEGOTIABLE: logo / Delivery Agent / signature / legal wipes nick divider — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_56$/i.test(face.code)) {
+        strokeHblDraftFormat56SectionGrid(page);
+      }
+      // FORMAT_59 MULTIMODAL: logo / issuer / Delivery Agent / signature / legal wipes nick divider — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_59$/i.test(face.code)) {
+        strokeHblDraftFormat59SectionGrid(page);
+      }
+      // FORMAT_60 Combined Transport: logo / Delivery Agent / signature / legal wipes nick divider — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_60$/i.test(face.code)) {
+        strokeHblDraftFormat60SectionGrid(page);
+      }
+      // FORMAT_61 BILL OF LADING: logo / Delivery Agent / legal / footer wipes nick divider — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_61$/i.test(face.code)) {
+        strokeHblDraftFormat61SectionGrid(page);
+      }
+      // FORMAT_64 Jasper: logo / agent / signature / legal / footer wipes nick party divider + routing + freight — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_64$/i.test(face.code)) {
+        strokeHblDraftFormat64SectionGrid(page);
+      }
+      // FORMAT_65 MULTI-MODAL: logo / agent / legal / signature wipes nick divider + routing — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_65$/i.test(face.code)) {
+        strokeHblDraftFormat65SectionGrid(page);
+      }
+      // FORMAT_66 DRAFT BILL OF LADING: logo / agent / legal / footer wipes nick divider + routing — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_66$/i.test(face.code)) {
+        strokeHblDraftFormat66SectionGrid(page);
+      }
+      // FORMAT_63 Combined Transport: logo / Delivery apply-to / legal / DRAFT wipes nick divider — restore last.
+      if (/^HBL_DRAFT_REPORT_FORMAT_63$/i.test(face.code)) {
+        strokeHblDraftFormat63SectionGrid(page);
       }
     }
   }

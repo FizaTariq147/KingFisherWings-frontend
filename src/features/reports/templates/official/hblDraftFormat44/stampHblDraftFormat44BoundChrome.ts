@@ -1,0 +1,131 @@
+import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { isHblDraftFormat44Code } from './hblDraftFormat44.types';
+
+type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
+type PageFrame = { left: number; right: number; top: number; bottom: number };
+
+const INK = rgb(0.05, 0.05, 0.08);
+
+/** Pin rpm_ref_771 DRAFT mark (bottom-right). Footer wipe can nick it. */
+const DRAFT_MARK = { x: 493.7, y: 25.3, size: 8, maxW: 70 };
+
+/** Bill of Lading No value (pin PLMAAJEA… @385,798.3). */
+const BL_VALUE = { x: 385, y: 798.3, size: 8, maxW: 175 };
+const BL_CHIP_WIPE = { x: 384, y: 794, width: 180, height: 12 };
+
+/** Pin section label — restamp if agent value wipes removed it. */
+const AGENT_AT_DESTINATION_LABEL = {
+  x: 301,
+  y: 641.5,
+  size: 8,
+  maxW: 140,
+};
+
+/** Pin logo box — kept for tests / callers. */
+export const FORMAT_44_LOGO_BOX = { x: 375, y: 732, width: 124.3, height: 60 };
+
+function printable(text: string): string {
+  return String(text || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function wipe(
+  page: PDFPage,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  frame?: PageFrame | null,
+): void {
+  let wx = Math.max(0, x);
+  let wy = Math.max(0, y - 1);
+  let ww = Math.max(1, width);
+  let wh = Math.max(1, height);
+  if (frame) {
+    wx = Math.max(frame.left, wx);
+    wy = Math.max(frame.bottom, wy);
+    const right = Math.min(frame.right, wx + ww);
+    const top = Math.min(frame.top, wy + wh);
+    ww = Math.max(1, right - wx);
+    wh = Math.max(1, top - wy);
+  }
+  page.drawRectangle({
+    x: wx,
+    y: wy,
+    width: ww,
+    height: wh,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+}
+
+function put(
+  page: PDFPage,
+  fonts: FaceFonts,
+  frame: PageFrame | null | undefined,
+  slot: { x: number; y: number; size: number; maxW: number },
+  text: string,
+  bold = false,
+): void {
+  const cleaned = printable(text).slice(0, 48);
+  if (!cleaned) return;
+  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
+  page.drawText(cleaned, {
+    x: slot.x,
+    y: slot.y,
+    size: slot.size,
+    font: bold && fonts.latinBold ? fonts.latinBold : fonts.latin,
+    color: INK,
+    maxWidth: slot.maxW,
+  });
+}
+
+/**
+ * FORMAT_44: keep DRAFT after footer wipe; restore Agent at Destination label;
+ * Bill of Lading No value when bound (measured hblNo fieldSlot wrongly sits near
+ * the BILL OF LADING title @333,812.8).
+ */
+export function stampHblDraftFormat44BoundChrome(
+  page: PDFPage,
+  fonts: FaceFonts,
+  _facePage: OfficialMeasuredFace['pages'][number],
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+  values: Record<string, string>,
+  frame?: PageFrame | null,
+): void {
+  if (!isHblDraftFormat44Code(face.code)) return;
+
+  put(page, fonts, frame, DRAFT_MARK, 'DRAFT', true);
+  put(page, fonts, frame, AGENT_AT_DESTINATION_LABEL, 'Agent at Destination', true);
+
+  if (!data.entityBound) return;
+
+  const hbl = printable(values.hblNo || data.hblNo || '');
+  if (!hbl) return;
+  wipe(
+    page,
+    BL_CHIP_WIPE.x,
+    BL_CHIP_WIPE.y,
+    BL_CHIP_WIPE.width,
+    BL_CHIP_WIPE.height,
+    frame,
+  );
+  let size = BL_VALUE.size;
+  while (size > 6 && fonts.latin.widthOfTextAtSize(hbl, size) > BL_VALUE.maxW) {
+    size -= 0.25;
+  }
+  page.drawText(hbl.slice(0, 28), {
+    x: BL_VALUE.x,
+    y: BL_VALUE.y,
+    size,
+    font: fonts.latinBold || fonts.latin,
+    color: INK,
+    maxWidth: BL_VALUE.maxW,
+  });
+}

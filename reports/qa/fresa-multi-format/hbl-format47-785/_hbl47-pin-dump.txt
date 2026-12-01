@@ -1,0 +1,140 @@
+page 595 842 pages 1
+--- all texts ---
+ 809.1  189.9 s=  11  "MULTI-MODAL TRANSPORT DOCUMENT"
+ 794.5   23.0 s=   8  "Consignor"
+ 791.5  465.5 s=   8  "PLMAAJEA00081"
+ 790.4  367.0 s=   9  "MTD Number"
+ 780.5   23.0 s=   8  "4G LOGISTICS INDIA PVT LTD"
+ 776.5  335.7 s=   8  "Shipment Reference No"
+ 776.5  470.2 s=   8  "B/EXP/19/0254"
+ 769.7   23.0 s=   8  "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM"
+ 759.0   23.0 s=   8  "CHENNAI TAMILNADU INDIA600084 EMAIL:"
+ 748.3   23.0 s=   8  "RAM@FRESATECHNOLOGIES.COM"
+ 720.5   23.0 s=   8  "Consignee (or order)"
+ 713.5  412.9 s=   7  "MUMBAI--1111"
+ 705.5   23.0 s=   8  "AL NASER TRADING COMPANY LLC"
+ 704.1  427.7 s=   7  "INDIA"
+ 694.8  320.4 s=   7  "Phone : Level-1 : +91 7806805429 Email : support@fresatechnologies.com"
+ 694.7   23.0 s=   8  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK"
+ 684.0   23.0 s=   8  "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+ 660.8  354.9 s=   8  "Registration No. : MTO/DGS/1544/MAR/2022"
+ 645.5   23.0 s=   8  "Notify address"
+ 638.6  304.0 s=   6  "Taken in charge in apparently good condition herein at the placeof receipt for tansport"
+ 638.6  535.1 s=   6  " "
+ 638.6  539.0 s=   6  "and delivery"
+ 633.5   23.0 s=   8  "AL NASER TRADING COMPANY LLC"
+ 630.5  304.0 s=   6  "as mentained above unless otherwise stated.The MTO in accordance with the provition contained in"
+ 622.7   23.0 s=   8  "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK"
+ 622.5  304.0 s=   6  "the MTD undertakes to perform or to procure the perfor-mance of the multimodal transport from the"
+ 614.5  304.0 s=   6  "place at which the goods are taken in charge , to the place"
+ 614.5  472.8 s=   6  " "
+ 614.5  478.4 s=   6  "designated for delivery & assume"
+ 612.0   23.0 s=   8  "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE"
+ 606.4  304.0 s=   6  "responsiblity for such transport."
+ 595.6  304.0 s=   6  "One of the MTD (S) must be surrendered, duly endorsed exchange for the goods in witness where"
+ 587.5  304.0 s=   6  "of the original MTD all of this tenor & date have been singed in the number indicated"
+ 587.5  532.9 s=   6  " "
+ 587.5  537.0 s=   6  "below one of"
+ 579.5  304.0 s=   6  "which being accompolished the other (s) to be void."
+ 567.5   22.0 s=   8  "Pre-Carriage by"
+ 567.5  164.0 s=   8  "Place of Receipt"
+ 566.5  304.0 s=   8  "Delivery Agent"
+ 555.5  304.0 s=   8  "FRESA DEMO DUBAI UAE LLC"
+ 553.5  164.0 s=   8  "CHENNAI (EX MADRAS), INDIA"
+ 544.7  304.0 s=   8  "DUBAI UAE"
+ 538.5   22.0 s=   8  "Ocean Vessel"
+ 538.5  112.0 s=   8  "Voy No."
+ 538.5  164.0 s=   8  "Port of Loading"
+ 534.0  304.0 s=   8  "TEL: 04-2339876 EMAIL: USER@FRESADEMOCOMPANY.COM"
+ 526.5   22.0 s=   7  "CMA CGM"
+ 526.5  112.0 s=   7  "9887"
+ 524.5  164.0 s=   8  "CHENNAI (EX MADRAS), INDIA"
+ 510.4   22.0 s=   8  "Port of Discharge"
+ 510.4   83.8 s=   8  " "
+ 510.4  164.0 s=   8  "Place of Delivery"
+ 510.4  302.0 s=   8  "Modes means of transport"
+ 510.4  446.0 s=   8  "Route / Place of Transshipment"
+ 497.4   22.0 s=   8  "JEBEL ALI, UNITED ARAB"
+ 497.4  118.8 s=   8  " "
+ 497.4  164.0 s=   8  "JEBEL ALI, UNITED ARAB"
+ 497.4  302.0 s=   8  "FCL"
+ 483.4   22.0 s=   8  "Container No.(s)"
+ 483.4   80.7 s=   8  " "
+ 483.4  123.0 s=   8  "Marks and Numbers"
+ 483.4  195.0 s=   8  " "
+ 483.4  237.3 s=   8  "Number of packages, kinds of packages, general"
+ 483.4  447.3 s=   8  "Gross Weight"
+ 483.4  519.3 s=   8  "Measurment"
+ 472.7  257.6 s=   8  "description of goods ( said to contain)"
+ 472.7  463.5 s=   8  "Kgs."
+ 472.7  535.9 s=   8  "M3"
+ 458.4   23.0 s=   8  "ABCU9877666 - 20' DC"
+ 458.4  123.0 s=   8  "NIL MARKS"
+ 458.4  217.0 s=   8  "STC: VALVE MATERIALS FOR MACHINERY PARTS"
+ 458.4  466.7 s=   8  "18000 KGS"
+ 458.4  544.1 s=   8  "24 CBM"
+ 447.7   23.0 s=   8  "Actual Seal : SL345566"
+ 437.0   23.0 s=   8  "Custom Seal : SL3455689"
+ 437.0  217.0 s=   8  "FREIGHT PREPAID"
+ 426.3   23.0 s=   8  "Manifest Seal : SL345567"
+ 426.3  217.0 s=   8  "ALL DESTINATION CHARGES ARE CONSIGNEE'S"
+ 415.6   23.0 s=   8  "Line Seal : SL345566"
+ 415.6  217.0 s=   8  "ACCOUNT"
+ 146.5  211.1 s=   7  "Particulars above furnished by Shipper / Consignor"
+ 130.4   42.2 s=   8  "Freight & Charges Amount"
+ 130.4  136.8 s=   8  " "
+ 130.4  196.1 s=   8  "Freight Payable at"
+ 130.4  320.5 s=   8  "Number of Original MTD(s)"
+ 130.4  463.3 s=   8  "Place and Date of issue"
+ 116.5  210.5 s=   8  "CHENNAI"
+ 116.5  351.4 s=   8  "0 (ZERO)"
+ 116.5  385.6 s=   8  " "
+ 116.5  487.5 s=   8  "28-JAN-19"
+ 115.5   53.3 s=   8  "FREIGHT PREPAID"
+  98.5   24.0 s=   8  "Other Particulars (if any)"
+  98.5  110.6 s=   8  " "
+  97.5  312.0 s=   8  "For FRESA DEMO INDIA PVT LTD"
+  33.5  102.0 s=   7  "Weight and measurement of container not to be included"
+  24.1  102.0 s=   7  "(TERMS CONTINUED ON BACK HEREOF)"
+  24.1  239.2 s=   7  " "
+  22.4  466.4 s=   8  "Authorised Signatory"
+--- H ---
+H y=822.0 x=19.8-575.3
+H y=804.5 x=20.0-575.0
+H y=800.0 x=425.8-571.3
+H y=785.0 x=425.8-571.3
+H y=785.0 x=425.8-571.3
+H y=770.0 x=425.8-571.3
+H y=730.5 x=20.0-300.0
+H y=654.5 x=20.0-300.0
+H y=645.5 x=300.0-575.0
+H y=602.5 x=300.0-575.0
+H y=576.5 x=20.0-575.0
+H y=548.5 x=20.0-299.0
+H y=519.5 x=20.0-575.0
+H y=492.5 x=20.0-575.0
+H y=140.0 x=20.0-575.0
+H y=108.5 x=19.0-574.0
+H y=20.0 x=19.8-575.3
+--- V ---
+V x=20.0 y=19.8-822.3
+V x=159.5 y=109.0-140.0
+V x=160.5 y=493.0-576.0
+V x=298.5 y=21.0-140.0
+V x=299.5 y=492.0-804.0
+V x=426.0 y=784.8-800.3
+V x=426.0 y=769.8-785.3
+V x=437.5 y=110.0-140.0
+V x=443.5 y=492.0-519.0
+V x=571.0 y=784.8-800.3
+V x=571.0 y=769.8-785.3
+V x=575.0 y=19.8-822.3
+--- images ---
+[
+  {
+    "w": 101.5,
+    "h": 49,
+    "x": 385,
+    "y": 721
+  }
+]

@@ -1,0 +1,152 @@
+import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { isHblDraftFormat53Code } from './hblDraftFormat53.types';
+
+type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
+type PageFrame = { left: number; right: number; top: number; bottom: number };
+
+const INK = rgb(0.05, 0.05, 0.08);
+
+/**
+ * Pin rpm_ref_819 logo fills the mid-right letterhead cell (no issuer text under
+ * logo on pin). Keep inside V 330.5→575 / H 685.5→525.5.
+ */
+export const FORMAT_53_LOGO_BOX = {
+  x: 332,
+  y: 547.2,
+  width: 242,
+  height: 116.8,
+};
+
+/** Pin "For Delivery Apply to :" — restamp if agent wipes removed it. */
+export const FORMAT_53_FOR_DELIVERY_LABEL = {
+  x: 84,
+  y: 126.5,
+  size: 7,
+  maxW: 160,
+};
+
+/** Pin Authorised Signatory under For signature. */
+const AUTHORISED = { x: 505.1, y: 56.5, size: 7, maxW: 120 };
+
+/** MTD / BL NUMBER value (pin PLMAAJEA… @480,782.7). */
+const BL_VALUE = { x: 480, y: 782.7, size: 7, maxW: 90 };
+const BL_WIPE = { x: 478, y: 779, width: 95, height: 12 };
+
+/** Shipment Reference value under label @372.8,763.7. */
+const REF_VALUE = { x: 373, y: 745, size: 7, maxW: 190 };
+const REF_WIPE = { x: 372, y: 742, width: 195, height: 12 };
+
+function printable(text: string): string {
+  return String(text || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function wipe(
+  page: PDFPage,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  frame?: PageFrame | null,
+): void {
+  let wx = Math.max(0, x);
+  let wy = Math.max(0, y);
+  let ww = Math.max(1, width);
+  let wh = Math.max(1, height);
+  if (frame) {
+    wx = Math.max(frame.left, wx);
+    wy = Math.max(frame.bottom, wy);
+    const right = Math.min(frame.right, wx + ww);
+    const top = Math.min(frame.top, wy + wh);
+    ww = Math.max(1, right - wx);
+    wh = Math.max(1, top - wy);
+  }
+  page.drawRectangle({
+    x: wx,
+    y: wy,
+    width: ww,
+    height: wh,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+}
+
+function put(
+  page: PDFPage,
+  fonts: FaceFonts,
+  frame: PageFrame | null | undefined,
+  slot: { x: number; y: number; size: number; maxW: number },
+  text: string,
+  bold = false,
+): void {
+  const cleaned = printable(text).slice(0, 56);
+  if (!cleaned) return;
+  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
+  page.drawText(cleaned, {
+    x: slot.x,
+    y: slot.y,
+    size: slot.size,
+    font: bold && fonts.latinBold ? fonts.latinBold : fonts.latin,
+    color: INK,
+    maxWidth: slot.maxW,
+  });
+}
+
+/**
+ * FORMAT_53: restore For Delivery Apply to + Authorised Signatory; BL/Ref when bound.
+ */
+export function stampHblDraftFormat53BoundChrome(
+  page: PDFPage,
+  fonts: FaceFonts,
+  _facePage: OfficialMeasuredFace['pages'][number],
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+  values: Record<string, string>,
+  frame?: PageFrame | null,
+): void {
+  if (!isHblDraftFormat53Code(face.code)) return;
+
+  put(page, fonts, frame, FORMAT_53_FOR_DELIVERY_LABEL, 'For Delivery Apply to :', true);
+  put(page, fonts, frame, AUTHORISED, 'Authorised Signatory', false);
+
+  if (!data.entityBound) return;
+
+  const hbl = printable(values.hblNo || data.hblNo || '');
+  if (hbl) {
+    wipe(page, BL_WIPE.x, BL_WIPE.y, BL_WIPE.width, BL_WIPE.height, frame);
+    let size = BL_VALUE.size;
+    while (size > 6 && fonts.latin.widthOfTextAtSize(hbl, size) > BL_VALUE.maxW) {
+      size -= 0.25;
+    }
+    page.drawText(hbl.slice(0, 28), {
+      x: BL_VALUE.x,
+      y: BL_VALUE.y,
+      size,
+      font: fonts.latinBold || fonts.latin,
+      color: INK,
+      maxWidth: BL_VALUE.maxW,
+    });
+  }
+
+  const ref = printable(values.referenceNo || data.referenceNo || '');
+  if (ref) {
+    wipe(page, REF_WIPE.x, REF_WIPE.y, REF_WIPE.width, REF_WIPE.height, frame);
+    let size = REF_VALUE.size;
+    while (size > 6 && fonts.latin.widthOfTextAtSize(ref, size) > REF_VALUE.maxW) {
+      size -= 0.25;
+    }
+    page.drawText(ref.slice(0, 32), {
+      x: REF_VALUE.x,
+      y: REF_VALUE.y,
+      size,
+      font: fonts.latin,
+      color: INK,
+      maxWidth: REF_VALUE.maxW,
+    });
+  }
+}
