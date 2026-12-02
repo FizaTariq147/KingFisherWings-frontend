@@ -1352,6 +1352,1409 @@ export function normalizeHblDraftFormat66BrandingSlots(
  * DRAFT @277,242.4; Booking/BL chips. Keep agent contact above H 554.5 / below label
  * @618.5 and right of V 307.5. issuer null; empty footer (no invented Printed By).
  */
+/**
+ * HBL_DRAFT_REPORT_FORMAT_102 (rpm_ref_1092 / MULTIMODAL TRANSPORT DOCUMENT / Jasper 102):
+ * pin has NO logo image. Org chrome is Delivery Agent (name + hub + Tel/Email)
+ * @304,555.5 under label @566.5 — NOT title/MTD/Ref chips and NOT mid-right
+ * Mumbai/Phone/Registration letterhead (Fresa identity to strip). Invented Printed By
+ * risk; parties still pin demo (DEMO-SHIPPER / DEMO STEEL); signature "FOR FRESA…"
+ * @439.5,97.5. Keep agent contact above H 519.5 / below label @566.5 and right of
+ * V 299.5. issuer null; empty footer (no invented Printed By). Pin has NO outer Vs.
+ */
+/**
+ * HBL_DRAFT_REPORT_FORMAT_107 (rpm_ref_1137 / BILL OF LADING / Jasper 107):
+ * pin HAS logo @363×702 (149.14×72) mid-right above Received legal. Pin has NO
+ * Delivery/Destination Agent contact slot and NO under-logo company text —
+ * mid-right below logo is legal only. Org chrome is logo only — NOT title /
+ * Bill/Lading Number chips / CREATED band (measured company under logo is the
+ * defect in PdfReadyModal: Zoyan under King Fisher). Invented Printed By risk;
+ * parties still pin demo (DEMO-SHIPPER / DEMO STEEL). signatureBy null (pin has
+ * AS CARRIER label only — no For/By org). issuer null; company null; empty
+ * footer (no invented Printed By). Pin has NO outer Vs.
+ */
+export function normalizeHblDraftFormat107BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_107$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 363,
+    y: 702,
+    width: 149.14,
+    height: 72,
+  };
+  return {
+    ...slots,
+    logo,
+    company: null,
+    addressLines: [],
+    companyWipes: [],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy: null,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_109 (rpm_ref_1156 / BILL OF LADING / Jasper 109):
+ * pin HAS logo @21×771 (82.86×40) top-left above Exporter. Org chrome is
+ * FORWARDING AGENT (name + hub + Tel/Email) @302,684.5 under label @694.7 —
+ * NOT title / DOCUMENT NUMBER / B/L chips / POINT OF ORIGIN / DOMESTIC ROUTING
+ * (measured addressLines wrongly included POINT OF ORIGIN @648.5 / CHENNAI
+ * @635.5 / DOMESTIC ROUTING @621.2; logo was null). Invented Printed By @ y≈22
+ * is not on the pin. Parties still pin demo (4G / AL NASER). signatureBy null
+ * (pin has BY + AGENT FOR THE CARRIER labels only — no For/By org). Keep agent
+ * contact above H 656.5 / below label @694.7 and right of V 299.5. issuer null;
+ * empty footer (no invented Printed By). Pin has NO outer Vs.
+ */
+export function normalizeHblDraftFormat109BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_109$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 21,
+    y: 771,
+    width: 82.86,
+    height: 40,
+  };
+  // FORWARDING AGENT value stack — pin FRESA DEMO DUBAI; live org when bound.
+  // Cell is V 299.5→575 — keep maxW ≤268 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 302,
+    y: 684.5,
+    width: 268,
+    height: 7,
+    size: 7,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤692 so pad cannot overlap label @694.7; stay above H 656.5.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 302,
+      y: 675.1,
+      width: 268,
+      height: 7,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 302,
+      y: 665.8,
+      width: 268,
+      height: 7,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 302,
+      y: 657.5,
+      width: 268,
+      height: 7,
+      size: 6.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy: null,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_116 (rpm_ref_1198 / MULTIMODAL TRANSPORT DOCUMENT /
+ * Jasper 116): pin has NO logo image on page 1 (page-2 is Standard Conditions
+ * form_background). Org chrome is Delivery Agent (name + hub + Tel/Email)
+ * @304,555.5 under label @567.2 — NOT title/MTD/Ref chips and NOT mid-right
+ * Registration No letterhead (Fresa MTO/DGS identity to strip). Invented Printed By
+ * risk; parties still pin demo (DEMO-SHIPPER / DEMO STEEL); Notify empty on pin;
+ * signature "For FRESA…" @444.4,91.5 + Authorised @466.4,23.4. Keep agent contact
+ * above H 519.5 / below label @567.2 and right of V 299.5. issuer null; empty
+ * footer (no invented Printed By). Pin HAS outer V 20/575.
+ */
+export function normalizeHblDraftFormat116BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_116$/i.test(slots.code || '')) return slots;
+
+  // Pin has no logo image on page 1 — never invent a letterhead mark.
+  const logo = null;
+  // Delivery Agent value stack — pin cell empty; live org when bound.
+  // Cell is V 299.5→575 — keep maxW ≤268 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 304,
+    y: 555.5,
+    width: 268,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤565 so pad cannot overlap label @567.2; stay above H 519.5.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 304,
+      y: 544.7,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 534,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 523.5,
+      width: 268,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Wipe mid-right Fresa Registration No (do not restamp org there).
+  const letterheadWipe: ReportBrandingBox = {
+    x: 304,
+    y: 640,
+    width: 268,
+    height: 30,
+    size: 7,
+    color: '#000000',
+  };
+  // Pin "For FRESA DEMO INDIA PVT LTD" @444.4,91.5.
+  const signatureBy: ReportBrandingBox = {
+    x: 444.4,
+    y: 91.5,
+    width: 140,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines, letterheadWipe],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_114 (rpm_ref_1181 / HBL Draft Jasper 114):
+ * pin HAS logo @302×665 (265.14×128) mid-right. Org chrome is left Delivery Agent
+ * (name + hub + Tel/Email) @32,222 under label @235.4 — NOT B/L chip and NOT
+ * mid-right Mumbai/Phone/Email letterhead (Fresa identity to strip; measured
+ * company sat on support@fresatechnologies.com @364.8,610.1). Invented Printed By
+ * risk; parties still pin demo (DEMO-SHIPPER / DEMO STEEL); Notify empty on pin.
+ * signatureBy null (pin has "For and behalf of the carrier" label only — no
+ * For/By org). Keep agent contact above H 178 / below label @235.4 and left of
+ * V 300.5. issuer null; empty footer (no invented Printed By). Pin HAS outer
+ * V 20/580.
+ */
+export function normalizeHblDraftFormat114BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_114$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 302,
+    y: 665,
+    width: 265.14,
+    height: 128,
+  };
+  // Delivery Agent value stack — pin cell empty; live org when bound.
+  // Cell is left of V 300.5 — keep maxW ≤265.
+  const company: ReportBrandingBox = {
+    x: 32,
+    y: 222,
+    width: 265,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤233 so pad cannot overlap label @235.4; stay above H 178.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 32,
+      y: 211.2,
+      width: 265,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 32,
+      y: 200.4,
+      width: 265,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 32,
+      y: 189.6,
+      width: 265,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Wipe mid-right Fresa Mumbai/Phone/Email under logo (do not restamp org there).
+  const letterheadWipe: ReportBrandingBox = {
+    x: 304,
+    y: 605,
+    width: 268,
+    height: 55,
+    size: 8,
+    color: '#000000',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines, letterheadWipe],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy: null,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_118 (rpm_ref_1203 / MULTIMODAL TRANSPORT DOCUMENT /
+ * Jasper 118): pin is full-page form_background (595×842×1) with Magnitude logo +
+ * letterhead mid-right above Taken-in-charge legal, MTD @391,743.4 / Shipment Ref
+ * @391,718.4, REG MTO/DGS @391,590.5 (strip), Delivery Agent bottom-left **empty**,
+ * For Magnitude @~340,118 + Authorised @~420,55 — **no Printed By**, pin HAS outer
+ * V 20/574 (form edge). Defects vs measured slots: company @353,812 + addressLines
+ * on MTD chip; invented Printed By; parties still pin demo. Fix: pin logo @340×655
+ * 180×52, org chrome ONLY under-logo letterhead @310,640 contact ≥592/<648 x≥301
+ * (NOT Delivery Agent), signatureBy For @340,118, issuer null, empty footer.
+ */
+export function normalizeHblDraftFormat118BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_118$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 340,
+    y: 655,
+    width: 180,
+    height: 52,
+  };
+  // Under-logo letterhead — pin Magnitude name/address cell (not Delivery Agent).
+  // Left-align live org (pin centers Magnitude; Arimo widths differ).
+  const company: ReportBrandingBox = {
+    x: 310,
+    y: 640,
+    width: 250,
+    height: 9,
+    size: 9,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤648 so pad cannot overlap logo floor; stay above H 586.3.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 310,
+      y: 628,
+      width: 250,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 310,
+      y: 616,
+      width: 250,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 310,
+      y: 604,
+      width: 250,
+      height: 8,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Pin "For Magnitude Shipping & Logistics Pvt. Ltd."
+  const signatureBy: ReportBrandingBox = {
+    x: 340,
+    y: 118,
+    width: 220,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_120 (rpm_ref_1211 / BILL OF LADING / Jasper 120):
+ * pin HAS logo @20×854 (124.29×60) top-left above EXPORTER/SHIPPER. Org chrome is
+ * DESTINATION AGENT / EXPORT INSTRCTION (name + hub + Tel/Email) @303,694 under
+ * label @706.5 — NOT title BILL OF LADING / Booking chips and NOT under-logo.
+ * Signature is name-only under separate "By" @306,107.8 (pin Caribbean Cargo @305.8,92.5).
+ * Invented Printed By risk; parties still pin demo (DEMO-SHIPPER / DEMO STEEL);
+ * Notify empty on pin. Keep agent contact above routing H 617.5 / below label @706.5
+ * and right of V 299.5. issuer null; empty footer (no invented Printed By). Pin has
+ * NO full outer Vs (short band Vs only). Page 595×934×1.
+ */
+export function normalizeHblDraftFormat120BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_120$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 20,
+    y: 854,
+    width: 124.29,
+    height: 60,
+  };
+  // DESTINATION AGENT value stack — pin cell empty; live org when bound.
+  // Cell is V 299.5→575 — keep maxW ≤265 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 303,
+    y: 694,
+    width: 265,
+    height: 7,
+    size: 7,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤702 so pad cannot overlap label @706.5; stay above routing ~620.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 303,
+      y: 683,
+      width: 265,
+      height: 7,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 303,
+      y: 672,
+      width: 265,
+      height: 7,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 303,
+      y: 661,
+      width: 265,
+      height: 7,
+      size: 6.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Pin org name under By @305.8,92.5 (name-only — By / DATED AT are separate labels).
+  const signatureBy: ReportBrandingBox = {
+    x: 306,
+    y: 92.5,
+    width: 250,
+    height: 7,
+    size: 7,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_127 (rpm_ref_1251 / MULTI-MODAL / Jasper 127):
+ * pin is full-page form_background (595×842×2) with OHCL + IFE letterhead
+ * mid-right below MTD/Ref chips, MTD @408,753.4 / Ref @408,736.4, MTO strip
+ * @426,596.3, Delivery Agent label on underlay inside left cell, pin For IFE
+ * wiped — right of Delivery Agent shows **org company name only** in green
+ * @310,130 (Authorised Signatory stays on underlay) — **no Printed By**.
+ * Defects vs measured: company@353,812 + addressLines on CREATED/MTD; invented
+ * Printed By; parties still pin demo. Fix: pin logo @355×680 160×38, org chrome
+ * under-logo @310,665 contact ≥600/<655 x≥301, signatureBy company-name
+ * @310,130 green, issuer null, empty footer.
+ */
+export function normalizeHblDraftFormat127BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_127$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 355,
+    y: 680,
+    width: 160,
+    // Keep top ≤718 so logo wipe cannot nick MTD/Ref chip floor H 722.5.
+    height: 38,
+  };
+  // Under-logo letterhead — pin IFE name cell (green). Width stops short of
+  // chip value-right V 536 / outer ~547.5 so companyWipes cannot open chips.
+  const company: ReportBrandingBox = {
+    x: 310,
+    y: 665,
+    width: 220,
+    height: 9,
+    size: 9,
+    color: '#029141',
+    align: 'left',
+  };
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 310,
+      y: 652,
+      width: 220,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 310,
+      y: 640,
+      width: 220,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 310,
+      y: 628,
+      width: 220,
+      height: 8,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Pin "For IFE…" baseline ~y 130 — wipe that band; stamp org name only in green.
+  const signatureBy: ReportBrandingBox = {
+    x: 310,
+    y: 130,
+    width: 220,
+    height: 8,
+    size: 8,
+    color: '#029141',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_122 (rpm_ref_1221 / BILL OF LADING / Jasper 122):
+ * pin is full-page form_background (595×842×3) with Promise Shipping logo +
+ * company mid-right below BL/Originals chips / above AGENT DETAILS bar, BL
+ * @302,766.4 / Originals @475.8,766.4, AGENT DETAILS empty, Received legal
+ * mid-right blue @~255→135, Signed as Agents / Authorised Signatory — **no
+ * For/By org**, **no Printed By**, pin HAS outer V 20/575 (form edge), cargo
+ * header top H ~505, section ink pin blue RGB(2,110,175). Defects vs measured
+ * slots: invented Printed By; parties still pin demo. Fix: pin logo @380×725
+ * 130×48, org chrome company under logo @320,710 (letterhead only) + AGENT
+ * DETAILS hub/TEL/EMAIL @310,672 contact ≥560/<684 x≥301 — below AGENT bar
+ * H 686–698 so union wipes cannot collapse the label or nick V 300 through
+ * the BL chip band. signatureBy null, issuer null, empty footer.
+ */
+export function normalizeHblDraftFormat122BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_122$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 380,
+    y: 725,
+    width: 130,
+    height: 48,
+  };
+  // Under-logo company name — letterhead cell only (above AGENT bar H 698).
+  const company: ReportBrandingBox = {
+    x: 320,
+    y: 710,
+    width: 240,
+    height: 9,
+    size: 8,
+    color: '#026EAF',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL inside AGENT DETAILS value cell — below blue AGENT bar
+  // (H 686–698). companyWipes stay as separate tight boxes (never one tall
+  // rect spanning letterhead→contact — that collapsed AGENT DETAILS + nicked
+  // Bill/Lading V 300).
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 310,
+      y: 672,
+      width: 250,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 310,
+      y: 660,
+      width: 250,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 310,
+      y: 648,
+      width: 250,
+      height: 8,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    // Tight letterhead wipe + separate agent-contact wipe — never one tall rect.
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy: null,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_117 (rpm_ref_1202 / HOUSE BILL OF LADING / Jasper 117):
+ * pin HAS logo @313×665 (248.57×120) mid-right above Received legal. Org chrome is
+ * left Delivery Agent (name + hub + Tel/Email) @32,175 under label @186.4 — NOT
+ * HOUSE BILL title / number chip and NOT under-logo (mid-right is Received legal).
+ * Invented Printed By risk; parties still pin demo (DEMO-SHIPPER / DEMO STEEL);
+ * Notify empty on pin. signatureBy null (pin has AS CARRIER label only — no
+ * For/By org). Keep agent contact above H 123.5 / below label @186.4 and left of
+ * V 299.5. issuer null; empty footer (no invented Printed By). Pin HAS outer
+ * V 20/575. Page-2 is Standard Conditions form_background.
+ */
+export function normalizeHblDraftFormat117BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_117$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 313,
+    y: 665,
+    width: 248.57,
+    height: 120,
+  };
+  // Delivery Agent value stack — pin cell empty; live org when bound.
+  // Cell is left of V 299.5 — keep maxW ≤265.
+  const company: ReportBrandingBox = {
+    x: 32,
+    y: 175,
+    width: 265,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤184 so pad cannot overlap label @186.4; stay above H 123.5.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 32,
+      y: 164.2,
+      width: 265,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 32,
+      y: 153.4,
+      width: 265,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 32,
+      y: 142.6,
+      width: 265,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy: null,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+export function normalizeHblDraftFormat102BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_102$/i.test(slots.code || '')) return slots;
+
+  // Pin has no logo image — never invent a letterhead mark.
+  const logo = null;
+  // Delivery Agent value stack — pin cell empty; live org when bound.
+  // Cell is V 299.5→575 — keep maxW ≤268 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 304,
+    y: 555.5,
+    width: 268,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤564 so pad cannot overlap label @566.5; stay above H 519.5.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 304,
+      y: 544.7,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 534,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 523.5,
+      width: 268,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Wipe mid-right Fresa Mumbai/Phone/Registration (do not restamp org there).
+  const letterheadWipe: ReportBrandingBox = {
+    x: 304,
+    y: 640,
+    width: 268,
+    height: 55,
+    size: 7,
+    color: '#000000',
+  };
+  // Pin "FOR FRESA DEMO INDIA PVT LTD" @439.5,97.5.
+  const signatureBy: ReportBrandingBox = {
+    x: 439.5,
+    y: 97.5,
+    width: 140,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines, letterheadWipe],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_101 (rpm_ref_1086 / MULTIMODAL TRANSPORT DOCUMENT / Jasper 101):
+ * pin HAS logo @303×638.14 (269×129.86) mid-right above Taken-in-charge. Pin has
+ * NO Delivery/Destination Agent contact slot — mid-right below logo is legal only.
+ * Org chrome is logo + signature "FOR FRESA…" @303,97.5 — NOT title letterhead
+ * (measured company @353,812 + addressLines on MTD/Shipment Ref chips collide with
+ * MULTIMODAL title). Invented Printed By risk; parties still pin demo
+ * (DEMO-SHIPPER / DEMO STEEL). issuer null; company null; empty footer (no invented
+ * Printed By). Pin HAS outer V 20/575.
+ */
+export function normalizeHblDraftFormat101BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_101$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 303,
+    y: 638.14,
+    width: 269,
+    height: 129.86,
+  };
+  // Pin "FOR FRESA DEMO INDIA PVT LTD" @303,97.5.
+  const signatureBy: ReportBrandingBox = {
+    x: 303,
+    y: 97.5,
+    width: 260,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company: null,
+    addressLines: [],
+    companyWipes: [],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_100 (rpm_ref_1085 / BILL OF LADING / Jasper 100):
+ * pin HAS logo @38×776 (93.21×45) top-left above EXPORTER. Org chrome is
+ * DESTINATION AGENT (name + hub + Tel/Email) @311,578.5 under label @590.5 —
+ * NOT title letterhead (pin FRESA DEMO INDIA @270.4,778.3 is Fresa identity to strip;
+ * FOR PORT-TO-PORT @764.9 stays). Measured branding risked company on title +
+ * addressLines in booking/reference chips; invented Printed By; parties still pin
+ * demo (DEMO-SHIPPER / DEMO STEEL); DESTINATION AGENT empty; signature org
+ * @38,55.6 under BY:/As Carrier (name-only). Keep agent contact above routing
+ * H 496.5 / below label @590.5 and right of V 307.5. issuer null; empty footer
+ * (no invented Printed By). Pin has NO outer Vs.
+ */
+export function normalizeHblDraftFormat100BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_100$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 38,
+    y: 776,
+    width: 93.21,
+    height: 45,
+  };
+  // DESTINATION AGENT value stack — pin cell empty; live org when bound.
+  // Cell is V 307.5→575 — keep maxW ≤260 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 311,
+    y: 578.5,
+    width: 260,
+    height: 7,
+    size: 7,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow a joined run).
+  // Keep wipe tops ≤588 so pad cannot overlap label @590.5; stay above routing ~500.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 311,
+      y: 567.7,
+      width: 260,
+      height: 7,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 311,
+      y: 557,
+      width: 260,
+      height: 7,
+      size: 7,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 311,
+      y: 546.2,
+      width: 260,
+      height: 7,
+      size: 6.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Wipe title-band FRESA DEMO INDIA @778.3 only — keep wipe bottom ≥775 so
+  // pad cannot nick FOR PORT-TO-PORT @764.9 (size 9 tops ≈771).
+  const letterheadWipe: ReportBrandingBox = {
+    x: 250,
+    y: 776,
+    width: 180,
+    height: 12,
+    size: 10,
+    color: '#000000',
+  };
+  // Pin org name under BY: @38,55.6 (name-only — BY: / As Carrier are separate labels).
+  const signatureBy: ReportBrandingBox = {
+    x: 38,
+    y: 55.6,
+    width: 190,
+    height: 6,
+    size: 6,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines, letterheadWipe],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_99 (rpm_ref_1081 / BILL OF LADING / Jasper 99):
+ * pin HAS logo @303×585.14 (269×129.86) mid-right above Delivery Agent.
+ * Org chrome is Delivery Agent (name + hub + Tel/Email) @304,532.5 under label @543.5 —
+ * NOT in the logo cell (measured logo was null; addressLines wrongly included Mode/Means).
+ * Invented Printed By risk; parties still pin demo (4G / AL NASER); signature
+ * "For NAUKA…" @312,97.5. Keep agent contact above Mode/Means @480.4 / below label
+ * @543.5 and right of V 299.5. issuer null; empty footer (no invented Printed By).
+ */
+export function normalizeHblDraftFormat99BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_99$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 303,
+    y: 585.14,
+    width: 269,
+    height: 129.86,
+  };
+  // Delivery Agent value stack (pin FRESA DEMO DUBAI UAE LLC @304,532.5).
+  // Cell is V 299.5→575 — keep maxW ≤268 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 304,
+    y: 532.5,
+    width: 268,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow pin's single TEL/EMAIL run).
+  // Keep wipe tops ≤542 so pad cannot overlap label @543.5; stay above Mode/Means ~489.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 304,
+      y: 521.7,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 511,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 500.3,
+      width: 268,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Pin "For NAUKA LINE PTE LTD." @312,97.5.
+  const signatureBy: ReportBrandingBox = {
+    x: 312,
+    y: 97.5,
+    width: 220,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_97 (rpm_ref_1079 / BILL OF LADING / Jasper 97):
+ * pin HAS logo @323×632 (227.86×110) mid-right above AGENTS AT PORT OF DISCHARGE.
+ * Org chrome is Agents (name + hub + Tel/Email) @304,608.5 under label @619.5 —
+ * NOT in the logo cell (measured branding put org text mid-right where logo belongs).
+ * Invented Printed By; parties still pin demo (4G / AL NASER); pin By: @308,25.4
+ * label only (no org — do not invent). Keep agent contact above routing H 548.5 /
+ * below label @619.5 and right of V 299.5. issuer null; empty footer (no invented Printed By).
+ */
+export function normalizeHblDraftFormat97BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_97$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 323,
+    y: 632,
+    width: 227.86,
+    height: 110,
+  };
+  // Agents value stack (pin FRESA DEMO DUBAI UAE LLC @304,608.5).
+  // Cell is V 299.5→575 — keep maxW ≤268 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 304,
+    y: 608.5,
+    width: 268,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow pin's single TEL/EMAIL run).
+  // Keep wipe tops ≤618 so pad cannot overlap label @619.5; stay above routing floor ~549.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 304,
+      y: 597.7,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 587,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 576.3,
+      width: 268,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    // Pin has By: label only — do not invent org under By.
+    signatureBy: null,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_96 (rpm_ref_1077 / COMBINED TRANSPORT PORT TO PORT / Jasper 96):
+ * pin HAS logo @301×614.21 (273×131.79) mid-right above For delivery please contact.
+ * Org chrome is For delivery (name + hub + Tel/Email) @304,555.5 under label @566.5 —
+ * NOT in the logo cell (measured branding put org text mid-right where logo belongs).
+ * Invented Printed By; parties still pin demo (4G / AL NASER); signature org name
+ * @378,70.5 under pin By: @376,81.5. Keep agent contact above Ocean Vessel @538.5 /
+ * below label @566.5 and right of V 299.5. issuer null; empty footer (no invented Printed By).
+ */
+export function normalizeHblDraftFormat96BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_96$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 301,
+    y: 614.21,
+    width: 273,
+    height: 131.79,
+  };
+  // For delivery value stack (pin FRESA DEMO DUBAI UAE LLC @304,555.5).
+  // Cell is V 299.5→575 — keep maxW ≤268 so TEL/EMAIL never clip the right rule.
+  const company: ReportBrandingBox = {
+    x: 304,
+    y: 555.5,
+    width: 268,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL + EMAIL on separate baselines (live emails overflow pin's single TEL/EMAIL run).
+  // Keep wipe tops ≤564 so pad cannot overlap label @566.5; stay above Ocean Vessel floor ~521.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 304,
+      y: 544.7,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 534,
+      width: 268,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 523.3,
+      width: 268,
+      height: 8,
+      size: 7.5,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Pin org name under By: @378,70.5 (name-only; By: label kept separately).
+  const signatureBy: ReportBrandingBox = {
+    x: 378,
+    y: 70.5,
+    width: 180,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * HBL_DRAFT_REPORT_FORMAT_95 (rpm_ref_1076 / MULTIMODAL TRANSPORT DOCUMENT / Jasper 95):
+ * pin HAS logo @371×705 (132.57×64) mid-right above Taken-in-charge. Org chrome is
+ * Delivery Agent (name + hub + Tel/Email) @304,555.5 under label @566.5 — NOT under-logo
+ * letterhead (pin FRESA DEMO INDIA / Mumbai / Phone there is Fresa identity to strip).
+ * Measured branding risked company under logo AND Delivery Agent (double chrome);
+ * invented Printed By; parties still pin demo (4G / AL NASER); signature "FOR FRESA…"
+ * @439.5,111.5. Keep agent contact above Ocean Vessel @538.5 / below label @566.5 and
+ * right of V 299.5. issuer null; empty footer (no invented Printed By).
+ */
+export function normalizeHblDraftFormat95BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_95$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 371,
+    y: 705,
+    width: 132.57,
+    height: 64,
+  };
+  // Delivery Agent value stack (pin FRESA DEMO DUBAI UAE LLC @304,555.5).
+  const company: ReportBrandingBox = {
+    x: 304,
+    y: 555.5,
+    width: 260,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Hub + TEL/EMAIL — keep wipe tops ≤564 so pad cannot overlap label @566.5.
+  // Never include under-logo FRESA INDIA / Mumbai / Phone / Registration.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 304,
+      y: 544.7,
+      width: 260,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 304,
+      y: 534,
+      width: 260,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  // Wipe under-logo Fresa INDIA/Mumbai/Phone/Registration (do not restamp org there).
+  const letterheadWipe: ReportBrandingBox = {
+    x: 320,
+    y: 647,
+    width: 250,
+    height: 55,
+    size: 7,
+    color: '#000000',
+  };
+  // Pin "FOR FRESA DEMO INDIA PVT LTD" @439.5,111.5.
+  const signatureBy: ReportBrandingBox = {
+    x: 439.5,
+    y: 111.5,
+    width: 140,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  return {
+    ...slots,
+    logo,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines, letterheadWipe],
+    issuerCompany: null,
+    issuerAddressLines: [],
+    signatureBy,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
 export function normalizeHblDraftFormat92BrandingSlots(
   slots: ReportBrandingSlots,
 ): ReportBrandingSlots {
@@ -4216,6 +5619,22 @@ export function ensureReportBrandingChrome(
   base = normalizeHblDraftFormat89BrandingSlots(base);
   base = normalizeHblDraftFormat90BrandingSlots(base);
   base = normalizeHblDraftFormat92BrandingSlots(base);
+  base = normalizeHblDraftFormat95BrandingSlots(base);
+  base = normalizeHblDraftFormat96BrandingSlots(base);
+  base = normalizeHblDraftFormat97BrandingSlots(base);
+  base = normalizeHblDraftFormat99BrandingSlots(base);
+  base = normalizeHblDraftFormat100BrandingSlots(base);
+  base = normalizeHblDraftFormat101BrandingSlots(base);
+  base = normalizeHblDraftFormat102BrandingSlots(base);
+  base = normalizeHblDraftFormat107BrandingSlots(base);
+  base = normalizeHblDraftFormat109BrandingSlots(base);
+  base = normalizeHblDraftFormat114BrandingSlots(base);
+  base = normalizeHblDraftFormat116BrandingSlots(base);
+  base = normalizeHblDraftFormat117BrandingSlots(base);
+  base = normalizeHblDraftFormat118BrandingSlots(base);
+  base = normalizeHblDraftFormat120BrandingSlots(base);
+  base = normalizeHblDraftFormat122BrandingSlots(base);
+  base = normalizeHblDraftFormat127BrandingSlots(base);
   base = normalizeFgHblFormat1BrandingSlots(base);
   base = normalizeFgHblFormat20BrandingSlots(base);
   base = normalizeInvoiceFormat1BrandingSlots(base);
@@ -4285,7 +5704,23 @@ export function ensureReportBrandingChrome(
     !/^HBL_DRAFT_REPORT_FORMAT_88$/i.test(base.code || '') &&
     !/^HBL_DRAFT_REPORT_FORMAT_89$/i.test(base.code || '') &&
     !/^HBL_DRAFT_REPORT_FORMAT_90$/i.test(base.code || '') &&
-    !/^HBL_DRAFT_REPORT_FORMAT_92$/i.test(base.code || '')
+    !/^HBL_DRAFT_REPORT_FORMAT_92$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_95$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_96$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_97$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_99$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_100$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_101$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_102$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_107$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_109$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_114$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_116$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_117$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_118$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_120$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_122$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_127$/i.test(base.code || '')
   ) {
     base = {
       ...base,
@@ -4368,6 +5803,22 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
     normalizeInvoiceFormat1BrandingSlots(
       normalizeFgHblFormat20BrandingSlots(
         normalizeFgHblFormat1BrandingSlots(
+          normalizeHblDraftFormat127BrandingSlots(
+          normalizeHblDraftFormat122BrandingSlots(
+          normalizeHblDraftFormat120BrandingSlots(
+          normalizeHblDraftFormat118BrandingSlots(
+          normalizeHblDraftFormat117BrandingSlots(
+          normalizeHblDraftFormat116BrandingSlots(
+          normalizeHblDraftFormat114BrandingSlots(
+          normalizeHblDraftFormat109BrandingSlots(
+          normalizeHblDraftFormat107BrandingSlots(
+          normalizeHblDraftFormat102BrandingSlots(
+          normalizeHblDraftFormat101BrandingSlots(
+          normalizeHblDraftFormat100BrandingSlots(
+          normalizeHblDraftFormat99BrandingSlots(
+          normalizeHblDraftFormat97BrandingSlots(
+          normalizeHblDraftFormat96BrandingSlots(
+          normalizeHblDraftFormat95BrandingSlots(
           normalizeHblDraftFormat92BrandingSlots(
           normalizeHblDraftFormat90BrandingSlots(
           normalizeHblDraftFormat89BrandingSlots(
@@ -4441,7 +5892,6 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
                   ),
                 ),
               ),
-            ),
           ),
           ),
           ),
@@ -4457,6 +5907,23 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
           ),
           ),
           ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+          ),
+        ),
+        ),
         ),
       ),
     ),

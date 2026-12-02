@@ -1,0 +1,1094 @@
+[
+  {
+    "str": "Exporter",
+    "x": 23,
+    "y": 812.5,
+    "w": 30.2,
+    "size": 8
+  },
+  {
+    "str": "Consignee",
+    "x": 23,
+    "y": 742.5,
+    "w": 38.2,
+    "size": 8
+  },
+  {
+    "str": "Notify Address",
+    "x": 23,
+    "y": 668.5,
+    "w": 52,
+    "size": 8
+  },
+  {
+    "str": "DEMO-SHIPPER ENGG COMPANY",
+    "x": 23,
+    "y": 799.5,
+    "w": 130.1,
+    "size": 8
+  },
+  {
+    "str": "DEMO STEEL FACTORY CO. LTD.",
+    "x": 23,
+    "y": 729.5,
+    "w": 127.9,
+    "size": 8
+  },
+  {
+    "str": "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+    "x": 23,
+    "y": 718.7,
+    "w": 240.3,
+    "size": 8
+  },
+  {
+    "str": "ARABIA21463",
+    "x": 23,
+    "y": 708,
+    "w": 51.5,
+    "size": 8
+  },
+  {
+    "str": "TEL: +966",
+    "x": 23,
+    "y": 697.3,
+    "w": 37.1,
+    "size": 8
+  },
+  {
+    "str": "DestInation (if on carr)",
+    "x": 164,
+    "y": 562.5,
+    "w": 79.1,
+    "size": 8
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 164,
+    "y": 551.5,
+    "w": 80.8,
+    "size": 7
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 23,
+    "y": 562.5,
+    "w": 61.8,
+    "size": 8
+  },
+  {
+    "str": "Received by the Carrier, the Goods as specified below in apparent good order and condition unless",
+    "x": 304,
+    "y": 647.6,
+    "w": 272,
+    "size": 6
+  },
+  {
+    "str": "otherwise",
+    "x": 304,
+    "y": 639.5,
+    "w": 25.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 329.7,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "stated,",
+    "x": 333.5,
+    "y": 639.5,
+    "w": 18,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 351.5,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "to",
+    "x": 355.3,
+    "y": 639.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 360.3,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "be",
+    "x": 364.1,
+    "y": 639.5,
+    "w": 6.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 370.7,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "transported",
+    "x": 374.6,
+    "y": 639.5,
+    "w": 30.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 404.9,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "to",
+    "x": 408.7,
+    "y": 639.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 413.7,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "such",
+    "x": 417.5,
+    "y": 639.5,
+    "w": 12.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 430.2,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "place",
+    "x": 434,
+    "y": 639.5,
+    "w": 14.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 448.3,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "as",
+    "x": 452.1,
+    "y": 639.5,
+    "w": 6.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 458.5,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "agreed,",
+    "x": 462.3,
+    "y": 639.5,
+    "w": 20.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 482.6,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "authorised",
+    "x": 486.4,
+    "y": 639.5,
+    "w": 28,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 514.4,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "or",
+    "x": 518.2,
+    "y": 639.5,
+    "w": 5.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 523.6,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "permitted",
+    "x": 527.4,
+    "y": 639.5,
+    "w": 25,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 552.4,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "herein",
+    "x": 556.2,
+    "y": 639.5,
+    "w": 16.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 572.8,
+    "y": 639.5,
+    "w": 3.8,
+    "size": 6
+  },
+  {
+    "str": "and",
+    "x": 576.6,
+    "y": 639.5,
+    "w": 10,
+    "size": 6
+  },
+  {
+    "str": "subject to all the terms and conditions appearing on the front and reverse of this Bill of Lading to",
+    "x": 304,
+    "y": 631.5,
+    "w": 281.1,
+    "size": 6
+  },
+  {
+    "str": "which",
+    "x": 304,
+    "y": 623.5,
+    "w": 15.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 319.3,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "the",
+    "x": 324.4,
+    "y": 623.5,
+    "w": 8.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 332.7,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "merchant",
+    "x": 337.8,
+    "y": 623.5,
+    "w": 25,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 362.8,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "agrees",
+    "x": 367.8,
+    "y": 623.5,
+    "w": 18.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 386.1,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "by",
+    "x": 391.2,
+    "y": 623.5,
+    "w": 6.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 397.5,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "accepting",
+    "x": 402.6,
+    "y": 623.5,
+    "w": 25.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 428.2,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "this",
+    "x": 433.3,
+    "y": 623.5,
+    "w": 9.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 442.6,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "Bill",
+    "x": 447.7,
+    "y": 623.5,
+    "w": 8,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 455.7,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "of",
+    "x": 460.7,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 465.7,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "Lading,",
+    "x": 470.7,
+    "y": 623.5,
+    "w": 19.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 490.4,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "any",
+    "x": 495.5,
+    "y": 623.5,
+    "w": 9.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 505.1,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "local",
+    "x": 510.2,
+    "y": 623.5,
+    "w": 12.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 522.5,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "privileges",
+    "x": 527.6,
+    "y": 623.5,
+    "w": 25.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 552.9,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "and",
+    "x": 557.9,
+    "y": 623.5,
+    "w": 10,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 568,
+    "y": 623.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": "customs",
+    "x": 573,
+    "y": 623.5,
+    "w": 22.3,
+    "size": 6
+  },
+  {
+    "str": "notwithstanding",
+    "x": 304,
+    "y": 615.4,
+    "w": 41.7,
+    "size": 6
+  },
+  {
+    "str": "The particulars given below as stated by the shipper anfd the weight, measure, quantity, condition,",
+    "x": 304,
+    "y": 606.6,
+    "w": 276,
+    "size": 6
+  },
+  {
+    "str": "contents and value of the Goods are unknown to the Carrier.",
+    "x": 304,
+    "y": 598.5,
+    "w": 162.2,
+    "size": 6
+  },
+  {
+    "str": "In WITNESS, whereof one(1) original Bill of Lading has been signed if not otherwise stated below,",
+    "x": 304,
+    "y": 590.5,
+    "w": 277.4,
+    "size": 6
+  },
+  {
+    "str": "the same being accomplished the other(s), if any to void. if required by the Carrier one(1) original",
+    "x": 304,
+    "y": 582.5,
+    "w": 278.7,
+    "size": 6
+  },
+  {
+    "str": "Bill of Lafing must surrendered duly endoresed in the exchange for the Goods or delivery order.",
+    "x": 304,
+    "y": 574.4,
+    "w": 254.3,
+    "size": 6
+  },
+  {
+    "str": "HOUSE BILL OF LADING",
+    "x": 304,
+    "y": 810.3,
+    "w": 115.5,
+    "size": 10
+  },
+  {
+    "str": "Ocean Vessel",
+    "x": 23,
+    "y": 590.5,
+    "w": 49.8,
+    "size": 8
+  },
+  {
+    "str": "CAP SAN JUAN",
+    "x": 23,
+    "y": 578.5,
+    "w": 50.9,
+    "size": 7
+  },
+  {
+    "str": "Release",
+    "x": 488.3,
+    "y": 562.5,
+    "w": 29.3,
+    "size": 8
+  },
+  {
+    "str": "NSAJED85630124277",
+    "x": 474.3,
+    "y": 796.8,
+    "w": 80.5,
+    "size": 8
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 23,
+    "y": 551.5,
+    "w": 80.8,
+    "size": 7
+  },
+  {
+    "str": "Voy No.",
+    "x": 222,
+    "y": 590.5,
+    "w": 28.4,
+    "size": 8
+  },
+  {
+    "str": "310W",
+    "x": 222,
+    "y": 578.5,
+    "w": 18.3,
+    "size": 7
+  },
+  {
+    "str": "Port Of Loading",
+    "x": 337,
+    "y": 562.5,
+    "w": 56,
+    "size": 8
+  },
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 302,
+    "y": 551.5,
+    "w": 72.3,
+    "size": 7
+  },
+  {
+    "str": "House Bill of Lading",
+    "x": 478.4,
+    "y": 809.8,
+    "w": 71.1,
+    "size": 8
+  },
+  {
+    "str": "CREATED",
+    "x": 304,
+    "y": 794.4,
+    "w": 43,
+    "size": 9
+  },
+  {
+    "str": "Details of Cargo as declared by Shipper",
+    "x": 246,
+    "y": 494.6,
+    "w": 106,
+    "size": 6
+  },
+  {
+    "str": "Marks & Numbers",
+    "x": 84.5,
+    "y": 483.4,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 148.5,
+    "y": 483.4,
+    "w": 137.7,
+    "size": 8
+  },
+  {
+    "str": "Description of Goods",
+    "x": 286.2,
+    "y": 483.4,
+    "w": 74.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 360.8,
+    "y": 483.4,
+    "w": 90.3,
+    "size": 8
+  },
+  {
+    "str": "Gross Mass",
+    "x": 451.2,
+    "y": 483.4,
+    "w": 42.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 493.8,
+    "y": 483.4,
+    "w": 28.1,
+    "size": 8
+  },
+  {
+    "str": "Cubic (M3)",
+    "x": 522,
+    "y": 483.4,
+    "w": 39.1,
+    "size": 8
+  },
+  {
+    "str": "17-MAY-23",
+    "x": 164,
+    "y": 505.4,
+    "w": 40.4,
+    "size": 8
+  },
+  {
+    "str": "Print Date",
+    "x": 164,
+    "y": 519.5,
+    "w": 35.5,
+    "size": 8
+  },
+  {
+    "str": "Shipped on Board",
+    "x": 23,
+    "y": 519.5,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 87,
+    "y": 519.5,
+    "w": 245.6,
+    "size": 8
+  },
+  {
+    "str": "Freight Payable at",
+    "x": 332.6,
+    "y": 519.5,
+    "w": 64.9,
+    "size": 8
+  },
+  {
+    "str": "3 (THREE)",
+    "x": 436,
+    "y": 505.4,
+    "w": 39.1,
+    "size": 8
+  },
+  {
+    "str": "JEDDAH",
+    "x": 303,
+    "y": 505.4,
+    "w": 32,
+    "size": 8
+  },
+  {
+    "str": "No.of Original B/L",
+    "x": 471.5,
+    "y": 519.5,
+    "w": 63.1,
+    "size": 8
+  },
+  {
+    "str": "CBM",
+    "x": 555.2,
+    "y": 472.4,
+    "w": 17.8,
+    "size": 8
+  },
+  {
+    "str": "22700 KGS",
+    "x": 466.7,
+    "y": 472.4,
+    "w": 41.3,
+    "size": 8
+  },
+  {
+    "str": "GENERAL CARGO",
+    "x": 217,
+    "y": 472.4,
+    "w": 69.7,
+    "size": 8
+  },
+  {
+    "str": "Consol Ref:",
+    "x": 218,
+    "y": 333.4,
+    "w": 41.8,
+    "size": 8
+  },
+  {
+    "str": "BOM/EXP/23/05/B/0709",
+    "x": 218,
+    "y": 322.7,
+    "w": 86.2,
+    "size": 8
+  },
+  {
+    "str": "*Shipper Load and Count",
+    "x": 341.2,
+    "y": 333.4,
+    "w": 89.8,
+    "size": 8
+  },
+  {
+    "str": "Container",
+    "x": 21,
+    "y": 308.4,
+    "w": 34.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 55.7,
+    "y": 308.4,
+    "w": 35.3,
+    "size": 8
+  },
+  {
+    "str": "Seal",
+    "x": 91,
+    "y": 308.4,
+    "w": 16,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 107,
+    "y": 308.4,
+    "w": 44,
+    "size": 8
+  },
+  {
+    "str": "Type",
+    "x": 151,
+    "y": 308.4,
+    "w": 17.8,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 168.8,
+    "y": 308.4,
+    "w": 49.5,
+    "size": 8
+  },
+  {
+    "str": "Weight(KG)",
+    "x": 218.3,
+    "y": 308.4,
+    "w": 41.8,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 260,
+    "y": 308.4,
+    "w": 30.5,
+    "size": 8
+  },
+  {
+    "str": "Tare (KG)",
+    "x": 290.5,
+    "y": 308.4,
+    "w": 35.5,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 326,
+    "y": 308.4,
+    "w": 33.6,
+    "size": 8
+  },
+  {
+    "str": "Gross (KG)",
+    "x": 359.6,
+    "y": 308.4,
+    "w": 40.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 400,
+    "y": 308.4,
+    "w": 16.5,
+    "size": 8
+  },
+  {
+    "str": "Volume(M3) Packages",
+    "x": 416.4,
+    "y": 308.4,
+    "w": 80.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 497.1,
+    "y": 308.4,
+    "w": 43.4,
+    "size": 8
+  },
+  {
+    "str": "Mode",
+    "x": 540.5,
+    "y": 308.4,
+    "w": 20,
+    "size": 8
+  },
+  {
+    "str": "TTNU0712894",
+    "x": 21,
+    "y": 295.4,
+    "w": 52.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 73.4,
+    "y": 295.4,
+    "w": 77.6,
+    "size": 8
+  },
+  {
+    "str": "40' FLAT",
+    "x": 151,
+    "y": 295.4,
+    "w": 32.2,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 183.2,
+    "y": 295.4,
+    "w": 40.8,
+    "size": 8
+  },
+  {
+    "str": "22700 KG",
+    "x": 224,
+    "y": 295.4,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 260,
+    "y": 295.4,
+    "w": 54.5,
+    "size": 8
+  },
+  {
+    "str": "KG",
+    "x": 314.5,
+    "y": 295.4,
+    "w": 11.5,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 326,
+    "y": 295.4,
+    "w": 38,
+    "size": 8
+  },
+  {
+    "str": "22700 KG",
+    "x": 364,
+    "y": 295.4,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 400,
+    "y": 295.4,
+    "w": 48.9,
+    "size": 8
+  },
+  {
+    "str": "M3 3 PACKAGES",
+    "x": 448.9,
+    "y": 295.4,
+    "w": 63.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 512.6,
+    "y": 295.4,
+    "w": 30.3,
+    "size": 8
+  },
+  {
+    "str": "FCL",
+    "x": 543,
+    "y": 295.4,
+    "w": 15.1,
+    "size": 8
+  },
+  {
+    "str": "Delivery Agent",
+    "x": 61.5,
+    "y": 186.4,
+    "w": 52,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 113.5,
+    "y": 186.4,
+    "w": 286.1,
+    "size": 8
+  },
+  {
+    "str": "Freight and Charges",
+    "x": 399.6,
+    "y": 186.4,
+    "w": 72.9,
+    "size": 8
+  },
+  {
+    "str": "In Witness of the contarct herein container the above stated number of Original Bills of",
+    "x": 22,
+    "y": 114.5,
+    "w": 285.2,
+    "size": 7
+  },
+  {
+    "str": "Ladinghae been issued, one of which to be accomplished, the others(s) being void.",
+    "x": 22,
+    "y": 105.1,
+    "w": 258.5,
+    "size": 7
+  },
+  {
+    "str": "AS CARRIER",
+    "x": 63.1,
+    "y": 88.5,
+    "w": 48.8,
+    "size": 8
+  },
+  {
+    "str": "Place of Issue :",
+    "x": 22,
+    "y": 66.5,
+    "w": 54.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 76.6,
+    "y": 66.5,
+    "w": 87.4,
+    "size": 8
+  },
+  {
+    "str": "Date of Issue :",
+    "x": 164,
+    "y": 66.5,
+    "w": 51.5,
+    "size": 8
+  },
+  {
+    "str": "Place of Delivery",
+    "x": 164,
+    "y": 36.5,
+    "w": 60,
+    "size": 8
+  },
+  {
+    "str": "Place of Acceptance",
+    "x": 23,
+    "y": 36.5,
+    "w": 72.9,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 95.9,
+    "y": 36.5,
+    "w": 299.8,
+    "size": 8
+  },
+  {
+    "str": "Total No. of Packages",
+    "x": 395.7,
+    "y": 36.5,
+    "w": 78.6,
+    "size": 8
+  },
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 23,
+    "y": 26.1,
+    "w": 67.1,
+    "size": 6.5
+  },
+  {
+    "str": " ",
+    "x": 90.1,
+    "y": 26.1,
+    "w": 73.9,
+    "size": 6.5
+  },
+  {
+    "str": "JEDDAH SAUDI ARABIA",
+    "x": 164,
+    "y": 26.1,
+    "w": 73.2,
+    "size": 6.5
+  },
+  {
+    "str": "17-MAY-23",
+    "x": 164,
+    "y": 52.5,
+    "w": 40.4,
+    "size": 8
+  }
+]

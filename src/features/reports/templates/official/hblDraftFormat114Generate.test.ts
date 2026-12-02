@@ -1,0 +1,244 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { generateCatalogLayoutPdf } from '../../utils/generateCatalogLayoutPdf';
+import { getOfficialMeasuredFace } from './officialFaceRegistry';
+import {
+  ensureReportBrandingChrome,
+  getReportBrandingSlots,
+} from './brandingSlots';
+import {
+  FORMAT_114_DELIVERY_AGENT_LABEL,
+  FORMAT_114_LOGO_BOX,
+  HBL_DRAFT_FORMAT_114_CODE,
+} from './hblDraftFormat114';
+
+const OUT = path.resolve(
+  process.cwd(),
+  'reports/qa/fresa-multi-format/hbl-format114-1181',
+);
+
+const TINY_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+const LIVE = {
+  entityBound: true,
+  companyName: 'Zayan Logistics',
+  companyAddress: 'QuickParcel hub, Dubai Airport Free Zone, Dubai, UAE',
+  companyPhone: '+971541266616',
+  companyEmail: 'oliviacontentmarketing@gmail.com',
+  logoUrl: TINY_PNG,
+  shipperLines: ['Live Shipper LLC', 'Chennai, India'],
+  consigneeLines: ['Live Consignee LLC', 'Jebel Ali, UAE'],
+  notifyLines: ['Live Notify LLC', 'Jebel Ali, UAE'],
+  hblNo: 'HBL-F114-1181-001',
+  jobNumber: 'JOB-AE-11-114-00114',
+  referenceNo: 'REF/114/1181',
+  pol: 'CHENNAI (EX MADRAS), INDIA',
+  pod: 'JEBEL ALI, UNITED ARAB EMIRATES',
+  vesselFlight: 'CMA CGM / 9807',
+  pieces: '125',
+  grossWeight: '10000',
+  measurement: '20',
+  commodity: 'VALVE MATERIALS FOR MACHINERY PARTS',
+  marks: 'NIL MARKS',
+  containerNo: "ABCU9877666 - 20' DC",
+  sealNo: 'SL945566',
+  incoterm: "FREIGHT PREPAID / ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+  printedBy: 'ops@zayan.example',
+};
+
+describe('HBL_DRAFT_REPORT_FORMAT_114 measured generate', () => {
+  it('has measured face 595x842x1 and logo + Delivery Agent chrome (no Printed By)', () => {
+    const face = getOfficialMeasuredFace(HBL_DRAFT_FORMAT_114_CODE);
+    expect(face).toBeTruthy();
+    expect(face!.pageCount).toBe(1);
+    expect(face!.widthPt).toBe(595);
+    expect(face!.heightPt).toBe(842);
+
+    const raw = getReportBrandingSlots(HBL_DRAFT_FORMAT_114_CODE);
+    const chrome = ensureReportBrandingChrome(raw, {
+      code: HBL_DRAFT_FORMAT_114_CODE,
+      widthPt: 595,
+      heightPt: 842,
+      rotateDeg: 0,
+    });
+    expect(chrome.logo).toBeTruthy();
+    expect(chrome.logo!.x).toBeCloseTo(FORMAT_114_LOGO_BOX.x, 0);
+    expect(chrome.logo!.y).toBeCloseTo(FORMAT_114_LOGO_BOX.y, 0);
+    expect(chrome.logo!.width).toBeCloseTo(FORMAT_114_LOGO_BOX.width, 0);
+    expect(chrome.logo!.height).toBeCloseTo(FORMAT_114_LOGO_BOX.height, 0);
+    expect(chrome.issuerCompany).toBeNull();
+    expect(chrome.company?.x).toBeCloseTo(32, 0);
+    expect(chrome.company?.y).toBeCloseTo(222, 0);
+    expect(FORMAT_114_DELIVERY_AGENT_LABEL.y).toBeGreaterThan(chrome.company!.y);
+    expect(chrome.signatureBy).toBeNull();
+    expect(chrome.footer.printedByLabel).toBeNull();
+    expect(chrome.footer.pageLabel).toBeNull();
+    expect(chrome.addressLines.length).toBeGreaterThanOrEqual(3);
+    expect(chrome.addressLines.every((l) => l.y >= 185)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.y < 233)).toBe(true);
+    expect(chrome.addressLines.every((l) => l.x < 100)).toBe(true);
+    expect(chrome.addressLines.every((l) => (l.width || 0) >= 250)).toBe(true);
+  });
+
+  it(
+    'restores borders, stamps Delivery Agent/parties/BL/routing/cargo/logo',
+    { timeout: 90000 },
+    async () => {
+      fs.mkdirSync(OUT, { recursive: true });
+      const generated = await generateCatalogLayoutPdf(
+        HBL_DRAFT_FORMAT_114_CODE,
+        LIVE,
+        { purpose: 'generate' },
+      );
+      expect(generated?.blob.size).toBeGreaterThan(2000);
+      const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
+      fs.writeFileSync(path.join(OUT, 'GENERATED.pdf'), bytes);
+
+      const doc = await getDocument({ data: bytes }).promise;
+      expect(doc.numPages).toBe(1);
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+
+      expect(text).toMatch(/Shipper/i);
+      expect(text).toMatch(/Consignee/i);
+      expect(text).toMatch(/Notify Party/i);
+      expect(text).toMatch(/Delivery Agent/i);
+      expect(text).toMatch(/HBL-F114-1181-001/);
+      expect(text).toMatch(/Live Shipper LLC/);
+      expect(text).toMatch(/Live Consignee LLC/);
+      expect(text).toMatch(/Live Notify LLC/);
+      expect(text).toMatch(/Zayan Logistics/);
+      expect(text).toMatch(/TEL:\s*\+971541266616/i);
+      expect(text).toMatch(/EMAIL:\s*oliviacontentmarketing@gmail\.com/i);
+      expect(text).toMatch(/For and behalf of the carrier/i);
+      expect(text).toMatch(/CHENNAI/i);
+      expect(text).toMatch(/JEBEL\s*ALI/i);
+      expect(text).toMatch(/CMA CGM/i);
+      expect(text).toMatch(/9807/);
+      expect(text).toMatch(/VALVE MATERIALS/i);
+      expect(text).toMatch(/ABCU9877666/);
+      expect(text).toMatch(/NIL MARKS/i);
+      expect(text).toMatch(/125/);
+      expect(text).toMatch(/FREIGHT PREPAID|PREPAID/i);
+      expect(text).not.toMatch(/Printed By\s*:/i);
+      expect(text.toLowerCase()).not.toContain('fresa demo');
+      expect(text).not.toMatch(/DEMO-SHIPPER/i);
+      expect(text).not.toMatch(/DEMO STEEL/i);
+      expect(text).not.toMatch(/NSAJED85630124277/i);
+      expect(text).not.toMatch(/CAP SAN JUAN/i);
+      expect(text).not.toMatch(/TTNU0712894/i);
+      expect(text).not.toMatch(/22,?700/);
+      expect(text).not.toMatch(/support@fresatechnologies/i);
+      expect(text).not.toMatch(/MUMBAI--1111/i);
+
+      type TextItem = { str: string; x: number; y: number; w: number; fontSize: number };
+      const items: TextItem[] = content.items
+        .filter((item) => 'str' in item && item.str)
+        .map((item) => {
+          const tr = (item as { transform: number[] }).transform;
+          return {
+            str: String((item as { str: string }).str),
+            x: Number(tr[4]),
+            y: Number(tr[5]),
+            w: Number((item as { width?: number }).width || 0),
+            fontSize: Math.abs(Number(tr[3] || tr[0] || 8)),
+          };
+        });
+
+      const bl = items.filter((t) => /HBL-F114-1181-001/i.test(t.str));
+      expect(bl.length).toBeGreaterThanOrEqual(1);
+      for (const t of bl) {
+        expect(t.x).toBeGreaterThanOrEqual(340);
+        expect(t.y).toBeGreaterThan(790);
+        expect(t.y).toBeLessThan(820);
+      }
+
+      // Org only in Delivery Agent band — not mid-right under logo / Mumbai slot.
+      const agentOrg = items.filter(
+        (t) => /Zayan Logistics/i.test(t.str) && t.y < 235 && t.y > 175,
+      );
+      expect(agentOrg.length).toBeGreaterThanOrEqual(1);
+      for (const t of agentOrg) {
+        expect(t.x).toBeLessThan(120);
+        expect(t.y).toBeLessThan(235);
+        expect(t.y).toBeGreaterThan(175);
+      }
+      const mumbaiOrg = items.filter(
+        (t) => /Zayan Logistics/i.test(t.str) && t.y >= 600 && t.y <= 660 && t.x >= 300,
+      );
+      expect(mumbaiOrg.length).toBe(0);
+
+      const notify = items.filter((t) => /Live Notify LLC/i.test(t.str));
+      expect(notify.length).toBeGreaterThanOrEqual(1);
+      for (const t of notify) {
+        expect(t.x).toBeLessThan(300);
+        expect(t.y).toBeGreaterThan(597);
+        expect(t.y).toBeLessThan(670);
+      }
+
+      const forBehalf = items.filter((t) =>
+        /For and behalf of the carrier/i.test(t.str),
+      );
+      expect(forBehalf.length).toBeGreaterThanOrEqual(1);
+      for (const t of forBehalf) {
+        expect(t.x).toBeGreaterThan(280);
+        expect(t.y).toBeGreaterThan(70);
+        expect(t.y).toBeLessThan(90);
+      }
+
+      const ops = await page.getOperatorList();
+      const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      const imageOps = ops.fnArray.filter((fn) => fn === OPS.paintImageXObject).length;
+      expect(imageOps, 'logoUrl data-url must paint into logo slot').toBeGreaterThanOrEqual(1);
+
+      type Seg = { x1: number; y1: number; x2: number; y2: number };
+      const segs: Seg[] = [];
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        if (ops.fnArray[i] !== OPS.constructPath) continue;
+        const args = ops.argsArray[i] as [number[], number[], number[]?];
+        const c = args?.[1];
+        if (!Array.isArray(c) || c.length < 4) continue;
+        for (let j = 0; j + 3 < c.length; j += 2) {
+          const x1 = Number(c[j]);
+          const y1 = Number(c[j + 1]);
+          const x2 = Number(c[j + 2]);
+          const y2 = Number(c[j + 3]);
+          if ([x1, y1, x2, y2].some((n) => Number.isNaN(n))) continue;
+          segs.push({ x1, y1, x2, y2 });
+        }
+      }
+      const hasH = (y: number, xMin: number, xMax: number) =>
+        segs.some(
+          (s) =>
+            Math.abs(s.y1 - y) < 0.6 &&
+            Math.abs(s.y2 - y) < 0.6 &&
+            Math.min(s.x1, s.x2) <= xMin + 2 &&
+            Math.max(s.x1, s.x2) >= xMax - 2,
+        );
+      const hasV = (x: number, yMin: number, yMax: number) =>
+        segs.some(
+          (s) =>
+            Math.abs(s.x1 - x) < 0.6 &&
+            Math.abs(s.x2 - x) < 0.6 &&
+            Math.min(s.y1, s.y2) <= yMin + 2 &&
+            Math.max(s.y1, s.y2) >= yMax - 2,
+        );
+
+      expect(hasH(747.5, 20, 297), 'missing Shipper floor H 747.5').toBe(true);
+      expect(hasH(674.5, 20, 297), 'missing Consignee floor H 674.5').toBe(true);
+      expect(hasH(597.5, 20, 297), 'missing Notify floor H 597.5').toBe(true);
+      expect(hasH(495.5, 20, 580), 'missing cargo header top H 495.5').toBe(true);
+      expect(hasH(245, 21, 580), 'missing Delivery Agent top H 245').toBe(true);
+      expect(hasV(297.5, 500, 800), 'missing party|logo V 297.5').toBe(true);
+      // Pin HAS outer page Vs — restore them.
+      expect(hasV(20, 20, 800), 'missing outer V 20').toBe(true);
+      expect(hasV(580, 20, 800), 'missing outer V 580').toBe(true);
+
+      await doc.destroy();
+    },
+  );
+});

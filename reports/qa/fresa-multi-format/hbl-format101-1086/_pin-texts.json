@@ -1,0 +1,751 @@
+[
+  {
+    "str": "Consignor",
+    "x": 23,
+    "y": 794.5,
+    "w": 36.5,
+    "size": 8
+  },
+  {
+    "str": "Consignee (or order)",
+    "x": 23,
+    "y": 720.5,
+    "w": 73.8,
+    "size": 8
+  },
+  {
+    "str": "Notify Address",
+    "x": 23,
+    "y": 645.5,
+    "w": 52,
+    "size": 8
+  },
+  {
+    "str": "DEMO-SHIPPER ENGG COMPANY",
+    "x": 23,
+    "y": 780.5,
+    "w": 130.1,
+    "size": 8
+  },
+  {
+    "str": "DEMO STEEL FACTORY CO. LTD.",
+    "x": 23,
+    "y": 705.5,
+    "w": 127.9,
+    "size": 8
+  },
+  {
+    "str": "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+    "x": 23,
+    "y": 694.7,
+    "w": 240.3,
+    "size": 8
+  },
+  {
+    "str": "ARABIA21463",
+    "x": 23,
+    "y": 684,
+    "w": 51.5,
+    "size": 8
+  },
+  {
+    "str": "TEL: +966",
+    "x": 23,
+    "y": 673.3,
+    "w": 37.1,
+    "size": 8
+  },
+  {
+    "str": "Port of Loading",
+    "x": 164,
+    "y": 567.5,
+    "w": 54.2,
+    "size": 8
+  },
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 164,
+    "y": 553.5,
+    "w": 82.6,
+    "size": 8
+  },
+  {
+    "str": "Place of Delivery",
+    "x": 164,
+    "y": 538.5,
+    "w": 60,
+    "size": 8
+  },
+  {
+    "str": "JEDDAH SAUDI ARABIA",
+    "x": 164,
+    "y": 524.5,
+    "w": 90.1,
+    "size": 8
+  },
+  {
+    "str": "Vessel & Voyage No.",
+    "x": 22,
+    "y": 510.4,
+    "w": 75.5,
+    "size": 8
+  },
+  {
+    "str": "Taken in charge in apparently good condition herein at the placeof receipt for tansport",
+    "x": 304,
+    "y": 611.6,
+    "w": 234.9,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 538.9,
+    "y": 611.6,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "and delivery",
+    "x": 543.4,
+    "y": 611.6,
+    "w": 32.9,
+    "size": 6
+  },
+  {
+    "str": "as mentained above unless otherwise stated.The MTO in accordance with the provition contained in",
+    "x": 304,
+    "y": 603.5,
+    "w": 270.4,
+    "size": 6
+  },
+  {
+    "str": "the MTD undertakes to perform or to procure the perfor-mance of the multimodal transport from the",
+    "x": 304,
+    "y": 595.5,
+    "w": 272.7,
+    "size": 6
+  },
+  {
+    "str": "place",
+    "x": 304,
+    "y": 587.5,
+    "w": 14.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 318.3,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "at",
+    "x": 322.3,
+    "y": 587.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 327.3,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "which",
+    "x": 331.3,
+    "y": 587.5,
+    "w": 15.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 346.6,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "the",
+    "x": 350.6,
+    "y": 587.5,
+    "w": 8.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 358.9,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "goods",
+    "x": 362.9,
+    "y": 587.5,
+    "w": 16.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 379.2,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "are",
+    "x": 383.2,
+    "y": 587.5,
+    "w": 8.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 391.8,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "taken",
+    "x": 395.8,
+    "y": 587.5,
+    "w": 14.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 410.5,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "in",
+    "x": 414.4,
+    "y": 587.5,
+    "w": 4.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 419.1,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "charge",
+    "x": 423.1,
+    "y": 587.5,
+    "w": 18.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 441.4,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": ",",
+    "x": 445.4,
+    "y": 587.5,
+    "w": 1.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 447,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "to",
+    "x": 451,
+    "y": 587.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 456,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "the",
+    "x": 459.9,
+    "y": 587.5,
+    "w": 8.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 468.3,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "place",
+    "x": 472.2,
+    "y": 587.5,
+    "w": 14.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 486.6,
+    "y": 587.5,
+    "w": 7.9,
+    "size": 6
+  },
+  {
+    "str": "designated",
+    "x": 494.5,
+    "y": 587.5,
+    "w": 29.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 523.9,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "for",
+    "x": 527.8,
+    "y": 587.5,
+    "w": 7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 534.8,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "delivery",
+    "x": 538.8,
+    "y": 587.5,
+    "w": 20.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 559.4,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "&",
+    "x": 563.4,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 567.4,
+    "y": 587.5,
+    "w": 4,
+    "size": 6
+  },
+  {
+    "str": "assume",
+    "x": 571.4,
+    "y": 587.5,
+    "w": 21,
+    "size": 6
+  },
+  {
+    "str": "responsiblity for such transport.",
+    "x": 304,
+    "y": 579.4,
+    "w": 84.8,
+    "size": 6
+  },
+  {
+    "str": "One of the MTD (S) must be surrendered ,duly endorsed exchange for the goods in",
+    "x": 304,
+    "y": 569.6,
+    "w": 224.6,
+    "size": 6
+  },
+  {
+    "str": "witness where of the original MTD all of this tenor & date have been singed in the number indicated",
+    "x": 304,
+    "y": 561.5,
+    "w": 275.7,
+    "size": 6
+  },
+  {
+    "str": "below one of which being accompolished the other (s) to be void.",
+    "x": 304,
+    "y": 553.5,
+    "w": 173.9,
+    "size": 6
+  },
+  {
+    "str": "MTD Number",
+    "x": 367,
+    "y": 807.4,
+    "w": 54,
+    "size": 9
+  },
+  {
+    "str": "Place of Acceptance",
+    "x": 22,
+    "y": 567.5,
+    "w": 72.9,
+    "size": 8
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 22,
+    "y": 538.5,
+    "w": 61.8,
+    "size": 8
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 22,
+    "y": 526.5,
+    "w": 80.8,
+    "size": 7
+  },
+  {
+    "str": "Shipment Reference No",
+    "x": 335.7,
+    "y": 793.5,
+    "w": 85.3,
+    "size": 8
+  },
+  {
+    "str": "Route/Place of transhipment(if any)",
+    "x": 430,
+    "y": 538.5,
+    "w": 125.3,
+    "size": 8
+  },
+  {
+    "str": "MULTIMODAL",
+    "x": 22,
+    "y": 808.7,
+    "w": 78.6,
+    "size": 12
+  },
+  {
+    "str": " ",
+    "x": 100.6,
+    "y": 808.7,
+    "w": 22.7,
+    "size": 12
+  },
+  {
+    "str": "TRANSPORT",
+    "x": 123.3,
+    "y": 808.7,
+    "w": 73.9,
+    "size": 12
+  },
+  {
+    "str": " ",
+    "x": 197.3,
+    "y": 808.7,
+    "w": 22.7,
+    "size": 12
+  },
+  {
+    "str": "DOCUMENT",
+    "x": 220,
+    "y": 808.7,
+    "w": 69.3,
+    "size": 12
+  },
+  {
+    "str": " ",
+    "x": 289.3,
+    "y": 808.7,
+    "w": 168,
+    "size": 12
+  },
+  {
+    "str": "NSAJED85630124277",
+    "x": 457.3,
+    "y": 808.5,
+    "w": 80.5,
+    "size": 8
+  },
+  {
+    "str": "BOM/EXP/23/05/B/0709",
+    "x": 454.4,
+    "y": 793.5,
+    "w": 86.2,
+    "size": 8
+  },
+  {
+    "str": "Container No.(s)",
+    "x": 40.2,
+    "y": 483.4,
+    "w": 58.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 98.8,
+    "y": 483.4,
+    "w": 31.7,
+    "size": 8
+  },
+  {
+    "str": "Marks and Numbers",
+    "x": 130.5,
+    "y": 483.4,
+    "w": 72,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 202.5,
+    "y": 483.4,
+    "w": 34.3,
+    "size": 8
+  },
+  {
+    "str": "Number of packages, kinds of packages, general",
+    "x": 236.8,
+    "y": 483.4,
+    "w": 173.3,
+    "size": 8
+  },
+  {
+    "str": "description of goods",
+    "x": 287.7,
+    "y": 472.7,
+    "w": 71.6,
+    "size": 8
+  },
+  {
+    "str": "Gross Weight",
+    "x": 447.3,
+    "y": 483.4,
+    "w": 48.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 495.7,
+    "y": 483.4,
+    "w": 23.6,
+    "size": 8
+  },
+  {
+    "str": "Measurment",
+    "x": 519.3,
+    "y": 483.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "CAP SAN JUAN/310W",
+    "x": 22,
+    "y": 497.4,
+    "w": 81.3,
+    "size": 8
+  },
+  {
+    "str": "INMAA-CHENNAI",
+    "x": 22,
+    "y": 554.5,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "Modes / means of transport",
+    "x": 303,
+    "y": 538.5,
+    "w": 97.3,
+    "size": 8
+  },
+  {
+    "str": "FCL",
+    "x": 303,
+    "y": 525.5,
+    "w": 15.1,
+    "size": 8
+  },
+  {
+    "str": "CBM",
+    "x": 555.2,
+    "y": 458.4,
+    "w": 17.8,
+    "size": 8
+  },
+  {
+    "str": "22700 KGS",
+    "x": 466.7,
+    "y": 458.4,
+    "w": 41.3,
+    "size": 8
+  },
+  {
+    "str": "GENERAL CARGO",
+    "x": 216,
+    "y": 438.4,
+    "w": 69.7,
+    "size": 8
+  },
+  {
+    "str": "SAID TO CONTAIN / WEIGHT & MEASURE",
+    "x": 254.4,
+    "y": 459.5,
+    "w": 138.3,
+    "size": 7
+  },
+  {
+    "str": "TTNU0712894 - 40' FLAT",
+    "x": 20,
+    "y": 458.4,
+    "w": 91.7,
+    "size": 8
+  },
+  {
+    "str": "3 PACKAGES",
+    "x": 20,
+    "y": 437,
+    "w": 50.6,
+    "size": 8
+  },
+  {
+    "str": "22,700.000 KGS",
+    "x": 20,
+    "y": 426.3,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "Freight & Charges Amount",
+    "x": 42.2,
+    "y": 130.4,
+    "w": 94.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 136.8,
+    "y": 130.4,
+    "w": 59.2,
+    "size": 8
+  },
+  {
+    "str": "Freight Payable at",
+    "x": 196.1,
+    "y": 130.4,
+    "w": 64.9,
+    "size": 8
+  },
+  {
+    "str": "JEDDAH",
+    "x": 212.5,
+    "y": 116.5,
+    "w": 32,
+    "size": 8
+  },
+  {
+    "str": "Number of Original MTD(s)",
+    "x": 320.5,
+    "y": 130.4,
+    "w": 96,
+    "size": 8
+  },
+  {
+    "str": "3 (THREE)",
+    "x": 349,
+    "y": 116.5,
+    "w": 39.1,
+    "size": 8
+  },
+  {
+    "str": "Place and Date of issue",
+    "x": 441,
+    "y": 130.4,
+    "w": 84.4,
+    "size": 8
+  },
+  {
+    "str": "Other Particulars (if any)",
+    "x": 24,
+    "y": 98.5,
+    "w": 86.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 110.6,
+    "y": 98.5,
+    "w": 192.4,
+    "size": 8
+  },
+  {
+    "str": "FOR FRESA DEMO INDIA PVT LTD",
+    "x": 303,
+    "y": 97.5,
+    "w": 130.5,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT COLLECT",
+    "x": 52.4,
+    "y": 115.5,
+    "w": 74.2,
+    "size": 8
+  },
+  {
+    "str": "Weight and measurement of container not to be included",
+    "x": 110.1,
+    "y": 33.5,
+    "w": 175.8,
+    "size": 7
+  },
+  {
+    "str": "(TERMS CONTINUED ON BACK HEREOF)",
+    "x": 129.4,
+    "y": 24.1,
+    "w": 137.2,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 266.6,
+    "y": 24.1,
+    "w": 199.8,
+    "size": 7
+  },
+  {
+    "str": "Authorised Signatory",
+    "x": 466.4,
+    "y": 22.4,
+    "w": 74.2,
+    "size": 8
+  },
+  {
+    "str": "Particulars above furnished by consignor / consignee",
+    "x": 208.9,
+    "y": 144.5,
+    "w": 164.1,
+    "size": 7
+  }
+]

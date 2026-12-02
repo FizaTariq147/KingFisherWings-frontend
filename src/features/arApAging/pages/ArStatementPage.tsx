@@ -56,12 +56,31 @@ export default function ArStatementPage() {
     partyValid && filtersValid,
   );
 
+  /** Always match the grid — never invoice_balance + pending_costing (e.g. 99,193+28,000). */
+  const ledgerClosing = useMemo(() => {
+    const lines = data?.lines ?? [];
+    if (lines.length) {
+      const last = lines[lines.length - 1]?.balance;
+      if (last != null && Number.isFinite(last)) return last;
+      return lines.reduce((sum, line) => sum + (line.debit ?? 0) - (line.credit ?? 0), 0);
+    }
+    return data?.closing_balance ?? data?.open_balance ?? data?.balance;
+  }, [data]);
+
   const handleDownloadPdf = async () => {
     if (!data) return;
     setPdfError(null);
     setPdfPending(true);
     try {
-      await downloadGlStatementPdf(data, 'ar');
+      await downloadGlStatementPdf(
+        {
+          ...data,
+          closing_balance: ledgerClosing ?? data.closing_balance,
+          open_balance: ledgerClosing ?? data.open_balance,
+          balance: ledgerClosing ?? data.balance,
+        },
+        'ar',
+      );
     } catch (err) {
       setPdfError(getErrorMessage(err) || 'Could not download statement PDF.');
     } finally {
@@ -222,13 +241,9 @@ export default function ArStatementPage() {
               {data?.paid != null ? (
                 <span>Paid: {formatMoney(data.paid, data.currency_code)}</span>
               ) : null}
-              {(data?.open_balance ?? data?.balance ?? data?.closing_balance) != null ? (
+              {ledgerClosing != null ? (
                 <span className="font-medium text-[var(--color-neutral-800)]">
-                  Open balance:{' '}
-                  {formatMoney(
-                    data?.open_balance ?? data?.balance ?? data?.closing_balance,
-                    data?.currency_code,
-                  )}
+                  Closing balance: {formatMoney(ledgerClosing, data?.currency_code)}
                 </span>
               ) : null}
             </div>
