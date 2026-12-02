@@ -343,6 +343,61 @@ function looksLikeBareStatus(value?: string): boolean {
   );
 }
 
+/** Generic type labels (e.g. API description "Receipt") — not real narration. */
+function looksLikeGenericDocLabel(value?: string): boolean {
+  if (!value) return false;
+  return /^(receipt|payment|allocation|sales invoice|purchase invoice|customer invoice|invoice|credit note|debit note|voucher)$/i.test(
+    value.trim().replace(/[_-]+/g, ' '),
+  );
+}
+
+/**
+ * Notes from payment-proof upload (mark-paid / proof attach).
+ * Prefer these on RECEIPT lines in the AR statement Description column.
+ */
+function paymentProofNotes(r: Record<string, unknown>): string | undefined {
+  const top = firstStr(r, [
+    'proof_notes',
+    'proofNotes',
+    'payment_proof_notes',
+    'paymentProofNotes',
+    'notes',
+    'note',
+    'remarks',
+    'memo',
+  ]);
+  if (top && !looksLikeBareStatus(top) && !looksLikeGenericDocLabel(top)) return top;
+
+  const nestedCandidates: Array<Record<string, unknown> | null> = [
+    asRecord(r.payment_proof),
+    asRecord(r.paymentProof),
+    asRecord(r.proof),
+    asRecord(r.latest_proof),
+    asRecord(r.latestProof),
+  ];
+  for (const key of ['payment_proofs', 'proofs', 'attachments']) {
+    const list = r[key];
+    if (Array.isArray(list) && list.length) {
+      nestedCandidates.push(asRecord(list[0]));
+    }
+  }
+  for (const nested of nestedCandidates) {
+    if (!nested) continue;
+    const n = firstStr(nested, [
+      'notes',
+      'note',
+      'remarks',
+      'memo',
+      'description',
+      'narration',
+      'review_notes',
+      'reviewNotes',
+    ]);
+    if (n && !looksLikeBareStatus(n) && !looksLikeGenericDocLabel(n)) return n;
+  }
+  return undefined;
+}
+
 /** Only coerce primitives — avoid String(object) → "[object Object]". */
 function strPrimitive(value: unknown): string | undefined {
   if (value == null) return undefined;
@@ -354,16 +409,21 @@ function strPrimitive(value: unknown): string | undefined {
 }
 
 const NARRATIVE_KEYS = [
+  // Prefer proof / user notes over a generic API description like "Receipt".
+  'notes',
+  'note',
+  'proof_notes',
+  'proofNotes',
+  'payment_proof_notes',
+  'paymentProofNotes',
+  'remarks',
+  'memo',
+  'narration',
+  'particulars',
+  'particular',
   'description',
   'charge_description',
   'chargeDescription',
-  'narration',
-  'remarks',
-  'memo',
-  'particulars',
-  'particular',
-  'notes',
-  'note',
   'internal_notes',
   'internalNotes',
   'details',
@@ -398,13 +458,26 @@ function narrativeFromRecord(
 ): string | undefined {
   for (const key of NARRATIVE_KEYS) {
     const value = strPrimitive(r[key]);
-    // Skip when API stuffed status into description (e.g. "POSTED").
-    if (value && !looksLikeBareStatus(value)) return value;
+    // Skip status and generic labels (e.g. description: "Receipt") so notes can win.
+    if (
+      value &&
+      !looksLikeBareStatus(value) &&
+      !looksLikeGenericDocLabel(value)
+    ) {
+      return value;
+    }
   }
   if (opts.includeChargeLabels) {
     for (const key of CHARGE_LABEL_KEYS) {
       const value = strPrimitive(r[key]);
-      if (value && !looksLikeBareStatus(value) && !isLikelyUuid(value)) return value;
+      if (
+        value &&
+        !looksLikeBareStatus(value) &&
+        !looksLikeGenericDocLabel(value) &&
+        !isLikelyUuid(value)
+      ) {
+        return value;
+      }
     }
   }
   const nested =
@@ -525,7 +598,6 @@ function buildStatementDescription(
   const type =
     firstStr(r, ['type', 'document_type', 'invoice_type', 'payment_type']) ??
     (opts.kind === 'payment' ? 'PAYMENT' : opts.kind === 'invoice' ? 'INVOICE' : undefined);
-  const narrative = pickNarrative(r);
 
   const kind =
     opts.kind ??
@@ -534,6 +606,13 @@ function buildStatementDescription(
       : type && /invoice|credit.?note|debit.?note|sales|purchase/i.test(type)
         ? 'invoice'
         : 'line');
+
+  // Receipt / payment-proof notes belong in Description (not the generic "Receipt" label).
+  const proofNotes =
+    kind === 'payment' || (type != null && /payment|receipt|allocation/i.test(type))
+      ? paymentProofNotes(r)
+      : undefined;
+  const narrative = proofNotes ?? pickNarrative(r);
 
   const parts: string[] = [];
   if (narrative) {
@@ -912,25 +991,31 @@ export function normalizeStatementReport(raw: unknown, partyId?: string) {
     undefined;
   const opening_balance =
     num(root.opening_balance) || num(summary?.opening_balance) || undefined;
-  // Plain sum of open items only (no FX/GP) — prefer API open_balance.
-  const open_balance =
-    num(root.open_balance) ||
-    num(summary?.open_balance) ||
-    num(root.balance) ||
-    num(summary?.balance) ||
-    (invoice_balance != null || pending_costing != null || opening_balance != null
-      ? (opening_balance ?? 0) + (invoice_balance ?? 0) + (pending_costing ?? 0)
-      : undefined);
+
+  /**
+   * Ledger closing must match the grid: opening (if not already a line) + Σ(debit − credit).
+   * Do not trust API open_balance / closing_balance alone — they often fold in pending
+   * costing or mis-applied receipts and drift from the running Balance column (e.g. 20,590
+   * vs line total 12,290). Pending uninvoiced charges stay in `pending_costing` only.
+   */
+  const openingEmbedded = lines.some((line) => {
+    const blob = `${line.description ?? ''} ${line.type ?? ''} ${line.reference ?? ''}`;
+    return /opening\s*balance/i.test(blob);
+  });
+  const runStart = openingEmbedded ? 0 : opening_balance ?? 0;
+  let running = runStart;
+  const balancedLines = lines.map((line) => {
+    running += (line.debit ?? 0) - (line.credit ?? 0);
+    return { ...line, balance: running };
+  });
+  const ledgerClosing = balancedLines.length ? running : runStart;
 
   return {
     party_id: str(root.party_id) ?? str(party?.id) ?? partyId,
     party_name: str(root.party_name) ?? str(party?.name) ?? str(root.name),
     as_of: str(root.as_of) ?? str(root.as_of_date),
     opening_balance: opening_balance || undefined,
-    closing_balance:
-      num(root.closing_balance) ||
-      open_balance ||
-      (lines.length ? num(lines[lines.length - 1]?.balance) : 0),
+    closing_balance: ledgerClosing,
     currency_code: (
       str(root.currency_code) ??
       str(party?.currency_code) ??
@@ -940,9 +1025,9 @@ export function normalizeStatementReport(raw: unknown, partyId?: string) {
     invoiced: invoice_balance || undefined,
     pending_costing: pending_costing || undefined,
     paid: paid || undefined,
-    open_balance: open_balance ?? undefined,
-    balance: open_balance ?? undefined,
-    lines,
+    open_balance: ledgerClosing,
+    balance: ledgerClosing,
+    lines: balancedLines,
     pending_job_charges,
     raw,
   };

@@ -1,0 +1,266 @@
+[
+  {
+    "str": "CREATED",
+    "x": 521.3,
+    "y": 806.3,
+    "w": 47.7,
+    "size": 10,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DEMO STEEL FACTORY CO. LTD.",
+    "x": 37,
+    "y": 694.5,
+    "w": 127.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+    "x": 37,
+    "y": 683.7,
+    "w": 240.3,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "ARABIA21463",
+    "x": 37,
+    "y": 673,
+    "w": 51.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TEL: +966",
+    "x": 37,
+    "y": 662.3,
+    "w": 37.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CAP SAN JUAN",
+    "x": 37,
+    "y": 540.5,
+    "w": 58.2,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 95.2,
+    "y": 540.5,
+    "w": 71.8,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "310W",
+    "x": 167,
+    "y": 540.5,
+    "w": 20.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 34,
+    "y": 511.4,
+    "w": 82.6,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 116.6,
+    "y": 511.4,
+    "w": 50.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 167,
+    "y": 511.4,
+    "w": 92.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DEMO-SHIPPER ENGG COMPANY",
+    "x": 37,
+    "y": 771.5,
+    "w": 130.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 167.1,
+    "y": 771.5,
+    "w": 134.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NSAJED85630124277",
+    "x": 302,
+    "y": 766.4,
+    "w": 90.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 392.5,
+    "y": 766.4,
+    "w": 83.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "3 /(THREE)",
+    "x": 475.8,
+    "y": 766.4,
+    "w": 46.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH SAUDI ARABIA",
+    "x": 302,
+    "y": 511.4,
+    "w": 90.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "INMAA-CHENNAI",
+    "x": 447,
+    "y": 540.5,
+    "w": 64,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CBM",
+    "x": 509,
+    "y": 452.4,
+    "w": 17.8,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "3 PACKAGES",
+    "x": 152,
+    "y": 452.4,
+    "w": 50.6,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 202.6,
+    "y": 452.4,
+    "w": 15.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "1X40' FLAT",
+    "x": 218,
+    "y": 452.4,
+    "w": 41.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SAID TO CONTAIN",
+    "x": 218,
+    "y": 441.7,
+    "w": 70.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CARGO DESCRIPTION",
+    "x": 218,
+    "y": 431,
+    "w": 86.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "AS PER ANNEXURE ATTACHED",
+    "x": 218,
+    "y": 420.3,
+    "w": 121.2,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "22,700.000 KGS",
+    "x": 435.9,
+    "y": 452.4,
+    "w": 59.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CONTR NO / SIZE / SEAL NO / PKGS / GR WT / VOLUME",
+    "x": 37,
+    "y": 373.4,
+    "w": 210.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "AS PER ANNEXURE ATTACHED",
+    "x": 37,
+    "y": 360.4,
+    "w": 121.2,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DESCRIPTION OF GOODS",
+    "x": 235,
+    "y": 320.4,
+    "w": 125,
+    "size": 10,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "DESCRIPTION OF GOODS",
+    "x": 362.5,
+    "y": 305.6,
+    "w": 125,
+    "size": 10,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "GENERAL CARGO",
+    "x": 302,
+    "y": 292.4,
+    "w": 69.7,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "MARKS & NUMBERS",
+    "x": 126.1,
+    "y": 305.6,
+    "w": 97.8,
+    "size": 10,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "JEDDAH",
+    "x": 101,
+    "y": 113.5,
+    "w": 32,
+    "size": 8,
+    "font": "g_d0_f2"
+  }
+]

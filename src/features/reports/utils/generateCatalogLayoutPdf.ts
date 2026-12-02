@@ -371,6 +371,10 @@ export async function generateCatalogLayoutPdf(
                   containerType: data.containerType,
                   containersInWords: data.containersInWords,
                   handling: data.handling,
+                  placeOfReceipt: data.placeOfReceipt || data.pol,
+                  portOfLoading: data.portOfLoading || data.pol,
+                  placeOfDelivery: data.placeOfDelivery || data.pod,
+                  portOfDischarge: data.portOfDischarge || data.pod,
                   departure: data.pol,
                   destination: data.pod,
                   flightDate: data.vesselFlight,
@@ -378,6 +382,12 @@ export async function generateCatalogLayoutPdf(
                   byCarrier: data.carrier || data.vesselFlight,
                   currency: data.currencyCode,
                   prepaidMark: data.incoterm,
+                  numberOfBls:
+                    data.numberOfBls ||
+                    (data as { noOfOriginals?: string; blOriginals?: string; originals?: string })
+                      .noOfOriginals ||
+                    (data as { blOriginals?: string }).blOriginals ||
+                    (data as { originals?: string }).originals,
                   executedOn: data.executedOn || data.invoiceDate,
                   executedAt: data.executedAt,
                   declaredCarriage: data.declaredCarriage,

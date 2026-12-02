@@ -1,0 +1,190 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_127",
+  "name": "Hbl Draft Report Format-127",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format127_rpm_ref_1251.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 2,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 432,
+    "y": 777.6,
+    "size": 11
+  },
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 119,
+      "y": 758.5,
+      "size": 8
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [],
+      "texts": [
+        [
+          "NHAVA SHEVA, INDIA",
+          174,
+          512.5,
+          8,
+          0
+        ],
+        [
+          "NHAVA SHEVA, INDIA",
+          174,
+          545.5,
+          8,
+          0
+        ],
+        [
+          "DEMO STEEL FACTORY CO. LTD.",
+          49,
+          688.5,
+          8,
+          0
+        ],
+        [
+          "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+          49,
+          677.7,
+          8,
+          0
+        ],
+        [
+          "ARABIA21463",
+          49,
+          667,
+          8,
+          0
+        ],
+        [
+          "TEL: +966",
+          49,
+          656.3,
+          8,
+          0
+        ],
+        [
+          "CREATED",
+          432,
+          777.6,
+          11,
+          0
+        ],
+        [
+          "DEMO-SHIPPER ENGG COMPANY",
+          49,
+          758.5,
+          8,
+          0
+        ],
+        [
+          "CAP SAN JUAN",
+          49,
+          512.5,
+          8,
+          0
+        ],
+        [
+          "NSAJED85630124277",
+          408,
+          753.4,
+          9,
+          0
+        ],
+        [
+          "BOM/EXP/23/05/B/0709",
+          408,
+          736.4,
+          9,
+          0
+        ],
+        [
+          "JEDDAH, SAUDI ARABIA",
+          49,
+          488.5,
+          8,
+          0
+        ],
+        [
+          "JEDDAH SAUDI ARABIA",
+          174,
+          488.5,
+          8,
+          0
+        ],
+        [
+          "FCL",
+          304,
+          488.5,
+          8,
+          0
+        ],
+        [
+          "MTO/DGS/1544/MAR/2022",
+          426,
+          596.3,
+          8,
+          0
+        ],
+        [
+          "310W",
+          140.1,
+          512.5,
+          8,
+          0
+        ],
+        [
+          "TTNU0712894 / 40' FLAT",
+          49,
+          433.5,
+          8,
+          0
+        ],
+        [
+          "3 PACKAGES",
+          212,
+          433.5,
+          8,
+          0
+        ],
+        [
+          "GENERAL CARGO",
+          212,
+          422.7,
+          8,
+          0
+        ],
+        [
+          "22,700.000 KGS",
+          420.9,
+          433.5,
+          8,
+          0
+        ],
+        [
+          "3 (THREE)",
+          336.5,
+          152.5,
+          8,
+          0
+        ],
+        [
+          "JEDDAH",
+          177,
+          152.5,
+          8,
+          0
+        ]
+      ]
+    },
+    {
+      "rects": [],
+      "lines": [],
+      "texts": []
+    }
+  ]
+}

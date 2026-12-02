@@ -1,0 +1,202 @@
+[
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 174,
+    "y": 512.5,
+    "w": 82.6,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 174,
+    "y": 545.5,
+    "w": 82.6,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DEMO STEEL FACTORY CO. LTD.",
+    "x": 49,
+    "y": 688.5,
+    "w": 127.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+    "x": 49,
+    "y": 677.7,
+    "w": 240.3,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "ARABIA21463",
+    "x": 49,
+    "y": 667,
+    "w": 51.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TEL: +966",
+    "x": 49,
+    "y": 656.3,
+    "w": 37.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CREATED",
+    "x": 432,
+    "y": 777.6,
+    "w": 52.5,
+    "size": 11,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DEMO-SHIPPER ENGG COMPANY",
+    "x": 49,
+    "y": 758.5,
+    "w": 130.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CAP SAN JUAN",
+    "x": 49,
+    "y": 512.5,
+    "w": 58.2,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NSAJED85630124277",
+    "x": 408,
+    "y": 753.4,
+    "w": 90.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "BOM/EXP/23/05/B/0709",
+    "x": 408,
+    "y": 736.4,
+    "w": 97,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 49,
+    "y": 488.4,
+    "w": 92.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 141.4,
+    "y": 488.4,
+    "w": 32.6,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH SAUDI ARABIA",
+    "x": 174,
+    "y": 488.4,
+    "w": 90.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 264.1,
+    "y": 488.4,
+    "w": 39.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "FCL",
+    "x": 304,
+    "y": 488.4,
+    "w": 15.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "MTO/DGS/1544/MAR/2022",
+    "x": 426,
+    "y": 596.3,
+    "w": 97.3,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "310W",
+    "x": 140.1,
+    "y": 512.5,
+    "w": 20.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TTNU0712894 / 40' FLAT",
+    "x": 49,
+    "y": 433.4,
+    "w": 91.3,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 140.3,
+    "y": 433.4,
+    "w": 71.7,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "3 PACKAGES",
+    "x": 212,
+    "y": 433.4,
+    "w": 50.6,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "GENERAL CARGO",
+    "x": 212,
+    "y": 422.7,
+    "w": 69.7,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "22,700.000 KGS",
+    "x": 420.9,
+    "y": 433.4,
+    "w": 59.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "3 (THREE)",
+    "x": 336.5,
+    "y": 152.4,
+    "w": 39.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH",
+    "x": 177,
+    "y": 152.4,
+    "w": 32,
+    "size": 8,
+    "font": "g_d0_f2"
+  }
+]

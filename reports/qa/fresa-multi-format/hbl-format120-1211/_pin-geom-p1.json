@@ -1,0 +1,779 @@
+{
+  "w": 595,
+  "h": 934,
+  "pages": 1,
+  "hs": [
+    {
+      "y": 853.5,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 823.5,
+      "x1": 300,
+      "x2": 575
+    },
+    {
+      "y": 784.5,
+      "x1": 21,
+      "x2": 575
+    },
+    {
+      "y": 736.5,
+      "x1": 300,
+      "x2": 575
+    },
+    {
+      "y": 714.5,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 646.5,
+      "x1": 21,
+      "x2": 300
+    },
+    {
+      "y": 617.5,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 589.5,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 561.5,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 548.5,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 534.5,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 525.9,
+      "x1": 23,
+      "x2": 91.4
+    },
+    {
+      "y": 488.4,
+      "x1": 23,
+      "x2": 100.3
+    },
+    {
+      "y": 284,
+      "x1": 19.8,
+      "x2": 575.3
+    },
+    {
+      "y": 261,
+      "x1": 19.8,
+      "x2": 575.3
+    },
+    {
+      "y": 237,
+      "x1": 20,
+      "x2": 575
+    },
+    {
+      "y": 215.5,
+      "x1": 20,
+      "x2": 299
+    },
+    {
+      "y": 203,
+      "x1": 229,
+      "x2": 299
+    },
+    {
+      "y": 203,
+      "x1": 159,
+      "x2": 229
+    },
+    {
+      "y": 203,
+      "x1": 20,
+      "x2": 159
+    },
+    {
+      "y": 126.5,
+      "x1": 352,
+      "x2": 566
+    },
+    {
+      "y": 105.5,
+      "x1": 322,
+      "x2": 566
+    },
+    {
+      "y": 44.5,
+      "x1": 20,
+      "x2": 300
+    },
+    {
+      "y": 44.5,
+      "x1": 300,
+      "x2": 575
+    },
+    {
+      "y": 29,
+      "x1": 20,
+      "x2": 575
+    }
+  ],
+  "vs": [
+    {
+      "x": 20,
+      "y1": 260.8,
+      "y2": 284.3
+    },
+    {
+      "x": 20.5,
+      "y1": 284,
+      "y2": 534
+    },
+    {
+      "x": 115.5,
+      "y1": 284,
+      "y2": 534
+    },
+    {
+      "x": 159.5,
+      "y1": 30,
+      "y2": 215
+    },
+    {
+      "x": 159.5,
+      "y1": 561,
+      "y2": 646
+    },
+    {
+      "x": 214.5,
+      "y1": 284,
+      "y2": 534
+    },
+    {
+      "x": 229.5,
+      "y1": 29,
+      "y2": 214
+    },
+    {
+      "x": 299.5,
+      "y1": 562,
+      "y2": 853
+    },
+    {
+      "x": 300.5,
+      "y1": 31,
+      "y2": 237
+    },
+    {
+      "x": 421.5,
+      "y1": 284,
+      "y2": 534
+    },
+    {
+      "x": 437.5,
+      "y1": 562,
+      "y2": 589
+    },
+    {
+      "x": 501.5,
+      "y1": 284,
+      "y2": 534
+    },
+    {
+      "x": 575,
+      "y1": 260.8,
+      "y2": 284.3
+    },
+    {
+      "x": 575.5,
+      "y1": 284,
+      "y2": 534
+    }
+  ],
+  "imgs": [
+    {
+      "name": "img_p0_1",
+      "cm": [
+        124.29,
+        0,
+        0,
+        60,
+        20,
+        854
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "str": "BILL OF LADING",
+      "x": 408.5,
+      "y": 859.1,
+      "w": 96,
+      "size": 12
+    },
+    {
+      "str": "EXPORTER/SHIPPER",
+      "x": 23,
+      "y": 844.5,
+      "w": 71.1,
+      "size": 7
+    },
+    {
+      "str": "CONSIGNED TO",
+      "x": 23,
+      "y": 775.5,
+      "w": 54,
+      "size": 7
+    },
+    {
+      "str": "NOTIFY PARTY / INTERMEDIATE CONSIGNEE",
+      "x": 23,
+      "y": 706.5,
+      "w": 152.7,
+      "size": 7
+    },
+    {
+      "str": "PORT OF LOADING / EXPORT",
+      "x": 162,
+      "y": 609.7,
+      "w": 99.2,
+      "size": 7
+    },
+    {
+      "str": "FOREIGN PORT OF UNLOADING",
+      "x": 23,
+      "y": 580.7,
+      "w": 108.5,
+      "size": 7
+    },
+    {
+      "str": " ",
+      "x": 131.5,
+      "y": 580.7,
+      "w": 30.5,
+      "size": 7
+    },
+    {
+      "str": "PLACE OF DELIVERY BY ON -CARRIER",
+      "x": 162,
+      "y": 580.7,
+      "w": 130.7,
+      "size": 7
+    },
+    {
+      "str": "DEMO STEEL FACTORY CO. LTD.",
+      "x": 23,
+      "y": 762.5,
+      "w": 111.9,
+      "size": 7
+    },
+    {
+      "str": "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+      "x": 23,
+      "y": 753.1,
+      "w": 210.2,
+      "size": 7
+    },
+    {
+      "str": "ARABIA21463",
+      "x": 23,
+      "y": 743.8,
+      "w": 45.1,
+      "size": 7
+    },
+    {
+      "str": "TEL: +966",
+      "x": 23,
+      "y": 734.4,
+      "w": 32.5,
+      "size": 7
+    },
+    {
+      "str": "JEDDAH SAUDI ARABIA",
+      "x": 162,
+      "y": 567.5,
+      "w": 78.9,
+      "size": 7
+    },
+    {
+      "str": "NHAVA SHEVA, INDIA",
+      "x": 162,
+      "y": 595.5,
+      "w": 72.3,
+      "size": 7
+    },
+    {
+      "str": "JEDDAH, SAUDI ARABIA",
+      "x": 23,
+      "y": 567.5,
+      "w": 80.8,
+      "size": 7
+    },
+    {
+      "str": "DEMO-SHIPPER ENGG COMPANY",
+      "x": 23,
+      "y": 832.5,
+      "w": 113.8,
+      "size": 7
+    },
+    {
+      "str": "DESTINATION AGENT / EXPORT INSTRCTION",
+      "x": 301,
+      "y": 706.5,
+      "w": 152.3,
+      "size": 7
+    },
+    {
+      "str": "Booking No.",
+      "x": 301,
+      "y": 842.7,
+      "w": 38.1,
+      "size": 7
+    },
+    {
+      "str": "PRE-CARRIAGE BY",
+      "x": 23,
+      "y": 637.7,
+      "w": 64.6,
+      "size": 7
+    },
+    {
+      "str": "MARKS AND NUMBERS",
+      "x": 26.9,
+      "y": 540.7,
+      "w": 80.1,
+      "size": 7
+    },
+    {
+      "str": " ",
+      "x": 107.1,
+      "y": 540.7,
+      "w": 136.8,
+      "size": 7
+    },
+    {
+      "str": "DESCRIPTION OF PACKAGES AND GOODS",
+      "x": 243.9,
+      "y": 540.7,
+      "w": 146.2,
+      "size": 7
+    },
+    {
+      "str": " ",
+      "x": 390.1,
+      "y": 540.7,
+      "w": 42.8,
+      "size": 7
+    },
+    {
+      "str": "GROSS WEIGHT",
+      "x": 432.9,
+      "y": 540.7,
+      "w": 55.2,
+      "size": 7
+    },
+    {
+      "str": " ",
+      "x": 488.1,
+      "y": 540.7,
+      "w": 21.5,
+      "size": 7
+    },
+    {
+      "str": "MEASUREMENT",
+      "x": 509.6,
+      "y": 540.7,
+      "w": 54.8,
+      "size": 7
+    },
+    {
+      "str": "NO. OF PKGS",
+      "x": 141.1,
+      "y": 540.7,
+      "w": 45.9,
+      "size": 7
+    },
+    {
+      "str": "Bill of Lading Number",
+      "x": 442,
+      "y": 842.7,
+      "w": 66.9,
+      "size": 7
+    },
+    {
+      "str": "EXPORT REFERENCES",
+      "x": 301,
+      "y": 812.6,
+      "w": 78.6,
+      "size": 7
+    },
+    {
+      "str": "FORWARDING AGENT",
+      "x": 302,
+      "y": 775.5,
+      "w": 74.6,
+      "size": 7
+    },
+    {
+      "str": "POINT(STATE) OF ORIGIN OR FTZ NUMBER",
+      "x": 302,
+      "y": 728.5,
+      "w": 146.4,
+      "size": 7
+    },
+    {
+      "str": "PLACE OF RECEIPT BY PRE-CARRIER",
+      "x": 162,
+      "y": 637.7,
+      "w": 128.4,
+      "size": 7
+    },
+    {
+      "str": "NHAVA SHEVA, INDIA",
+      "x": 162,
+      "y": 624.5,
+      "w": 72.3,
+      "size": 7
+    },
+    {
+      "str": "CAP SAN JUAN/310W",
+      "x": 23,
+      "y": 595.5,
+      "w": 71.1,
+      "size": 7
+    },
+    {
+      "str": "VESSEL",
+      "x": 23,
+      "y": 608.7,
+      "w": 27.2,
+      "size": 7
+    },
+    {
+      "str": " ",
+      "x": 50.2,
+      "y": 608.7,
+      "w": 252.8,
+      "size": 7
+    },
+    {
+      "str": "LOADING PIER / TERMINAL",
+      "x": 303,
+      "y": 607.7,
+      "w": 104,
+      "size": 8
+    },
+    {
+      "str": "FCL",
+      "x": 303,
+      "y": 566.5,
+      "w": 15.1,
+      "size": 8
+    },
+    {
+      "str": "TYPE OF MOVE",
+      "x": 303,
+      "y": 579.7,
+      "w": 60,
+      "size": 8
+    },
+    {
+      "str": "PARTICULARS PROVIDED BY SHIPPER",
+      "x": 221.9,
+      "y": 552.7,
+      "w": 150.3,
+      "size": 8
+    },
+    {
+      "str": "BOM/EXP/23/05/B/0709",
+      "x": 303,
+      "y": 830.5,
+      "w": 75.4,
+      "size": 7
+    },
+    {
+      "str": " ",
+      "x": 378.4,
+      "y": 830.5,
+      "w": 63.6,
+      "size": 7
+    },
+    {
+      "str": "NSAJED85630124277",
+      "x": 442,
+      "y": 830.5,
+      "w": 70.4,
+      "size": 7
+    },
+    {
+      "str": "CONTAINERIZED",
+      "x": 440,
+      "y": 579.7,
+      "w": 65.3,
+      "size": 8
+    },
+    {
+      "str": " ",
+      "x": 505.3,
+      "y": 579.7,
+      "w": 8.7,
+      "size": 8
+    },
+    {
+      "str": "(Vessel Only)",
+      "x": 514,
+      "y": 581.8,
+      "w": 36,
+      "size": 6
+    },
+    {
+      "str": "Yes",
+      "x": 442,
+      "y": 565.7,
+      "w": 13.8,
+      "size": 8
+    },
+    {
+      "str": " ",
+      "x": 455.8,
+      "y": 565.7,
+      "w": 43.2,
+      "size": 8
+    },
+    {
+      "str": "No",
+      "x": 499,
+      "y": 565.7,
+      "w": 10.2,
+      "size": 8
+    },
+    {
+      "str": "MARKS & NUMBERS",
+      "x": 23,
+      "y": 526.5,
+      "w": 68.4,
+      "size": 7
+    },
+    {
+      "str": "CONTAINER NO / SEAL",
+      "x": 23,
+      "y": 489,
+      "w": 77.3,
+      "size": 7
+    },
+    {
+      "str": "NO",
+      "x": 23,
+      "y": 479.6,
+      "w": 10.5,
+      "size": 7
+    },
+    {
+      "str": "TTNU0712894 /",
+      "x": 23,
+      "y": 470.2,
+      "w": 49.8,
+      "size": 7
+    },
+    {
+      "str": "22,700.000 KGS",
+      "x": 447.3,
+      "y": 523.9,
+      "w": 51.7,
+      "size": 7
+    },
+    {
+      "str": "(THREE) 3 PACKAGES",
+      "x": 118,
+      "y": 526.5,
+      "w": 74.6,
+      "size": 7
+    },
+    {
+      "str": "ONLY",
+      "x": 118,
+      "y": 517.1,
+      "w": 19,
+      "size": 7
+    },
+    {
+      "str": "GENERAL CARGO",
+      "x": 217,
+      "y": 525.5,
+      "w": 61,
+      "size": 7
+    },
+    {
+      "str": "THESE COMMODITIES, TECHNOLOGY, OR SOFTWARE WERE EXPORTED FROM THE UNITED STATES IN ACCORDANCE WITH THE",
+      "x": 45.4,
+      "y": 274.7,
+      "w": 502.1,
+      "size": 8
+    },
+    {
+      "str": "EXPORT ADMINISTRATION REGULATIONS. DIVERSION CONTRARY TO U.S.LAW PROHIBITED",
+      "x": 117.6,
+      "y": 263.9,
+      "w": 357.9,
+      "size": 8
+    },
+    {
+      "str": "Carrier has a policy against payment, soliciation, or reeceipt of any rebate, directly or indirectly, which would be unlawful under the United States Shipping Act, 1984 as amended",
+      "x": 61.9,
+      "y": 251.6,
+      "w": 469.2,
+      "size": 6
+    },
+    {
+      "str": "DECLARED VALUE __________________ READ CLAUSE 26 HEREOF CONCENRNING EXTRA FREIGHT AND CARRIER'S LIMITATION OF LIABLITY",
+      "x": 93.6,
+      "y": 243.6,
+      "w": 405.8,
+      "size": 6
+    },
+    {
+      "str": "FREIGHT AND CHARGES",
+      "x": 22,
+      "y": 227.7,
+      "w": 96.9,
+      "size": 8
+    },
+    {
+      "str": "COLLECT",
+      "x": 244.6,
+      "y": 207.7,
+      "w": 36.9,
+      "size": 8
+    },
+    {
+      "str": "DATED AT",
+      "x": 306,
+      "y": 128.8,
+      "w": 40.4,
+      "size": 8
+    },
+    {
+      "str": "Caribeean Cargo Agencies, Inc. d/b/a interline Connecions As Carrier / FMC-OTI",
+      "x": 305.8,
+      "y": 92.5,
+      "w": 250.4,
+      "size": 7
+    },
+    {
+      "str": "No.",
+      "x": 425.6,
+      "y": 83.1,
+      "w": 10.9,
+      "size": 7
+    },
+    {
+      "str": "PREPAID",
+      "x": 175.4,
+      "y": 207.7,
+      "w": 35.1,
+      "size": 8
+    },
+    {
+      "str": "DESCRIPTION OF CHARGES",
+      "x": 22,
+      "y": 207.7,
+      "w": 109.8,
+      "size": 8
+    },
+    {
+      "str": "In accepting this bill of lading, any local customs or priviliedges to the contrary",
+      "x": 306,
+      "y": 227.5,
+      "w": 263.9,
+      "size": 7
+    },
+    {
+      "str": "notwithstanding, the shipper, consignee and owner of the goods and the holder of",
+      "x": 306,
+      "y": 218.1,
+      "w": 263.9,
+      "size": 7
+    },
+    {
+      "str": "this bill of lading, agree to be bound by all the stipulations, exceptions and conditions",
+      "x": 306,
+      "y": 208.8,
+      "w": 263.9,
+      "size": 7
+    },
+    {
+      "str": "stated herein whether written, printed, stamped or incorporated on the form or",
+      "x": 306,
+      "y": 199.4,
+      "w": 263.9,
+      "size": 7
+    },
+    {
+      "str": "reverse sode hereof, as fully as if they were all signed by sucn shipper, sonsignee,",
+      "x": 306,
+      "y": 190,
+      "w": 264.7,
+      "size": 7
+    },
+    {
+      "str": "owner or holder IN WITNESS WHEREOF three(3) Bills of Lading all of the tenor and",
+      "x": 306,
+      "y": 180.6,
+      "w": 263.9,
+      "size": 7
+    },
+    {
+      "str": "date have been signed, one of which being accomplished the other to stand vpid",
+      "x": 306,
+      "y": 171.2,
+      "w": 249.1,
+      "size": 7
+    },
+    {
+      "str": "INR",
+      "x": 142.2,
+      "y": 35.7,
+      "w": 13.8,
+      "size": 8
+    },
+    {
+      "str": "By",
+      "x": 306,
+      "y": 107.8,
+      "w": 10.2,
+      "size": 8
+    },
+    {
+      "str": "B/L NO.",
+      "x": 424,
+      "y": 34.2,
+      "w": 29.3,
+      "size": 8
+    },
+    {
+      "str": " ",
+      "x": 453.3,
+      "y": 34.2,
+      "w": 18.7,
+      "size": 8
+    },
+    {
+      "str": "NSAJED85630124277",
+      "x": 472,
+      "y": 34.7,
+      "w": 70.4,
+      "size": 7
+    }
+  ]
+}
