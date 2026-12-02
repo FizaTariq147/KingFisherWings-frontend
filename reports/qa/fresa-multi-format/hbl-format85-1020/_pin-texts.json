@@ -1,0 +1,723 @@
+[
+  {
+    "str": "(1) SHIPPER / EXPORTER",
+    "x": 23,
+    "y": 722.5,
+    "w": 97.7,
+    "size": 8
+  },
+  {
+    "str": "(2) CONSIGNEE or ORDER",
+    "x": 23,
+    "y": 648.5,
+    "w": 100.4,
+    "size": 8
+  },
+  {
+    "str": "(7) FORWARDING AGENT",
+    "x": 310,
+    "y": 610.5,
+    "w": 97.2,
+    "size": 8
+  },
+  {
+    "str": "(3) NOTIFY PARTY",
+    "x": 23,
+    "y": 573.5,
+    "w": 70.1,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 633.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 622.7,
+    "w": 179.9,
+    "size": 8
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 612,
+    "w": 160.3,
+    "size": 8
+  },
+  {
+    "str": "AL NABHA",
+    "x": 23,
+    "y": 601.3,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "SHARJAH SHARJAH",
+    "x": 23,
+    "y": 590.6,
+    "w": 76.8,
+    "size": 8
+  },
+  {
+    "str": "(15) NOS. OF PACKAGES",
+    "x": 158,
+    "y": 459.6,
+    "w": 71.6,
+    "size": 6
+  },
+  {
+    "str": "(14) MKS. & NOS. CTR & SEAL NO.",
+    "x": 23,
+    "y": 459.6,
+    "w": 97.9,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 120.9,
+    "y": 459.6,
+    "w": 386.6,
+    "size": 6
+  },
+  {
+    "str": "(18) MEASUREMENT",
+    "x": 507.5,
+    "y": 459.6,
+    "w": 59,
+    "size": 6
+  },
+  {
+    "str": "(17) GROSS WEIGHT",
+    "x": 434.7,
+    "y": 459.6,
+    "w": 59.6,
+    "size": 6
+  },
+  {
+    "str": "(16) DESCRIPTION OF PACKAGES AND GOODS",
+    "x": 258,
+    "y": 459.6,
+    "w": 136.2,
+    "size": 6
+  },
+  {
+    "str": "(4) DOCUMENT NUMBER",
+    "x": 310,
+    "y": 722.5,
+    "w": 95,
+    "size": 8
+  },
+  {
+    "str": "B/EXP/19/0254",
+    "x": 310,
+    "y": 739.5,
+    "w": 54.6,
+    "size": 8
+  },
+  {
+    "str": "(6) REFERENCE NOS:",
+    "x": 310,
+    "y": 687.5,
+    "w": 83,
+    "size": 8
+  },
+  {
+    "str": "(10) PLACE OF RECEIPT",
+    "x": 310,
+    "y": 531.5,
+    "w": 92.8,
+    "size": 8
+  },
+  {
+    "str": "(9) VESSEL / VOYAGE",
+    "x": 23,
+    "y": 531.5,
+    "w": 83.5,
+    "size": 8
+  },
+  {
+    "str": "EVERGREEN MARINE",
+    "x": 23,
+    "y": 546.5,
+    "w": 83.5,
+    "size": 8
+  },
+  {
+    "str": "(11) PORT OF LOADING",
+    "x": 23,
+    "y": 488.4,
+    "w": 90.1,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 23,
+    "y": 513.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "(12) PORT OF DISCHARGE",
+    "x": 154,
+    "y": 488.4,
+    "w": 101.7,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 154,
+    "y": 513.5,
+    "w": 96.8,
+    "size": 8
+  },
+  {
+    "str": "EMIRATES",
+    "x": 154,
+    "y": 502.7,
+    "w": 40.8,
+    "size": 8
+  },
+  {
+    "str": "(8) FOR DELIVERY OF GOODS APPLY TO:",
+    "x": 310,
+    "y": 585.5,
+    "w": 159.4,
+    "size": 8
+  },
+  {
+    "str": "DRAFT",
+    "x": 23,
+    "y": 810.3,
+    "w": 33.3,
+    "size": 10
+  },
+  {
+    "str": "for Ocean or Combined Transport",
+    "x": 23,
+    "y": 795.3,
+    "w": 149.4,
+    "size": 10
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 782.5,
+    "w": 114.1,
+    "size": 8
+  },
+  {
+    "str": "10DBS CENTRE",
+    "x": 23,
+    "y": 771.7,
+    "w": 60.4,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD",
+    "x": 23,
+    "y": 761,
+    "w": 116.4,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAM",
+    "x": 23,
+    "y": 750.3,
+    "w": 68.8,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI TAMILNADU",
+    "x": 23,
+    "y": 739.6,
+    "w": 84.4,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 708.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 697.7,
+    "w": 179.9,
+    "size": 8
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 687,
+    "w": 160.3,
+    "size": 8
+  },
+  {
+    "str": "AL NABHA",
+    "x": 23,
+    "y": 676.3,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "SHARJAH SHARJAH",
+    "x": 23,
+    "y": 665.6,
+    "w": 76.8,
+    "size": 8
+  },
+  {
+    "str": "(See Clause 20)",
+    "x": 112,
+    "y": 573.5,
+    "w": 57.8,
+    "size": 8
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 448,
+    "y": 739.5,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "(5) B/L NUMBER",
+    "x": 448,
+    "y": 722.5,
+    "w": 60.8,
+    "size": 8
+  },
+  {
+    "str": "(Name and address - References) FMC NO.",
+    "x": 423,
+    "y": 611.5,
+    "w": 137.2,
+    "size": 7
+  },
+  {
+    "str": "(for Combined Transport only)",
+    "x": 418,
+    "y": 531.5,
+    "w": 106.6,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 310,
+    "y": 504.4,
+    "w": 139.9,
+    "size": 8
+  },
+  {
+    "str": "(for Combined Transport only)",
+    "x": 420,
+    "y": 489.4,
+    "w": 106.6,
+    "size": 8
+  },
+  {
+    "str": "(13) FINAL DESTINATION",
+    "x": 310,
+    "y": 489.4,
+    "w": 95,
+    "size": 8
+  },
+  {
+    "str": "Below particulars furnished by shipper - carrier not responsible - for merchant’s use only and not part of the bill of lading contract",
+    "x": 23,
+    "y": 472.4,
+    "w": 453.2,
+    "size": 8
+  },
+  {
+    "str": "Net Weight: :",
+    "x": 454.8,
+    "y": 429.4,
+    "w": 46.2,
+    "size": 8
+  },
+  {
+    "str": "17,000.000 KGS",
+    "x": 441.9,
+    "y": 418.7,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 23,
+    "y": 443.4,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 23,
+    "y": 411.3,
+    "w": 84.6,
+    "size": 8
+  },
+  {
+    "str": "Actual Seal : SL345566",
+    "x": 23,
+    "y": 400.6,
+    "w": 83.5,
+    "size": 8
+  },
+  {
+    "str": "Custom Seal : SL3455689",
+    "x": 23,
+    "y": 389.9,
+    "w": 93.3,
+    "size": 8
+  },
+  {
+    "str": "Manifest Seal : SL345567",
+    "x": 23,
+    "y": 379.1,
+    "w": 91.5,
+    "size": 8
+  },
+  {
+    "str": "Line Seal : SL345566",
+    "x": 23,
+    "y": 368.4,
+    "w": 76.4,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 158,
+    "y": 443.4,
+    "w": 59.5,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 217.5,
+    "y": 443.4,
+    "w": 224.4,
+    "size": 8
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 441.9,
+    "y": 443.4,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 501,
+    "y": 443.4,
+    "w": 27.6,
+    "size": 8
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 528.6,
+    "y": 443.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY",
+    "x": 258,
+    "y": 443.4,
+    "w": 163,
+    "size": 8
+  },
+  {
+    "str": "PARTS",
+    "x": 258,
+    "y": 432.7,
+    "w": 26.6,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 258,
+    "y": 411.3,
+    "w": 72.4,
+    "size": 8
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE",
+    "x": 258,
+    "y": 400.6,
+    "w": 130.6,
+    "size": 8
+  },
+  {
+    "str": "CONSIGNEE'S ACCOUNT",
+    "x": 258,
+    "y": 389.9,
+    "w": 96.6,
+    "size": 8
+  },
+  {
+    "str": "DESTINATION DELIVERY CHARGES A/C.",
+    "x": 258,
+    "y": 357.7,
+    "w": 155,
+    "size": 8
+  },
+  {
+    "str": "CONSIGNEE DEMURRAGE/DETENTION",
+    "x": 258,
+    "y": 347,
+    "w": 150.5,
+    "size": 8
+  },
+  {
+    "str": "CHARGESAT PORT OF DESTINATION",
+    "x": 258,
+    "y": 336.3,
+    "w": 143.4,
+    "size": 8
+  },
+  {
+    "str": "PAYABLE BYCONSIGNEE AS PER LINE",
+    "x": 258,
+    "y": 325.5,
+    "w": 148.8,
+    "size": 8
+  },
+  {
+    "str": "TARIFF",
+    "x": 258,
+    "y": 314.8,
+    "w": 28,
+    "size": 8
+  },
+  {
+    "str": "FCL",
+    "x": 258,
+    "y": 304.1,
+    "w": 15.1,
+    "size": 8
+  },
+  {
+    "str": "(19) CARRIER’S RECEIPT:",
+    "x": 23,
+    "y": 222.4,
+    "w": 98.6,
+    "size": 8
+  },
+  {
+    "str": "(21) FREIGHT DETAILS, CHARGES, ETC.",
+    "x": 24,
+    "y": 200.4,
+    "w": 153.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 177.6,
+    "y": 200.4,
+    "w": 148.4,
+    "size": 8
+  },
+  {
+    "str": "RECEIVED by the Carrier in external apparent good order and condition unless otherwise herein stated the",
+    "x": 326,
+    "y": 203.7,
+    "w": 258.1,
+    "size": 5
+  },
+  {
+    "str": "number or quantity of containers, packages or other customary freight units to be transported from and to such",
+    "x": 326,
+    "y": 197,
+    "w": 250.9,
+    "size": 5
+  },
+  {
+    "str": "place as agreed, authorized or permitted herein and subject to all the terms and conditions appearing on the",
+    "x": 326,
+    "y": 190.3,
+    "w": 256.2,
+    "size": 5
+  },
+  {
+    "str": "front and reverse of this Bill of Lading either written, printed or stamped or otherwise incorporated by which the",
+    "x": 326,
+    "y": 183.6,
+    "w": 250.9,
+    "size": 5
+  },
+  {
+    "str": "Merchant agrees to be bound in accepting this Bill of Lading. The particulars given above as stated by the",
+    "x": 326,
+    "y": 176.9,
+    "w": 261.5,
+    "size": 5
+  },
+  {
+    "str": "Merchant and the weight, measure, quantity, marks, condition, contents and value of the Goods considered",
+    "x": 326,
+    "y": 170.2,
+    "w": 257.9,
+    "size": 5
+  },
+  {
+    "str": "unknown by the Carrier. In witness whereof the number of original Bills of Lading stated on this side have been",
+    "x": 326,
+    "y": 163.5,
+    "w": 250.4,
+    "size": 5
+  },
+  {
+    "str": "signed and wherever one original Bill of Lading has been surrendered any others shall be void.",
+    "x": 326,
+    "y": 156.8,
+    "w": 210.5,
+    "size": 5
+  },
+  {
+    "str": "(20) FREIGHT CHARGES PAYABLE AT",
+    "x": 326,
+    "y": 223.4,
+    "w": 144.3,
+    "size": 8
+  },
+  {
+    "str": "(26) PLACE AND DATE OF ISSUE OF B/L",
+    "x": 326,
+    "y": 76.5,
+    "w": 152.3,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI",
+    "x": 326,
+    "y": 238.4,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI 28-JAN-19",
+    "x": 326,
+    "y": 92.5,
+    "w": 76.4,
+    "size": 8
+  },
+  {
+    "str": "(25) NUMBER OF ORIGINAL BILLS OF LADING",
+    "x": 442,
+    "y": 113.7,
+    "w": 108.8,
+    "size": 5
+  },
+  {
+    "str": "1",
+    "x": 23,
+    "y": 238.4,
+    "w": 4.4,
+    "size": 8
+  },
+  {
+    "str": "total number of containers or packages received by carrier",
+    "x": 137,
+    "y": 224.6,
+    "w": 154.7,
+    "size": 6
+  },
+  {
+    "str": "SHIPPED ON BOARD 16-JAN-19",
+    "x": 350.6,
+    "y": 252.4,
+    "w": 120.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 471,
+    "y": 252.4,
+    "w": 53.8,
+    "size": 8
+  },
+  {
+    "str": "Service: FCL",
+    "x": 524.8,
+    "y": 252.4,
+    "w": 46.2,
+    "size": 8
+  },
+  {
+    "str": "(22) PREPAID",
+    "x": 198,
+    "y": 200.4,
+    "w": 51.5,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 249.5,
+    "y": 200.4,
+    "w": 9.5,
+    "size": 8
+  },
+  {
+    "str": "(22) PREPAID",
+    "x": 259,
+    "y": 200.4,
+    "w": 51.5,
+    "size": 8
+  },
+  {
+    "str": "(24) DECLARED CARGO VALUE",
+    "x": 326,
+    "y": 111.6,
+    "w": 89.9,
+    "size": 6
+  },
+  {
+    "str": "1(ONE)",
+    "x": 442,
+    "y": 125.5,
+    "w": 27.1,
+    "size": 8
+  },
+  {
+    "str": "(27) SIGNED AND ISSUED",
+    "x": 326,
+    "y": 38.5,
+    "w": 98.1,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 424.1,
+    "y": 38.5,
+    "w": 18.3,
+    "size": 8
+  },
+  {
+    "str": "as agent for and on behalf of Deep Blue Ocean Line Ltd. as carrier by:",
+    "x": 442.4,
+    "y": 42.7,
+    "w": 124.2,
+    "size": 4
+  },
+  {
+    "str": "TOTAL CHARGES",
+    "x": 24,
+    "y": 47.5,
+    "w": 67.5,
+    "size": 8
+  },
+  {
+    "str": "Carrier’s standard terms and conditions are applicable to this bill of lading. They are available on Carrier’s website at www.dbo.international.",
+    "x": 23,
+    "y": 24.5,
+    "w": 432.4,
+    "size": 7
+  }
+]

@@ -1,0 +1,667 @@
+[
+  {
+    "str": "MULTIMODAL TRANSPORT DOCUMENT OR PORT TO PORT SHIPMENT",
+    "x": 23,
+    "y": 809.5,
+    "w": 340.2,
+    "size": 10
+  },
+  {
+    "str": "DRAFT",
+    "x": 521.4,
+    "y": 801.9,
+    "w": 46.6,
+    "size": 14
+  },
+  {
+    "str": "NOT NEGOTIABLE UNLESS CONSIGNEE 'TO ORDER'",
+    "x": 23,
+    "y": 792.6,
+    "w": 151.5,
+    "size": 6
+  },
+  {
+    "str": "Consignor",
+    "x": 23,
+    "y": 780.5,
+    "w": 36.5,
+    "size": 8
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 766.5,
+    "w": 114.1,
+    "size": 8
+  },
+  {
+    "str": "10DBS CENTRENUNGAMBAKKAM HIGH ROAD",
+    "x": 23,
+    "y": 755.7,
+    "w": 176.8,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAMCHENNAITAMILNADU",
+    "x": 23,
+    "y": 745,
+    "w": 151,
+    "size": 8
+  },
+  {
+    "str": "INDIA 600084",
+    "x": 23,
+    "y": 734.3,
+    "w": 50.2,
+    "size": 8
+  },
+  {
+    "str": "EMAIL: ram@fresatechnologies.com",
+    "x": 23,
+    "y": 723.6,
+    "w": 130.3,
+    "size": 8
+  },
+  {
+    "str": "Consignee",
+    "x": 23,
+    "y": 706.5,
+    "w": 38.2,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 691.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDINGNEAR MUBARAK",
+    "x": 23,
+    "y": 680.7,
+    "w": 243.8,
+    "size": 8
+  },
+  {
+    "str": "CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 670,
+    "w": 94.1,
+    "size": 8
+  },
+  {
+    "str": "AL NABHASHARJAHSHARJAH",
+    "x": 23,
+    "y": 659.3,
+    "w": 114.2,
+    "size": 8
+  },
+  {
+    "str": "UAE",
+    "x": 23,
+    "y": 648.6,
+    "w": 16.4,
+    "size": 8
+  },
+  {
+    "str": "Notify Party",
+    "x": 23,
+    "y": 631.5,
+    "w": 41.3,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 619.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDINGNEAR MUBARAK",
+    "x": 23,
+    "y": 608.7,
+    "w": 243.8,
+    "size": 8
+  },
+  {
+    "str": "CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 598,
+    "w": 94.1,
+    "size": 8
+  },
+  {
+    "str": "AL NABHASHARJAHSHARJAH",
+    "x": 23,
+    "y": 587.3,
+    "w": 114.2,
+    "size": 8
+  },
+  {
+    "str": "UAE",
+    "x": 23,
+    "y": 576.6,
+    "w": 16.4,
+    "size": 8
+  },
+  {
+    "str": "Place of Receipt",
+    "x": 22,
+    "y": 553.5,
+    "w": 58.2,
+    "size": 8
+  },
+  {
+    "str": "Port of Loading",
+    "x": 163,
+    "y": 553.5,
+    "w": 54.2,
+    "size": 8
+  },
+  {
+    "str": "Bill of Lading Number :",
+    "x": 303,
+    "y": 553.5,
+    "w": 80.9,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 163,
+    "y": 539.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 303,
+    "y": 538.4,
+    "w": 72,
+    "size": 9
+  },
+  {
+    "str": "Vessel Name / Voy:",
+    "x": 22,
+    "y": 524.5,
+    "w": 70.2,
+    "size": 8
+  },
+  {
+    "str": "Port of Discharge:",
+    "x": 163,
+    "y": 524.5,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "Final place of delivery:",
+    "x": 303,
+    "y": 524.5,
+    "w": 79.5,
+    "size": 8
+  },
+  {
+    "str": "Type of Move:",
+    "x": 442,
+    "y": 524.5,
+    "w": 50.6,
+    "size": 8
+  },
+  {
+    "str": "EVERGREEN MARINE/9887",
+    "x": 22,
+    "y": 512.5,
+    "w": 90.6,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 163,
+    "y": 511.4,
+    "w": 96.8,
+    "size": 8
+  },
+  {
+    "str": "FCL",
+    "x": 442,
+    "y": 511.4,
+    "w": 15.1,
+    "size": 8
+  },
+  {
+    "str": "Marks and Numbers/",
+    "x": 49.4,
+    "y": 498.4,
+    "w": 74.2,
+    "size": 8
+  },
+  {
+    "str": "Number and",
+    "x": 177,
+    "y": 498.4,
+    "w": 44,
+    "size": 8
+  },
+  {
+    "str": "Description of Goods",
+    "x": 301.7,
+    "y": 498.4,
+    "w": 74.7,
+    "size": 8
+  },
+  {
+    "str": "Gross Weight:",
+    "x": 446.2,
+    "y": 498.4,
+    "w": 50.6,
+    "size": 8
+  },
+  {
+    "str": "Measurement",
+    "x": 517,
+    "y": 498.4,
+    "w": 48.9,
+    "size": 8
+  },
+  {
+    "str": "Container Nos:",
+    "x": 59.8,
+    "y": 487.7,
+    "w": 53.3,
+    "size": 8
+  },
+  {
+    "str": "kind of Packages:",
+    "x": 167.4,
+    "y": 487.7,
+    "w": 63.1,
+    "size": 8
+  },
+  {
+    "str": "SAID TO CONTAIN",
+    "x": 247,
+    "y": 474.5,
+    "w": 61.4,
+    "size": 7
+  },
+  {
+    "str": "SAID TO WEIGHT/MEASURE",
+    "x": 437,
+    "y": 474.5,
+    "w": 94.4,
+    "size": 7
+  },
+  {
+    "str": "Shipping Bill No",
+    "x": 31,
+    "y": 461.4,
+    "w": 56.4,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 157,
+    "y": 461.4,
+    "w": 59.5,
+    "size": 8
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 448.9,
+    "y": 461.4,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 528.6,
+    "y": 461.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY",
+    "x": 246,
+    "y": 457.4,
+    "w": 163,
+    "size": 8
+  },
+  {
+    "str": "PARTS",
+    "x": 246,
+    "y": 446.7,
+    "w": 26.6,
+    "size": 8
+  },
+  {
+    "str": "Net Weight:",
+    "x": 466.3,
+    "y": 436.4,
+    "w": 41.8,
+    "size": 8
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 31,
+    "y": 429.3,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "17,000.000 KGS",
+    "x": 448.9,
+    "y": 425.7,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 246,
+    "y": 425.3,
+    "w": 72.4,
+    "size": 8
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S",
+    "x": 246,
+    "y": 414.6,
+    "w": 187.6,
+    "size": 8
+  },
+  {
+    "str": "ACCOUNT",
+    "x": 246,
+    "y": 403.9,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 31,
+    "y": 397.1,
+    "w": 84.6,
+    "size": 8
+  },
+  {
+    "str": "Actual Seal : SL345566",
+    "x": 31,
+    "y": 386.4,
+    "w": 83.5,
+    "size": 8
+  },
+  {
+    "str": "Custom Seal : SL3455689",
+    "x": 31,
+    "y": 375.7,
+    "w": 93.3,
+    "size": 8
+  },
+  {
+    "str": "Pariculars declared by Shipper",
+    "x": 27.5,
+    "y": 370.4,
+    "w": 95.3,
+    "size": 0
+  },
+  {
+    "str": "***CONTAINER INFO***",
+    "x": 20,
+    "y": 333.3,
+    "w": 108.8,
+    "size": 10
+  },
+  {
+    "str": "ABCU9877666",
+    "x": 20,
+    "y": 320.4,
+    "w": 53.3,
+    "size": 8
+  },
+  {
+    "str": "20' DC",
+    "x": 122,
+    "y": 320.4,
+    "w": 24.2,
+    "size": 8
+  },
+  {
+    "str": "SL345567",
+    "x": 222,
+    "y": 320.4,
+    "w": 36.5,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 312,
+    "y": 320.4,
+    "w": 59.5,
+    "size": 8
+  },
+  {
+    "str": "18,000.000K",
+    "x": 444.7,
+    "y": 320.4,
+    "w": 45.3,
+    "size": 8
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 506.6,
+    "y": 320.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "Above Particulars as declared by Consingee/Consigner Without Responsibility of warranty as to correctness by Carrier",
+    "x": 303,
+    "y": 225.7,
+    "w": 235.7,
+    "size": 4.5
+  },
+  {
+    "str": "No of Container",
+    "x": 23,
+    "y": 225.4,
+    "w": 56,
+    "size": 8
+  },
+  {
+    "str": "1",
+    "x": 101,
+    "y": 225.4,
+    "w": 4.4,
+    "size": 8
+  },
+  {
+    "str": "Shipped on board date:",
+    "x": 166,
+    "y": 225.4,
+    "w": 83.1,
+    "size": 8
+  },
+  {
+    "str": "Packages recived by Carrier:",
+    "x": 23,
+    "y": 211.4,
+    "w": 102.7,
+    "size": 8
+  },
+  {
+    "str": "Freight Payable at:",
+    "x": 303,
+    "y": 209.4,
+    "w": 67.1,
+    "size": 8
+  },
+  {
+    "str": "No of originals:",
+    "x": 440,
+    "y": 209.4,
+    "w": 53.3,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 23,
+    "y": 196.4,
+    "w": 59.5,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI",
+    "x": 303,
+    "y": 195.4,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": "0 (ZERO)",
+    "x": 487.4,
+    "y": 195.4,
+    "w": 34.2,
+    "size": 8
+  },
+  {
+    "str": "Delivery Agent",
+    "x": 23,
+    "y": 180.4,
+    "w": 52,
+    "size": 8
+  },
+  {
+    "str": "Notify2:",
+    "x": 304,
+    "y": 178.4,
+    "w": 27.1,
+    "size": 8
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 23,
+    "y": 166.4,
+    "w": 115,
+    "size": 8
+  },
+  {
+    "str": "DUBAI",
+    "x": 23,
+    "y": 155.7,
+    "w": 24.4,
+    "size": 8
+  },
+  {
+    "str": "UAE",
+    "x": 23,
+    "y": 145,
+    "w": 16.4,
+    "size": 8
+  },
+  {
+    "str": "TEL: 04-2339876,",
+    "x": 23,
+    "y": 134.3,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "EMAIL: user@fresademocompany.com",
+    "x": 23,
+    "y": 123.6,
+    "w": 139.7,
+    "size": 8
+  },
+  {
+    "str": "Freight",
+    "x": 24,
+    "y": 102.5,
+    "w": 24.9,
+    "size": 8
+  },
+  {
+    "str": "Freight Payable At",
+    "x": 165,
+    "y": 102.5,
+    "w": 65.8,
+    "size": 8
+  },
+  {
+    "str": "Place and Date:",
+    "x": 303,
+    "y": 102.5,
+    "w": 56.9,
+    "size": 8
+  },
+  {
+    "str": "Pages:",
+    "x": 444,
+    "y": 102.5,
+    "w": 24.9,
+    "size": 8
+  },
+  {
+    "str": "PREPAID",
+    "x": 24,
+    "y": 88.5,
+    "w": 35.1,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI",
+    "x": 165,
+    "y": 88.5,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI 28-JAN-19",
+    "x": 303,
+    "y": 88.5,
+    "w": 76.4,
+    "size": 8
+  },
+  {
+    "str": "For :FRESA DEMO INDIA PVT LTD",
+    "x": 441.1,
+    "y": 72.5,
+    "w": 127.9,
+    "size": 8
+  },
+  {
+    "str": "Modes/Means of Transport:",
+    "x": 24,
+    "y": 58.5,
+    "w": 97.8,
+    "size": 8
+  },
+  {
+    "str": "Route/Place of Transhipment(if",
+    "x": 165,
+    "y": 58.5,
+    "w": 110.2,
+    "size": 8
+  },
+  {
+    "str": "Authorised Signatory",
+    "x": 517.3,
+    "y": 43.6,
+    "w": 55.7,
+    "size": 6
+  },
+  {
+    "str": "Weight and Measurement of container not to be included",
+    "x": 24,
+    "y": 33.5,
+    "w": 200.9,
+    "size": 8
+  },
+  {
+    "str": "(TERMS CONTINUED ON BACK HEREOF)",
+    "x": 24,
+    "y": 22.7,
+    "w": 156.7,
+    "size": 8
+  }
+]

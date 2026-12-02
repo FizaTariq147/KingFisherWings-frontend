@@ -1,0 +1,590 @@
+[
+  {
+    "str": "SHIPPER / EXPORTER",
+    "x": 23,
+    "y": 795.5,
+    "w": 75,
+    "size": 7
+  },
+  {
+    "str": "CONSIGNEE",
+    "x": 23,
+    "y": 717.2,
+    "w": 42,
+    "size": 7
+  },
+  {
+    "str": "NOTIFY PARTY",
+    "x": 23,
+    "y": 629.5,
+    "w": 50.9,
+    "size": 7
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 783.5,
+    "w": 99.8,
+    "size": 7
+  },
+  {
+    "str": "10 DBS CENTRE",
+    "x": 23,
+    "y": 774.1,
+    "w": 54.8,
+    "size": 7
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+    "x": 23,
+    "y": 764.8,
+    "w": 164,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI TAMILNADU INDIA600084",
+    "x": 23,
+    "y": 755.4,
+    "w": 117.8,
+    "size": 7
+  },
+  {
+    "str": "EMAIL: ram@fresatechnologies.com",
+    "x": 23,
+    "y": 746,
+    "w": 114,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 706.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 697.1,
+    "w": 159.3,
+    "size": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 23,
+    "y": 687.8,
+    "w": 176.8,
+    "size": 7
+  },
+  {
+    "str": "SHARJAH SHARJAH UAE",
+    "x": 23,
+    "y": 678.4,
+    "w": 83.6,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 617.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 608.1,
+    "w": 159.3,
+    "size": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 23,
+    "y": 598.8,
+    "w": 176.8,
+    "size": 7
+  },
+  {
+    "str": "SHARJAH SHARJAH UAE",
+    "x": 23,
+    "y": 589.4,
+    "w": 83.6,
+    "size": 7
+  },
+  {
+    "str": "PLACE OF RECEIPT",
+    "x": 163,
+    "y": 542.5,
+    "w": 66.8,
+    "size": 7
+  },
+  {
+    "str": "PORT OF LOADING",
+    "x": 164,
+    "y": 508.5,
+    "w": 64.5,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 164,
+    "y": 496.5,
+    "w": 101.8,
+    "size": 7
+  },
+  {
+    "str": "DOCUMENTS NO.",
+    "x": 302,
+    "y": 793.2,
+    "w": 59.5,
+    "size": 7
+  },
+  {
+    "str": "EXPORTING CARRIER (VSL / VOY)",
+    "x": 24,
+    "y": 508.5,
+    "w": 115,
+    "size": 7
+  },
+  {
+    "str": "EVERGREEN MARINE/9887",
+    "x": 24,
+    "y": 496.5,
+    "w": 90.6,
+    "size": 7
+  },
+  {
+    "str": "BILL OF LADING",
+    "x": 255.6,
+    "y": 809.1,
+    "w": 84.9,
+    "size": 11
+  },
+  {
+    "str": "B/EXP/19/0254",
+    "x": 302,
+    "y": 780.2,
+    "w": 47.8,
+    "size": 7
+  },
+  {
+    "str": "MARKS AND NUMBERS",
+    "x": 34.8,
+    "y": 439.5,
+    "w": 78.5,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 113.2,
+    "y": 439.5,
+    "w": 134.4,
+    "size": 7
+  },
+  {
+    "str": "DESCRIPTION / PACKAGES AND GOODS",
+    "x": 247.6,
+    "y": 439.5,
+    "w": 136.8,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 384.4,
+    "y": 439.5,
+    "w": 59,
+    "size": 7
+  },
+  {
+    "str": "GROSS WEIGHT",
+    "x": 443.4,
+    "y": 439.5,
+    "w": 55.2,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 498.6,
+    "y": 439.5,
+    "w": 15.7,
+    "size": 7
+  },
+  {
+    "str": "MEASUREMENT",
+    "x": 514.3,
+    "y": 439.5,
+    "w": 54.4,
+    "size": 7
+  },
+  {
+    "str": "BILL OF LADING NO.",
+    "x": 438,
+    "y": 793.2,
+    "w": 68.4,
+    "size": 7
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 438,
+    "y": 780.2,
+    "w": 56,
+    "size": 7
+  },
+  {
+    "str": "PRE CARRIAGE BY",
+    "x": 23,
+    "y": 542.5,
+    "w": 64.1,
+    "size": 7
+  },
+  {
+    "str": "PORT OF DISCHARGE",
+    "x": 24,
+    "y": 473.5,
+    "w": 74.6,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 24,
+    "y": 461.5,
+    "w": 122.4,
+    "size": 7
+  },
+  {
+    "str": "PLACE OF DELIVERY",
+    "x": 164,
+    "y": 473.5,
+    "w": 71.1,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 164,
+    "y": 461.5,
+    "w": 122.4,
+    "size": 7
+  },
+  {
+    "str": "DRAFT",
+    "x": 488.7,
+    "y": 809.2,
+    "w": 36.6,
+    "size": 11
+  },
+  {
+    "str": "FORWARDING AGENT REFERENCES",
+    "x": 302,
+    "y": 691.2,
+    "w": 124.3,
+    "size": 7
+  },
+  {
+    "str": "APPLICATION FOR DELIVERY MUST BE MADE TO",
+    "x": 301,
+    "y": 665.2,
+    "w": 166.3,
+    "size": 7
+  },
+  {
+    "str": "ALSO NOTIFY PARTY",
+    "x": 302,
+    "y": 615.5,
+    "w": 71.5,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 302,
+    "y": 603.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 302,
+    "y": 594.1,
+    "w": 159.3,
+    "size": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA",
+    "x": 302,
+    "y": 584.8,
+    "w": 176.8,
+    "size": 7
+  },
+  {
+    "str": "SHARJAH SHARJAH UAE",
+    "x": 302,
+    "y": 575.4,
+    "w": 83.6,
+    "size": 7
+  },
+  {
+    "str": "DELIVERY AGENT",
+    "x": 302,
+    "y": 542.5,
+    "w": 60.6,
+    "size": 7
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 302,
+    "y": 531.5,
+    "w": 100.6,
+    "size": 7
+  },
+  {
+    "str": "DUBAI UAE",
+    "x": 302,
+    "y": 522.1,
+    "w": 37.7,
+    "size": 7
+  },
+  {
+    "str": "TEL: 04-2339876 EMAIL: user@fresademocompany.com",
+    "x": 302,
+    "y": 512.8,
+    "w": 178.2,
+    "size": 7
+  },
+  {
+    "str": "No. of PKGS",
+    "x": 144,
+    "y": 439.5,
+    "w": 40,
+    "size": 7
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 534.1,
+    "y": 407.5,
+    "w": 38.9,
+    "size": 7
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 454.3,
+    "y": 407.5,
+    "w": 51.7,
+    "size": 7
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 203,
+    "y": 407.5,
+    "w": 167.8,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 203,
+    "y": 388.8,
+    "w": 63.3,
+    "size": 7
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+    "x": 203,
+    "y": 379.4,
+    "w": 200.7,
+    "size": 7
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 23,
+    "y": 418.5,
+    "w": 37.7,
+    "size": 7
+  },
+  {
+    "str": "CNTR NO: ABCU9877666 / 20'",
+    "x": 23,
+    "y": 390.4,
+    "w": 97.3,
+    "size": 7
+  },
+  {
+    "str": "DC",
+    "x": 23,
+    "y": 381,
+    "w": 10.1,
+    "size": 7
+  },
+  {
+    "str": "A/SEAL NO:SL345566",
+    "x": 23,
+    "y": 371.6,
+    "w": 70.8,
+    "size": 7
+  },
+  {
+    "str": "C/SEAL NO:SL3455689",
+    "x": 23,
+    "y": 362.2,
+    "w": 75,
+    "size": 7
+  },
+  {
+    "str": "M/SEAL NO:SL345567",
+    "x": 23,
+    "y": 352.9,
+    "w": 71.9,
+    "size": 7
+  },
+  {
+    "str": "L/SEAL NO:SL345566",
+    "x": 23,
+    "y": 343.5,
+    "w": 70,
+    "size": 7
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 133,
+    "y": 418.5,
+    "w": 52.1,
+    "size": 7
+  },
+  {
+    "str": "Net Weight :",
+    "x": 467.5,
+    "y": 374.5,
+    "w": 38.5,
+    "size": 7
+  },
+  {
+    "str": "17,000.000 KGS",
+    "x": 454.3,
+    "y": 365.1,
+    "w": 51.7,
+    "size": 7
+  },
+  {
+    "str": "SAID TO CONTAIN",
+    "x": 203,
+    "y": 418.5,
+    "w": 61.4,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 264.4,
+    "y": 418.5,
+    "w": 191.9,
+    "size": 7
+  },
+  {
+    "str": "SAID TO WEIGHT/MEASURE",
+    "x": 456.3,
+    "y": 418.5,
+    "w": 94.4,
+    "size": 7
+  },
+  {
+    "str": "28-JAN-19",
+    "x": 304.9,
+    "y": 44.5,
+    "w": 33.4,
+    "size": 7
+  },
+  {
+    "str": "Place and Date of Issue",
+    "x": 303,
+    "y": 58.5,
+    "w": 74.3,
+    "size": 7
+  },
+  {
+    "str": "0 (ZERO)",
+    "x": 446,
+    "y": 44.5,
+    "w": 29.9,
+    "size": 7
+  },
+  {
+    "str": "No. of Original B/L",
+    "x": 446,
+    "y": 58.5,
+    "w": 57.1,
+    "size": 7
+  },
+  {
+    "str": "In witness whereof one (1) Original B/L has been signed if not otherwise stated above",
+    "x": 303,
+    "y": 136.5,
+    "w": 275.1,
+    "size": 7
+  },
+  {
+    "str": "the same being accomplished the other(s). If any to be void. If required by the Carrier",
+    "x": 303,
+    "y": 127.1,
+    "w": 276.7,
+    "size": 7
+  },
+  {
+    "str": "one (1) original B/L must be surrendered duly endorsed in exchanged for the Goods or",
+    "x": 303,
+    "y": 117.8,
+    "w": 272.3,
+    "size": 7
+  },
+  {
+    "str": "delivery order.",
+    "x": 303,
+    "y": 108.4,
+    "w": 45.9,
+    "size": 7
+  },
+  {
+    "str": "GRAND TOTAL",
+    "x": 23,
+    "y": 30.5,
+    "w": 49.7,
+    "size": 7
+  },
+  {
+    "str": "CHARGES",
+    "x": 66.7,
+    "y": 136.5,
+    "w": 34.6,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 101.3,
+    "y": 136.5,
+    "w": 108.4,
+    "size": 7
+  },
+  {
+    "str": "PREPAID",
+    "x": 209.7,
+    "y": 136.5,
+    "w": 30.7,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 240.3,
+    "y": 136.5,
+    "w": 22.5,
+    "size": 7
+  },
+  {
+    "str": "COLLECT",
+    "x": 262.9,
+    "y": 136.5,
+    "w": 32.3,
+    "size": 7
+  },
+  {
+    "str": "By:",
+    "x": 303,
+    "y": 74.5,
+    "w": 10.1,
+    "size": 7
+  }
+]

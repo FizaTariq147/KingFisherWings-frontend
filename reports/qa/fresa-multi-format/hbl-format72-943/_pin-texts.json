@@ -1,0 +1,863 @@
+[
+  {
+    "str": "BILL OF LADING",
+    "x": 418.7,
+    "y": 799,
+    "w": 154.3,
+    "size": 20
+  },
+  {
+    "str": "SHIPPER/EXPORTER (provide complete name and address)",
+    "x": 24,
+    "y": 781.5,
+    "w": 218.2,
+    "size": 8
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 24,
+    "y": 767.5,
+    "w": 114.1,
+    "size": 8
+  },
+  {
+    "str": "10DBS CENTRE",
+    "x": 24,
+    "y": 756.7,
+    "w": 60.4,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD",
+    "x": 24,
+    "y": 746,
+    "w": 116.4,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAM",
+    "x": 24,
+    "y": 735.3,
+    "w": 68.8,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI TAMILNADU",
+    "x": 24,
+    "y": 724.6,
+    "w": 84.4,
+    "size": 8
+  },
+  {
+    "str": "BOOKING NO:",
+    "x": 303,
+    "y": 782.5,
+    "w": 53.7,
+    "size": 8
+  },
+  {
+    "str": "B/EXP/19/0254",
+    "x": 303,
+    "y": 768.5,
+    "w": 54.6,
+    "size": 8
+  },
+  {
+    "str": "BILL OF LADING NO:",
+    "x": 445,
+    "y": 782.5,
+    "w": 78.2,
+    "size": 8
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 445,
+    "y": 768.5,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "EXPORT REFERENCES:",
+    "x": 303,
+    "y": 743.5,
+    "w": 91.9,
+    "size": 8
+  },
+  {
+    "str": "CONSIGNEE (please provide complete name and address)",
+    "x": 24,
+    "y": 707.5,
+    "w": 210.6,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 24,
+    "y": 693.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+    "x": 24,
+    "y": 682.7,
+    "w": 179.9,
+    "size": 8
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 24,
+    "y": 672,
+    "w": 160.3,
+    "size": 8
+  },
+  {
+    "str": "AL NABHA",
+    "x": 24,
+    "y": 661.3,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "SHARJAH SHARJAH",
+    "x": 24,
+    "y": 650.6,
+    "w": 76.8,
+    "size": 8
+  },
+  {
+    "str": "FORWARDING AGENT / FMC NO:",
+    "x": 303,
+    "y": 707.5,
+    "w": 125.6,
+    "size": 8
+  },
+  {
+    "str": "NOTIFY PARTY (please provide complete name and address)",
+    "x": 24,
+    "y": 632.5,
+    "w": 220.8,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 24,
+    "y": 620.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+    "x": 24,
+    "y": 609.7,
+    "w": 179.9,
+    "size": 8
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 24,
+    "y": 599,
+    "w": 160.3,
+    "size": 8
+  },
+  {
+    "str": "AL NABHA",
+    "x": 24,
+    "y": 588.3,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "SHARJAH SHARJAH",
+    "x": 24,
+    "y": 577.6,
+    "w": 76.8,
+    "size": 8
+  },
+  {
+    "str": "FOR DELIVERY OF GOODS PLEASE PRESENT DOCUMENTS TO:",
+    "x": 303,
+    "y": 632.5,
+    "w": 246.4,
+    "size": 8
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 303,
+    "y": 620.5,
+    "w": 115,
+    "size": 8
+  },
+  {
+    "str": "DUBAI",
+    "x": 303,
+    "y": 609.7,
+    "w": 24.4,
+    "size": 8
+  },
+  {
+    "str": "UAE",
+    "x": 303,
+    "y": 599,
+    "w": 16.4,
+    "size": 8
+  },
+  {
+    "str": "TEL: 04-2339876,",
+    "x": 303,
+    "y": 588.3,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "EMAIL: user@fresademocompany.com",
+    "x": 303,
+    "y": 577.6,
+    "w": 139.7,
+    "size": 8
+  },
+  {
+    "str": "MODE OF INITIAL CARRIAGE",
+    "x": 23,
+    "y": 554.5,
+    "w": 110.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 133.6,
+    "y": 554.5,
+    "w": 30.4,
+    "size": 8
+  },
+  {
+    "str": "PLACE OF INITIAL RECEIPT",
+    "x": 164,
+    "y": 554.5,
+    "w": 105.7,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 164,
+    "y": 540.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "PORT OF LOADING",
+    "x": 164,
+    "y": 525.5,
+    "w": 73.7,
+    "size": 8
+  },
+  {
+    "str": "VESSEL NAME",
+    "x": 23,
+    "y": 525.5,
+    "w": 56.4,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 164,
+    "y": 512.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "EVERGREEN MARINE/9887",
+    "x": 23,
+    "y": 513.5,
+    "w": 90.6,
+    "size": 7
+  },
+  {
+    "str": "PORT OF DISCHARGE",
+    "x": 23,
+    "y": 498.4,
+    "w": 85.2,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 23,
+    "y": 485.4,
+    "w": 96.8,
+    "size": 8
+  },
+  {
+    "str": "PLACE OF DELIVERY BY CARRIER",
+    "x": 164,
+    "y": 499.5,
+    "w": 115.8,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT PAYABLE AT",
+    "x": 303,
+    "y": 513.5,
+    "w": 86.1,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI",
+    "x": 303,
+    "y": 491.4,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": "TYPE OF MOVEMENT",
+    "x": 436,
+    "y": 513.5,
+    "w": 82.6,
+    "size": 8
+  },
+  {
+    "str": "FCL",
+    "x": 436,
+    "y": 491.4,
+    "w": 15.1,
+    "size": 8
+  },
+  {
+    "str": "NO. OF",
+    "x": 166.7,
+    "y": 459.4,
+    "w": 27.5,
+    "size": 8
+  },
+  {
+    "str": "PACKAGES",
+    "x": 158.5,
+    "y": 448.7,
+    "w": 44,
+    "size": 8
+  },
+  {
+    "str": "MARKS & NOS/CONT. NOS",
+    "x": 28.4,
+    "y": 459.4,
+    "w": 102.1,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 130.6,
+    "y": 459.4,
+    "w": 373.9,
+    "size": 8
+  },
+  {
+    "str": "MEASUREMENT",
+    "x": 504.4,
+    "y": 459.4,
+    "w": 62.2,
+    "size": 8
+  },
+  {
+    "str": "GROSS WEIGHT",
+    "x": 428,
+    "y": 459.4,
+    "w": 63,
+    "size": 8
+  },
+  {
+    "str": "DESCRIPTION OF PACKAGES AND GOODS",
+    "x": 239.4,
+    "y": 459.4,
+    "w": 165.2,
+    "size": 8
+  },
+  {
+    "str": "POINT AND COUNTRY OF ORIGIN:",
+    "x": 303,
+    "y": 653.5,
+    "w": 115,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 418,
+    "y": 653.5,
+    "w": 16,
+    "size": 7
+  },
+  {
+    "str": "INDIA",
+    "x": 434,
+    "y": 652.5,
+    "w": 21.3,
+    "size": 8
+  },
+  {
+    "str": "DOMESTIC ROUTING/EXPORT INSTRUCTIONS",
+    "x": 303,
+    "y": 554.5,
+    "w": 178.5,
+    "size": 8
+  },
+  {
+    "str": "PARTICULARS FURNISHED BY SHIPPER",
+    "x": 219,
+    "y": 472.4,
+    "w": 155,
+    "size": 8
+  },
+  {
+    "str": "Net Weight: :",
+    "x": 450.8,
+    "y": 419.4,
+    "w": 46.2,
+    "size": 8
+  },
+  {
+    "str": "17,000.000 KGS",
+    "x": 437.9,
+    "y": 408.7,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 22,
+    "y": 434.4,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 22,
+    "y": 402.3,
+    "w": 84.6,
+    "size": 8
+  },
+  {
+    "str": "Actual Seal : SL345566",
+    "x": 22,
+    "y": 391.6,
+    "w": 83.5,
+    "size": 8
+  },
+  {
+    "str": "Custom Seal : SL3455689",
+    "x": 22,
+    "y": 380.9,
+    "w": 93.3,
+    "size": 8
+  },
+  {
+    "str": "Manifest Seal : SL345567",
+    "x": 22,
+    "y": 370.1,
+    "w": 91.5,
+    "size": 8
+  },
+  {
+    "str": "Line Seal : SL345566",
+    "x": 22,
+    "y": 359.4,
+    "w": 76.4,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 143,
+    "y": 434.4,
+    "w": 59.5,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 202.5,
+    "y": 434.4,
+    "w": 235.4,
+    "size": 8
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 437.9,
+    "y": 433.4,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 497,
+    "y": 433.4,
+    "w": 29.6,
+    "size": 8
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 526.6,
+    "y": 434.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 225,
+    "y": 434.4,
+    "w": 191.8,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 225,
+    "y": 413,
+    "w": 72.4,
+    "size": 8
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S",
+    "x": 225,
+    "y": 402.3,
+    "w": 187.6,
+    "size": 8
+  },
+  {
+    "str": "ACCOUNT",
+    "x": 225,
+    "y": 391.6,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "FCL",
+    "x": 225,
+    "y": 380.9,
+    "w": 15.1,
+    "size": 8
+  },
+  {
+    "str": "Liability Information",
+    "x": 24,
+    "y": 247.1,
+    "w": 56,
+    "size": 6.5
+  },
+  {
+    "str": "Clause 20 on the reverse side hereof limits the carrier’s liability to a maximum of US$500 per package or customary freight unit by",
+    "x": 24,
+    "y": 238.3,
+    "w": 372.9,
+    "size": 6.5
+  },
+  {
+    "str": "incorporation of the Carriage of Goods by Sea Act. To protect for a higher value, you may declare a higher value and pay the ad valorem",
+    "x": 24,
+    "y": 229.6,
+    "w": 392.1,
+    "size": 6.5
+  },
+  {
+    "str": "freight charge or purchase cargo insurance.",
+    "x": 24,
+    "y": 220.9,
+    "w": 125.7,
+    "size": 6.5
+  },
+  {
+    "str": "Declared Value:",
+    "x": 24,
+    "y": 212.2,
+    "w": 46.2,
+    "size": 6.5
+  },
+  {
+    "str": "The shipper may increase the carrier’s liability by declaring a higher value in the “Declared Value” box to the right and paying the",
+    "x": 24,
+    "y": 203.5,
+    "w": 368.6,
+    "size": 6.5
+  },
+  {
+    "str": "additional charge that accompanies this.",
+    "x": 24,
+    "y": 194.8,
+    "w": 115.9,
+    "size": 6.5
+  },
+  {
+    "str": "Insurance:",
+    "x": 24,
+    "y": 186.1,
+    "w": 30.3,
+    "size": 6.5
+  },
+  {
+    "str": "The shipper may also purchase insurance on the goods listed on this bill of lading by indicating this in the box to the right and paying the",
+    "x": 24,
+    "y": 177.4,
+    "w": 390.7,
+    "size": 6.5
+  },
+  {
+    "str": "additional premium.",
+    "x": 24,
+    "y": 168.7,
+    "w": 56.7,
+    "size": 6.5
+  },
+  {
+    "str": "DECLARED VALUE: $__________",
+    "x": 422,
+    "y": 244.4,
+    "w": 120.8,
+    "size": 8
+  },
+  {
+    "str": "If shipper enters a value, carrier’s limitation of",
+    "x": 422,
+    "y": 231.6,
+    "w": 120.6,
+    "size": 6
+  },
+  {
+    "str": "liability shall not apply and the ad valorem rate",
+    "x": 422,
+    "y": 223.6,
+    "w": 123,
+    "size": 6
+  },
+  {
+    "str": "will be changed.",
+    "x": 422,
+    "y": 215.5,
+    "w": 43,
+    "size": 6
+  },
+  {
+    "str": "FREIGHT RATES, CHARGES, WEIGHTS AND/OR MEASUREMENTS",
+    "x": 24,
+    "y": 149.4,
+    "w": 252.6,
+    "size": 8
+  },
+  {
+    "str": "TOTAL NUMBER OF PKGS.",
+    "x": 23,
+    "y": 258.3,
+    "w": 102.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 125.6,
+    "y": 258.3,
+    "w": 17.4,
+    "size": 8
+  },
+  {
+    "str": "125",
+    "x": 143,
+    "y": 258.3,
+    "w": 13.3,
+    "size": 8
+  },
+  {
+    "str": "SHIPPER REQUESTS INSURANCE:",
+    "x": 422,
+    "y": 200.5,
+    "w": 116.2,
+    "size": 7
+  },
+  {
+    "str": "Yes",
+    "x": 450,
+    "y": 185.6,
+    "w": 10.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 460.3,
+    "y": 185.6,
+    "w": 31.7,
+    "size": 6
+  },
+  {
+    "str": "No Must check one box!",
+    "x": 492,
+    "y": 185.6,
+    "w": 64.3,
+    "size": 6
+  },
+  {
+    "str": "Amount: $________________________________",
+    "x": 422,
+    "y": 170.6,
+    "w": 123.3,
+    "size": 6
+  },
+  {
+    "str": "SUBJECT TO CORRECTIONS",
+    "x": 24,
+    "y": 135.4,
+    "w": 111,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 135,
+    "y": 135.4,
+    "w": 44,
+    "size": 8
+  },
+  {
+    "str": "PREPAID",
+    "x": 179,
+    "y": 135.4,
+    "w": 35.1,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 214.1,
+    "y": 135.4,
+    "w": 27.9,
+    "size": 8
+  },
+  {
+    "str": "COLLECT",
+    "x": 242,
+    "y": 135.4,
+    "w": 36.9,
+    "size": 8
+  },
+  {
+    "str": "RECEIVED FOR SHIPMENT from the MERCHANT in apparent good order and condition",
+    "x": 305,
+    "y": 152.1,
+    "w": 256.3,
+    "size": 6.5
+  },
+  {
+    "str": "unless otherwise stated herein, the GOODS mentioned above to be transported as provided",
+    "x": 305,
+    "y": 143.3,
+    "w": 264.3,
+    "size": 6.5
+  },
+  {
+    "str": "herein, by any mode of transport for all or any part of the Carriage, SUBJECT TO ALL THE",
+    "x": 305,
+    "y": 134.6,
+    "w": 261,
+    "size": 6.5
+  },
+  {
+    "str": "TERMS AND CONDITIONS appearing on the face and back hereof and in the CARRIER’S",
+    "x": 305,
+    "y": 125.9,
+    "w": 261,
+    "size": 6.5
+  },
+  {
+    "str": "applicable Tariff, to which the Merchant agrees by accepting this BILL OF LADING.",
+    "x": 305,
+    "y": 117.2,
+    "w": 238.6,
+    "size": 6.5
+  },
+  {
+    "str": "Where applicable law requires and not otherwise, one original Bill OF LADING must be",
+    "x": 305,
+    "y": 99.8,
+    "w": 249.5,
+    "size": 6.5
+  },
+  {
+    "str": "surrendered, duly endorsed, in exchange for the GOODS or CONTAINER(S) or other",
+    "x": 305,
+    "y": 91.1,
+    "w": 244.8,
+    "size": 6.5
+  },
+  {
+    "str": "PACKAGE(S), the others to stand void. If a ‘Non-Negotiable’ BILL OF LADING is issued,",
+    "x": 305,
+    "y": 82.4,
+    "w": 254.4,
+    "size": 6.5
+  },
+  {
+    "str": "neither an original nor a copy need be surrendered in exchange for delivery unless",
+    "x": 305,
+    "y": 73.7,
+    "w": 236.9,
+    "size": 6.5
+  },
+  {
+    "str": "BY",
+    "x": 305,
+    "y": 53.5,
+    "w": 10.7,
+    "size": 8
+  },
+  {
+    "str": "28-JAN-19",
+    "x": 342,
+    "y": 28.4,
+    "w": 38.2,
+    "size": 8
+  },
+  {
+    "str": "DATE",
+    "x": 305,
+    "y": 28.4,
+    "w": 21.3,
+    "size": 8
+  },
+  {
+    "str": "AS CARRIER",
+    "x": 409.1,
+    "y": 40.5,
+    "w": 48.8,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT CHARGE FRTCHG",
+    "x": 27,
+    "y": 119.7,
+    "w": 93.7,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 120.7,
+    "y": 119.7,
+    "w": 83,
+    "size": 7
+  },
+  {
+    "str": "8,784.00",
+    "x": 203.8,
+    "y": 119.7,
+    "w": 27.2,
+    "size": 7
+  },
+  {
+    "str": "Total",
+    "x": 27,
+    "y": 107.6,
+    "w": 16.7,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 43.7,
+    "y": 107.6,
+    "w": 160,
+    "size": 7
+  },
+  {
+    "str": "8,784.00",
+    "x": 203.8,
+    "y": 108.7,
+    "w": 27.2,
+    "size": 7
+  }
+]
