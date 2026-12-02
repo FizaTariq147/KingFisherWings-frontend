@@ -1,0 +1,590 @@
+[
+  {
+    "str": "Bill of lading",
+    "x": 25,
+    "y": 806.4,
+    "w": 75.4,
+    "size": 14
+  },
+  {
+    "str": " ",
+    "x": 100.4,
+    "y": 806.4,
+    "w": 221.6,
+    "size": 14
+  },
+  {
+    "str": "FOR MULTIMODAL TRANSPORT OR PORT TO PORT SHIPMENT",
+    "x": 322,
+    "y": 804.2,
+    "w": 242.9,
+    "size": 8
+  },
+  {
+    "str": "SHIPPER:",
+    "x": 23,
+    "y": 791.5,
+    "w": 37.3,
+    "size": 8
+  },
+  {
+    "str": "CONSIGNEE OR ORDER:",
+    "x": 23,
+    "y": 717.5,
+    "w": 95.5,
+    "size": 8
+  },
+  {
+    "str": "NOTIFY ADDRESS/PARTY:",
+    "x": 23,
+    "y": 635.2,
+    "w": 101.2,
+    "size": 8
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 777.5,
+    "w": 114.1,
+    "size": 8
+  },
+  {
+    "str": "10DBS CENTRE",
+    "x": 23,
+    "y": 766.7,
+    "w": 60.4,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD",
+    "x": 23,
+    "y": 756,
+    "w": 116.4,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAM",
+    "x": 23,
+    "y": 745.3,
+    "w": 68.8,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI TAMILNADU",
+    "x": 23,
+    "y": 734.6,
+    "w": 84.4,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 702.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 691.7,
+    "w": 179.9,
+    "size": 8
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 681,
+    "w": 160.3,
+    "size": 8
+  },
+  {
+    "str": "AL NABHA",
+    "x": 23,
+    "y": 670.3,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "SHARJAH SHARJAH",
+    "x": 23,
+    "y": 659.6,
+    "w": 76.8,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 624.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+    "x": 23,
+    "y": 613.7,
+    "w": 248.3,
+    "size": 8
+  },
+  {
+    "str": "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 23,
+    "y": 603,
+    "w": 233.6,
+    "size": 8
+  },
+  {
+    "str": "VESSEL:",
+    "x": 22,
+    "y": 535.5,
+    "w": 33.3,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 55.3,
+    "y": 535.5,
+    "w": 107.7,
+    "size": 8
+  },
+  {
+    "str": "VOYAGE:",
+    "x": 163,
+    "y": 535.5,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": "PLACE OF RECEIPT",
+    "x": 22,
+    "y": 565.5,
+    "w": 76.4,
+    "size": 8
+  },
+  {
+    "str": "CMA CGM",
+    "x": 22,
+    "y": 522.5,
+    "w": 38.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 60.6,
+    "y": 522.5,
+    "w": 102.4,
+    "size": 8
+  },
+  {
+    "str": "9887",
+    "x": 163,
+    "y": 522.5,
+    "w": 17.8,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 22,
+    "y": 550.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "PORT OF LOADING:",
+    "x": 22,
+    "y": 507.4,
+    "w": 75.9,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 22,
+    "y": 494.4,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "PORT OF DISCHARGE:",
+    "x": 162,
+    "y": 507.4,
+    "w": 87.5,
+    "size": 8
+  },
+  {
+    "str": "Number and kind of packages; description of goods",
+    "x": 241.9,
+    "y": 480.4,
+    "w": 182.2,
+    "size": 8
+  },
+  {
+    "str": "Container-Nos, Size, Seal Nos, marks and Nos",
+    "x": 35.7,
+    "y": 480.4,
+    "w": 166.6,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 202.3,
+    "y": 480.4,
+    "w": 258.1,
+    "size": 8
+  },
+  {
+    "str": "Gross weight (kg) and",
+    "x": 460.4,
+    "y": 480.4,
+    "w": 78.2,
+    "size": 8
+  },
+  {
+    "str": "measurements (cbm)",
+    "x": 461.7,
+    "y": 469.7,
+    "w": 75.6,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 162,
+    "y": 494.4,
+    "w": 96.8,
+    "size": 8
+  },
+  {
+    "str": "CARRIER:",
+    "x": 303,
+    "y": 758.2,
+    "w": 38.2,
+    "size": 8
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 440,
+    "y": 775.2,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 302,
+    "y": 624.5,
+    "w": 115,
+    "size": 8
+  },
+  {
+    "str": "DUBAI UAE",
+    "x": 302,
+    "y": 613.7,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "TEL: 04-2339876 EMAIL: USER@FRESADEMOCOMPANY.COM",
+    "x": 302,
+    "y": 603,
+    "w": 234.7,
+    "size": 8
+  },
+  {
+    "str": "DESTINATION AGENT:",
+    "x": 303,
+    "y": 635.8,
+    "w": 85.7,
+    "size": 8
+  },
+  {
+    "str": "(Applicable only when document used for MULTIMODAL transport):",
+    "x": 95,
+    "y": 560.6,
+    "w": 179.6,
+    "size": 6
+  },
+  {
+    "str": "PLACE OF DELIVERY",
+    "x": 302,
+    "y": 508.4,
+    "w": 81.3,
+    "size": 8
+  },
+  {
+    "str": "(Applicable only when document used for MULTIMODAL transport):",
+    "x": 374,
+    "y": 504.1,
+    "w": 179.6,
+    "size": 6
+  },
+  {
+    "str": "SHIPPERS REFERENCE:",
+    "x": 302,
+    "y": 789.2,
+    "w": 94.1,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 396.1,
+    "y": 789.2,
+    "w": 43.9,
+    "size": 8
+  },
+  {
+    "str": "B/L-NO.:",
+    "x": 440,
+    "y": 789.2,
+    "w": 31.1,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 302,
+    "y": 494.4,
+    "w": 139.9,
+    "size": 8
+  },
+  {
+    "str": "As Agency",
+    "x": 490,
+    "y": 648.4,
+    "w": 47.8,
+    "size": 10
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 504.6,
+    "y": 444.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 232,
+    "y": 458.4,
+    "w": 59.5,
+    "size": 8
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 232,
+    "y": 447.7,
+    "w": 191.8,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 232,
+    "y": 426.3,
+    "w": 72.4,
+    "size": 8
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S",
+    "x": 232,
+    "y": 415.6,
+    "w": 187.6,
+    "size": 8
+  },
+  {
+    "str": "ACCOUNT",
+    "x": 232,
+    "y": 404.9,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 23,
+    "y": 458.4,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "CONTAINER NO / SEAL NO",
+    "x": 23,
+    "y": 426.3,
+    "w": 102.6,
+    "size": 8
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 23,
+    "y": 415.6,
+    "w": 84.6,
+    "size": 8
+  },
+  {
+    "str": "SL345566",
+    "x": 23,
+    "y": 404.9,
+    "w": 36.5,
+    "size": 8
+  },
+  {
+    "str": "GR.WT : 18,000.000 KGS",
+    "x": 456.6,
+    "y": 458.4,
+    "w": 92.4,
+    "size": 8
+  },
+  {
+    "str": "Above particulars as declared bij shipper, but not acknowledged by the Carrier (see clause 7)",
+    "x": 42,
+    "y": 191.3,
+    "w": 329.3,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PAYABLE AT:",
+    "x": 23,
+    "y": 179.4,
+    "w": 88.3,
+    "size": 8
+  },
+  {
+    "str": "DISBURSEMENTS",
+    "x": 23,
+    "y": 94.5,
+    "w": 68.8,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 91.8,
+    "y": 94.5,
+    "w": 211.2,
+    "size": 8
+  },
+  {
+    "str": "PLACE AND DATE OF ISSUE:",
+    "x": 303,
+    "y": 94.5,
+    "w": 110.6,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT:",
+    "x": 161,
+    "y": 179.4,
+    "w": 37.3,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 198.3,
+    "y": 179.4,
+    "w": 100.7,
+    "size": 8
+  },
+  {
+    "str": "Number of ORIGINAL Bills of Lading:",
+    "x": 299,
+    "y": 179.4,
+    "w": 131.9,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 430.9,
+    "y": 179.4,
+    "w": 6.1,
+    "size": 8
+  },
+  {
+    "str": "Date of Shipped on board:",
+    "x": 437,
+    "y": 179.4,
+    "w": 93.3,
+    "size": 8
+  },
+  {
+    "str": "RECEIVED by the Carrier from the Shipper in apparent good order and condition the Containers or other packages or units, weight, measure, marks, numbers, quality, quantity, contents and value unknown,",
+    "x": 23,
+    "y": 149.6,
+    "w": 551.3,
+    "size": 6
+  },
+  {
+    "str": "for Carriage subject to all the terms and conditions hereof (INCLUDING THE TERM S AND CONDITIONS ON THE REVERSE HEREOF AND THE TERMS AND CONDITIONS OF THE CARRIERS",
+    "x": 23,
+    "y": 141.6,
+    "w": 550.6,
+    "size": 6
+  },
+  {
+    "str": "APPLICABLE TARIFF) from the Place of Receipt or the Port of Loading, whichever is applicable, to the Port of Discharge or the Place of Delivery, whichever is applicable. If required by the Carrier, this Bill of",
+    "x": 23,
+    "y": 133.5,
+    "w": 550.7,
+    "size": 6
+  },
+  {
+    "str": "Lading dudly endorsed must be surrendered in exchange for the Goods or delivery order. In accepting this Bill of Lading the Merchant expressly accepts and agrees to all its terms and conditions,",
+    "x": 23,
+    "y": 125.5,
+    "w": 551.3,
+    "size": 6
+  },
+  {
+    "str": "whetherprinted, stamped or written, or otherwise incorporated, notwithstanding the non-signing of the Bill of Lading by the Merchant. IN WITNESS WHEREOF the number of original Bills of Lading stated",
+    "x": 23,
+    "y": 117.4,
+    "w": 550.7,
+    "size": 6
+  },
+  {
+    "str": "above all ofthis tenor and date have been signed, one of which being accomplished the others to stand void.",
+    "x": 23,
+    "y": 109.4,
+    "w": 287.5,
+    "size": 6
+  },
+  {
+    "str": "For FRESA DEMO INDIA PVT LTD (as carrier)",
+    "x": 303,
+    "y": 33.6,
+    "w": 208.4,
+    "size": 10
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 161,
+    "y": 167.4,
+    "w": 72.4,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI",
+    "x": 23,
+    "y": 167.4,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 59,
+    "y": 167.4,
+    "w": 242,
+    "size": 8
+  },
+  {
+    "str": "0 (ZERO)",
+    "x": 301,
+    "y": 167.4,
+    "w": 34.2,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 335.2,
+    "y": 167.4,
+    "w": 102.8,
+    "size": 8
+  },
+  {
+    "str": "SHIPPED ON BOARD : 16-JAN-19",
+    "x": 438,
+    "y": 167.4,
+    "w": 124.8,
+    "size": 8
+  }
+]

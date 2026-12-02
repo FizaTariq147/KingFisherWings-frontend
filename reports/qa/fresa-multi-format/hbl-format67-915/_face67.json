@@ -1,0 +1,138 @@
+{
+  "face": {
+    "code": "HBL_DRAFT_REPORT_FORMAT_67",
+    "w": 595,
+    "h": 842,
+    "pages": 1,
+    "texts": 78,
+    "lines": 31,
+    "fields": [
+      {
+        "key": "consignee",
+        "x": 93,
+        "y": 720.5,
+        "size": 8
+      },
+      {
+        "key": "notify",
+        "x": 93,
+        "y": 645.5,
+        "size": 8
+      },
+      {
+        "key": "referenceNo",
+        "x": 405.7,
+        "y": 776.5,
+        "size": 8
+      },
+      {
+        "key": "shipper",
+        "x": 282.1,
+        "y": 145.5,
+        "size": 7
+      }
+    ],
+    "branding": {
+      "x": 191.8,
+      "y": 809.1,
+      "size": 11
+    },
+    "ref": "fg_hbl_format67_rpm_ref_915.pdf"
+  },
+  "raw": {
+    "logo": null,
+    "company": {
+      "x": 304,
+      "y": 555.5,
+      "width": 160,
+      "height": 8,
+      "size": 8,
+      "color": "#000000",
+      "align": "left"
+    },
+    "addressLines": [
+      {
+        "x": 304,
+        "y": 544.7,
+        "width": 43.1,
+        "height": 8,
+        "size": 8,
+        "color": "#000000"
+      },
+      {
+        "x": 304,
+        "y": 534,
+        "width": 234.7,
+        "height": 8,
+        "size": 8,
+        "color": "#000000"
+      }
+    ],
+    "issuerCompany": null,
+    "signatureBy": {
+      "x": 440.5,
+      "y": 97.5,
+      "width": 160,
+      "height": 8,
+      "size": 8,
+      "color": "#000000",
+      "align": "left"
+    },
+    "footerPrintedBy": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    }
+  },
+  "chrome": {
+    "logo": null,
+    "company": {
+      "x": 304,
+      "y": 555.5,
+      "width": 160,
+      "height": 8,
+      "size": 8,
+      "color": "#000000",
+      "align": "left"
+    },
+    "addressLines": [
+      {
+        "x": 304,
+        "y": 544.7,
+        "width": 43.1,
+        "height": 8,
+        "size": 8,
+        "color": "#000000"
+      },
+      {
+        "x": 304,
+        "y": 534,
+        "width": 234.7,
+        "height": 8,
+        "size": 8,
+        "color": "#000000"
+      }
+    ],
+    "issuerCompany": null,
+    "signatureBy": {
+      "x": 440.5,
+      "y": 97.5,
+      "width": 160,
+      "height": 8,
+      "size": 8,
+      "color": "#000000",
+      "align": "left"
+    },
+    "footerPrintedBy": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    }
+  }
+}

@@ -1,0 +1,590 @@
+[
+  {
+    "str": "SHIPPER",
+    "x": 23,
+    "y": 795.5,
+    "w": 30.7,
+    "size": 7
+  },
+  {
+    "str": "CONSIGNEE OR ORDER",
+    "x": 23,
+    "y": 721.5,
+    "w": 81.6,
+    "size": 7
+  },
+  {
+    "str": "NOTIFY ADDRESS & PARTY",
+    "x": 23,
+    "y": 646.5,
+    "w": 93.2,
+    "size": 7
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 31,
+    "y": 781.5,
+    "w": 99.8,
+    "size": 7
+  },
+  {
+    "str": "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",
+    "x": 31,
+    "y": 772.1,
+    "w": 254.1,
+    "size": 7
+  },
+  {
+    "str": "TAMILNADU INDIA600084 EMAIL: ram@fresatechnologies.com",
+    "x": 31,
+    "y": 762.8,
+    "w": 200.3,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 31,
+    "y": 706.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
+    "x": 31,
+    "y": 697.1,
+    "w": 247.9,
+    "size": 7
+  },
+  {
+    "str": "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 31,
+    "y": 687.8,
+    "w": 173.7,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 31,
+    "y": 634.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
+    "x": 31,
+    "y": 625.1,
+    "w": 247.9,
+    "size": 7
+  },
+  {
+    "str": "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 31,
+    "y": 615.8,
+    "w": 173.7,
+    "size": 7
+  },
+  {
+    "str": "PLACE OF RECEIPT",
+    "x": 303,
+    "y": 568.5,
+    "w": 66.8,
+    "size": 7
+  },
+  {
+    "str": "PORT OF LOADING",
+    "x": 22,
+    "y": 511.5,
+    "w": 64.5,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 30,
+    "y": 498.5,
+    "w": 101.8,
+    "size": 7
+  },
+  {
+    "str": "PORT OF DISCHARGE",
+    "x": 162,
+    "y": 511.5,
+    "w": 74.6,
+    "size": 7
+  },
+  {
+    "str": "PLACE OF DELIVERY",
+    "x": 303,
+    "y": 539.5,
+    "w": 71.1,
+    "size": 7
+  },
+  {
+    "str": "B/L -NO.",
+    "x": 441,
+    "y": 795.5,
+    "w": 27.2,
+    "size": 7
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 449,
+    "y": 780.5,
+    "w": 56,
+    "size": 7
+  },
+  {
+    "str": "Container Nos, Seal-Nos,Marks and No",
+    "x": 22,
+    "y": 484.5,
+    "w": 122.9,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 144.9,
+    "y": 484.5,
+    "w": 87.1,
+    "size": 7
+  },
+  {
+    "str": "Description of Packages and Goods as stated by Shipper,",
+    "x": 232,
+    "y": 484.5,
+    "w": 179.3,
+    "size": 7
+  },
+  {
+    "str": "Shipper's Load Stow and Count. Said to Contain",
+    "x": 232,
+    "y": 475.1,
+    "w": 149.9,
+    "size": 7
+  },
+  {
+    "str": "Gross Weight",
+    "x": 438,
+    "y": 484.5,
+    "w": 42.4,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 480.4,
+    "y": 484.5,
+    "w": 21.6,
+    "size": 7
+  },
+  {
+    "str": "Measurement(CBM)",
+    "x": 502,
+    "y": 484.5,
+    "w": 63,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 162,
+    "y": 498.5,
+    "w": 122.4,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 311,
+    "y": 526.5,
+    "w": 122.4,
+    "size": 7
+  },
+  {
+    "str": "Number",
+    "x": 163,
+    "y": 484.5,
+    "w": 24.9,
+    "size": 7
+  },
+  {
+    "str": "SHIPPPER'S REFERENCE",
+    "x": 303,
+    "y": 795.5,
+    "w": 86.4,
+    "size": 7
+  },
+  {
+    "str": "EVERGREEN MARINE",
+    "x": 30,
+    "y": 527.5,
+    "w": 73.1,
+    "size": 7
+  },
+  {
+    "str": "OCEAN VESSEL",
+    "x": 22,
+    "y": 540.5,
+    "w": 54,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 76,
+    "y": 540.5,
+    "w": 86,
+    "size": 7
+  },
+  {
+    "str": "VOYAGE",
+    "x": 162,
+    "y": 540.5,
+    "w": 29.5,
+    "size": 7
+  },
+  {
+    "str": "9887",
+    "x": 162,
+    "y": 527.5,
+    "w": 15.6,
+    "size": 7
+  },
+  {
+    "str": "FOR MULTIMODAL TRANSPORT OR PORT TO PORT SHIPMENT",
+    "x": 301,
+    "y": 810.3,
+    "w": 242.9,
+    "size": 8
+  },
+  {
+    "str": "CARRIER",
+    "x": 303,
+    "y": 758.5,
+    "w": 31.5,
+    "size": 7
+  },
+  {
+    "str": "DESTINATION AGENT -",
+    "x": 302,
+    "y": 646.5,
+    "w": 77.3,
+    "size": 7
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 311,
+    "y": 634.5,
+    "w": 100.6,
+    "size": 7
+  },
+  {
+    "str": "DUBAI UAE",
+    "x": 311,
+    "y": 625.1,
+    "w": 37.7,
+    "size": 7
+  },
+  {
+    "str": "TEL: 04-2339876 EMAIL: user@fresademocompany.com",
+    "x": 311,
+    "y": 615.8,
+    "w": 178.2,
+    "size": 7
+  },
+  {
+    "str": "(Applicable only when document used for MULTIMODAL Transport)",
+    "x": 380,
+    "y": 568.7,
+    "w": 150,
+    "size": 5
+  },
+  {
+    "str": "(Applicable only when document used for MULTIMODAL Transport)",
+    "x": 385,
+    "y": 540.7,
+    "w": 150,
+    "size": 5
+  },
+  {
+    "str": "FREIGHT TERMS",
+    "x": 309,
+    "y": 511.5,
+    "w": 57.1,
+    "size": 7
+  },
+  {
+    "str": "PREPAID",
+    "x": 317,
+    "y": 498.5,
+    "w": 30.7,
+    "size": 7
+  },
+  {
+    "str": "DRAFT HBL",
+    "x": 70,
+    "y": 809.9,
+    "w": 50,
+    "size": 9
+  },
+  {
+    "str": "24 CBM",
+    "x": 502,
+    "y": 464.5,
+    "w": 25.3,
+    "size": 7
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 438,
+    "y": 464.5,
+    "w": 51.7,
+    "size": 7
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 232,
+    "y": 464.5,
+    "w": 167.8,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 232,
+    "y": 445.8,
+    "w": 63.3,
+    "size": 7
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+    "x": 232,
+    "y": 436.4,
+    "w": 200.7,
+    "size": 7
+  },
+  {
+    "str": "ABCU9877666 - 20' DC",
+    "x": 30,
+    "y": 464.5,
+    "w": 74,
+    "size": 7
+  },
+  {
+    "str": "Actual Seal : SL345566",
+    "x": 30,
+    "y": 455.1,
+    "w": 73.1,
+    "size": 7
+  },
+  {
+    "str": "Custom Seal : SL3455689",
+    "x": 30,
+    "y": 445.8,
+    "w": 81.7,
+    "size": 7
+  },
+  {
+    "str": "Manifest Seal : SL345567",
+    "x": 30,
+    "y": 436.4,
+    "w": 80.1,
+    "size": 7
+  },
+  {
+    "str": "Line Seal : SL345566",
+    "x": 30,
+    "y": 427,
+    "w": 66.9,
+    "size": 7
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 30,
+    "y": 408.2,
+    "w": 37.7,
+    "size": 7
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 163,
+    "y": 464.5,
+    "w": 52.1,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT PAYABLE AT",
+    "x": 22,
+    "y": 179.5,
+    "w": 75.4,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI",
+    "x": 30,
+    "y": 166.5,
+    "w": 31.5,
+    "size": 7
+  },
+  {
+    "str": "Date of Shipped on Board",
+    "x": 403,
+    "y": 178.5,
+    "w": 80.5,
+    "size": 7
+  },
+  {
+    "str": "16-JAN-19",
+    "x": 411,
+    "y": 165.5,
+    "w": 33.4,
+    "size": 7
+  },
+  {
+    "str": "(as agents on behalf of carrier)",
+    "x": 254,
+    "y": 26.5,
+    "w": 95.3,
+    "size": 7
+  },
+  {
+    "str": "Number of ORIGINAL Bills of Lading",
+    "x": 254,
+    "y": 178.5,
+    "w": 113.5,
+    "size": 7
+  },
+  {
+    "str": "ZERO (0)",
+    "x": 262,
+    "y": 165.5,
+    "w": 29.9,
+    "size": 7
+  },
+  {
+    "str": "CONTAINER TYPE",
+    "x": 137,
+    "y": 179.5,
+    "w": 61.4,
+    "size": 7
+  },
+  {
+    "str": "-Cargo at Port is at merchant risk, expenses and responsibility.",
+    "x": 22,
+    "y": 140.5,
+    "w": 91.6,
+    "size": 3.3
+  },
+  {
+    "str": "-FCL",
+    "x": 22,
+    "y": 136.1,
+    "w": 7.3,
+    "size": 3.3
+  },
+  {
+    "str": "-THC at destination payable by consignees as per line/port tariff.",
+    "x": 22,
+    "y": 131.7,
+    "w": 93.8,
+    "size": 3.3
+  },
+  {
+    "str": "-Demurrage and detention shall be calculated and paid as per general tariff of the carrier.However if special free time conditions are granted,these rates applicable as per general tariff grid shall start from the day following the last free day.",
+    "x": 22,
+    "y": 127.3,
+    "w": 345.9,
+    "size": 3.3
+  },
+  {
+    "str": "-Mis-declaration of cargo weight endangers crew, port workers and vessels safety. Your cargo may be weighed at any place and time of carriage and any mis-declaration will expose you to claims for all losses, expenses or damages whatsoever resulting thereof and be subject to freight surcharge.",
+    "x": 22,
+    "y": 122.9,
+    "w": 432.4,
+    "size": 3.3
+  },
+  {
+    "str": "-The shipper acknowledges that the Carrier may carry the goods identified in this bill of lading on the deck of any vessel and in taking remittance of this bill of lading the Merchant (including the shipper, the consignee and the holder of the bill of lading, as the case may be) confirms his express acceptance of all the terms and conditions of this bill of lading and expressly confirms",
+    "x": 22,
+    "y": 118.5,
+    "w": 550.1,
+    "size": 3.3
+  },
+  {
+    "str": "his unconditional and irrevocable consent to the possible carriage of the goods on the deck of any vessel.",
+    "x": 22,
+    "y": 114.1,
+    "w": 153.6,
+    "size": 3.3
+  },
+  {
+    "str": "RECEIVED by the Carrier from the shipper in apparent good order and condition (unless otherwise noted herein) the total number of quantity of Containers or other packages or units as indicated above for Carriage subject to all the terms and conditions hereof (INCLUDING THE TERMS AND CONDITIONS ON THE REVERSE HEREOF AND THE TERMS AND CONDITIONS",
+    "x": 22,
+    "y": 109.7,
+    "w": 549.4,
+    "size": 3.3
+  },
+  {
+    "str": "OF THE CARRIERS APPLICABLE TARIFF)",
+    "x": 22,
+    "y": 105.3,
+    "w": 64.7,
+    "size": 3.3
+  },
+  {
+    "str": "from the place of Receipt or the port of Loading, whichever is applicable to the port of All claims and actions arising between the Carrier and the Merchant in relation with the contract of Carriage evidenced by this Bill of Lading shall be brought before the Courts of Dubai (UAE) and no other Court shall have jurisdiction with regards to any such claim or action.",
+    "x": 22,
+    "y": 100.9,
+    "w": 521.7,
+    "size": 3.3
+  },
+  {
+    "str": "Notwithstanding the above, the Carrier is also entitled to bring the claim of action before the Discharge or the Place of Delivery, whichever is applicable. One original Bill of Lading duty endorsed must be surrendered by the Merchant to the Carrier in exchange for the Goods or Delivery order, in accepting this Bill of Lading, the Merchant expressly accepts and agress to all it's",
+    "x": 22,
+    "y": 96.5,
+    "w": 545.4,
+    "size": 3.3
+  },
+  {
+    "str": "terms and conditions.",
+    "x": 22,
+    "y": 92.1,
+    "w": 31.3,
+    "size": 3.3
+  },
+  {
+    "str": "IN WITNESS WHEREOF, the number of original Bills of Lading stated above all of this service date has been signed, one of which accomplished the other to stand void (OTHER TERMS AND CONDITIONS OF THE CONTRACT ON PAGE ONE/RIDER SHEET)",
+    "x": 22,
+    "y": 87.7,
+    "w": 380.6,
+    "size": 3.3
+  },
+  {
+    "str": "DISBURSEMENTS",
+    "x": 22,
+    "y": 77.5,
+    "w": 60.2,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 82.2,
+    "y": 77.5,
+    "w": 297.8,
+    "size": 7
+  },
+  {
+    "str": "28-JAN-19",
+    "x": 380,
+    "y": 77.5,
+    "w": 33.4,
+    "size": 7
+  },
+  {
+    "str": "PLACE AND DATE OF ISSUE :",
+    "x": 256,
+    "y": 77.5,
+    "w": 98.7,
+    "size": 7
+  },
+  {
+    "str": "ABOVE PARTICULARS DECLARED BY SHIPPER,CARRIER NOT RESPONSIBLE",
+    "x": 184.9,
+    "y": 192.1,
+    "w": 223.1,
+    "size": 6
+  }
+]
