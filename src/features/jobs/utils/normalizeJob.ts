@@ -1188,11 +1188,8 @@ export function normalizeJob(raw: unknown): Job | null {
       undefined,
     resume_reason: pickString(r, 'resume_reason', 'resumeReason') || undefined,
     resumed_at: pickString(r, 'resumed_at', 'resumedAt') || undefined,
-    bl_number:
-      pickString(r, 'bl_number', 'blNumber') ||
-      pickString(sea ?? {}, 'mbl_number', 'mblNumber', 'hbl_number', 'hblNumber') ||
-      pickString(seaLcl ?? {}, 'mbl_number', 'mblNumber', 'hbl_number', 'hblNumber') ||
-      undefined,
+    // Do not fall back to MBL/HBL — that made dashboard BL === MBL.
+    bl_number: pickString(r, 'bl_number', 'blNumber') || undefined,
     rotation_number: pickString(r, 'rotation_number', 'rotationNumber') || undefined,
     location_terminal:
       pickString(
@@ -1341,8 +1338,14 @@ export function normalizeJob(raw: unknown): Job | null {
             undefined,
           carrier_booking_ref:
             pickString(sea, 'carrier_booking_ref', 'carrierBookingRef') || undefined,
-          hbl_number: pickString(sea, 'hbl_number', 'hblNumber') || undefined,
-          mbl_number: pickString(sea, 'mbl_number', 'mblNumber') || undefined,
+          hbl_number:
+            pickString(sea, 'hbl_number', 'hblNumber') ||
+            pickString(r, 'hbl_number', 'hblNumber') ||
+            undefined,
+          mbl_number:
+            pickString(sea, 'mbl_number', 'mblNumber') ||
+            pickString(r, 'mbl_number', 'mblNumber') ||
+            undefined,
           place_of_receipt: pickString(sea, 'place_of_receipt', 'placeOfReceipt') || undefined,
           place_of_delivery: pickString(sea, 'place_of_delivery', 'placeOfDelivery') || undefined,
           etd: pickString(sea, 'etd') || undefined,
@@ -1401,8 +1404,14 @@ export function normalizeJob(raw: unknown): Job | null {
           booking_number: pickString(seaLcl, 'booking_number', 'bookingNumber') || undefined,
           carrier_booking_ref:
             pickString(seaLcl, 'carrier_booking_ref', 'carrierBookingRef') || undefined,
-          hbl_number: pickString(seaLcl, 'hbl_number', 'hblNumber') || undefined,
-          mbl_number: pickString(seaLcl, 'mbl_number', 'mblNumber') || undefined,
+          hbl_number:
+            pickString(seaLcl, 'hbl_number', 'hblNumber') ||
+            pickString(r, 'hbl_number', 'hblNumber') ||
+            undefined,
+          mbl_number:
+            pickString(seaLcl, 'mbl_number', 'mblNumber') ||
+            pickString(r, 'mbl_number', 'mblNumber') ||
+            undefined,
           place_of_receipt:
             pickString(seaLcl, 'place_of_receipt', 'placeOfReceipt') || undefined,
           place_of_delivery:

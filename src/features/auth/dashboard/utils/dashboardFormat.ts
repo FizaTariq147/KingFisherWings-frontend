@@ -354,6 +354,52 @@ export function jobMawbHawb(job: Job): { mawb?: string; hawb?: string } {
   };
 }
 
+/**
+ * BL (house / HBL) and MBL from job sea fields + bills of lading.
+ * Never copy MBL into the BL column (list payloads used to alias bl_number = mbl).
+ */
+export function jobBlMbl(job: Job): { bl?: string; mbl?: string } {
+  const fcl = job.sea_fcl_details;
+  const lcl = job.sea_lcl_details;
+  const root = job as Job & { mbl_number?: string | null; hbl_number?: string | null };
+  const bol = job.bills_of_lading ?? [];
+  const fromBol = (...typeRes: RegExp[]) =>
+    bol.find(
+      (b) =>
+        Boolean(b.bl_number?.trim()) &&
+        typeRes.some((re) => re.test(String(b.bl_type ?? ''))),
+    )?.bl_number?.trim();
+
+  const mbl =
+    fcl?.mbl_number?.trim() ||
+    lcl?.mbl_number?.trim() ||
+    fcl?.mbl_number_from_line?.trim() ||
+    root.mbl_number?.trim() ||
+    fromBol(/mbl|master/i) ||
+    undefined;
+
+  const house =
+    fcl?.hbl_number?.trim() ||
+    lcl?.hbl_number?.trim() ||
+    fcl?.hbl_number_from_agent?.trim() ||
+    root.hbl_number?.trim() ||
+    fromBol(/hbl|house/i) ||
+    fromBol(/^bl$/i) ||
+    undefined;
+
+  const jobBl = job.bl_number?.trim() || undefined;
+  // Prefer true house BL; only use job.bl_number when it is not the MBL alias.
+  const bl =
+    (house && house !== mbl ? house : undefined) ||
+    (jobBl && jobBl !== mbl ? jobBl : undefined) ||
+    undefined;
+
+  return {
+    bl: bl || undefined,
+    mbl: mbl || undefined,
+  };
+}
+
 export function jobMetaHints(job: Job): Array<{ text: string; tone: 'success' | 'warning' }> {
   const hints: Array<{ text: string; tone: 'success' | 'warning' }> = [];
   const customs = job.sea_fcl_details?.customs_status;

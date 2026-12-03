@@ -5,11 +5,14 @@ import { withGatewayRetry } from '@/lib/wakeApi';
 import { postShareEmail, type ShareEmailDto, type ShareEmailResult } from '@/features/shared/share-email';
 import { AR_AP_AGING_API } from '../api/arApAging.api';
 import {
+  computeAgingTotals,
   normalizeAgingReport,
   normalizeOpenItemsReport,
   normalizeStatementReport,
+  scaleAgingLineToClosing,
 } from '../utils/normalizeArApAging';
 import type {
+  AgingLine,
   AgingReportParams,
   AgingReportResult,
   OpenItemsParams,
@@ -47,6 +50,39 @@ function assertPartyId(partyId: string): asserts partyId is string {
   if (!partyId || !isUuid(partyId)) throw new Error('Invalid party id.');
 }
 
+/**
+ * Until BE aging uses the same open AR/AP as statement ledger closing, overlay each
+ * party row with GET …/statement/:partyId closing (e.g. ABDO 114,193 not 99,193).
+ */
+async function enrichAgingWithStatementClosings(
+  lines: AgingLine[],
+  side: 'ar' | 'ap',
+  params: AgingReportParams,
+): Promise<AgingLine[]> {
+  const stmtParams: StatementReportParams = {
+    as_of: params.as_of,
+    company_id: params.company_id,
+  };
+  return Promise.all(
+    lines.map(async (line) => {
+      const partyId = line.party_id?.trim();
+      if (!partyId || !isUuid(partyId)) return line;
+      try {
+        const statement =
+          side === 'ar'
+            ? await arApAgingService.getArStatement(partyId, stmtParams)
+            : await arApAgingService.getApStatement(partyId, stmtParams);
+        const closing =
+          statement.closing_balance ?? statement.open_balance ?? statement.balance;
+        if (closing == null || !Number.isFinite(closing)) return line;
+        return scaleAgingLineToClosing(line, closing);
+      } catch {
+        return line;
+      }
+    }),
+  );
+}
+
 export const arApAgingService = {
   async getArAging(params: AgingReportParams = {}): Promise<AgingReportResult> {
     try {
@@ -56,7 +92,14 @@ export const arApAgingService = {
         }),
       );
       const normalized = normalizeAgingReport(data);
-      return { ...normalized, raw: data };
+      const lines = await enrichAgingWithStatementClosings(normalized.lines, 'ar', params);
+      const totals = computeAgingTotals({ lines });
+      totals.party_name = normalized.totals?.party_name || 'Totals';
+      totals.currency_code =
+        totals.currency_code ||
+        normalized.totals?.currency_code ||
+        lines.find((l) => l.currency_code)?.currency_code;
+      return { ...normalized, lines, totals, raw: data };
     } catch (error) {
       throw formatAxiosError(error);
     }
@@ -70,7 +113,14 @@ export const arApAgingService = {
         }),
       );
       const normalized = normalizeAgingReport(data);
-      return { ...normalized, raw: data };
+      const lines = await enrichAgingWithStatementClosings(normalized.lines, 'ap', params);
+      const totals = computeAgingTotals({ lines });
+      totals.party_name = normalized.totals?.party_name || 'Totals';
+      totals.currency_code =
+        totals.currency_code ||
+        normalized.totals?.currency_code ||
+        lines.find((l) => l.currency_code)?.currency_code;
+      return { ...normalized, lines, totals, raw: data };
     } catch (error) {
       throw formatAxiosError(error);
     }

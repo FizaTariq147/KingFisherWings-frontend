@@ -56,7 +56,7 @@ export default function ApStatementPage() {
     partyValid && filtersValid,
   );
 
-  /** Always match the grid — never invoice_balance + pending_costing. */
+  /** Always match the grid — never stale invoice_balance or + pending_costing. */
   const ledgerClosing = useMemo(() => {
     const lines = data?.lines ?? [];
     if (lines.length) {

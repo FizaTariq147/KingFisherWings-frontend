@@ -39,6 +39,7 @@ import {
   isDocsPending,
   jobClient,
   jobInitials,
+  jobBlMbl,
   jobMawbHawb,
   jobMetaHints,
   jobMode,
@@ -229,6 +230,7 @@ export function ActiveShipmentsPanel({
       if (!matchesChip(job, chip)) return false;
       if (!q) return true;
       const awb = jobMawbHawb(job);
+      const blm = jobBlMbl(job);
       const containerNos = [
         job.primary_container_number,
         ...(job.containers ?? []).map((c) => c.container_number),
@@ -243,6 +245,8 @@ export function ActiveShipmentsPanel({
         job.status,
         awb.mawb,
         awb.hawb,
+        blm.bl,
+        blm.mbl,
         ...containerNos,
         job.primary_container_status,
       ]
@@ -295,43 +299,85 @@ export function ActiveShipmentsPanel({
     return map;
   }, [visibleOrgJobs, visibleOrgQueries]);
 
-  /** Air jobs missing AWB on list — hydrate from GET /jobs/:id/detail (cap fan-out). */
-  const airJobsNeedingDetail = useMemo(
+  /**
+   * Hydrate doc numbers from GET /jobs/:id/detail (+ bills of lading for sea).
+   * List payloads often alias bl_number = MBL; detail/BoL has real HBL vs MBL.
+   */
+  const jobsNeedingDocDetail = useMemo(
     () =>
       visibleRows
         .filter((job) => {
-          if (!isAirwayBillJobType(job.job_type) || !isUuid(job.id)) return false;
-          const awb = jobMawbHawb(job);
-          return !awb.mawb && !awb.hawb;
+          if (!isUuid(job.id)) return false;
+          if (isAirwayBillJobType(job.job_type)) {
+            const awb = jobMawbHawb(job);
+            return !awb.mawb && !awb.hawb;
+          }
+          // Sea / other: always load job detail for BL + MBL columns.
+          return true;
         })
         .slice(0, 25),
     [visibleRows],
   );
-  const airDetailQueries = useQueries({
-    queries: airJobsNeedingDetail.map((job) => ({
-      queryKey: [...jobKeys.detail(job.id), 'dashboard-awb'] as const,
-      queryFn: () => jobService.getDetail(job.id),
+  const docDetailQueries = useQueries({
+    queries: jobsNeedingDocDetail.map((job) => ({
+      queryKey: [...jobKeys.detail(job.id), 'dashboard-bl-mbl'] as const,
+      queryFn: async (): Promise<Job> => {
+        const detail = await jobService.getDetail(job.id);
+        if (isAirwayBillJobType(job.job_type)) return detail;
+        try {
+          const rawBol = await jobService.listBillsOfLading(job.id);
+          const bills = rawBol
+            .map((row) => {
+              if (!row || typeof row !== 'object') return null;
+              const r = row as Record<string, unknown>;
+              const id = String(r.id ?? '').trim();
+              if (!id) return null;
+              return {
+                id,
+                bl_type: String(r.bl_type ?? r.blType ?? '').trim() || 'BL',
+                bl_number:
+                  String(r.bl_number ?? r.blNumber ?? '').trim() || undefined,
+                is_original: Boolean(r.is_original ?? r.isOriginal),
+                is_surrendered: Boolean(r.is_surrendered ?? r.isSurrendered),
+                is_draft: Boolean(r.is_draft ?? r.isDraft),
+                is_express_release: Boolean(
+                  r.is_express_release ?? r.isExpressRelease,
+                ),
+              };
+            })
+            .filter((b): b is NonNullable<typeof b> => Boolean(b));
+          if (bills.length) {
+            return {
+              ...detail,
+              bills_of_lading: bills,
+            };
+          }
+        } catch {
+          /* keep detail without BoL */
+        }
+        return detail;
+      },
       enabled: Boolean(accessToken) && isUuid(job.id),
       staleTime: 60_000,
     })),
   });
-  const airDetailById = useMemo(() => {
+  const docDetailById = useMemo(() => {
     const map = new Map<string, Job>();
-    airJobsNeedingDetail.forEach((job, i) => {
-      const detail = airDetailQueries[i]?.data;
+    jobsNeedingDocDetail.forEach((job, i) => {
+      const detail = docDetailQueries[i]?.data;
       if (detail) map.set(job.id, detail);
     });
     return map;
-  }, [airJobsNeedingDetail, airDetailQueries]);
-  const airDetailLoadingIds = useMemo(() => {
+  }, [jobsNeedingDocDetail, docDetailQueries]);
+  const docDetailLoadingIds = useMemo(() => {
     const set = new Set<string>();
-    airJobsNeedingDetail.forEach((job, i) => {
-      if (airDetailQueries[i]?.isLoading || airDetailQueries[i]?.isFetching) {
+    jobsNeedingDocDetail.forEach((job, i) => {
+      if (docDetailQueries[i]?.isLoading || docDetailQueries[i]?.isFetching) {
         set.add(job.id);
       }
     });
     return set;
-  }, [airJobsNeedingDetail, airDetailQueries]);
+  }, [jobsNeedingDocDetail, docDetailQueries]);
 
   /**
    * Hydrate containers for visible rows so multi-container jobs show every number.
@@ -522,7 +568,7 @@ export function ActiveShipmentsPanel({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1480px] text-left">
+          <table className="w-full min-w-[1680px] text-left">
             <thead className="bg-[var(--color-neutral-50)]">
               <tr className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-neutral-400)]">
                 <th className="w-10 px-4 py-2.5" />
@@ -533,6 +579,8 @@ export function ActiveShipmentsPanel({
                 <th className="px-3 py-2.5 font-semibold">Shipper</th>
                 <th className="px-3 py-2.5 font-semibold">Consignee</th>
                 <th className="px-3 py-2.5 font-semibold">MAWB / HAWB</th>
+                <th className="px-3 py-2.5 font-semibold">BL</th>
+                <th className="px-3 py-2.5 font-semibold">MBL</th>
                 <th className="px-3 py-2.5 font-semibold">Container</th>
                 <th className="px-3 py-2.5 font-semibold">Container status</th>
                 <th className="px-3 py-2.5 font-semibold">With dept</th>
@@ -598,13 +646,21 @@ export function ActiveShipmentsPanel({
                   containerNumbers.length === 0 &&
                   !hasContainerStatus &&
                   containerLoadingIds.has(job.id);
-                const hydrated = airDetailById.get(job.id);
-                const awb = jobMawbHawb(hydrated ?? job);
+                const hydrated = docDetailById.get(job.id);
+                const source = hydrated ?? job;
+                const awb = jobMawbHawb(source);
+                const blm = jobBlMbl(source);
+                const docsPending = docDetailLoadingIds.has(job.id);
                 const awbPending =
                   isAirwayBillJobType(job.job_type) &&
                   !awb.mawb &&
                   !awb.hawb &&
-                  airDetailLoadingIds.has(job.id);
+                  docsPending;
+                const blMblPending =
+                  !isAirwayBillJobType(job.job_type) &&
+                  !blm.bl &&
+                  !blm.mbl &&
+                  docsPending;
 
                 return (
                   <tr
@@ -714,6 +770,28 @@ export function ActiveShipmentsPanel({
                           ) : null}
                         </div>
                       ) : awbPending ? (
+                        <span className="text-[11px] text-[var(--color-neutral-400)]">…</span>
+                      ) : (
+                        <span className="text-[11px] text-[var(--color-neutral-400)]">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-3 align-top">
+                      {blm.bl ? (
+                        <p className="min-w-[90px] text-[11px] font-semibold text-[var(--color-neutral-800)]">
+                          {blm.bl}
+                        </p>
+                      ) : blMblPending ? (
+                        <span className="text-[11px] text-[var(--color-neutral-400)]">…</span>
+                      ) : (
+                        <span className="text-[11px] text-[var(--color-neutral-400)]">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-3 align-top">
+                      {blm.mbl ? (
+                        <p className="min-w-[90px] text-[11px] font-semibold text-[var(--color-neutral-800)]">
+                          {blm.mbl}
+                        </p>
+                      ) : blMblPending ? (
                         <span className="text-[11px] text-[var(--color-neutral-400)]">…</span>
                       ) : (
                         <span className="text-[11px] text-[var(--color-neutral-400)]">—</span>
