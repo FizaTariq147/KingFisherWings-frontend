@@ -1,0 +1,16 @@
+{
+  "numPages": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "facePageCount": 1,
+  "logo": null,
+  "company": {
+    "x": 304,
+    "y": 633.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_143",
+  "logo": null,
+  "company": {
+    "x": 359.9,
+    "y": 679.2,
+    "width": 160,
+    "height": 11,
+    "size": 11,
+    "color": "#000000",
+    "align": "left"
+  },
+  "addressLines": [
+    {
+      "x": 405.5,
+      "y": 664.4,
+      "width": 62,
+      "height": 9,
+      "size": 9,
+      "color": "#000000"
+    },
+    {
+      "x": 424.5,
+      "y": 652.3,
+      "width": 24,
+      "height": 9,
+      "size": 9,
+      "color": "#000000"
+    },
+    {
+      "x": 352.4,
+      "y": 640.3,
+      "width": 168.2,
+      "height": 9,
+      "size": 9,
+      "color": "#000000"
+    },
+    {
+      "x": 371.9,
+      "y": 628.2,
+      "width": 129.2,
+      "height": 9,
+      "size": 9,
+      "color": "#000000"
+    }
+  ],
+  "companyWipes": [
+    {
+      "x": 359.9,
+      "y": 679.2,
+      "width": 153.2,
+      "height": 11,
+      "size": 11,
+      "color": "#000000"
+    },
+    {
+      "x": 352.4,
+      "y": 640.3,
+      "width": 168.2,
+      "height": 9,
+      "size": 9,
+      "color": "#000000"
+    },
+    {
+      "x": 371.9,
+      "y": 628.2,
+      "width": 129.2,
+      "height": 9,
+      "size": 9,
+      "color": "#000000"
+    },
+    {
+      "x": 302,
+      "y": 562.5,
+      "width": 100.6,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    {
+      "x": 302,
+      "y": 543.8,
+      "width": 178.2,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    }
+  ],
+  "headerBand": null,
+  "issuerCompany": null,
+  "issuerAddressLines": [],
+  "preparedByValue": null,
+  "signatureBy": {
+    "x": 304,
+    "y": 66.9,
+    "width": 160,
+    "height": 7,
+    "size": 7,
+    "color": "#000000",
+    "align": "left"
+  },
+  "barcode": null,
+  "footer": {
+    "printedByLabel": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedByValue": {
+      "x": 76,
+      "y": 22,
+      "width": 120,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "printedDateLabel": {
+      "x": 226.1,
+      "y": 22,
+      "width": 55,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateValue": {
+      "x": 284.1,
+      "y": 22,
+      "width": 100,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "pageLabel": {
+      "x": 505,
+      "y": 22,
+      "width": 70,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "poweredByWipe": null
+  }
+}

@@ -1,0 +1,797 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_139",
+  "name": "Hbl Draft Report Format-139",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format139_rpm_ref_1324.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 471,
+    "y": 810.2,
+    "size": 11
+  },
+  "fieldSlots": [
+    {
+      "key": "notify",
+      "x": 91,
+      "y": 624.5,
+      "size": 7
+    },
+    {
+      "key": "consignee",
+      "x": 91,
+      "y": 707.5,
+      "size": 7
+    },
+    {
+      "key": "shipper",
+      "x": 91,
+      "y": 791.5,
+      "size": 7
+    },
+    {
+      "key": "hblNo",
+      "x": 541,
+      "y": 810.2,
+      "size": 9
+    },
+    {
+      "key": "referenceNo",
+      "x": 383.7,
+      "y": 768.7,
+      "size": 7
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [
+        [
+          19.8,
+          822,
+          575.3,
+          822,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          822.3,
+          20,
+          20.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19.8,
+          21,
+          575.3,
+          21,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          575,
+          822.3,
+          575,
+          20.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          522.5,
+          299,
+          522.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          716.5,
+          300,
+          716.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          549.5,
+          300,
+          549.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          491.5,
+          575,
+          491.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299.5,
+          822,
+          299.5,
+          457,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          419.8,
+          799,
+          571.3,
+          799,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          420,
+          799.3,
+          420,
+          783.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          419.8,
+          784,
+          571.3,
+          784,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          571,
+          799.3,
+          571,
+          783.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          632.5,
+          299,
+          632.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          159.5,
+          549,
+          159.5,
+          492,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          21,
+          799.5,
+          299,
+          799.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          419.8,
+          783,
+          571.3,
+          783,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          420,
+          783.3,
+          420,
+          759.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          419.8,
+          760,
+          571.3,
+          760,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          571,
+          783.3,
+          571,
+          759.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19,
+          456.5,
+          575,
+          456.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299,
+          576.5,
+          575,
+          576.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          441.5,
+          493,
+          441.5,
+          457,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          434.5,
+          575,
+          434.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          126.5,
+          575,
+          126.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          301.5,
+          127,
+          301.5,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          86.5,
+          575,
+          86.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          106.5,
+          575,
+          106.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          430.5,
+          127,
+          430.5,
+          86,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          120.5,
+          127,
+          120.5,
+          86,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": [
+        [
+          "Notify Address",
+          21,
+          624.5,
+          7,
+          0
+        ],
+        [
+          "Consignee (or order)",
+          21,
+          707.5,
+          7,
+          0
+        ],
+        [
+          "One of the MTD(s) must be surrendered, and duly endorsed in exchange for the goods. In witness",
+          302,
+          595.2,
+          6,
+          0
+        ],
+        [
+          "where of the original MTD all of this tenure and date have been signed in the number indicated below",
+          302,
+          587.1,
+          6,
+          0
+        ],
+        [
+          "one of which being accomplished the other(s)",
+          302,
+          579.1,
+          6,
+          0
+        ],
+        [
+          "Consignor / Shipper",
+          21,
+          791.5,
+          7,
+          0
+        ],
+        [
+          "DEMO-SHIPPER ENGG COMPANY",
+          23,
+          779.5,
+          7,
+          0
+        ],
+        [
+          "NSAJED85630124277",
+          422,
+          788.7,
+          7,
+          0
+        ],
+        [
+          "DEMO STEEL FACTORY CO. LTD.",
+          23,
+          695.5,
+          7,
+          0
+        ],
+        [
+          "P.O BOX 11700, 8100 UNIT NO 2",
+          23,
+          686.1,
+          7,
+          0
+        ],
+        [
+          "JEDDAH SAUDI ARABIA",
+          23,
+          676.8,
+          7,
+          0
+        ],
+        [
+          "SAUDI ARABIA 21463",
+          23,
+          667.4,
+          7,
+          0
+        ],
+        [
+          "TEL: +966,",
+          23,
+          658,
+          7,
+          0
+        ],
+        [
+          "INMAA-CHENNAI",
+          23,
+          528.5,
+          7,
+          0
+        ],
+        [
+          "Place of Acceptance",
+          22,
+          541.5,
+          7,
+          0
+        ],
+        [
+          "Port of Loading",
+          162,
+          541.5,
+          7,
+          0
+        ],
+        [
+          "NHAVA SHEVA, INDIA",
+          162,
+          528.5,
+          7,
+          0
+        ],
+        [
+          "Modes/Means of Transport",
+          303,
+          482.5,
+          7,
+          0
+        ],
+        [
+          "Route/Place of transhipment (if any)",
+          442,
+          482.5,
+          7,
+          0
+        ],
+        [
+          "Number of Packages, Kind of Packages, General",
+          221.8,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "Description of Goods",
+          265.3,
+          439.1,
+          7,
+          0
+        ],
+        [
+          "Gross weight",
+          450.6,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "Measurement",
+          517.6,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "Containers No.(s)",
+          61.6,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "Marks & Numbers",
+          61,
+          439.1,
+          7,
+          0
+        ],
+        [
+          "MULTI- MODAL TRANSPORT DOCUMENT",
+          50.9,
+          809.2,
+          11,
+          0
+        ],
+        [
+          "BL/MTD Number",
+          332.8,
+          788.7,
+          7,
+          0
+        ],
+        [
+          "MUMBAI--1111",
+          430.5,
+          730.3,
+          9,
+          0
+        ],
+        [
+          "INDIA",
+          449.5,
+          718.3,
+          9,
+          0
+        ],
+        [
+          "Phone : Level-1 : +91 7806805429 Email :",
+          377.4,
+          706.2,
+          9,
+          0
+        ],
+        [
+          "FCL",
+          303,
+          469.5,
+          7,
+          0
+        ],
+        [
+          "BILL OF LADING",
+          471,
+          810.2,
+          11,
+          0
+        ],
+        [
+          "Shipment Reference Number",
+          313.7,
+          768.7,
+          7,
+          0
+        ],
+        [
+          "BOM/EXP/23/05/B/0709",
+          422,
+          768.7,
+          7,
+          0
+        ],
+        [
+          "Taken in charge in apparently good condition herein at the place of receipt for transport and delivery",
+          302,
+          637.6,
+          6,
+          0
+        ],
+        [
+          "as mentioned above, unless otherwise stated. The MTO in accordance with the provisions contained",
+          302,
+          629.6,
+          6,
+          0
+        ],
+        [
+          "in the MTD undertakes to perform or to procure the performance of the multimodal transport from the",
+          302,
+          621.5,
+          6,
+          0
+        ],
+        [
+          "place at which the goods are taken in charge, to the",
+          302,
+          613.5,
+          6,
+          0
+        ],
+        [
+          "place designated for delivery and assumes responsibility for such transport.",
+          302,
+          605.4,
+          6,
+          0
+        ],
+        [
+          "To Obtain Delivery Contact",
+          301,
+          567.5,
+          7,
+          0
+        ],
+        [
+          "JEDDAH, SAUDI ARABIA",
+          23,
+          499.5,
+          7,
+          0
+        ],
+        [
+          "Port of Discharge",
+          23,
+          513.5,
+          7,
+          0
+        ],
+        [
+          "Port of Delivery",
+          163,
+          513.5,
+          7,
+          0
+        ],
+        [
+          "JEDDAH, SAUDI ARABIA",
+          163,
+          499.5,
+          7,
+          0
+        ],
+        [
+          "Vessel Voyage No.",
+          23,
+          483.5,
+          7,
+          0
+        ],
+        [
+          "/",
+          22,
+          469.5,
+          7,
+          0
+        ],
+        [
+          "MTO/DGS/1544/MAR/2022",
+          406.8,
+          662.4,
+          9,
+          0
+        ],
+        [
+          "FMC Reg No. : null",
+          423.3,
+          649.4,
+          9,
+          0
+        ],
+        [
+          "TTNU0712894 - 40' FLAT",
+          23,
+          426.5,
+          7,
+          0
+        ],
+        [
+          "22,700.000 KGS",
+          441,
+          426.5,
+          7,
+          0
+        ],
+        [
+          "3 PACKAGES",
+          163,
+          425.5,
+          7,
+          0
+        ],
+        [
+          "GENERAL CARGO",
+          163,
+          416.1,
+          7,
+          0
+        ],
+        [
+          "Freight Amount",
+          23,
+          119.5,
+          7,
+          0
+        ],
+        [
+          "MUMBAI",
+          433,
+          94.7,
+          7,
+          0
+        ],
+        [
+          "Freight Payable at",
+          123,
+          119.5,
+          7,
+          0
+        ],
+        [
+          "Number of Original BL/MTD(s)",
+          304,
+          118.5,
+          7,
+          0
+        ],
+        [
+          "Place and Date of Issue",
+          433,
+          119.5,
+          7,
+          0
+        ],
+        [
+          "0 (ZERO)",
+          303,
+          94.2,
+          7,
+          0
+        ],
+        [
+          "Other Particulars (if any)",
+          23,
+          78.5,
+          7,
+          0
+        ],
+        [
+          "JEDDAH",
+          123,
+          94.2,
+          7,
+          0
+        ],
+        [
+          "Weight and measurement of container not to be included",
+          70.1,
+          31.3,
+          7,
+          0
+        ],
+        [
+          "(TERMS CONTINUED ON BACK HEREOF)",
+          89.4,
+          21.9,
+          7,
+          0
+        ],
+        [
+          "Authorised Signatory",
+          484,
+          21.9,
+          7,
+          0
+        ]
+      ]
+    }
+  ]
+}

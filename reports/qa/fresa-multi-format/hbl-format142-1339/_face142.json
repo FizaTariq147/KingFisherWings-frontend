@@ -1,0 +1,876 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_142",
+  "name": "Hbl Draft Report Format-142",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format142_rpm_ref_1339.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 2,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 92.2,
+    "y": 809.2,
+    "size": 11
+  },
+  "fieldSlots": [
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 624.5,
+      "size": 7
+    },
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 707.5,
+      "size": 7
+    },
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 791.5,
+      "size": 7
+    },
+    {
+      "key": "hblNo",
+      "x": 162.2,
+      "y": 809.2,
+      "size": 9
+    },
+    {
+      "key": "referenceNo",
+      "x": 372,
+      "y": 773.7,
+      "size": 7
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [
+        [
+          19.8,
+          822,
+          575.3,
+          822,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          822.3,
+          20,
+          20.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19.8,
+          21,
+          575.3,
+          21,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          575,
+          822.3,
+          575,
+          20.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          520.5,
+          575,
+          520.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          716.5,
+          300,
+          716.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          549.5,
+          300,
+          549.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          491.5,
+          575,
+          491.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299.5,
+          801,
+          299.5,
+          457,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          632.5,
+          299,
+          632.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          21,
+          800.5,
+          574,
+          800.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19,
+          456.5,
+          575,
+          456.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299,
+          549.5,
+          575,
+          549.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          441.5,
+          493,
+          441.5,
+          457,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          440.5,
+          550,
+          440.5,
+          521,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299,
+          783.5,
+          575,
+          783.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          300,
+          768.5,
+          576,
+          768.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          434.5,
+          575,
+          434.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          23,
+          425.9,
+          120.9,
+          425.9,
+          0,
+          0,
+          0,
+          0.4
+        ],
+        [
+          23,
+          397.8,
+          101.5,
+          397.8,
+          0,
+          0,
+          0,
+          0.4
+        ],
+        [
+          20,
+          126.5,
+          575,
+          126.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          301.5,
+          127,
+          301.5,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          86.5,
+          575,
+          86.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          110.5,
+          575,
+          110.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          430.5,
+          127,
+          430.5,
+          86,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          120.5,
+          127,
+          120.5,
+          86,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          21,
+          174,
+          574,
+          174,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": [
+        [
+          "Notify Party :",
+          23,
+          624.5,
+          7,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          23,
+          612.5,
+          7,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
+          23,
+          603.1,
+          7,
+          0
+        ],
+        [
+          "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+          23,
+          593.8,
+          7,
+          0
+        ],
+        [
+          "Consignee :",
+          23,
+          707.5,
+          7,
+          0
+        ],
+        [
+          "Consignor / Shipper :",
+          23,
+          791.5,
+          7,
+          0
+        ],
+        [
+          "4G LOGISTICS INDIA PVT LTD",
+          23,
+          779.5,
+          7,
+          0
+        ],
+        [
+          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",
+          23,
+          770.1,
+          7,
+          0
+        ],
+        [
+          "PLMAAJEA00081",
+          387,
+          788.7,
+          7,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          23,
+          695.5,
+          7,
+          0
+        ],
+        [
+          "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+          23,
+          686.1,
+          7,
+          0
+        ],
+        [
+          "NEAR MUBARAK CENTRE ROUND ABOUT",
+          23,
+          676.8,
+          7,
+          0
+        ],
+        [
+          "AL NABHA",
+          23,
+          667.4,
+          7,
+          0
+        ],
+        [
+          "SHARJAH SHARJAH",
+          23,
+          658,
+          7,
+          0
+        ],
+        [
+          "UAE",
+          23,
+          648.6,
+          7,
+          0
+        ],
+        [
+          "Pre-Carriage by :",
+          22,
+          541.5,
+          7,
+          0
+        ],
+        [
+          "Place of Delivery :",
+          303,
+          482.5,
+          7,
+          0
+        ],
+        [
+          "Date or Period of Delivery :",
+          442,
+          482.5,
+          7,
+          0
+        ],
+        [
+          "Numbaer and kind of Packages, descriptions of Goods.",
+          229,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "(Shipper's Load,Stow/Count/Seal Said to contain/weight/measure)",
+          212.2,
+          439.1,
+          7,
+          0
+        ],
+        [
+          "Gross weight",
+          450.6,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "Measurement",
+          517.6,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "Containers No.(s)",
+          23,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "BILL OF LADING FOR COMBINED TRANSPORT OR MULTIMODAL TRANSPORT",
+          92.2,
+          809.2,
+          11,
+          0
+        ],
+        [
+          "MTD/ B/L Number",
+          302,
+          788.7,
+          7,
+          0
+        ],
+        [
+          "Reference",
+          302,
+          773.7,
+          7,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          23,
+          499.5,
+          7,
+          0
+        ],
+        [
+          "Port of Loading :",
+          23,
+          513.5,
+          7,
+          0
+        ],
+        [
+          "Vessel/Voyage :",
+          23,
+          483.5,
+          7,
+          0
+        ],
+        [
+          "EVERGREEN MARINE/9887",
+          22,
+          469.5,
+          7,
+          0
+        ],
+        [
+          "Place of Receipt :",
+          303,
+          541.5,
+          7,
+          0
+        ],
+        [
+          "Date of Receipt :",
+          443,
+          541.5,
+          7,
+          0
+        ],
+        [
+          "Port of Discharge :",
+          303,
+          512.5,
+          7,
+          0
+        ],
+        [
+          "JEBEL ALI, UNITED ARAB EMIRATES",
+          303,
+          498.5,
+          7,
+          0
+        ],
+        [
+          ":",
+          376.5,
+          788.7,
+          7,
+          0
+        ],
+        [
+          ":",
+          376.5,
+          773.7,
+          7,
+          0
+        ],
+        [
+          "Marks & Numbers",
+          102,
+          448.5,
+          7,
+          0
+        ],
+        [
+          "MUMBAI--1111",
+          406.5,
+          636.4,
+          9,
+          0
+        ],
+        [
+          "INDIA",
+          425.5,
+          624.3,
+          9,
+          0
+        ],
+        [
+          "Phone : Level-1 : +91 7806805429 Email :",
+          353.4,
+          612.3,
+          9,
+          0
+        ],
+        [
+          "MTO REGISTRATION NUMBER: MTO/DGS/1544/MAR/2022",
+          314.6,
+          588.2,
+          9,
+          0
+        ],
+        [
+          "24.000 CBM",
+          534.1,
+          426.5,
+          7,
+          0
+        ],
+        [
+          "CNTR. NO. / SEAL NO. / TYPE",
+          23,
+          426.5,
+          7,
+          0
+        ],
+        [
+          "ABCU9877666 / SL345566 / 20' DC",
+          23,
+          417.1,
+          7,
+          0
+        ],
+        [
+          "MARKS AND NUMBERS",
+          23,
+          398.4,
+          7,
+          0
+        ],
+        [
+          "NIL MARKS",
+          23,
+          379.6,
+          7,
+          0
+        ],
+        [
+          "GR. WT (KGS)",
+          441,
+          426.5,
+          7,
+          0
+        ],
+        [
+          "18,000.000",
+          441,
+          417.1,
+          7,
+          0
+        ],
+        [
+          "125 PACKAGES",
+          194,
+          425.5,
+          7,
+          0
+        ],
+        [
+          "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+          194,
+          416.1,
+          7,
+          0
+        ],
+        [
+          "FREIGHT PREPAID",
+          194,
+          397.4,
+          7,
+          0
+        ],
+        [
+          "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+          194,
+          388,
+          7,
+          0
+        ],
+        [
+          "NT. WT (KGS)",
+          441,
+          380.5,
+          7,
+          0
+        ],
+        [
+          "17,000.000",
+          441,
+          371.1,
+          7,
+          0
+        ],
+        [
+          "Freight Amount",
+          23,
+          118.5,
+          7,
+          0
+        ],
+        [
+          "CHENNAI 28-JAN-19",
+          433,
+          95.7,
+          7,
+          0
+        ],
+        [
+          "Freight Payable at",
+          123,
+          118.5,
+          7,
+          0
+        ],
+        [
+          "Number of Original BL/MTD(s)",
+          304,
+          118.5,
+          7,
+          0
+        ],
+        [
+          "Place and Date of Issue",
+          433,
+          118.5,
+          7,
+          0
+        ],
+        [
+          "0 (ZERO)",
+          304,
+          95.7,
+          7,
+          0
+        ],
+        [
+          "Other Particulars (if any)",
+          23,
+          78.5,
+          7,
+          0
+        ],
+        [
+          "CHENNAI",
+          123,
+          95.7,
+          7,
+          0
+        ],
+        [
+          "(Authorised Signatory)",
+          481.7,
+          21.9,
+          7,
+          0
+        ],
+        [
+          "(TERMS CONTINUED ON BACK HEREOF)",
+          23,
+          23.7,
+          7,
+          0
+        ],
+        [
+          "Above particulars furnished by Shipper/Consignee",
+          207.6,
+          176.2,
+          8,
+          0
+        ],
+        [
+          "Take in Charge in apparently good condition, herein at the place of receipt, for transport and delivery as mentioned abo",
+          23,
+          166.5,
+          7,
+          0
+        ],
+        [
+          "the provisions contained in the MTD, undertakes to perform or to procure the performance of the multimodal transport fro",
+          23,
+          157.1,
+          7,
+          0
+        ],
+        [
+          "the place designated for delivery and assumes the responsibility for such transport. One of the MTD(s) must be surrender",
+          23,
+          147.8,
+          7,
+          0
+        ],
+        [
+          "where of the original MTD all of this tenor and date have been signed in the number indicated below one of which being a",
+          23,
+          138.4,
+          7,
+          0
+        ],
+        [
+          "FREIGHT PREPAID",
+          23,
+          199.5,
+          7,
+          0
+        ],
+        [
+          "16-JAN-19",
+          292,
+          199.5,
+          7,
+          0
+        ],
+        [
+          "SHIPPED ON BOARD DATE :",
+          191,
+          199.5,
+          7,
+          0
+        ]
+      ]
+    },
+    {
+      "rects": [],
+      "lines": [
+        [
+          19.8,
+          822,
+          575.3,
+          822,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          822.3,
+          20,
+          20.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19.8,
+          21,
+          575.3,
+          21,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          575,
+          822.3,
+          575,
+          20.8,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": []
+    }
+  ]
+}

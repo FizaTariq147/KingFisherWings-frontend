@@ -1,0 +1,632 @@
+[
+  {
+    "str": "Notify Address",
+    "x": 21,
+    "y": 624.5,
+    "w": 45.5,
+    "size": 7
+  },
+  {
+    "str": "Consignee (or order)",
+    "x": 21,
+    "y": 707.5,
+    "w": 64.6,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 595.1,
+    "w": 0,
+    "size": 6
+  },
+  {
+    "str": "One of the MTD(s) must be surrendered, and duly endorsed in exchange for the goods. In witness",
+    "x": 302,
+    "y": 595.1,
+    "w": 285.4,
+    "size": 6
+  },
+  {
+    "str": "where of the original MTD all of this tenure and date have been signed in the number indicated below",
+    "x": 302,
+    "y": 587.1,
+    "w": 277.4,
+    "size": 6
+  },
+  {
+    "str": "one of which being accomplished the other(s)",
+    "x": 302,
+    "y": 579.1,
+    "w": 120.8,
+    "size": 6
+  },
+  {
+    "str": "",
+    "x": 21,
+    "y": 791.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "Consignor / Shipper",
+    "x": 21,
+    "y": 791.5,
+    "w": 61.8,
+    "size": 7
+  },
+  {
+    "str": "DEMO-SHIPPER ENGG COMPANY",
+    "x": 23,
+    "y": 779.5,
+    "w": 113.8,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 422,
+    "y": 788.7,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "NSAJED85630124277",
+    "x": 422,
+    "y": 788.7,
+    "w": 70.4,
+    "size": 7
+  },
+  {
+    "str": "DEMO STEEL FACTORY CO. LTD.",
+    "x": 23,
+    "y": 695.5,
+    "w": 111.9,
+    "size": 7
+  },
+  {
+    "str": "P.O BOX 11700, 8100 UNIT NO 2",
+    "x": 23,
+    "y": 686.1,
+    "w": 106.1,
+    "size": 7
+  },
+  {
+    "str": "JEDDAH SAUDI ARABIA",
+    "x": 23,
+    "y": 676.8,
+    "w": 78.9,
+    "size": 7
+  },
+  {
+    "str": "SAUDI ARABIA 21463",
+    "x": 23,
+    "y": 667.4,
+    "w": 70.3,
+    "size": 7
+  },
+  {
+    "str": "TEL: +966,",
+    "x": 23,
+    "y": 658,
+    "w": 34.4,
+    "size": 7
+  },
+  {
+    "str": "INMAA-CHENNAI",
+    "x": 23,
+    "y": 528.5,
+    "w": 56,
+    "size": 7
+  },
+  {
+    "str": "Place of Acceptance",
+    "x": 22,
+    "y": 541.5,
+    "w": 63.8,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 85.8,
+    "y": 541.5,
+    "w": 76.2,
+    "size": 7
+  },
+  {
+    "str": "Port of Loading",
+    "x": 162,
+    "y": 541.5,
+    "w": 47.4,
+    "size": 7
+  },
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 162,
+    "y": 528.5,
+    "w": 72.3,
+    "size": 7
+  },
+  {
+    "str": "Modes/Means of Transport",
+    "x": 303,
+    "y": 482.5,
+    "w": 83.6,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 386.6,
+    "y": 482.5,
+    "w": 55.4,
+    "size": 7
+  },
+  {
+    "str": "Route/Place of transhipment (if any)",
+    "x": 442,
+    "y": 482.5,
+    "w": 111.6,
+    "size": 7
+  },
+  {
+    "str": "Number of Packages, Kind of Packages, General",
+    "x": 221.8,
+    "y": 448.5,
+    "w": 152.4,
+    "size": 7
+  },
+  {
+    "str": "Description of Goods",
+    "x": 265.3,
+    "y": 439.1,
+    "w": 65.3,
+    "size": 7
+  },
+  {
+    "str": "Gross weight",
+    "x": 450.6,
+    "y": 448.5,
+    "w": 40.8,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 491.4,
+    "y": 448.5,
+    "w": 26.2,
+    "size": 7
+  },
+  {
+    "str": "Measurement",
+    "x": 517.6,
+    "y": 448.5,
+    "w": 42.8,
+    "size": 7
+  },
+  {
+    "str": "Containers No.(s)",
+    "x": 61.6,
+    "y": 448.5,
+    "w": 54.8,
+    "size": 7
+  },
+  {
+    "str": "Marks & Numbers",
+    "x": 61,
+    "y": 439.1,
+    "w": 56,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 50.9,
+    "y": 809.2,
+    "w": 0,
+    "size": 11
+  },
+  {
+    "str": "MULTI- MODAL TRANSPORT DOCUMENT",
+    "x": 50.9,
+    "y": 809.2,
+    "w": 216.2,
+    "size": 11
+  },
+  {
+    "str": "",
+    "x": 332.8,
+    "y": 788.7,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "BL/MTD Number",
+    "x": 332.8,
+    "y": 788.7,
+    "w": 52.5,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 398.8,
+    "y": 742.4,
+    "w": 0,
+    "size": 9
+  },
+  {
+    "str": "FRESA DEMO INDIA PVT LTD",
+    "x": 398.8,
+    "y": 742.4,
+    "w": 125.4,
+    "size": 9
+  },
+  {
+    "str": "MUMBAI--1111",
+    "x": 430.5,
+    "y": 730.3,
+    "w": 62,
+    "size": 9
+  },
+  {
+    "str": "INDIA",
+    "x": 449.5,
+    "y": 718.3,
+    "w": 24,
+    "size": 9
+  },
+  {
+    "str": "Phone : Level-1 : +91 7806805429 Email :",
+    "x": 377.4,
+    "y": 706.2,
+    "w": 168.2,
+    "size": 9
+  },
+  {
+    "str": "support@fresatechnologies.com",
+    "x": 396.9,
+    "y": 694.1,
+    "w": 129.2,
+    "size": 9
+  },
+  {
+    "str": "",
+    "x": 303,
+    "y": 469.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "FCL",
+    "x": 303,
+    "y": 469.5,
+    "w": 13.2,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 471,
+    "y": 810.2,
+    "w": 0,
+    "size": 11
+  },
+  {
+    "str": "BILL OF LADING",
+    "x": 471,
+    "y": 810.2,
+    "w": 84.9,
+    "size": 11
+  },
+  {
+    "str": "",
+    "x": 313.7,
+    "y": 768.7,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "Shipment Reference Number",
+    "x": 313.7,
+    "y": 768.7,
+    "w": 90.6,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 404.3,
+    "y": 768.7,
+    "w": 17.7,
+    "size": 7
+  },
+  {
+    "str": "BOM/EXP/23/05/B/0709",
+    "x": 422,
+    "y": 768.7,
+    "w": 75.4,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 637.6,
+    "w": 0,
+    "size": 6
+  },
+  {
+    "str": "Taken in charge in apparently good condition herein at the place of receipt for transport and delivery",
+    "x": 302,
+    "y": 637.6,
+    "w": 265,
+    "size": 6
+  },
+  {
+    "str": "as mentioned above, unless otherwise stated. The MTO in accordance with the provisions contained",
+    "x": 302,
+    "y": 629.5,
+    "w": 266.3,
+    "size": 6
+  },
+  {
+    "str": "in the MTD undertakes to perform or to procure the performance of the multimodal transport from the",
+    "x": 302,
+    "y": 621.5,
+    "w": 266.9,
+    "size": 6
+  },
+  {
+    "str": "place at which the goods are taken in charge, to the",
+    "x": 302,
+    "y": 613.5,
+    "w": 137.3,
+    "size": 6
+  },
+  {
+    "str": "place designated for delivery and assumes responsibility for such transport.",
+    "x": 302,
+    "y": 605.4,
+    "w": 200,
+    "size": 6
+  },
+  {
+    "str": "",
+    "x": 301,
+    "y": 567.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "To Obtain Delivery Contact",
+    "x": 301,
+    "y": 567.5,
+    "w": 84,
+    "size": 7
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 23,
+    "y": 499.5,
+    "w": 80.8,
+    "size": 7
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 23,
+    "y": 513.5,
+    "w": 54,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 77,
+    "y": 513.5,
+    "w": 86,
+    "size": 7
+  },
+  {
+    "str": "Port of Delivery",
+    "x": 163,
+    "y": 513.5,
+    "w": 47.8,
+    "size": 7
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 163,
+    "y": 499.5,
+    "w": 80.8,
+    "size": 7
+  },
+  {
+    "str": "Vessel Voyage No.",
+    "x": 23,
+    "y": 483.5,
+    "w": 59.5,
+    "size": 7
+  },
+  {
+    "str": "/",
+    "x": 22,
+    "y": 469.5,
+    "w": 1.9,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 406.8,
+    "y": 662.4,
+    "w": 0,
+    "size": 9
+  },
+  {
+    "str": "MTO/DGS/1544/MAR/2022",
+    "x": 406.8,
+    "y": 662.4,
+    "w": 109.5,
+    "size": 9
+  },
+  {
+    "str": "FMC Reg No. : null",
+    "x": 423.3,
+    "y": 649.4,
+    "w": 76.5,
+    "size": 9
+  },
+  {
+    "str": "",
+    "x": 23,
+    "y": 426.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "TTNU0712894 - 40' FLAT",
+    "x": 23,
+    "y": 426.5,
+    "w": 80.2,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 103.2,
+    "y": 426.5,
+    "w": 337.8,
+    "size": 7
+  },
+  {
+    "str": "22,700.000 KGS",
+    "x": 441,
+    "y": 426.5,
+    "w": 51.7,
+    "size": 7
+  },
+  {
+    "str": "3 PACKAGES",
+    "x": 163,
+    "y": 425.5,
+    "w": 44.3,
+    "size": 7
+  },
+  {
+    "str": "GENERAL CARGO",
+    "x": 163,
+    "y": 416.1,
+    "w": 61,
+    "size": 7
+  },
+  {
+    "str": "Freight Amount",
+    "x": 23,
+    "y": 119.5,
+    "w": 47.8,
+    "size": 7
+  },
+  {
+    "str": "MUMBAI",
+    "x": 433,
+    "y": 94.7,
+    "w": 28,
+    "size": 7
+  },
+  {
+    "str": "Freight Payable at",
+    "x": 123,
+    "y": 119.5,
+    "w": 56.8,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 179.8,
+    "y": 119.5,
+    "w": 124.2,
+    "size": 7
+  },
+  {
+    "str": "Number of Original BL/MTD(s)",
+    "x": 304,
+    "y": 118.5,
+    "w": 94.5,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 398.5,
+    "y": 118.5,
+    "w": 34.5,
+    "size": 7
+  },
+  {
+    "str": "Place and Date of Issue",
+    "x": 433,
+    "y": 119.5,
+    "w": 74.3,
+    "size": 7
+  },
+  {
+    "str": "0 (ZERO)",
+    "x": 303,
+    "y": 94.2,
+    "w": 29.9,
+    "size": 7
+  },
+  {
+    "str": "Other Particulars (if any)",
+    "x": 23,
+    "y": 78.5,
+    "w": 75.8,
+    "size": 7
+  },
+  {
+    "str": "JEDDAH",
+    "x": 123,
+    "y": 94.2,
+    "w": 28,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 352,
+    "y": 66.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "For FRESA DEMO INDIA PVT LTD",
+    "x": 352,
+    "y": 66.5,
+    "w": 125.6,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 70.1,
+    "y": 31.3,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "Weight and measurement of container not to be included",
+    "x": 70.1,
+    "y": 31.3,
+    "w": 175.8,
+    "size": 7
+  },
+  {
+    "str": "(TERMS CONTINUED ON BACK HEREOF)",
+    "x": 89.4,
+    "y": 21.9,
+    "w": 137.2,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 226.6,
+    "y": 21.9,
+    "w": 257.5,
+    "size": 7
+  },
+  {
+    "str": "Authorised Signatory",
+    "x": 484,
+    "y": 21.9,
+    "w": 64.9,
+    "size": 7
+  }
+]

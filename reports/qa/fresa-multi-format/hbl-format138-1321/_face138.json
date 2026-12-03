@@ -1,0 +1,521 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_138",
+  "name": "Hbl Draft Report Format-138",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format138_rpm_ref_1321.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 2,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 24,
+    "y": 812.5,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 812.5,
+      "size": 8
+    },
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 737.5,
+      "size": 8
+    },
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 662.5,
+      "size": 8
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [
+        [
+          20,
+          567.5,
+          299,
+          567.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          746.5,
+          575,
+          746.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          160.5,
+          594,
+          160.5,
+          541,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299.5,
+          822,
+          299.5,
+          540,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          593.5,
+          575,
+          593.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          671.5,
+          575,
+          671.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          21,
+          540.5,
+          576,
+          540.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          821.5,
+          299,
+          821.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          145.5,
+          298,
+          145.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          298.5,
+          196,
+          298.5,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          197.5,
+          575,
+          197.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299,
+          102.5,
+          575,
+          102.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          110.5,
+          298,
+          110.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          46.5,
+          298,
+          46.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299,
+          168.5,
+          575,
+          168.5,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": [
+        [
+          "SHIPPER",
+          23,
+          812.5,
+          8,
+          0
+        ],
+        [
+          "CONSIGNEE",
+          23,
+          737.5,
+          8,
+          0
+        ],
+        [
+          "NOTIFY",
+          23,
+          662.5,
+          8,
+          0
+        ],
+        [
+          "4G LOGISTICS INDIA PVT LTD",
+          23,
+          798.5,
+          8,
+          0
+        ],
+        [
+          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+          23,
+          787.7,
+          8,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          23,
+          725.5,
+          8,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+          23,
+          714.7,
+          8,
+          0
+        ],
+        [
+          "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+          23,
+          704,
+          8,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          23,
+          650.5,
+          8,
+          0
+        ],
+        [
+          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT",
+          23,
+          639.7,
+          8,
+          0
+        ],
+        [
+          "AL NABHA SHARJAH SHARJAH UAE",
+          23,
+          629,
+          8,
+          0
+        ],
+        [
+          "Port of Loading",
+          164,
+          585.5,
+          8,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          164,
+          571.5,
+          8,
+          0
+        ],
+        [
+          "Place of Delivery",
+          164,
+          558.5,
+          8,
+          0
+        ],
+        [
+          "CARTA PORTE",
+          303,
+          809.2,
+          12,
+          1
+        ],
+        [
+          "Place of Receipt",
+          22,
+          585.5,
+          8,
+          0
+        ],
+        [
+          "Port of Discharge",
+          22,
+          558.5,
+          8,
+          0
+        ],
+        [
+          "JEBEL ALI, UNITED ARAB EMIRATES",
+          22,
+          546.5,
+          7,
+          0
+        ],
+        [
+          "PLMAAJEA00081",
+          488,
+          811.3,
+          10,
+          0
+        ],
+        [
+          "MARKS AND NUMBERS",
+          22,
+          531.5,
+          8,
+          0
+        ],
+        [
+          "NUMBER AND KIND OF PACKAGES/DESCRIPTION OF",
+          187.7,
+          531.5,
+          8,
+          0
+        ],
+        [
+          "GOODS",
+          275.1,
+          520.7,
+          8,
+          0
+        ],
+        [
+          "GROSS WEIGHT",
+          429,
+          531.5,
+          8,
+          0
+        ],
+        [
+          "MEASUREMENT",
+          504.4,
+          531.5,
+          8,
+          0
+        ],
+        [
+          "AGENTE DESPACHANTE",
+          302,
+          662.5,
+          8,
+          0
+        ],
+        [
+          "DATOS DEL TRANPORTISTA",
+          302,
+          583.5,
+          8,
+          0
+        ],
+        [
+          "null",
+          300,
+          571.5,
+          8,
+          0
+        ],
+        [
+          "24.000 CBM",
+          514.3,
+          507.5,
+          8,
+          0
+        ],
+        [
+          "18,000.000 KGS",
+          431,
+          507.5,
+          8,
+          0
+        ],
+        [
+          "125 PACKAGES",
+          164,
+          507.5,
+          8,
+          0
+        ],
+        [
+          "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+          164,
+          496.7,
+          8,
+          0
+        ],
+        [
+          "FREIGHT PREPAID",
+          164,
+          475.3,
+          8,
+          0
+        ],
+        [
+          "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+          164,
+          464.6,
+          8,
+          0
+        ],
+        [
+          "NIL MARKS",
+          24,
+          507.5,
+          8,
+          0
+        ],
+        [
+          "DELIVERY AGENT",
+          23,
+          101.5,
+          8,
+          0
+        ],
+        [
+          "AS CARRIER",
+          303,
+          57.5,
+          8,
+          0
+        ],
+        [
+          "DUBAI UAE",
+          23,
+          76.7,
+          8,
+          0
+        ],
+        [
+          "Consol Number: CEXP190150",
+          23,
+          187.5,
+          8,
+          0
+        ],
+        [
+          "FREIGHT PREPAID",
+          23,
+          167.5,
+          8,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          24,
+          24.5,
+          8,
+          0
+        ],
+        [
+          "PLACE(S) OF ACCEPTANCE",
+          24,
+          37.5,
+          8,
+          0
+        ],
+        [
+          "PLACE OF DELIVERY",
+          161,
+          37.5,
+          8,
+          0
+        ],
+        [
+          "TYPE OF SERVICES",
+          303,
+          186.5,
+          8,
+          0
+        ],
+        [
+          "FCL",
+          303,
+          173.5,
+          8,
+          0
+        ],
+        [
+          "FREIGHT AND CHARGES",
+          303,
+          159.5,
+          8,
+          0
+        ],
+        [
+          "SHIPPED ON BOARD",
+          24,
+          202.5,
+          7,
+          0
+        ]
+      ]
+    },
+    {
+      "rects": [],
+      "lines": [],
+      "texts": []
+    }
+  ]
+}

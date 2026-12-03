@@ -1,0 +1,877 @@
+[
+  {
+    "str": "SHIPPER",
+    "x": 23,
+    "y": 792.5,
+    "w": 35.1,
+    "size": 8
+  },
+  {
+    "str": "CONSIGNEE",
+    "x": 23,
+    "y": 715.5,
+    "w": 48,
+    "size": 8
+  },
+  {
+    "str": "NOTIFY PARTY",
+    "x": 23,
+    "y": 633.5,
+    "w": 58.2,
+    "size": 8
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 781.5,
+    "w": 114.1,
+    "size": 8
+  },
+  {
+    "str": "10 DBS CENTRE",
+    "x": 23,
+    "y": 770.7,
+    "w": 62.6,
+    "size": 8
+  },
+  {
+    "str": "NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",
+    "x": 23,
+    "y": 760,
+    "w": 225.6,
+    "size": 8
+  },
+  {
+    "str": "TAMILNADU",
+    "x": 23,
+    "y": 749.3,
+    "w": 46.2,
+    "size": 8
+  },
+  {
+    "str": "INDIA600084 EMAIL: ram@fresatechnologies.com",
+    "x": 23,
+    "y": 738.6,
+    "w": 180.5,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 24,
+    "y": 704.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+    "x": 24,
+    "y": 693.7,
+    "w": 248.3,
+    "size": 8
+  },
+  {
+    "str": "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 24,
+    "y": 683,
+    "w": 233.6,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 622.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 611.7,
+    "w": 182.1,
+    "size": 8
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA SHARJAH",
+    "x": 23,
+    "y": 601,
+    "w": 241.6,
+    "size": 8
+  },
+  {
+    "str": "SHARJAH",
+    "x": 23,
+    "y": 590.3,
+    "w": 37.3,
+    "size": 8
+  },
+  {
+    "str": "UAE",
+    "x": 23,
+    "y": 579.6,
+    "w": 16.4,
+    "size": 8
+  },
+  {
+    "str": "Port of Loading",
+    "x": 164,
+    "y": 551.5,
+    "w": 54.2,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 164,
+    "y": 537.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 164,
+    "y": 523.5,
+    "w": 61.8,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 164,
+    "y": 510.4,
+    "w": 96.8,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 303,
+    "y": 790.3,
+    "w": 0,
+    "size": 10
+  },
+  {
+    "str": "Bill of Lading No.:",
+    "x": 303,
+    "y": 790.3,
+    "w": 78.3,
+    "size": 10
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 551.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Place of Receipt",
+    "x": 22,
+    "y": 551.5,
+    "w": 58.2,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 523.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Vessel/Voy No.",
+    "x": 22,
+    "y": 523.5,
+    "w": 54.6,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 511.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "EVERGREEN MARINE/9887",
+    "x": 22,
+    "y": 511.5,
+    "w": 90.6,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 452,
+    "y": 523.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "No. of Bill of Lading",
+    "x": 452,
+    "y": 523.5,
+    "w": 69.3,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 402,
+    "y": 790.3,
+    "w": 0,
+    "size": 10
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 402,
+    "y": 790.3,
+    "w": 80,
+    "size": 10
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 496.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Container No./Seal No.",
+    "x": 22,
+    "y": 496.4,
+    "w": 82.2,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 104.2,
+    "y": 496.4,
+    "w": 123.4,
+    "size": 8
+  },
+  {
+    "str": "STC - Kinds of Packages/Description of Goods of Packing",
+    "x": 227.6,
+    "y": 496.4,
+    "w": 205.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 433.4,
+    "y": 496.4,
+    "w": 21.4,
+    "size": 8
+  },
+  {
+    "str": "Gross Weight",
+    "x": 454.8,
+    "y": 496.4,
+    "w": 48.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 503.2,
+    "y": 496.4,
+    "w": 13.8,
+    "size": 8
+  },
+  {
+    "str": "Measurement",
+    "x": 517,
+    "y": 496.4,
+    "w": 48.9,
+    "size": 8
+  },
+  {
+    "str": "Place of Delivery",
+    "x": 303,
+    "y": 523.5,
+    "w": 60,
+    "size": 8
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 304,
+    "y": 633.5,
+    "w": 115,
+    "size": 8
+  },
+  {
+    "str": "DUBAI UAE",
+    "x": 304,
+    "y": 622.7,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "TEL: 04-2339876 EMAIL: user@fresademocompany.com",
+    "x": 304,
+    "y": 612,
+    "w": 203.7,
+    "size": 8
+  },
+  {
+    "str": "0 (ZERO)",
+    "x": 452,
+    "y": 510.4,
+    "w": 34.2,
+    "size": 8
+  },
+  {
+    "str": "AGENT DETAILS",
+    "x": 304,
+    "y": 645.5,
+    "w": 63,
+    "size": 8
+  },
+  {
+    "str": "Freight Payable At",
+    "x": 303,
+    "y": 551.5,
+    "w": 65.8,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI",
+    "x": 303,
+    "y": 538.5,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 36,
+    "y": 805.8,
+    "w": 0,
+    "size": 14
+  },
+  {
+    "str": "BILL OF LADING",
+    "x": 36,
+    "y": 805.8,
+    "w": 108,
+    "size": 14
+  },
+  {
+    "str": " ",
+    "x": 144,
+    "y": 805.8,
+    "w": 22.2,
+    "size": 14
+  },
+  {
+    "str": "NOT NEGOTIABLE UNLESS CONSIGNED TO ORDER",
+    "x": 166.2,
+    "y": 804.2,
+    "w": 199.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 365.6,
+    "y": 804.2,
+    "w": 84.4,
+    "size": 8
+  },
+  {
+    "str": "DRAFT",
+    "x": 450,
+    "y": 807.2,
+    "w": 40,
+    "size": 12
+  },
+  {
+    "str": "",
+    "x": 129,
+    "y": 496.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Marks And Numbers",
+    "x": 129,
+    "y": 496.4,
+    "w": 72.9,
+    "size": 8
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 528.6,
+    "y": 477.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "18000 KGS",
+    "x": 466.7,
+    "y": 477.4,
+    "w": 41.3,
+    "size": 8
+  },
+  {
+    "str": "1X20' DC CONTAINER STC:-",
+    "x": 215,
+    "y": 477.4,
+    "w": 106.5,
+    "size": 8
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 215,
+    "y": 466.7,
+    "w": 192.3,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 215,
+    "y": 445.3,
+    "w": 72.5,
+    "size": 8
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+    "x": 215,
+    "y": 434.6,
+    "w": 229.8,
+    "size": 8
+  },
+  {
+    "str": "ABCU9877666 / SL345566",
+    "x": 22,
+    "y": 477.4,
+    "w": 96.5,
+    "size": 8
+  },
+  {
+    "str": "/ 20' DC / 125 PACKAGES /",
+    "x": 22,
+    "y": 466.7,
+    "w": 99.2,
+    "size": 8
+  },
+  {
+    "str": "18,000.000 KGS / 24 M3",
+    "x": 22,
+    "y": 456,
+    "w": 88,
+    "size": 8
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 129,
+    "y": 477.4,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 24,
+    "y": 175.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "NOTE:",
+    "x": 24,
+    "y": 175.4,
+    "w": 24.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 48.4,
+    "y": 175.4,
+    "w": 253.6,
+    "size": 8
+  },
+  {
+    "str": "RECEIVED by the Carrier the code as specified above in apparent good order and conditionunless",
+    "x": 302,
+    "y": 177.6,
+    "w": 271.7,
+    "size": 6
+  },
+  {
+    "str": "otherwise stated, to be transported to such place as agreed, authorised or permittedherein and",
+    "x": 302,
+    "y": 169.6,
+    "w": 271.7,
+    "size": 6
+  },
+  {
+    "str": "subject to all the terms and conditions appearing on the front and reverse of thisBill of Lading to which",
+    "x": 302,
+    "y": 161.5,
+    "w": 271.7,
+    "size": 6
+  },
+  {
+    "str": "the",
+    "x": 302,
+    "y": 153.5,
+    "w": 8.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 310.3,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "Merchant",
+    "x": 314.8,
+    "y": 153.5,
+    "w": 25,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 339.8,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "agrees",
+    "x": 344.3,
+    "y": 153.5,
+    "w": 18.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 362.6,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "by",
+    "x": 367.1,
+    "y": 153.5,
+    "w": 6.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 373.4,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "accepting",
+    "x": 377.9,
+    "y": 153.5,
+    "w": 25.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 403.5,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "this",
+    "x": 408,
+    "y": 153.5,
+    "w": 9.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 417.3,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "Bill",
+    "x": 421.8,
+    "y": 153.5,
+    "w": 8,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 429.8,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "of",
+    "x": 434.2,
+    "y": 153.5,
+    "w": 5,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 439.2,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "Lading,",
+    "x": 443.7,
+    "y": 153.5,
+    "w": 19.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 463.4,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "any",
+    "x": 467.8,
+    "y": 153.5,
+    "w": 9.7,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 477.5,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "local",
+    "x": 482,
+    "y": 153.5,
+    "w": 12.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 494.3,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "previligesand",
+    "x": 498.8,
+    "y": 153.5,
+    "w": 35.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 534.1,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "customs",
+    "x": 538.6,
+    "y": 153.5,
+    "w": 22.3,
+    "size": 6
+  },
+  {
+    "str": " ",
+    "x": 560.9,
+    "y": 153.5,
+    "w": 4.5,
+    "size": 6
+  },
+  {
+    "str": "not",
+    "x": 565.4,
+    "y": 153.5,
+    "w": 8.3,
+    "size": 6
+  },
+  {
+    "str": "withstanding.",
+    "x": 302,
+    "y": 145.4,
+    "w": 35,
+    "size": 6
+  },
+  {
+    "str": "",
+    "x": 301,
+    "y": 71.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Place and date of issue",
+    "x": 301,
+    "y": 71.5,
+    "w": 83.1,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 384.1,
+    "y": 71.5,
+    "w": 17.9,
+    "size": 8
+  },
+  {
+    "str": "28-JAN-19",
+    "x": 402,
+    "y": 71.5,
+    "w": 38.2,
+    "size": 8
+  },
+  {
+    "str": "By:",
+    "x": 306.5,
+    "y": 26.2,
+    "w": 11.5,
+    "size": 8
+  },
+  {
+    "str": "Excess Value Declaration Refer to Clause 11 on reverse side",
+    "x": 24,
+    "y": 83.5,
+    "w": 216.9,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 23,
+    "y": 166.6,
+    "w": 0,
+    "size": 6
+  },
+  {
+    "str": "The Merchants attention is called to the fact the according to clauses 10, 11 and 12 of this bill of lading,",
+    "x": 23,
+    "y": 166.6,
+    "w": 273.3,
+    "size": 6
+  },
+  {
+    "str": "The Liability of the Carrier is in most cases, limited in respect of loss or damage to the goods and",
+    "x": 23,
+    "y": 158.6,
+    "w": 256.9,
+    "size": 6
+  },
+  {
+    "str": "delay.",
+    "x": 23,
+    "y": 150.5,
+    "w": 16,
+    "size": 6
+  },
+  {
+    "str": "",
+    "x": 25,
+    "y": 134.4,
+    "w": 0,
+    "size": 9
+  },
+  {
+    "str": "LAW AND JURISDICTION",
+    "x": 25,
+    "y": 134.4,
+    "w": 106.4,
+    "size": 9
+  },
+  {
+    "str": "",
+    "x": 23,
+    "y": 123.6,
+    "w": 0,
+    "size": 6
+  },
+  {
+    "str": "The contract evidenced by or contained in the Bill of Lading shall be governed by the law of Malaysia",
+    "x": 23,
+    "y": 123.6,
+    "w": 267,
+    "size": 6
+  },
+  {
+    "str": "and any claim or dispute arising hereunder or in connection herewith shall (without prejudge to the",
+    "x": 23,
+    "y": 115.5,
+    "w": 260,
+    "size": 6
+  },
+  {
+    "str": "carrier, right to commence proceeding in any other jurisdiction) be subject to the jurisdiction of the",
+    "x": 23,
+    "y": 107.5,
+    "w": 258.3,
+    "size": 6
+  },
+  {
+    "str": "courts of Malaysia, Excess Value Declaration: Refer to Clause on reverse side",
+    "x": 23,
+    "y": 99.5,
+    "w": 207.6,
+    "size": 6
+  },
+  {
+    "str": "",
+    "x": 303,
+    "y": 56.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Signature on behalf of the carrier:",
+    "x": 303,
+    "y": 56.5,
+    "w": 118.6,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 135.6,
+    "w": 0,
+    "size": 6
+  },
+  {
+    "str": "The particulars given above was stated by the shipper and the weight, measure, quantity,condition,",
+    "x": 302,
+    "y": 135.6,
+    "w": 272.3,
+    "size": 6
+  },
+  {
+    "str": "contents and value of the Goods are unknown to the carrier.",
+    "x": 302,
+    "y": 127.5,
+    "w": 160.1,
+    "size": 6
+  },
+  {
+    "str": "in WITNESS where of one (1) original Bill of Lading has been signed if not otherwise statedabove, the",
+    "x": 302,
+    "y": 115.6,
+    "w": 271.7,
+    "size": 6
+  },
+  {
+    "str": "same being accomplished the other (s) if any, to be void, if required by the carrierone (1) original Bill",
+    "x": 302,
+    "y": 107.5,
+    "w": 271.7,
+    "size": 6
+  },
+  {
+    "str": "of Lading must be surrendered duly endorsed in exchange for the Goods ordelivery order",
+    "x": 302,
+    "y": 99.5,
+    "w": 236.5,
+    "size": 6
+  }
+]

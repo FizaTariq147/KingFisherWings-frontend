@@ -1,0 +1,422 @@
+[
+  {
+    "str": "SHIPPER",
+    "x": 23,
+    "y": 812.5,
+    "w": 35.1,
+    "size": 8
+  },
+  {
+    "str": "CONSIGNEE",
+    "x": 23,
+    "y": 737.5,
+    "w": 48,
+    "size": 8
+  },
+  {
+    "str": "NOTIFY",
+    "x": 23,
+    "y": 662.5,
+    "w": 29.3,
+    "size": 8
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 798.5,
+    "w": 114.1,
+    "size": 8
+  },
+  {
+    "str": "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+    "x": 23,
+    "y": 787.7,
+    "w": 252.2,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI TAMILNADU INDIA600084 EMAIL: ram@fresatechnologies.com",
+    "x": 23,
+    "y": 777,
+    "w": 267.1,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 725.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+    "x": 23,
+    "y": 714.7,
+    "w": 248.3,
+    "size": 8
+  },
+  {
+    "str": "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 23,
+    "y": 704,
+    "w": 233.6,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 650.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 639.7,
+    "w": 272.7,
+    "size": 8
+  },
+  {
+    "str": "AL NABHA SHARJAH SHARJAH UAE",
+    "x": 23,
+    "y": 629,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "Port of Loading",
+    "x": 164,
+    "y": 585.5,
+    "w": 54.2,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 164,
+    "y": 571.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "Place of Delivery",
+    "x": 164,
+    "y": 558.5,
+    "w": 60,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 303,
+    "y": 809.2,
+    "w": 0,
+    "size": 12
+  },
+  {
+    "str": "CARTA PORTE",
+    "x": 303,
+    "y": 809.2,
+    "w": 85.2,
+    "size": 12
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 585.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Place of Receipt",
+    "x": 22,
+    "y": 585.5,
+    "w": 58.2,
+    "size": 8
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 22,
+    "y": 558.5,
+    "w": 61.8,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 546.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 22,
+    "y": 546.5,
+    "w": 122.4,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 488,
+    "y": 811.3,
+    "w": 0,
+    "size": 10
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 488,
+    "y": 811.3,
+    "w": 80,
+    "size": 10
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 531.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "MARKS AND NUMBERS",
+    "x": 22,
+    "y": 531.5,
+    "w": 89.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 111.7,
+    "y": 531.5,
+    "w": 75.9,
+    "size": 8
+  },
+  {
+    "str": "NUMBER AND KIND OF PACKAGES/DESCRIPTION OF",
+    "x": 187.7,
+    "y": 531.5,
+    "w": 204.7,
+    "size": 8
+  },
+  {
+    "str": "GOODS",
+    "x": 275.1,
+    "y": 520.7,
+    "w": 29.8,
+    "size": 8
+  },
+  {
+    "str": "GROSS WEIGHT",
+    "x": 429,
+    "y": 531.5,
+    "w": 63,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 492,
+    "y": 531.5,
+    "w": 12.4,
+    "size": 8
+  },
+  {
+    "str": "MEASUREMENT",
+    "x": 504.4,
+    "y": 531.5,
+    "w": 62.2,
+    "size": 8
+  },
+  {
+    "str": "AGENTE DESPACHANTE",
+    "x": 302,
+    "y": 662.5,
+    "w": 95,
+    "size": 8
+  },
+  {
+    "str": "DATOS DEL TRANPORTISTA",
+    "x": 302,
+    "y": 583.5,
+    "w": 109.2,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 300,
+    "y": 571.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "null",
+    "x": 300,
+    "y": 571.5,
+    "w": 12.4,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 514.3,
+    "y": 507.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 514.3,
+    "y": 507.4,
+    "w": 44.4,
+    "size": 8
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 430.9,
+    "y": 507.4,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 164,
+    "y": 507.4,
+    "w": 59.7,
+    "size": 8
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 164,
+    "y": 496.7,
+    "w": 192.3,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 164,
+    "y": 475.3,
+    "w": 72.5,
+    "size": 8
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+    "x": 164,
+    "y": 464.6,
+    "w": 229.8,
+    "size": 8
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 24,
+    "y": 507.4,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "DELIVERY AGENT",
+    "x": 23,
+    "y": 101.5,
+    "w": 69.3,
+    "size": 8
+  },
+  {
+    "str": "AS CARRIER",
+    "x": 303,
+    "y": 57.5,
+    "w": 48.8,
+    "size": 8
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 23,
+    "y": 87.5,
+    "w": 115,
+    "size": 8
+  },
+  {
+    "str": "DUBAI UAE",
+    "x": 23,
+    "y": 76.7,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "TEL: 04-2339876 EMAIL: user@fresademocompany.com",
+    "x": 23,
+    "y": 66,
+    "w": 203.7,
+    "size": 8
+  },
+  {
+    "str": "Consol Number: CEXP190150",
+    "x": 23,
+    "y": 187.4,
+    "w": 108.4,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 23,
+    "y": 167.4,
+    "w": 72.4,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 24,
+    "y": 24.4,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "PLACE(S) OF ACCEPTANCE",
+    "x": 24,
+    "y": 37.5,
+    "w": 107,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 131,
+    "y": 37.5,
+    "w": 30,
+    "size": 8
+  },
+  {
+    "str": "PLACE OF DELIVERY",
+    "x": 161,
+    "y": 37.5,
+    "w": 81.3,
+    "size": 8
+  },
+  {
+    "str": "TYPE OF SERVICES",
+    "x": 303,
+    "y": 186.4,
+    "w": 76.8,
+    "size": 8
+  },
+  {
+    "str": "FCL",
+    "x": 303,
+    "y": 173.4,
+    "w": 15.1,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT AND CHARGES",
+    "x": 303,
+    "y": 159.4,
+    "w": 95.9,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 24,
+    "y": 202.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "SHIPPED ON BOARD",
+    "x": 24,
+    "y": 202.5,
+    "w": 69.9,
+    "size": 7
+  }
+]

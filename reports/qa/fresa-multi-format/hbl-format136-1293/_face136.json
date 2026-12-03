@@ -1,0 +1,861 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_136",
+  "name": "Hbl Draft Report Format-136",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format136_rpm_ref_1293.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 2,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 191.8,
+    "y": 809.1,
+    "size": 11
+  },
+  "fieldSlots": [
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 720.5,
+      "size": 8
+    },
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 645.5,
+      "size": 8
+    },
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 780.5,
+      "size": 8
+    },
+    {
+      "key": "referenceNo",
+      "x": 405.7,
+      "y": 776.5,
+      "size": 8
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [
+        [
+          19.8,
+          822,
+          575.3,
+          822,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          822.3,
+          20,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19.8,
+          20,
+          575.3,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          575,
+          822.3,
+          575,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          804.5,
+          575,
+          804.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          548.5,
+          299,
+          548.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          730.5,
+          300,
+          730.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          163.5,
+          576,
+          163.5,
+          493,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299.5,
+          804,
+          299.5,
+          492,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          576.5,
+          575,
+          576.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          425.8,
+          800,
+          571.3,
+          800,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          426,
+          800.3,
+          426,
+          784.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          425.8,
+          785,
+          571.3,
+          785,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          571,
+          800.3,
+          571,
+          784.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          426,
+          785.3,
+          426,
+          769.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          425.8,
+          770,
+          571.3,
+          770,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          571,
+          785.3,
+          571,
+          769.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          654.5,
+          575,
+          654.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          519.5,
+          575,
+          519.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          491.5,
+          575,
+          491.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          120.5,
+          492,
+          120.5,
+          467,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          220.5,
+          492,
+          220.5,
+          467,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          435.5,
+          492,
+          435.5,
+          467,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          510.5,
+          492,
+          510.5,
+          467,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          492,
+          575,
+          492,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          467,
+          575,
+          467,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          120.5,
+          575,
+          120.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          437.5,
+          151,
+          437.5,
+          121,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          159.5,
+          151,
+          159.5,
+          120,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          298.5,
+          151,
+          298.5,
+          31,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          151,
+          575,
+          151,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": [
+        [
+          "Consignor",
+          23,
+          794.5,
+          8,
+          0
+        ],
+        [
+          "Consignee (or order)",
+          23,
+          720.5,
+          8,
+          0
+        ],
+        [
+          "Notify Address",
+          23,
+          645.5,
+          8,
+          0
+        ],
+        [
+          "DEMO-SHIPPER ENGG COMPANY",
+          23,
+          780.5,
+          8,
+          0
+        ],
+        [
+          "DEMO STEEL FACTORY CO. LTD.",
+          23,
+          705.5,
+          8,
+          0
+        ],
+        [
+          "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+          23,
+          694.7,
+          8,
+          0
+        ],
+        [
+          "ARABIA21463",
+          23,
+          684,
+          8,
+          0
+        ],
+        [
+          "TEL: +966",
+          23,
+          673.3,
+          8,
+          0
+        ],
+        [
+          "Port of Loading",
+          166,
+          567.5,
+          8,
+          0
+        ],
+        [
+          "NHAVA SHEVA, INDIA",
+          166,
+          553.5,
+          8,
+          0
+        ],
+        [
+          "Place of Delivery",
+          166,
+          538.5,
+          8,
+          0
+        ],
+        [
+          "JEDDAH SAUDI ARABIA",
+          166,
+          524.5,
+          8,
+          0
+        ],
+        [
+          "Ocean Vessel Voy No.",
+          22,
+          510.5,
+          8,
+          0
+        ],
+        [
+          "Date of Period of Delivery",
+          166,
+          510.5,
+          8,
+          0
+        ],
+        [
+          "Taken in charge in apparently good condition herein at the placeof receipt for tansport and delivery",
+          304.5,
+          647.6,
+          6,
+          0
+        ],
+        [
+          "as mentained above unless otherwise stated.The MTO in accordance with the provition contained in",
+          303.5,
+          639.6,
+          6,
+          0
+        ],
+        [
+          "the MTD undertakes to perform or to procure the perfor-mance of the multimodal transport from the",
+          304.7,
+          631.5,
+          6,
+          0
+        ],
+        [
+          "place at which the goods are taken in charge , to the place designated for delivery & assume",
+          312.5,
+          623.5,
+          6,
+          0
+        ],
+        [
+          "responsiblity for such transport.",
+          394.3,
+          615.4,
+          6,
+          0
+        ],
+        [
+          "One of the MTD (S) must be surrendered ,duly endorsed exchange for the goods in",
+          325.5,
+          601.6,
+          6,
+          0
+        ],
+        [
+          "witness where of the original MTD all of this tenor & date have been singed in the number indicated",
+          304.5,
+          593.6,
+          6,
+          0
+        ],
+        [
+          "below one of which being accompolished the other (s) to be void.",
+          349.8,
+          585.5,
+          6,
+          0
+        ],
+        [
+          "MTD Number",
+          367,
+          790.4,
+          9,
+          0
+        ],
+        [
+          "Date&Place of acceptance in India",
+          22,
+          567.5,
+          8,
+          0
+        ],
+        [
+          "Port of Discharge",
+          22,
+          538.5,
+          8,
+          0
+        ],
+        [
+          "JEDDAH, SAUDI ARABIA",
+          22,
+          526.5,
+          7,
+          0
+        ],
+        [
+          "Shipment Reference No",
+          335.7,
+          776.5,
+          8,
+          0
+        ],
+        [
+          "Route / Place of Transshipment",
+          438,
+          510.5,
+          8,
+          0
+        ],
+        [
+          "NSAJED85630124277",
+          457.3,
+          791.5,
+          8,
+          0
+        ],
+        [
+          "BOM/EXP/23/05/B/0709",
+          454.4,
+          776.5,
+          8,
+          0
+        ],
+        [
+          "Delivery Agent",
+          304,
+          566.5,
+          8,
+          0
+        ],
+        [
+          "CAP SAN JUAN/310W",
+          22,
+          497.5,
+          8,
+          0
+        ],
+        [
+          "FCL",
+          304,
+          497.5,
+          8,
+          0
+        ],
+        [
+          "Registration No. : MTO/DGS/1544/MAR/2022",
+          354.9,
+          658.3,
+          8,
+          0
+        ],
+        [
+          "MUMBAI--1111",
+          412.9,
+          700.5,
+          7,
+          0
+        ],
+        [
+          "INDIA",
+          427.7,
+          691.1,
+          7,
+          0
+        ],
+        [
+          "MULTIMODAL TRANSPORT DOCUMENT",
+          191.8,
+          809.1,
+          11,
+          0
+        ],
+        [
+          "Container No.(s)",
+          39.7,
+          483.5,
+          8,
+          0
+        ],
+        [
+          "Measurement",
+          517.1,
+          483.5,
+          8,
+          0
+        ],
+        [
+          "M3",
+          535.9,
+          472.7,
+          8,
+          0
+        ],
+        [
+          "Gross Weight",
+          459.6,
+          483.5,
+          8,
+          0
+        ],
+        [
+          "Kgs.",
+          492,
+          472.7,
+          8,
+          0
+        ],
+        [
+          "Number of packages, kinds of packages, general",
+          239.8,
+          483.5,
+          8,
+          0
+        ],
+        [
+          "description of goods ( said to contain)",
+          260.1,
+          472.7,
+          8,
+          0
+        ],
+        [
+          "Marks and Numbers",
+          133,
+          483.5,
+          8,
+          0
+        ],
+        [
+          "Mode / Means of Transport",
+          304,
+          510.5,
+          8,
+          0
+        ],
+        [
+          "GENERAL CARGO",
+          222,
+          444.5,
+          8,
+          0
+        ],
+        [
+          "TTNU0712894 - 40' FLAT",
+          20,
+          458.5,
+          8,
+          0
+        ],
+        [
+          "3 PACKAGES",
+          20,
+          447.7,
+          8,
+          0
+        ],
+        [
+          "22,700.000 KGS",
+          20,
+          437,
+          8,
+          0
+        ],
+        [
+          "SAID TO CONTAIN / WEIGHT & MEASURE",
+          257.4,
+          459.5,
+          7,
+          0
+        ],
+        [
+          "22,700.000",
+          468,
+          458.5,
+          8,
+          0
+        ],
+        [
+          "Freight & Charges Amount",
+          42.2,
+          141.5,
+          8,
+          0
+        ],
+        [
+          "Freight Payable at",
+          196.1,
+          141.5,
+          8,
+          0
+        ],
+        [
+          "JEDDAH",
+          212.5,
+          126.5,
+          8,
+          0
+        ],
+        [
+          "Number of Original MTD(s)",
+          319.5,
+          141.5,
+          8,
+          0
+        ],
+        [
+          "3 (THREE)",
+          348,
+          126.5,
+          8,
+          0
+        ],
+        [
+          "Place and Date of issue",
+          441,
+          141.5,
+          8,
+          0
+        ],
+        [
+          "Other Particulars (if any)",
+          24,
+          109.5,
+          8,
+          0
+        ],
+        [
+          "FREIGHT COLLECT",
+          52.4,
+          126.5,
+          8,
+          0
+        ],
+        [
+          "Weight and measurement of container not to be included",
+          110.1,
+          44.5,
+          7,
+          0
+        ],
+        [
+          "(TERMS CONTINUED ON BACK HEREOF)",
+          129.4,
+          35.1,
+          7,
+          0
+        ],
+        [
+          "Authorised Signatory",
+          466.4,
+          33.5,
+          8,
+          0
+        ],
+        [
+          "Particulars above furnished by Shipper / Consignor",
+          211.1,
+          157.5,
+          7,
+          0
+        ],
+        [
+          "FREIGHT COLLECT",
+          252.9,
+          174.3,
+          8,
+          0
+        ]
+      ]
+    },
+    {
+      "rects": [],
+      "lines": [
+        [
+          19.8,
+          822,
+          575.3,
+          822,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          822.3,
+          20,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19.8,
+          20,
+          575.3,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          575,
+          822.3,
+          575,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": []
+    }
+  ]
+}

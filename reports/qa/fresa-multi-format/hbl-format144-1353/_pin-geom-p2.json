@@ -1,0 +1,33 @@
+{
+  "imgs": [],
+  "form_background": false,
+  "linesCount": 0,
+  "lines": [],
+  "textsCount": 0,
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 788.5,
+      "size": 8
+    },
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 712.5,
+      "size": 8
+    },
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 634.5,
+      "size": 8
+    },
+    {
+      "key": "hblNo",
+      "x": 312.5,
+      "y": 803.9,
+      "size": 9
+    }
+  ]
+}
