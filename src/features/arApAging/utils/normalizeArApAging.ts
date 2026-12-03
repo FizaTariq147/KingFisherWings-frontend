@@ -165,6 +165,45 @@ export function normalizeAgingLine(raw: unknown): AgingLine | null {
   return agingLineFromRecord(r);
 }
 
+/**
+ * Align a party aging row to statement ledger closing (Σ debit − credit).
+ * Keeps bucket proportions; used when GET /gl/ar/aging understates vs statement.
+ */
+export function scaleAgingLineToClosing(line: AgingLine, closing: number): AgingLine {
+  if (!Number.isFinite(closing)) return line;
+  const bucketSum = AGING_BUCKET_KEYS.reduce((sum, key) => sum + (line[key] || 0), 0);
+  const oldTotal = line.total || bucketSum;
+  if (Math.abs(oldTotal - closing) < 0.005 && Math.abs(bucketSum - closing) < 0.005) {
+    return { ...line, total: closing };
+  }
+
+  if (bucketSum <= 0.005) {
+    return {
+      ...line,
+      current: closing,
+      days_1_30: 0,
+      days_31_60: 0,
+      days_61_90: 0,
+      days_over_90: 0,
+      total: closing,
+    };
+  }
+
+  const scale = closing / bucketSum;
+  const next: AgingLine = { ...line };
+  let allocated = 0;
+  let maxKey: (typeof AGING_BUCKET_KEYS)[number] = AGING_BUCKET_KEYS[0];
+  for (const key of AGING_BUCKET_KEYS) {
+    const scaled = Math.round((line[key] || 0) * scale * 100) / 100;
+    next[key] = scaled;
+    allocated += scaled;
+    if ((line[key] || 0) >= (line[maxKey] || 0)) maxKey = key;
+  }
+  next[maxKey] = Math.round(((next[maxKey] || 0) + (closing - allocated)) * 100) / 100;
+  next.total = closing;
+  return next;
+}
+
 /** Sum bucket totals from API totals row or party lines. */
 export function computeAgingTotals(
   report?: Pick<{ lines: AgingLine[]; totals?: AgingLine }, 'lines' | 'totals'>,
@@ -994,9 +1033,9 @@ export function normalizeStatementReport(raw: unknown, partyId?: string) {
 
   /**
    * Ledger closing must match the grid: opening (if not already a line) + Σ(debit − credit).
-   * Do not trust API open_balance / closing_balance alone — they often fold in pending
-   * costing or mis-applied receipts and drift from the running Balance column (e.g. 20,590
-   * vs line total 12,290). Pending uninvoiced charges stay in `pending_costing` only.
+   * Trust the statement lines (e.g. ABDO **114,193**), not API `invoice_balance` /
+   * aging Total from stale balance_due (**99,193**), and never fold in pending_costing
+   * (**127,193**). Pending uninvoiced charges stay in `pending_costing` only.
    */
   const openingEmbedded = lines.some((line) => {
     const blob = `${line.description ?? ''} ${line.type ?? ''} ${line.reference ?? ''}`;

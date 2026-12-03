@@ -56,7 +56,7 @@ export default function ArStatementPage() {
     partyValid && filtersValid,
   );
 
-  /** Always match the grid — never invoice_balance + pending_costing (e.g. 99,193+28,000). */
+  /** Always match the grid — never stale invoice_balance (99,193) or + pending (127,193). */
   const ledgerClosing = useMemo(() => {
     const lines = data?.lines ?? [];
     if (lines.length) {
