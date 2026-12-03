@@ -129,6 +129,16 @@ export type OfficialFaceData = {
   containerNo?: string;
   containerType?: string;
   containersInWords?: string;
+  /** Optional seal (also joined into containerNo as `SEAL NO. : …` by catalogue map). */
+  sealNo?: string;
+  /** Optional net weight (Format-147 cargo + page-2 annex). */
+  netWeight?: string;
+  /** Optional FCL/LCL load type. */
+  loadType?: string;
+  /** Optional shipped-on-board date (Format-147 footer row). */
+  shippedOnBoardDate?: string;
+  /** Optional freight payable-at place. */
+  freightPayableAt?: string;
   /** Multi-container cargo rows (HBL Draft Format-6). */
   containerRows?: Array<{
     marks: string;

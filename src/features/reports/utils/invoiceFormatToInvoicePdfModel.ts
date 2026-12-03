@@ -87,9 +87,18 @@ export type InvoiceFormatPdfData = {
   pieces?: string;
   grossWeight?: string;
   measurement?: string;
+  /** Optional net weight (HBL Format-147 cargo + annex). */
+  netWeight?: string;
   containerNo?: string;
   containerType?: string;
   sealNo?: string;
+  /** Optional FCL/LCL. */
+  loadType?: string;
+  /** Optional shipped-on-board date. */
+  shippedOnBoardDate?: string;
+  onBoardDate?: string;
+  /** Optional freight payable-at place. */
+  freightPayableAt?: string;
   /** Ocean HBL cargo marks / totals-in-words. */
   marks?: string;
   containersInWords?: string;

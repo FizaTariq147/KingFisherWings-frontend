@@ -1,0 +1,119 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_129",
+  "logo": {
+    "x": 375,
+    "y": 732,
+    "width": 124.3,
+    "height": 60
+  },
+  "company": {
+    "x": 380.8,
+    "y": 723.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  },
+  "addressLines": [
+    {
+      "x": 420.5,
+      "y": 702,
+      "width": 32,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 422.1,
+      "y": 691.3,
+      "width": 28.9,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    }
+  ],
+  "companyWipes": [
+    {
+      "x": 380.8,
+      "y": 723.5,
+      "width": 111.4,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    },
+    {
+      "x": 330.4,
+      "y": 712.7,
+      "width": 212.3,
+      "height": 8,
+      "size": 8,
+      "color": "#000000"
+    }
+  ],
+  "headerBand": null,
+  "issuerCompany": {
+    "x": 380.8,
+    "y": 723.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  },
+  "issuerAddressLines": [],
+  "preparedByValue": null,
+  "signatureBy": {
+    "x": 300,
+    "y": 166.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  },
+  "barcode": null,
+  "footer": {
+    "printedByLabel": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedByValue": {
+      "x": 76,
+      "y": 22,
+      "width": 120,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "printedDateLabel": {
+      "x": 226.1,
+      "y": 22,
+      "width": 55,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateValue": {
+      "x": 284.1,
+      "y": 22,
+      "width": 100,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "pageLabel": {
+      "x": 505,
+      "y": 22,
+      "width": 70,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "poweredByWipe": null
+  }
+}

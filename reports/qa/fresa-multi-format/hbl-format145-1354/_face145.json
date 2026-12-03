@@ -1,0 +1,932 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_145",
+  "name": "Hbl Draft Report Format-145",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format145_rpm_ref_1354.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 450,
+    "y": 807.2,
+    "size": 12
+  },
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 792.5,
+      "size": 8
+    },
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 715.5,
+      "size": 8
+    },
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 633.5,
+      "size": 8
+    },
+    {
+      "key": "hblNo",
+      "x": 373,
+      "y": 790.3,
+      "size": 9
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [
+        [
+          19.8,
+          822,
+          575.3,
+          822,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          822.3,
+          20,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          19.8,
+          20,
+          575.3,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          575,
+          822.3,
+          575,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          532.5,
+          575,
+          532.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          724.5,
+          299,
+          724.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          160.5,
+          560,
+          160.5,
+          506,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299.5,
+          801,
+          299.5,
+          506,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          560.5,
+          575,
+          560.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          642.5,
+          299,
+          642.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          505.5,
+          575,
+          505.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299,
+          656.5,
+          575,
+          656.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          450.5,
+          532,
+          450.5,
+          487,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          299,
+          786.5,
+          575,
+          786.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          486.5,
+          575,
+          486.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          801.5,
+          575,
+          801.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          126.5,
+          506,
+          126.5,
+          488,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          212.5,
+          505,
+          212.5,
+          487,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          510.5,
+          505,
+          510.5,
+          487,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          450.5,
+          486,
+          450.5,
+          185,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          510.5,
+          486,
+          510.5,
+          185,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          212.5,
+          486,
+          212.5,
+          185,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          126.5,
+          486,
+          126.5,
+          185,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          184.5,
+          575,
+          184.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          298.5,
+          185,
+          298.5,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          94.5,
+          298,
+          94.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          319,
+          24.5,
+          573,
+          24.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          144.5,
+          298,
+          144.5,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": [
+        [
+          "SHIPPER",
+          23,
+          792.5,
+          8,
+          0
+        ],
+        [
+          "CONSIGNEE",
+          23,
+          715.5,
+          8,
+          0
+        ],
+        [
+          "NOTIFY PARTY",
+          23,
+          633.5,
+          8,
+          0
+        ],
+        [
+          "4G LOGISTICS INDIA PVT LTD",
+          23,
+          781.5,
+          8,
+          0
+        ],
+        [
+          "10 DBS CENTRE",
+          23,
+          770.7,
+          8,
+          0
+        ],
+        [
+          "NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",
+          23,
+          760,
+          8,
+          0
+        ],
+        [
+          "TAMILNADU",
+          23,
+          749.3,
+          8,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          24,
+          704.5,
+          8,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+          24,
+          693.7,
+          8,
+          0
+        ],
+        [
+          "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+          24,
+          683,
+          8,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          23,
+          622.5,
+          8,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING",
+          23,
+          611.7,
+          8,
+          0
+        ],
+        [
+          "NEAR MUBARAK CENTRE ROUND ABOUT AL NABHA SHARJAH",
+          23,
+          601,
+          8,
+          0
+        ],
+        [
+          "SHARJAH",
+          23,
+          590.3,
+          8,
+          0
+        ],
+        [
+          "UAE",
+          23,
+          579.6,
+          8,
+          0
+        ],
+        [
+          "Port of Loading",
+          164,
+          551.5,
+          8,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          164,
+          537.5,
+          8,
+          0
+        ],
+        [
+          "Port of Discharge",
+          164,
+          523.5,
+          8,
+          0
+        ],
+        [
+          "JEBEL ALI, UNITED ARAB",
+          164,
+          510.5,
+          8,
+          0
+        ],
+        [
+          "Bill of Lading No.:",
+          303,
+          790.3,
+          10,
+          0
+        ],
+        [
+          "Place of Receipt",
+          22,
+          551.5,
+          8,
+          0
+        ],
+        [
+          "Vessel/Voy No.",
+          22,
+          523.5,
+          8,
+          0
+        ],
+        [
+          "EVERGREEN MARINE/9887",
+          22,
+          511.5,
+          7,
+          0
+        ],
+        [
+          "No. of Bill of Lading",
+          452,
+          523.5,
+          8,
+          0
+        ],
+        [
+          "PLMAAJEA00081",
+          402,
+          790.3,
+          10,
+          0
+        ],
+        [
+          "Container No./Seal No.",
+          22,
+          496.5,
+          8,
+          0
+        ],
+        [
+          "STC - Kinds of Packages/Description of Goods of Packing",
+          227.6,
+          496.5,
+          8,
+          0
+        ],
+        [
+          "Gross Weight",
+          454.8,
+          496.5,
+          8,
+          0
+        ],
+        [
+          "Measurement",
+          517.1,
+          496.5,
+          8,
+          0
+        ],
+        [
+          "Place of Delivery",
+          303,
+          523.5,
+          8,
+          0
+        ],
+        [
+          "DUBAI UAE",
+          304,
+          622.7,
+          8,
+          0
+        ],
+        [
+          "0 (ZERO)",
+          452,
+          510.5,
+          8,
+          0
+        ],
+        [
+          "AGENT DETAILS",
+          304,
+          645.5,
+          8,
+          0
+        ],
+        [
+          "Freight Payable At",
+          303,
+          551.5,
+          8,
+          0
+        ],
+        [
+          "CHENNAI",
+          303,
+          538.5,
+          8,
+          0
+        ],
+        [
+          "BILL OF LADING",
+          36,
+          805.8,
+          14,
+          1
+        ],
+        [
+          "NOT NEGOTIABLE UNLESS CONSIGNED TO ORDER",
+          166.2,
+          804.2,
+          8,
+          0
+        ],
+        [
+          "DRAFT",
+          450,
+          807.2,
+          12,
+          1
+        ],
+        [
+          "Marks And Numbers",
+          129,
+          496.5,
+          8,
+          0
+        ],
+        [
+          "24.000 CBM",
+          528.6,
+          477.5,
+          8,
+          0
+        ],
+        [
+          "18000 KGS",
+          466.7,
+          477.5,
+          8,
+          0
+        ],
+        [
+          "1X20' DC CONTAINER STC:-",
+          215,
+          477.5,
+          8,
+          0
+        ],
+        [
+          "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+          215,
+          466.7,
+          8,
+          0
+        ],
+        [
+          "FREIGHT PREPAID",
+          215,
+          445.3,
+          8,
+          0
+        ],
+        [
+          "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+          215,
+          434.6,
+          8,
+          0
+        ],
+        [
+          "ABCU9877666 / SL345566",
+          22,
+          477.5,
+          8,
+          0
+        ],
+        [
+          "/ 20' DC / 125 PACKAGES /",
+          22,
+          466.7,
+          8,
+          0
+        ],
+        [
+          "18,000.000 KGS / 24 M3",
+          22,
+          456,
+          8,
+          0
+        ],
+        [
+          "NIL MARKS",
+          129,
+          477.5,
+          8,
+          0
+        ],
+        [
+          "NOTE:",
+          24,
+          175.5,
+          8,
+          0
+        ],
+        [
+          "RECEIVED by the Carrier the code as specified above in apparent good order and conditionunless",
+          302,
+          177.6,
+          6,
+          0
+        ],
+        [
+          "otherwise stated, to be transported to such place as agreed, authorised or permittedherein and",
+          302,
+          169.6,
+          6,
+          0
+        ],
+        [
+          "subject to all the terms and conditions appearing on the front and reverse of thisBill of Lading to which",
+          302,
+          161.5,
+          6,
+          0
+        ],
+        [
+          "the",
+          302,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "Merchant",
+          314.8,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "agrees",
+          344.3,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "by",
+          367.1,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "accepting",
+          377.9,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "this",
+          408,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "Bill",
+          421.8,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "of",
+          434.2,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "Lading,",
+          443.7,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "any",
+          467.8,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "local",
+          482,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "previligesand",
+          498.8,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "customs",
+          538.6,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "not",
+          565.4,
+          153.5,
+          6,
+          0
+        ],
+        [
+          "withstanding.",
+          302,
+          145.4,
+          6,
+          0
+        ],
+        [
+          "Place and date of issue",
+          301,
+          71.5,
+          8,
+          0
+        ],
+        [
+          "28-JAN-19",
+          402,
+          71.5,
+          8,
+          0
+        ],
+        [
+          "By:",
+          306.5,
+          26.2,
+          8,
+          0
+        ],
+        [
+          "Excess Value Declaration Refer to Clause 11 on reverse side",
+          24,
+          83.5,
+          8,
+          0
+        ],
+        [
+          "The Merchants attention is called to the fact the according to clauses 10, 11 and 12 of this bill of lading,",
+          23,
+          166.6,
+          6,
+          0
+        ],
+        [
+          "The Liability of the Carrier is in most cases, limited in respect of loss or damage to the goods and",
+          23,
+          158.6,
+          6,
+          0
+        ],
+        [
+          "delay.",
+          23,
+          150.5,
+          6,
+          0
+        ],
+        [
+          "LAW AND JURISDICTION",
+          25,
+          134.4,
+          9,
+          0
+        ],
+        [
+          "The contract evidenced by or contained in the Bill of Lading shall be governed by the law of Malaysia",
+          23,
+          123.6,
+          6,
+          0
+        ],
+        [
+          "and any claim or dispute arising hereunder or in connection herewith shall (without prejudge to the",
+          23,
+          115.6,
+          6,
+          0
+        ],
+        [
+          "carrier, right to commence proceeding in any other jurisdiction) be subject to the jurisdiction of the",
+          23,
+          107.5,
+          6,
+          0
+        ],
+        [
+          "courts of Malaysia, Excess Value Declaration: Refer to Clause on reverse side",
+          23,
+          99.5,
+          6,
+          0
+        ],
+        [
+          "Signature on behalf of the carrier:",
+          303,
+          56.5,
+          8,
+          0
+        ],
+        [
+          "The particulars given above was stated by the shipper and the weight, measure, quantity,condition,",
+          302,
+          135.6,
+          6,
+          0
+        ],
+        [
+          "contents and value of the Goods are unknown to the carrier.",
+          302,
+          127.6,
+          6,
+          0
+        ],
+        [
+          "in WITNESS where of one (1) original Bill of Lading has been signed if not otherwise statedabove, the",
+          302,
+          115.6,
+          6,
+          0
+        ],
+        [
+          "same being accomplished the other (s) if any, to be void, if required by the carrierone (1) original Bill",
+          302,
+          107.6,
+          6,
+          0
+        ],
+        [
+          "of Lading must be surrendered duly endorsed in exchange for the Goods ordelivery order",
+          302,
+          99.5,
+          6,
+          0
+        ]
+      ]
+    }
+  ]
+}

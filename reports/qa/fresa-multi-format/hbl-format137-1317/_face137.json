@@ -1,0 +1,939 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_137",
+  "name": "Hbl Draft Report Format-137",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format137_rpm_ref_1317.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 215.3,
+    "y": 783.9,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 94,
+      "y": 750.5,
+      "size": 7
+    },
+    {
+      "key": "consignee",
+      "x": 94,
+      "y": 665.5,
+      "size": 7
+    },
+    {
+      "key": "hblNo",
+      "x": 372,
+      "y": 748.2,
+      "size": 7
+    },
+    {
+      "key": "notify",
+      "x": 94,
+      "y": 587.5,
+      "size": 7
+    },
+    {
+      "key": "referenceNo",
+      "x": 372,
+      "y": 721.5,
+      "size": 7
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [
+        [
+          24,
+          520.5,
+          573,
+          520.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          300.5,
+          758,
+          300.5,
+          441,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          24,
+          674.5,
+          573,
+          674.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          24,
+          596.5,
+          573,
+          596.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          24,
+          493.5,
+          573,
+          493.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          24,
+          466.5,
+          573,
+          466.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          303,
+          731.5,
+          573,
+          731.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          163.5,
+          521,
+          163.5,
+          441,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          446.5,
+          757,
+          446.5,
+          732,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          24,
+          757.5,
+          573,
+          757.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          307,
+          625.5,
+          574,
+          625.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          23,
+          441,
+          573,
+          441,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          23,
+          429,
+          573,
+          429,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          33,
+          174.5,
+          573,
+          174.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          255.5,
+          174,
+          255.5,
+          81,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          33,
+          160.5,
+          572,
+          160.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          33,
+          80.5,
+          573,
+          80.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          360,
+          62.5,
+          573,
+          62.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          154.5,
+          174,
+          154.5,
+          81,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          360.5,
+          174,
+          360.5,
+          81,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          464.5,
+          174,
+          464.5,
+          81,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          360.5,
+          80,
+          360.5,
+          63,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          464.5,
+          80,
+          464.5,
+          63,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          378,
+          36.5,
+          469,
+          36.5,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          486,
+          36.5,
+          571,
+          36.5,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          32,
+          203.5,
+          569,
+          203.5,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "texts": [
+        [
+          "SHIPPER/EXPORTER (COMPLETE NAME AND ADDRESS)",
+          24,
+          750.5,
+          7,
+          0
+        ],
+        [
+          "CONSIGNEE (NOT NEGOTIABLE UNLESS CONSIGNED TO ORDER)",
+          24,
+          665.5,
+          7,
+          0
+        ],
+        [
+          "BILL OF LADING NO.",
+          302,
+          748.2,
+          7,
+          0
+        ],
+        [
+          "NOTIFY PARTY (COMPLETE NAME AND ADDRESS)",
+          24,
+          587.5,
+          7,
+          0
+        ],
+        [
+          "EXPORT CARRIER (VESSEL/VOY/FLAG)",
+          25,
+          485.6,
+          6,
+          0
+        ],
+        [
+          "PORT OF LOADING",
+          166,
+          484.5,
+          7,
+          0
+        ],
+        [
+          "PORT OF DISCHARGE",
+          25,
+          457.5,
+          7,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          24,
+          653.5,
+          7,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
+          24,
+          644.1,
+          7,
+          0
+        ],
+        [
+          "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+          24,
+          634.8,
+          7,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          24,
+          575.5,
+          7,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
+          24,
+          566.1,
+          7,
+          0
+        ],
+        [
+          "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+          24,
+          556.8,
+          7,
+          0
+        ],
+        [
+          "CMA CGM/9887",
+          25,
+          472.5,
+          7,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          166,
+          472.5,
+          7,
+          0
+        ],
+        [
+          "JEBEL ALI, UNITED ARAB EMIRATES",
+          25,
+          445.5,
+          7,
+          0
+        ],
+        [
+          "4G LOGISTICS INDIA PVT LTD",
+          24,
+          738.5,
+          7,
+          0
+        ],
+        [
+          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",
+          24,
+          729.1,
+          7,
+          0
+        ],
+        [
+          "PRE-CARRIAGE BY*",
+          25,
+          511.5,
+          7,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          166,
+          499.5,
+          7,
+          0
+        ],
+        [
+          "PLACE OF RECEIPT BY PRE-CARRIER*",
+          166,
+          512.1,
+          6.5,
+          0
+        ],
+        [
+          "PLMAAJEA00081",
+          302,
+          735.7,
+          7,
+          0
+        ],
+        [
+          "JEBEL ALI, UNITED ARAB EMIRATES",
+          166,
+          445.5,
+          7,
+          0
+        ],
+        [
+          "PLACE OF DELIVERY BY ON CARRIER*",
+          166,
+          458.6,
+          6,
+          0
+        ],
+        [
+          "FOR DELIVERY PLEASE APPLY TO",
+          302,
+          587.5,
+          7,
+          0
+        ],
+        [
+          "DUBAI UAE",
+          302,
+          565.1,
+          7,
+          0
+        ],
+        [
+          "LOADING PIER/TERMINAL",
+          302,
+          484.5,
+          7,
+          0
+        ],
+        [
+          "FCL",
+          302,
+          472.5,
+          7,
+          0
+        ],
+        [
+          "BOOKING NO.",
+          450,
+          748.2,
+          7,
+          0
+        ],
+        [
+          "B/EXP/19/0254",
+          450,
+          735.7,
+          7,
+          0
+        ],
+        [
+          "FORWARDING AGENT, F.M.C. NO",
+          302,
+          665.5,
+          7,
+          0
+        ],
+        [
+          "POINT AND COUNTRY OF ORIGIN OF GOODS",
+          302,
+          616.5,
+          7,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          302,
+          603.5,
+          7,
+          0
+        ],
+        [
+          "EXPORT REFERENCES",
+          302,
+          721.5,
+          7,
+          0
+        ],
+        [
+          "TRANSSHIPMENT PORT",
+          302,
+          511.5,
+          7,
+          0
+        ],
+        [
+          "NUMBER OF ORIGINALS",
+          302,
+          459.5,
+          7,
+          0
+        ],
+        [
+          "0 (ZERO)",
+          302,
+          445.5,
+          7,
+          0
+        ],
+        [
+          "COMBINED TRANSPORT BILL OF LADING",
+          215.3,
+          783.9,
+          9,
+          0
+        ],
+        [
+          "DRAFT",
+          287.9,
+          766,
+          10,
+          0
+        ],
+        [
+          "PARTICULARS FURNISHED BY SHIPPER",
+          220.6,
+          431.8,
+          8,
+          0
+        ],
+        [
+          "MARKS & NOS/CONTAINER",
+          25,
+          421.5,
+          7,
+          0
+        ],
+        [
+          "NO. OF PKGS",
+          140,
+          422.6,
+          6,
+          0
+        ],
+        [
+          "DESCRIPTION OF PACKAGES AND GOODS",
+          227,
+          421.5,
+          7,
+          0
+        ],
+        [
+          "GROSS WEIGHT",
+          449.4,
+          422.6,
+          6,
+          0
+        ],
+        [
+          "MEASUREMENT",
+          516.7,
+          422.6,
+          6,
+          0
+        ],
+        [
+          "NIL MARKS",
+          26,
+          409.5,
+          7,
+          0
+        ],
+        [
+          "ABCU9877666 / 20' DC /",
+          26,
+          400.1,
+          7,
+          0
+        ],
+        [
+          "SL345566 / 125 PACKAGES /",
+          26,
+          390.8,
+          7,
+          0
+        ],
+        [
+          "18000.000 K / 24.000 CBM",
+          26,
+          381.4,
+          7,
+          0
+        ],
+        [
+          "125 PACKAGES",
+          140,
+          409.5,
+          7,
+          0
+        ],
+        [
+          "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+          228,
+          409.5,
+          7,
+          0
+        ],
+        [
+          "FREIGHT PREPAID",
+          228,
+          390.8,
+          7,
+          0
+        ],
+        [
+          "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+          228,
+          381.4,
+          7,
+          0
+        ],
+        [
+          "18000.000 KGS",
+          442,
+          409.5,
+          7,
+          0
+        ],
+        [
+          "24.000 CBM",
+          511,
+          409.5,
+          7,
+          0
+        ],
+        [
+          "BY",
+          363,
+          27.7,
+          7,
+          0
+        ],
+        [
+          "DATED",
+          363,
+          52.7,
+          7,
+          0
+        ],
+        [
+          "TOTAL PREPAID",
+          363.7,
+          73.6,
+          6,
+          0
+        ],
+        [
+          "TOTAL",
+          468.7,
+          73.6,
+          6,
+          0
+        ],
+        [
+          "FREIGHT AND CHARGES",
+          43,
+          165.5,
+          7,
+          0
+        ],
+        [
+          "BASIS",
+          193.7,
+          165.5,
+          7,
+          0
+        ],
+        [
+          "RATE",
+          296.7,
+          165.5,
+          7,
+          0
+        ],
+        [
+          "PREPAID",
+          395.7,
+          165.5,
+          7,
+          0
+        ],
+        [
+          "COLLECT",
+          499.9,
+          165.5,
+          7,
+          0
+        ],
+        [
+          "RECEIVED by Carrier, so far as can be reasonably ascertained, in external apparent good order and condition (unless othe",
+          36,
+          75.7,
+          4,
+          0
+        ],
+        [
+          "carriage from the Place of Receipt or Port of Loading to the Port of Discharge or Place of Delivery, whichever is applic",
+          36,
+          70.4,
+          4,
+          0
+        ],
+        [
+          "contrary, Merchant agrees on acceptance of contract or acceptance or notice of this Bill to be bound, and that the Goods",
+          36,
+          65,
+          4,
+          0
+        ],
+        [
+          "the Bill including but not limited to Defences (as defined), indemnities, liberties and the law & jurisdiction provision",
+          36,
+          59.7,
+          4,
+          0
+        ],
+        [
+          "or stamped or otherwise incorporated here in and in the Carrier's Tariff, as if all signed by the Merchant. Above partic",
+          36,
+          54.3,
+          4,
+          0
+        ],
+        [
+          "declared by Merchant and are stated without warranty, liability or responsibility as to correctness by Carrier. Where th",
+          36,
+          48.9,
+          4,
+          0
+        ],
+        [
+          "of and Carrier has given written agreement to the contrary prior to Carrier's acceptance of the Goods, or if this is an ",
+          36,
+          43.6,
+          4,
+          0
+        ],
+        [
+          "named Merchant in the Consignee's box above (subject to payment of outstanding Freight and Charges), upon reasonable pro",
+          36,
+          38.2,
+          4,
+          0
+        ],
+        [
+          "Bill. Where the Bill is negotiable (To Order / of) in accordance with the terms of this Bill, one original Bill of Ladin",
+          36,
+          32.9,
+          4,
+          0
+        ],
+        [
+          "(together with payment of outstanding Freight and Charges) in exchange for the Goods or a Delivery Order. IN WITNESS WHE",
+          36,
+          27.5,
+          4,
+          0
+        ],
+        [
+          "of Bills of Lading stated above, all of this tenor and date, and wherever as required by this Bill one original Bill of ",
+          36,
+          22.1,
+          4,
+          0
+        ],
+        [
+          "AT",
+          363,
+          40.7,
+          7,
+          0
+        ],
+        [
+          "ON",
+          471,
+          40.7,
+          7,
+          0
+        ],
+        [
+          "PREPAID",
+          363,
+          150.7,
+          7,
+          0
+        ],
+        [
+          "28-JAN-19",
+          538.6,
+          41.5,
+          7,
+          0
+        ],
+        [
+          "SHIPPERS DECLARED VALUE $",
+          35,
+          195.1,
+          6,
+          0
+        ],
+        [
+          "SUBJECT TO EXTRA FREIGHT AS PER TARIFF AND CLAUSE 8 (3) OF THIS B/L",
+          35,
+          187.1,
+          6,
+          0
+        ],
+        [
+          "These items are controlled by the U.S. Government and authorized for export only to the country of ultimate",
+          350,
+          197.6,
+          4,
+          0
+        ],
+        [
+          "destination for use by the ultimate consignee or end user(s) herein identified. They may not be resold,",
+          350,
+          192.3,
+          4,
+          0
+        ],
+        [
+          "transferred, or otherwise disposed of, to any other country or to any person other than the authorized",
+          350,
+          186.9,
+          4,
+          0
+        ],
+        [
+          "ultimate consignee or end user(s), either in their original form or after being incorporated into other items,",
+          350,
+          181.5,
+          4,
+          0
+        ],
+        [
+          "without first obtaining approval from the U.S. government or as otherwise authorized by U.S. law and",
+          350,
+          176.2,
+          4,
+          0
+        ],
+        [
+          "Page 1",
+          254.8,
+          208.2,
+          7,
+          0
+        ],
+        [
+          "of 1",
+          283.9,
+          208.2,
+          7,
+          0
+        ],
+        [
+          "For notification purpose",
+          209,
+          219.7,
+          10,
+          0
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,653 @@
+[
+  {
+    "str": "Notify Party :",
+    "x": 23,
+    "y": 624.5,
+    "w": 40,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 612.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
+    "x": 23,
+    "y": 603.1,
+    "w": 247.9,
+    "size": 7
+  },
+  {
+    "str": "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 23,
+    "y": 593.8,
+    "w": 173.7,
+    "size": 7
+  },
+  {
+    "str": "Consignee :",
+    "x": 23,
+    "y": 707.5,
+    "w": 37.3,
+    "size": 7
+  },
+  {
+    "str": "Consignor / Shipper :",
+    "x": 23,
+    "y": 791.5,
+    "w": 65.7,
+    "size": 7
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 23,
+    "y": 779.5,
+    "w": 99.8,
+    "size": 7
+  },
+  {
+    "str": "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",
+    "x": 23,
+    "y": 770.1,
+    "w": 254.1,
+    "size": 7
+  },
+  {
+    "str": "TAMILNADU INDIA600084 EMAIL: ram@fresatechnologies.com",
+    "x": 23,
+    "y": 760.8,
+    "w": 200.3,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 387,
+    "y": 788.7,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 387,
+    "y": 788.7,
+    "w": 56,
+    "size": 7
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 23,
+    "y": 695.5,
+    "w": 120.1,
+    "size": 7
+  },
+  {
+    "str": "POST BOX : 12356 30AL MAKTHOOM BUILDING",
+    "x": 23,
+    "y": 686.1,
+    "w": 157.4,
+    "size": 7
+  },
+  {
+    "str": "NEAR MUBARAK CENTRE ROUND ABOUT",
+    "x": 23,
+    "y": 676.8,
+    "w": 140.3,
+    "size": 7
+  },
+  {
+    "str": "AL NABHA",
+    "x": 23,
+    "y": 667.4,
+    "w": 34.6,
+    "size": 7
+  },
+  {
+    "str": "SHARJAH SHARJAH",
+    "x": 23,
+    "y": 658,
+    "w": 67.2,
+    "size": 7
+  },
+  {
+    "str": "UAE",
+    "x": 23,
+    "y": 648.6,
+    "w": 14.4,
+    "size": 7
+  },
+  {
+    "str": "Pre-Carriage by :",
+    "x": 22,
+    "y": 541.5,
+    "w": 53.3,
+    "size": 7
+  },
+  {
+    "str": "Place of Delivery :",
+    "x": 303,
+    "y": 482.5,
+    "w": 56.4,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 359.4,
+    "y": 482.5,
+    "w": 82.6,
+    "size": 7
+  },
+  {
+    "str": "Date or Period of Delivery :",
+    "x": 442,
+    "y": 482.5,
+    "w": 84,
+    "size": 7
+  },
+  {
+    "str": "Numbaer and kind of Packages, descriptions of Goods.",
+    "x": 228.9,
+    "y": 448.5,
+    "w": 171.1,
+    "size": 7
+  },
+  {
+    "str": "(Shipper's Load,Stow/Count/Seal Said to contain/weight/measure)",
+    "x": 212.2,
+    "y": 439.1,
+    "w": 204.7,
+    "size": 7
+  },
+  {
+    "str": "Gross weight",
+    "x": 450.6,
+    "y": 448.5,
+    "w": 40.8,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 491.4,
+    "y": 448.5,
+    "w": 26.2,
+    "size": 7
+  },
+  {
+    "str": "Measurement",
+    "x": 517.6,
+    "y": 448.5,
+    "w": 42.8,
+    "size": 7
+  },
+  {
+    "str": "Containers No.(s)",
+    "x": 23,
+    "y": 448.5,
+    "w": 54.8,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 92.2,
+    "y": 809.2,
+    "w": 0,
+    "size": 11
+  },
+  {
+    "str": "BILL OF LADING FOR COMBINED TRANSPORT OR MULTIMODAL TRANSPORT",
+    "x": 92.2,
+    "y": 809.2,
+    "w": 409.7,
+    "size": 11
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 788.7,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "MTD/ B/L Number",
+    "x": 302,
+    "y": 788.7,
+    "w": 56.4,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 360.9,
+    "y": 650.2,
+    "w": 0,
+    "size": 11
+  },
+  {
+    "str": "FRESA DEMO INDIA PVT LTD",
+    "x": 360.9,
+    "y": 650.2,
+    "w": 153.2,
+    "size": 11
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 773.7,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "Reference",
+    "x": 302,
+    "y": 773.7,
+    "w": 32.3,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 23,
+    "y": 499.5,
+    "w": 101.8,
+    "size": 7
+  },
+  {
+    "str": "Port of Loading :",
+    "x": 23,
+    "y": 513.5,
+    "w": 51.3,
+    "size": 7
+  },
+  {
+    "str": "Vessel/Voyage :",
+    "x": 23,
+    "y": 483.5,
+    "w": 50.5,
+    "size": 7
+  },
+  {
+    "str": "EVERGREEN MARINE/9887",
+    "x": 22,
+    "y": 469.5,
+    "w": 90.6,
+    "size": 7
+  },
+  {
+    "str": "Place of Receipt :",
+    "x": 303,
+    "y": 541.5,
+    "w": 54.8,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 357.8,
+    "y": 541.5,
+    "w": 85.2,
+    "size": 7
+  },
+  {
+    "str": "Date of Receipt :",
+    "x": 443,
+    "y": 541.5,
+    "w": 52.1,
+    "size": 7
+  },
+  {
+    "str": "Port of Discharge :",
+    "x": 303,
+    "y": 512.5,
+    "w": 57.9,
+    "size": 7
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "x": 303,
+    "y": 498.5,
+    "w": 122.4,
+    "size": 7
+  },
+  {
+    "str": ":",
+    "x": 376.5,
+    "y": 788.7,
+    "w": 1.9,
+    "size": 7
+  },
+  {
+    "str": ":",
+    "x": 376.5,
+    "y": 773.7,
+    "w": 1.9,
+    "size": 7
+  },
+  {
+    "str": "Marks & Numbers",
+    "x": 102,
+    "y": 448.5,
+    "w": 56,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 406.5,
+    "y": 636.4,
+    "w": 0,
+    "size": 9
+  },
+  {
+    "str": "MUMBAI--1111",
+    "x": 406.5,
+    "y": 636.4,
+    "w": 62,
+    "size": 9
+  },
+  {
+    "str": "INDIA",
+    "x": 425.5,
+    "y": 624.3,
+    "w": 24,
+    "size": 9
+  },
+  {
+    "str": "Phone : Level-1 : +91 7806805429 Email :",
+    "x": 353.4,
+    "y": 612.3,
+    "w": 168.2,
+    "size": 9
+  },
+  {
+    "str": "support@fresatechnologies.com",
+    "x": 372.9,
+    "y": 600.2,
+    "w": 129.2,
+    "size": 9
+  },
+  {
+    "str": "MTO REGISTRATION NUMBER: MTO/DGS/1544/MAR/2022",
+    "x": 314.6,
+    "y": 588.1,
+    "w": 245.8,
+    "size": 9
+  },
+  {
+    "str": "",
+    "x": 534.1,
+    "y": 426.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "24.000 CBM",
+    "x": 534.1,
+    "y": 426.5,
+    "w": 38.9,
+    "size": 7
+  },
+  {
+    "str": "CNTR. NO. / SEAL NO. / TYPE",
+    "x": 23,
+    "y": 426.5,
+    "w": 97.9,
+    "size": 7
+  },
+  {
+    "str": "ABCU9877666 / SL345566 / 20' DC",
+    "x": 23,
+    "y": 417.1,
+    "w": 111.4,
+    "size": 7
+  },
+  {
+    "str": "MARKS AND NUMBERS",
+    "x": 23,
+    "y": 398.4,
+    "w": 78.5,
+    "size": 7
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 23,
+    "y": 379.6,
+    "w": 37.7,
+    "size": 7
+  },
+  {
+    "str": "GR. WT (KGS)",
+    "x": 441,
+    "y": 426.5,
+    "w": 46.6,
+    "size": 7
+  },
+  {
+    "str": "18,000.000",
+    "x": 441,
+    "y": 417.1,
+    "w": 35,
+    "size": 7
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 194,
+    "y": 425.5,
+    "w": 52.1,
+    "size": 7
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+    "x": 194,
+    "y": 416.1,
+    "w": 167.8,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 194,
+    "y": 397.4,
+    "w": 63.3,
+    "size": 7
+  },
+  {
+    "str": "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+    "x": 194,
+    "y": 388,
+    "w": 200.7,
+    "size": 7
+  },
+  {
+    "str": "NT. WT (KGS)",
+    "x": 441,
+    "y": 380.5,
+    "w": 45.4,
+    "size": 7
+  },
+  {
+    "str": "17,000.000",
+    "x": 441,
+    "y": 371.1,
+    "w": 35,
+    "size": 7
+  },
+  {
+    "str": "Freight Amount",
+    "x": 23,
+    "y": 118.5,
+    "w": 47.8,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI 28-JAN-19",
+    "x": 433,
+    "y": 95.7,
+    "w": 66.9,
+    "size": 7
+  },
+  {
+    "str": "Freight Payable at",
+    "x": 123,
+    "y": 118.5,
+    "w": 56.8,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 179.8,
+    "y": 118.5,
+    "w": 124.2,
+    "size": 7
+  },
+  {
+    "str": "Number of Original BL/MTD(s)",
+    "x": 304,
+    "y": 118.5,
+    "w": 94.5,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 398.5,
+    "y": 118.5,
+    "w": 34.5,
+    "size": 7
+  },
+  {
+    "str": "Place and Date of Issue",
+    "x": 433,
+    "y": 118.5,
+    "w": 74.3,
+    "size": 7
+  },
+  {
+    "str": "0 (ZERO)",
+    "x": 304,
+    "y": 95.7,
+    "w": 29.9,
+    "size": 7
+  },
+  {
+    "str": "Other Particulars (if any)",
+    "x": 23,
+    "y": 78.5,
+    "w": 75.8,
+    "size": 7
+  },
+  {
+    "str": "CHENNAI",
+    "x": 123,
+    "y": 95.7,
+    "w": 31.5,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 304,
+    "y": 76.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "For FRESA DEMO INDIA PVT LTD",
+    "x": 304,
+    "y": 76.5,
+    "w": 125.6,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 481.7,
+    "y": 21.9,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "(Authorised Signatory)",
+    "x": 481.7,
+    "y": 21.9,
+    "w": 69.6,
+    "size": 7
+  },
+  {
+    "str": "(TERMS CONTINUED ON BACK HEREOF)",
+    "x": 23,
+    "y": 23.7,
+    "w": 137.2,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 207.6,
+    "y": 176.2,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Above particulars furnished by Shipper/Consignee",
+    "x": 207.6,
+    "y": 176.2,
+    "w": 177.8,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 23,
+    "y": 166.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "Take in Charge in apparently good condition, herein at the place of receipt, for transport and delivery as mentioned above, unless otherwise stated. The MTO, in accordance with",
+    "x": 23,
+    "y": 166.5,
+    "w": 551.9,
+    "size": 7
+  },
+  {
+    "str": "the provisions contained in the MTD, undertakes to perform or to procure the performance of the multimodal transport from the place at which the goods are taken in charge, to",
+    "x": 23,
+    "y": 157.1,
+    "w": 551.9,
+    "size": 7
+  },
+  {
+    "str": "the place designated for delivery and assumes the responsibility for such transport. One of the MTD(s) must be surrendered, duly endorsed in exchange for the goods in witness",
+    "x": 23,
+    "y": 147.8,
+    "w": 551.9,
+    "size": 7
+  },
+  {
+    "str": "where of the original MTD all of this tenor and date have been signed in the number indicated below one of which being accomplished the other(s) to be void",
+    "x": 23,
+    "y": 138.4,
+    "w": 484.1,
+    "size": 7
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 23,
+    "y": 199.5,
+    "w": 63.3,
+    "size": 7
+  },
+  {
+    "str": " ",
+    "x": 86.3,
+    "y": 199.5,
+    "w": 205.7,
+    "size": 7
+  },
+  {
+    "str": "16-JAN-19",
+    "x": 292,
+    "y": 199.5,
+    "w": 33.4,
+    "size": 7
+  },
+  {
+    "str": "SHIPPED ON BOARD DATE :",
+    "x": 191,
+    "y": 199.5,
+    "w": 94.4,
+    "size": 7
+  }
+]

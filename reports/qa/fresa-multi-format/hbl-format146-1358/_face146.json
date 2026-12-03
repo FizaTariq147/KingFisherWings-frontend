@@ -1,0 +1,774 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_146",
+  "name": "Hbl Draft Report Format-146",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format146_rpm_ref_1358.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 1,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 24,
+    "y": 811.5,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "notify",
+      "x": 92,
+      "y": 655.5,
+      "size": 8
+    },
+    {
+      "key": "shipper",
+      "x": 92,
+      "y": 491.5,
+      "size": 8
+    },
+    {
+      "key": "consignee",
+      "x": 236,
+      "y": 444.3,
+      "size": 8
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [
+        [
+          20,
+          594.5,
+          300,
+          594.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          567.5,
+          300,
+          567.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          300.5,
+          822,
+          300.5,
+          516,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          734.5,
+          575,
+          734.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          663.5,
+          301,
+          663.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          513.5,
+          575,
+          513.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          20,
+          540.5,
+          299,
+          540.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          379.5,
+          261,
+          571.5,
+          261,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          380,
+          261.5,
+          380,
+          222.5,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          379.5,
+          223,
+          571.5,
+          223,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          571,
+          261.5,
+          571,
+          222.5,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          38.5,
+          261,
+          230.5,
+          261,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          39,
+          261.5,
+          39,
+          222.5,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          38.5,
+          223,
+          230.5,
+          223,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          230,
+          261.5,
+          230,
+          222.5,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          37,
+          129.5,
+          572,
+          129.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          365.5,
+          158,
+          365.5,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          236.5,
+          159,
+          236.5,
+          99,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          37,
+          99.5,
+          364,
+          99.5,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          36.8,
+          159,
+          572.3,
+          159,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          37,
+          159.3,
+          37,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          36.8,
+          20,
+          572.3,
+          20,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          572,
+          159.3,
+          572,
+          19.8,
+          0,
+          0,
+          0,
+          0.5
+        ],
+        [
+          36,
+          295.5,
+          575,
+          295.5,
+          0,
+          0,
+          0,
+          0.5
+        ]
+      ],
+      "texts": [
+        [
+          "Consigner",
+          22,
+          811.5,
+          8,
+          0
+        ],
+        [
+          "Consigned to order of",
+          22,
+          725.5,
+          8,
+          0
+        ],
+        [
+          "Notify address",
+          22,
+          655.5,
+          8,
+          0
+        ],
+        [
+          "Port of loading",
+          166,
+          558.5,
+          8,
+          0
+        ],
+        [
+          "Port of discharge",
+          22,
+          531.5,
+          8,
+          0
+        ],
+        [
+          "Place of delivery",
+          166,
+          531.5,
+          8,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          22,
+          713.5,
+          8,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+          22,
+          702.7,
+          8,
+          0
+        ],
+        [
+          "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+          22,
+          692,
+          8,
+          0
+        ],
+        [
+          "AL NASER TRADING COMPANY LLC",
+          22,
+          643.5,
+          8,
+          0
+        ],
+        [
+          "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+          22,
+          632.7,
+          8,
+          0
+        ],
+        [
+          "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+          22,
+          622,
+          8,
+          0
+        ],
+        [
+          "JEBEL ALI, UNITED ARAB",
+          166,
+          518.5,
+          8,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          166,
+          545.5,
+          8,
+          0
+        ],
+        [
+          "JEBEL ALI, UNITED ARAB",
+          22,
+          518.5,
+          8,
+          0
+        ],
+        [
+          "4G LOGISTICS INDIA PVT LTD",
+          22,
+          797.5,
+          8,
+          0
+        ],
+        [
+          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+          22,
+          786.7,
+          8,
+          0
+        ],
+        [
+          "CHENNAI TAMILNADU INDIA600084 EMAIL:",
+          22,
+          776,
+          8,
+          0
+        ],
+        [
+          "PLMAAJEA00081",
+          420,
+          800.4,
+          9,
+          0
+        ],
+        [
+          "Marks and numbers",
+          22,
+          504.5,
+          8,
+          0
+        ],
+        [
+          "Number and kind of packages",
+          166,
+          504.5,
+          8,
+          0
+        ],
+        [
+          "Gross weight",
+          424,
+          504.5,
+          8,
+          0
+        ],
+        [
+          "Measurement",
+          503,
+          504.5,
+          8,
+          0
+        ],
+        [
+          "Place of receipt",
+          166,
+          585.5,
+          8,
+          0
+        ],
+        [
+          "CHENNAI (EX MADRAS), INDIA",
+          166,
+          572.5,
+          8,
+          0
+        ],
+        [
+          "Ocean vessel",
+          22,
+          558.5,
+          8,
+          0
+        ],
+        [
+          "CMA CGM/9887",
+          22,
+          545.5,
+          8,
+          0
+        ],
+        [
+          "Description of goods",
+          302,
+          504.5,
+          8,
+          0
+        ],
+        [
+          "Shipper(s) Load Stow Weight, Count &",
+          22,
+          491.5,
+          8,
+          0
+        ],
+        [
+          "Said To Contain",
+          272.3,
+          491.5,
+          8,
+          0
+        ],
+        [
+          "Said to Weight / Measure",
+          402,
+          491.5,
+          8,
+          0
+        ],
+        [
+          "DUBAI UAE",
+          306,
+          702.7,
+          8,
+          0
+        ],
+        [
+          "GRS WT:",
+          463.8,
+          476.5,
+          8,
+          0
+        ],
+        [
+          "18,000.000 KGS",
+          438.9,
+          465.7,
+          8,
+          0
+        ],
+        [
+          "NET WT:",
+          465.2,
+          455,
+          8,
+          0
+        ],
+        [
+          "17,000.000 KGS",
+          438.9,
+          444.3,
+          8,
+          0
+        ],
+        [
+          "24 CBM",
+          544.1,
+          476.5,
+          8,
+          0
+        ],
+        [
+          "NIL MARKS",
+          22,
+          476.5,
+          8,
+          0
+        ],
+        [
+          "CONTAINER NO: ABCU9877666",
+          22,
+          465.7,
+          8,
+          0
+        ],
+        [
+          "E Seal No: SL345566",
+          22,
+          455,
+          8,
+          0
+        ],
+        [
+          "Liner Seal No: SL345566",
+          22,
+          444.3,
+          8,
+          0
+        ],
+        [
+          "SAID TO CONTAIN 20' DC Container-TOTAL Pallets",
+          166,
+          476.5,
+          8,
+          0
+        ],
+        [
+          "125 PACKAGES",
+          166,
+          465.7,
+          8,
+          0
+        ],
+        [
+          "STC: VALVE MATERIALS FOR MACHINERY PARTS FREIGHT",
+          166,
+          455,
+          8,
+          0
+        ],
+        [
+          "PREPAID ALL DESTINATION CHARGES ARE CONSIGNEE'S",
+          166,
+          444.3,
+          8,
+          0
+        ],
+        [
+          "ACCOUNT",
+          166,
+          433.6,
+          8,
+          0
+        ],
+        [
+          "FREIGHT PREPAID",
+          423,
+          392.2,
+          8,
+          0
+        ],
+        [
+          "The goods instructions are accepted and dealt with subject to the Standart Conditions printed overleaf.",
+          39,
+          204.5,
+          7,
+          0
+        ],
+        [
+          "Declaration of interest of the consignor in timely",
+          41,
+          283.5,
+          8,
+          0
+        ],
+        [
+          "delivery (Clause 6.2)",
+          41,
+          272.7,
+          8,
+          0
+        ],
+        [
+          "Text authorized by FIATA, Copyright reserved.",
+          28.6,
+          22,
+          8,
+          0
+        ],
+        [
+          "CHENNAI 28-JAN-19",
+          429.8,
+          134.5,
+          8,
+          0
+        ],
+        [
+          "PLACE AND DATE OF ISSUE",
+          369,
+          148.5,
+          8,
+          0
+        ],
+        [
+          "Freight payable at",
+          242,
+          148.5,
+          8,
+          0
+        ],
+        [
+          "Freight amount",
+          40,
+          148.5,
+          8,
+          0
+        ],
+        [
+          "CHENNAI",
+          240,
+          134.5,
+          8,
+          0
+        ],
+        [
+          "Number of Original FBL's",
+          243,
+          118.5,
+          8,
+          0
+        ],
+        [
+          "0",
+          241,
+          104.5,
+          8,
+          0
+        ],
+        [
+          "Cargo Insurance through the undersigned not",
+          41,
+          118.5,
+          8,
+          0
+        ],
+        [
+          "covered Covered according to attached Policy",
+          41,
+          107.7,
+          8,
+          0
+        ],
+        [
+          "For delivery of goods please apply to:",
+          40,
+          90.5,
+          8,
+          0
+        ],
+        [
+          "Stamp and signature",
+          369,
+          119.5,
+          8,
+          0
+        ],
+        [
+          "Declared value for ad valorem rate according to the",
+          382,
+          283.5,
+          8,
+          0
+        ],
+        [
+          "declaration of the consignor (Clauses 7 and 8)",
+          382,
+          272.7,
+          8,
+          0
+        ],
+        [
+          "FIATA/Zurich-Switzerland 6.92",
+          27.5,
+          211,
+          8,
+          0
+        ],
+        [
+          "according to the declaration of the consignor",
+          204.3,
+          299.5,
+          8,
+          0
+        ],
+        [
+          "Taken in charge in apparent good order and condition, unless otherwise noted herein, at the place of receipt for transpo",
+          39,
+          192.5,
+          7,
+          0
+        ],
+        [
+          "One of these Multimodal Transport Bills of Lading must be surrendered duly endorsed in exchange for the goods. In Witnes",
+          39,
+          179.5,
+          7,
+          0
+        ],
+        [
+          "Bills of Lading all of this tenor and date have been signed in the number stated below one of which being accomplished t",
+          39,
+          170.1,
+          7,
+          0
+        ],
+        [
+          "©",
+          30.7,
+          194.8,
+          8,
+          0
+        ]
+      ]
+    }
+  ]
+}

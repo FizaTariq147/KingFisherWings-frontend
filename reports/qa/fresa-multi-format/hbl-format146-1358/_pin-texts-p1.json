@@ -1,0 +1,695 @@
+[
+  {
+    "str": "Consigner",
+    "x": 22,
+    "y": 811.5,
+    "w": 36.5,
+    "size": 8
+  },
+  {
+    "str": "Consigned to order of",
+    "x": 22,
+    "y": 725.5,
+    "w": 76.9,
+    "size": 8
+  },
+  {
+    "str": "Notify address",
+    "x": 22,
+    "y": 655.5,
+    "w": 51.1,
+    "size": 8
+  },
+  {
+    "str": "Port of loading",
+    "x": 166,
+    "y": 558.5,
+    "w": 51.5,
+    "size": 8
+  },
+  {
+    "str": "Port of discharge",
+    "x": 22,
+    "y": 531.5,
+    "w": 60.4,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 82.4,
+    "y": 531.5,
+    "w": 83.6,
+    "size": 8
+  },
+  {
+    "str": "Place of delivery",
+    "x": 166,
+    "y": 531.5,
+    "w": 58.7,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 713.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 22,
+    "y": 713.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+    "x": 22,
+    "y": 702.7,
+    "w": 248.3,
+    "size": 8
+  },
+  {
+    "str": "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 22,
+    "y": 692,
+    "w": 233.6,
+    "size": 8
+  },
+  {
+    "str": "AL NASER TRADING COMPANY LLC",
+    "x": 22,
+    "y": 643.5,
+    "w": 137.2,
+    "size": 8
+  },
+  {
+    "str": "POST BOX : 12356 30 AL MAKTHOOM BUILDING NEAR MUBARAK",
+    "x": 22,
+    "y": 632.7,
+    "w": 248.3,
+    "size": 8
+  },
+  {
+    "str": "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+    "x": 22,
+    "y": 622,
+    "w": 233.6,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 166,
+    "y": 518.5,
+    "w": 96.8,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 166,
+    "y": 545.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "JEBEL ALI, UNITED ARAB",
+    "x": 22,
+    "y": 518.5,
+    "w": 96.8,
+    "size": 8
+  },
+  {
+    "str": "4G LOGISTICS INDIA PVT LTD",
+    "x": 22,
+    "y": 797.5,
+    "w": 114.1,
+    "size": 8
+  },
+  {
+    "str": "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+    "x": 22,
+    "y": 786.7,
+    "w": 252.2,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI TAMILNADU INDIA600084 EMAIL:",
+    "x": 22,
+    "y": 776,
+    "w": 163,
+    "size": 8
+  },
+  {
+    "str": "RAM@FRESATECHNOLOGIES.COM",
+    "x": 22,
+    "y": 765.3,
+    "w": 136.9,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 420,
+    "y": 800.4,
+    "w": 0,
+    "size": 9
+  },
+  {
+    "str": "PLMAAJEA00081",
+    "x": 420,
+    "y": 800.4,
+    "w": 72,
+    "size": 9
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 504.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Marks and numbers",
+    "x": 22,
+    "y": 504.4,
+    "w": 70.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 92.7,
+    "y": 504.4,
+    "w": 73.3,
+    "size": 8
+  },
+  {
+    "str": "Number and kind of packages",
+    "x": 166,
+    "y": 504.4,
+    "w": 106.2,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 272.2,
+    "y": 504.4,
+    "w": 151.8,
+    "size": 8
+  },
+  {
+    "str": "Gross weight",
+    "x": 424,
+    "y": 504.4,
+    "w": 46.7,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 470.7,
+    "y": 504.4,
+    "w": 32.3,
+    "size": 8
+  },
+  {
+    "str": "Measurement",
+    "x": 503,
+    "y": 504.4,
+    "w": 48.9,
+    "size": 8
+  },
+  {
+    "str": "Place of receipt",
+    "x": 166,
+    "y": 585.5,
+    "w": 55.1,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 166,
+    "y": 572.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI (EX MADRAS), INDIA",
+    "x": 166,
+    "y": 572.5,
+    "w": 116.3,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 558.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Ocean vessel",
+    "x": 22,
+    "y": 558.5,
+    "w": 48.4,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 545.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "CMA CGM/9887",
+    "x": 22,
+    "y": 545.5,
+    "w": 58.6,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 504.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Description of goods",
+    "x": 302,
+    "y": 504.4,
+    "w": 72.9,
+    "size": 8
+  },
+  {
+    "str": "Shipper(s) Load Stow Weight, Count &",
+    "x": 22,
+    "y": 491.4,
+    "w": 137.3,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 159.3,
+    "y": 491.4,
+    "w": 113.1,
+    "size": 8
+  },
+  {
+    "str": "Said To Contain",
+    "x": 272.3,
+    "y": 491.4,
+    "w": 57.3,
+    "size": 8
+  },
+  {
+    "str": " ",
+    "x": 329.7,
+    "y": 491.4,
+    "w": 72.3,
+    "size": 8
+  },
+  {
+    "str": "Said to Weight / Measure",
+    "x": 402,
+    "y": 491.4,
+    "w": 89.7,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 306,
+    "y": 713.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "FRESA DEMO DUBAI UAE LLC",
+    "x": 306,
+    "y": 713.5,
+    "w": 115,
+    "size": 8
+  },
+  {
+    "str": "DUBAI UAE",
+    "x": 306,
+    "y": 702.7,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "TEL: 04-2339876 EMAIL: USER@FRESADEMOCOMPANY.COM",
+    "x": 306,
+    "y": 692,
+    "w": 234.7,
+    "size": 8
+  },
+  {
+    "str": "GRS WT:",
+    "x": 463.8,
+    "y": 476.4,
+    "w": 34.2,
+    "size": 8
+  },
+  {
+    "str": "18,000.000 KGS",
+    "x": 438.9,
+    "y": 465.7,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "NET WT:",
+    "x": 465.2,
+    "y": 455,
+    "w": 32.8,
+    "size": 8
+  },
+  {
+    "str": "17,000.000 KGS",
+    "x": 438.9,
+    "y": 444.3,
+    "w": 59.1,
+    "size": 8
+  },
+  {
+    "str": "24 CBM",
+    "x": 544.1,
+    "y": 476.4,
+    "w": 28.9,
+    "size": 8
+  },
+  {
+    "str": "NIL MARKS",
+    "x": 22,
+    "y": 476.4,
+    "w": 43.1,
+    "size": 8
+  },
+  {
+    "str": "CONTAINER NO: ABCU9877666",
+    "x": 22,
+    "y": 465.7,
+    "w": 119.1,
+    "size": 8
+  },
+  {
+    "str": "E Seal No: SL345566",
+    "x": 22,
+    "y": 455,
+    "w": 76.9,
+    "size": 8
+  },
+  {
+    "str": "Liner Seal No: SL345566",
+    "x": 22,
+    "y": 444.3,
+    "w": 89.3,
+    "size": 8
+  },
+  {
+    "str": "SAID TO CONTAIN 20' DC Container-TOTAL Pallets",
+    "x": 166,
+    "y": 476.4,
+    "w": 188.1,
+    "size": 8
+  },
+  {
+    "str": "125 PACKAGES",
+    "x": 166,
+    "y": 465.7,
+    "w": 59.5,
+    "size": 8
+  },
+  {
+    "str": "STC: VALVE MATERIALS FOR MACHINERY PARTS FREIGHT",
+    "x": 166,
+    "y": 455,
+    "w": 229.1,
+    "size": 8
+  },
+  {
+    "str": "PREPAID ALL DESTINATION CHARGES ARE CONSIGNEE'S",
+    "x": 166,
+    "y": 444.3,
+    "w": 224.9,
+    "size": 8
+  },
+  {
+    "str": "ACCOUNT",
+    "x": 166,
+    "y": 433.6,
+    "w": 39.5,
+    "size": 8
+  },
+  {
+    "str": "FREIGHT PREPAID",
+    "x": 423,
+    "y": 392.2,
+    "w": 72.4,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 39,
+    "y": 204.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "The goods instructions are accepted and dealt with subject to the Standart Conditions printed overleaf.",
+    "x": 39,
+    "y": 204.5,
+    "w": 316.9,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 41,
+    "y": 283.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Declaration of interest of the consignor in timely",
+    "x": 41,
+    "y": 283.4,
+    "w": 168.4,
+    "size": 8
+  },
+  {
+    "str": "delivery (Clause 6.2)",
+    "x": 41,
+    "y": 272.7,
+    "w": 73.3,
+    "size": 8
+  },
+  {
+    "str": "Text authorized by FIATA, Copyright reserved.",
+    "x": 28.6,
+    "y": 22,
+    "w": 164.8,
+    "size": 0
+  },
+  {
+    "str": "",
+    "x": 429.8,
+    "y": 134.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI 28-JAN-19",
+    "x": 429.8,
+    "y": 134.4,
+    "w": 76.4,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 369,
+    "y": 148.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "PLACE AND DATE OF ISSUE",
+    "x": 369,
+    "y": 148.4,
+    "w": 108.3,
+    "size": 8
+  },
+  {
+    "str": "Freight payable at",
+    "x": 242,
+    "y": 148.4,
+    "w": 64,
+    "size": 8
+  },
+  {
+    "str": "Freight amount",
+    "x": 40,
+    "y": 148.4,
+    "w": 53.8,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 240,
+    "y": 134.4,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "CHENNAI",
+    "x": 240,
+    "y": 134.4,
+    "w": 36,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 243,
+    "y": 118.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Number of Original FBL's",
+    "x": 243,
+    "y": 118.5,
+    "w": 89.5,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 241,
+    "y": 104.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "0",
+    "x": 241,
+    "y": 104.5,
+    "w": 4.4,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 41,
+    "y": 118.5,
+    "w": 0,
+    "size": 8
+  },
+  {
+    "str": "Cargo Insurance through the undersigned not",
+    "x": 41,
+    "y": 118.5,
+    "w": 161.4,
+    "size": 8
+  },
+  {
+    "str": "covered Covered according to attached Policy",
+    "x": 41,
+    "y": 107.7,
+    "w": 163.1,
+    "size": 8
+  },
+  {
+    "str": "For delivery of goods please apply to:",
+    "x": 40,
+    "y": 90.5,
+    "w": 132.9,
+    "size": 8
+  },
+  {
+    "str": "Stamp and signature",
+    "x": 369,
+    "y": 119.5,
+    "w": 73.8,
+    "size": 8
+  },
+  {
+    "str": "Declared value for ad valorem rate according to the",
+    "x": 382,
+    "y": 283.4,
+    "w": 181.8,
+    "size": 8
+  },
+  {
+    "str": "declaration of the consignor (Clauses 7 and 8)",
+    "x": 382,
+    "y": 272.7,
+    "w": 163.6,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 27.5,
+    "y": 211,
+    "w": 0,
+    "size": 0
+  },
+  {
+    "str": "FIATA/Zurich-Switzerland 6.92",
+    "x": 27.5,
+    "y": 211,
+    "w": 95.2,
+    "size": 0
+  },
+  {
+    "str": " ",
+    "x": 27.5,
+    "y": 306.2,
+    "w": 176.9,
+    "size": 0
+  },
+  {
+    "str": "according to the declaration of the consignor",
+    "x": 204.3,
+    "y": 299.4,
+    "w": 157.3,
+    "size": 8
+  },
+  {
+    "str": "",
+    "x": 39,
+    "y": 192.5,
+    "w": 0,
+    "size": 7
+  },
+  {
+    "str": "Taken in charge in apparent good order and condition, unless otherwise noted herein, at the place of receipt for transport and delivery as mentioned above.",
+    "x": 39,
+    "y": 192.5,
+    "w": 480.2,
+    "size": 7
+  },
+  {
+    "str": "One of these Multimodal Transport Bills of Lading must be surrendered duly endorsed in exchange for the goods. In Witness where of the original Multimodal Transport",
+    "x": 39,
+    "y": 179.5,
+    "w": 517.1,
+    "size": 7
+  },
+  {
+    "str": "Bills of Lading all of this tenor and date have been signed in the number stated below one of which being accomplished the other(s) to be void.",
+    "x": 39,
+    "y": 170.1,
+    "w": 440.2,
+    "size": 7
+  },
+  {
+    "str": "",
+    "x": 30.7,
+    "y": 194.8,
+    "w": 0,
+    "size": 0
+  },
+  {
+    "str": "©",
+    "x": 30.7,
+    "y": 194.8,
+    "w": 7.4,
+    "size": 0
+  }
+]

@@ -1,0 +1,176 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_130",
+  "name": "Hbl Draft Report Format-130",
+  "family": "hbl",
+  "referenceFile": "fg_hbl_format130_rpm_ref_1261.pdf",
+  "samplePdfUrl": null,
+  "pageCount": 2,
+  "widthPt": 595,
+  "heightPt": 842,
+  "branding": {
+    "x": 464,
+    "y": 799.2,
+    "size": 9
+  },
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 97,
+      "y": 757.5,
+      "size": 8
+    }
+  ],
+  "pages": [
+    {
+      "rects": [],
+      "lines": [],
+      "texts": [
+        [
+          "JEDDAH, SAUDI ARABIA",
+          202,
+          525.5,
+          8,
+          0
+        ],
+        [
+          "NHAVA SHEVA, INDIA",
+          202,
+          553.5,
+          8,
+          0
+        ],
+        [
+          "DEMO STEEL FACTORY CO. LTD.",
+          27,
+          697.5,
+          8,
+          0
+        ],
+        [
+          "P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI ARABIA SAUDI",
+          27,
+          686.7,
+          8,
+          0
+        ],
+        [
+          "ARABIA21463",
+          27,
+          676,
+          8,
+          0
+        ],
+        [
+          "TEL: +966",
+          27,
+          665.3,
+          8,
+          0
+        ],
+        [
+          "DEMO-SHIPPER ENGG COMPANY",
+          27,
+          757.5,
+          8,
+          0
+        ],
+        [
+          "CAP SAN JUAN/310W",
+          27,
+          553.5,
+          8,
+          0
+        ],
+        [
+          "NSAJED85630124277",
+          464,
+          799.2,
+          8,
+          0
+        ],
+        [
+          "BOM/EXP/23/05/B/0709",
+          408,
+          732.2,
+          8,
+          0
+        ],
+        [
+          "FCL",
+          447,
+          553.5,
+          8,
+          0
+        ],
+        [
+          "NHAVA SHEVA, INDIA",
+          27,
+          525.5,
+          8,
+          0
+        ],
+        [
+          "JEDDAH SAUDI ARABIA",
+          312,
+          525.5,
+          8,
+          0
+        ],
+        [
+          "FCL",
+          447,
+          525.5,
+          8,
+          0
+        ],
+        [
+          "TTNU0712894",
+          27,
+          453.5,
+          8,
+          0
+        ],
+        [
+          "3 PACKAGES OF GENERAL CARGO",
+          260,
+          453.5,
+          8,
+          0
+        ],
+        [
+          "3 PACKAGES",
+          137,
+          453.5,
+          8,
+          0
+        ],
+        [
+          "22,700.000 KGS",
+          506.9,
+          453.5,
+          8,
+          0
+        ],
+        [
+          "JEDDAH",
+          432,
+          172.5,
+          8,
+          0
+        ],
+        [
+          "3 (THREE)",
+          500.5,
+          172.5,
+          8,
+          0
+        ]
+      ]
+    },
+    {
+      "rects": [],
+      "lines": [],
+      "texts": []
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "code": "HBL_DRAFT_REPORT_FORMAT_141",
+  "logo": null,
+  "company": {
+    "x": 353,
+    "y": 812,
+    "width": 220,
+    "height": 12,
+    "size": 12,
+    "color": "#000000",
+    "align": "right"
+  },
+  "addressLines": [
+    {
+      "x": 303,
+      "y": 798.7,
+      "width": 52.9,
+      "height": 7,
+      "size": 7,
+      "color": "#000000",
+      "align": "right"
+    },
+    {
+      "x": 372,
+      "y": 798.7,
+      "width": 70.4,
+      "height": 7,
+      "size": 7,
+      "color": "#000000",
+      "align": "right"
+    },
+    {
+      "x": 537.6,
+      "y": 798.7,
+      "width": 33.4,
+      "height": 7,
+      "size": 7,
+      "color": "#000000",
+      "align": "right"
+    }
+  ],
+  "companyWipes": [
+    {
+      "x": 303,
+      "y": 798.7,
+      "width": 52.9,
+      "height": 7,
+      "size": 7,
+      "color": "#000000",
+      "align": "right"
+    },
+    {
+      "x": 372,
+      "y": 798.7,
+      "width": 70.4,
+      "height": 7,
+      "size": 7,
+      "color": "#000000",
+      "align": "right"
+    },
+    {
+      "x": 537.6,
+      "y": 798.7,
+      "width": 33.4,
+      "height": 7,
+      "size": 7,
+      "color": "#000000",
+      "align": "right"
+    }
+  ],
+  "headerBand": null,
+  "issuerCompany": null,
+  "issuerAddressLines": [],
+  "preparedByValue": null,
+  "signatureBy": {
+    "x": 24,
+    "y": 64.5,
+    "width": 160,
+    "height": 8,
+    "size": 8,
+    "color": "#000000",
+    "align": "left"
+  },
+  "barcode": null,
+  "footer": {
+    "printedByLabel": {
+      "x": 24,
+      "y": 22,
+      "width": 48,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedByValue": {
+      "x": 76,
+      "y": 22,
+      "width": 120,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "printedDateLabel": {
+      "x": 226.1,
+      "y": 22,
+      "width": 55,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateValue": {
+      "x": 284.1,
+      "y": 22,
+      "width": 100,
+      "height": 7,
+      "size": 7,
+      "color": "#101010"
+    },
+    "pageLabel": {
+      "x": 505,
+      "y": 22,
+      "width": 70,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "poweredByWipe": null
+  }
+}

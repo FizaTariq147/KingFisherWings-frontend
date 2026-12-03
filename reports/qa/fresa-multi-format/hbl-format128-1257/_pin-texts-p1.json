@@ -1,0 +1,890 @@
+[
+  {
+    "str": "NSAJED85630124277",
+    "x": 442,
+    "y": 800.5,
+    "w": 70.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "B/L No.",
+    "x": 442,
+    "y": 812.5,
+    "w": 23.3,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 784.6,
+    "w": 0,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Shipper's Name and Address",
+    "x": 22,
+    "y": 784.6,
+    "w": 77.8,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Consignee (Negotiable only if consigned 'To Order', 'To Order Of', or 'To Order of Bearer')",
+    "x": 22,
+    "y": 712.6,
+    "w": 237.8,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Notify Party (see clause 22)",
+    "x": 22,
+    "y": 638.6,
+    "w": 73.6,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 774.5,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DEMO-SHIPPER ENGG COMPANY",
+    "x": 22,
+    "y": 774.5,
+    "w": 113.8,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DEMO STEEL FACTORY CO. LTD.",
+    "x": 22,
+    "y": 702.5,
+    "w": 111.9,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "P.O BOX 11700, 8100 UNIT NO 2",
+    "x": 22,
+    "y": 693.1,
+    "w": 106.1,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH SAUDI ARABIA",
+    "x": 22,
+    "y": 683.8,
+    "w": 78.9,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SAUDI ARABIA 21463",
+    "x": 22,
+    "y": 674.4,
+    "w": 70.3,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TEL: +966,",
+    "x": 22,
+    "y": 665,
+    "w": 34.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Voyage No.",
+    "x": 164,
+    "y": 558.5,
+    "w": 36.6,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Port of Loading",
+    "x": 22,
+    "y": 531.5,
+    "w": 47.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 69.4,
+    "y": 531.5,
+    "w": 94.6,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 164,
+    "y": 531.5,
+    "w": 54,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Vessel (see clause 1 and 19)",
+    "x": 22,
+    "y": 558.5,
+    "w": 90.2,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NHAVA SHEVA, INDIA",
+    "x": 22,
+    "y": 518.5,
+    "w": 72.3,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 94.3,
+    "y": 518.5,
+    "w": 69.7,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH, SAUDI ARABIA",
+    "x": 164,
+    "y": 518.5,
+    "w": 80.8,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "BOM/EXP/23/05/B/0709",
+    "x": 302,
+    "y": 771.5,
+    "w": 75.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Booking No.",
+    "x": 302,
+    "y": 783.5,
+    "w": 38.1,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Country of Origin",
+    "x": 302,
+    "y": 637.5,
+    "w": 52.9,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 613.6,
+    "w": 0,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Precarriage By - Applicable only when document used as Multimodal transport B/L (see clause 1)",
+    "x": 302,
+    "y": 613.6,
+    "w": 258,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Place of Delivery - Applicable only when document used as Multimodal transport B/L (see clause 1)",
+    "x": 302,
+    "y": 532.6,
+    "w": 263.3,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 160.4,
+    "y": 504.2,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "PARTICULARS FURNISHED BY SHIPPER - CARRIER / AGENT NOT RESPONSIBLE",
+    "x": 160.4,
+    "y": 504.2,
+    "w": 271.2,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 735.6,
+    "w": 0,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Delivery Agent",
+    "x": 302,
+    "y": 735.6,
+    "w": 39,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Place of Receipt - Applicable only when document used as Multimodal transport B/L (see clause 1)",
+    "x": 302,
+    "y": 585.6,
+    "w": 262,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Onward inland routing (Not part Carriage as defined in clause 1. for account and risk of Merchant)",
+    "x": 302,
+    "y": 559.6,
+    "w": 259,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 303,
+    "y": 814.5,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "BILL OF LADING FOR OCEAN",
+    "x": 303,
+    "y": 814.5,
+    "w": 97.5,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TRANSPORT OR MULTIMODAL",
+    "x": 303,
+    "y": 805.1,
+    "w": 103.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TRANSPORT",
+    "x": 303,
+    "y": 795.8,
+    "w": 43.1,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 305,
+    "y": 573.5,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "INMAA-CHENNAI",
+    "x": 305,
+    "y": 573.5,
+    "w": 56,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH SAUDI ARABIA",
+    "x": 305,
+    "y": 518.5,
+    "w": 78.9,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Container No/Seal No./Marks & Numbers",
+    "x": 25,
+    "y": 491.7,
+    "w": 127.9,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 153,
+    "y": 491.7,
+    "w": 365.7,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Measurement",
+    "x": 518.6,
+    "y": 491.7,
+    "w": 42.8,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Gross Weight (Kgs)",
+    "x": 433,
+    "y": 491.7,
+    "w": 61,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Number of Packages/Kind of Packages/General Description of Goods",
+    "x": 186.1,
+    "y": 491.7,
+    "w": 215.8,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CBM",
+    "x": 532.2,
+    "y": 475.5,
+    "w": 15.5,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "GENERAL CARGO",
+    "x": 222,
+    "y": 475.5,
+    "w": 61,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "3 PACKAGES",
+    "x": 152,
+    "y": 475.5,
+    "w": 44.3,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 196.3,
+    "y": 475.5,
+    "w": 236.7,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "22700 KGS",
+    "x": 433,
+    "y": 475.5,
+    "w": 36.2,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 435.4,
+    "w": 0,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Container No / Type",
+    "x": 22,
+    "y": 435.4,
+    "w": 71.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 93.5,
+    "y": 435.4,
+    "w": 78.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Seal No",
+    "x": 172,
+    "y": 435.4,
+    "w": 28.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 200.4,
+    "y": 435.4,
+    "w": 79.3,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "No of Packages",
+    "x": 279.8,
+    "y": 435.4,
+    "w": 56.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 336.2,
+    "y": 435.4,
+    "w": 23.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Gross WT. in KG",
+    "x": 359.6,
+    "y": 435.4,
+    "w": 60.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 420,
+    "y": 435.4,
+    "w": 23.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Net WT. in KG",
+    "x": 443.5,
+    "y": 435.4,
+    "w": 51.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 495,
+    "y": 435.4,
+    "w": 45.9,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Volume",
+    "x": 540.9,
+    "y": 435.4,
+    "w": 27.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TTNU0712894 / 40' FLAT",
+    "x": 22,
+    "y": 422.4,
+    "w": 91.3,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 113.3,
+    "y": 422.4,
+    "w": 192.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "3",
+    "x": 305.8,
+    "y": 422.4,
+    "w": 4.4,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 310.2,
+    "y": 422.4,
+    "w": 69.8,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "22,700.000",
+    "x": 380,
+    "y": 422.4,
+    "w": 40,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 153.6,
+    "w": 0,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Above particulars as declared by shipper, but without responsibility of or representation by Carrier (see clause 14)",
+    "x": 22,
+    "y": 153.6,
+    "w": 301.3,
+    "size": 6,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 408,
+    "y": 136.5,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Prepaid",
+    "x": 408,
+    "y": 136.5,
+    "w": 24.1,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 432.1,
+    "y": 136.5,
+    "w": 59.9,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Collect",
+    "x": 492,
+    "y": 136.5,
+    "w": 21.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Freight and Other Charges",
+    "x": 23,
+    "y": 137.2,
+    "w": 83.2,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 106.2,
+    "y": 137.2,
+    "w": 164.1,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Unit",
+    "x": 270.3,
+    "y": 137.5,
+    "w": 12.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 282.7,
+    "y": 137.5,
+    "w": 60.6,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Currency",
+    "x": 343.3,
+    "y": 136.5,
+    "w": 28.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 302,
+    "y": 93.7,
+    "w": 0,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Received by the carrier the goods as specified above in apparent good order and condition unless otherwise stated, to be",
+    "x": 302,
+    "y": 93.7,
+    "w": 274.7,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "transported to such place as agreed, authorized or permitted herein and subject to all the terms and conditions appearing",
+    "x": 302,
+    "y": 87,
+    "w": 275.3,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "on the front and reverse of this Bill of Lading to which the Merchant agrees by accepting this Bill of Lading, any local",
+    "x": 302,
+    "y": 80.3,
+    "w": 287,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "privileges and customs notwithstanding. The particulars given above as stated by the Shipper and the weight, measure,",
+    "x": 302,
+    "y": 73.6,
+    "w": 280,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "quantity, condition, contents and value of the Goods are unknown to the Carrier In WITNESS whereof one (1) original Bill",
+    "x": 302,
+    "y": 66.9,
+    "w": 275.6,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "of Lading has been signed if not otherwise stated above, the same being accomplished the other(s), if any, to be void. If",
+    "x": 302,
+    "y": 60.2,
+    "w": 278.7,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "required by the Carrier one (1) original Bill of Lading must be surrendered duly endorsed in exchange for the Goods or",
+    "x": 302,
+    "y": 53.5,
+    "w": 282,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Delivery Order.",
+    "x": 302,
+    "y": 46.8,
+    "w": 34.7,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Carrier's Receipt (see clause 1 and 14) Total number of",
+    "x": 23,
+    "y": 93.7,
+    "w": 122.9,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "containers or packages received by Carrier / Agent.",
+    "x": 23,
+    "y": 87,
+    "w": 113.9,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 155,
+    "y": 136.2,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Rates",
+    "x": 155,
+    "y": 136.2,
+    "w": 18.3,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 155,
+    "y": 93.7,
+    "w": 0,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Freight Payable At",
+    "x": 155,
+    "y": 93.7,
+    "w": 41.2,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Declared Value (see clause 7.3)",
+    "x": 155,
+    "y": 67.7,
+    "w": 71.2,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Place of Issue of B/L",
+    "x": 155,
+    "y": 42.7,
+    "w": 45.9,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 200.9,
+    "y": 42.7,
+    "w": 31.1,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Date of Issue of B/L",
+    "x": 232,
+    "y": 42.7,
+    "w": 44,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Number & Sequence of Original B(s)/L",
+    "x": 23,
+    "y": 42.7,
+    "w": 85.4,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 305,
+    "y": 29.8,
+    "w": 0,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "FRESA DEMO INDIA PVT LTD AS AGENT FOR THE CARRIER",
+    "x": 305,
+    "y": 29.8,
+    "w": 229.5,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "17-05-23",
+    "x": 232,
+    "y": 33.7,
+    "w": 20,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "0 /(ZERO)",
+    "x": 27,
+    "y": 34.7,
+    "w": 22.8,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 104.7,
+    "y": 77.9,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "1 Container(s)",
+    "x": 104.7,
+    "y": 77.9,
+    "w": 44.3,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CREATED",
+    "x": 68.3,
+    "y": 61.2,
+    "w": 33.4,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 155,
+    "y": 85.7,
+    "w": 0,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEDDAH",
+    "x": 155,
+    "y": 85.7,
+    "w": 20,
+    "size": 5,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 22,
+    "y": 164.5,
+    "w": 0,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SHIPPER'S LOAD, STOW AND COUNT",
+    "x": 22,
+    "y": 164.5,
+    "w": 126,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 148,
+    "y": 164.5,
+    "w": 280,
+    "size": 7,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "MOVE TYPE : FCL",
+    "x": 428,
+    "y": 164.5,
+    "w": 59.8,
+    "size": 7,
+    "font": "g_d0_f2"
+  }
+]

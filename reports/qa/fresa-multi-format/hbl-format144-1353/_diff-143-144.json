@@ -1,0 +1,516 @@
+{
+  "page": {
+    "format143": {
+      "pages": 1,
+      "lines": 32,
+      "texts": 118,
+      "imgs": [
+        {
+          "name": "img_p0_1",
+          "x": 324,
+          "y": 692,
+          "w": 223.71,
+          "h": 108
+        }
+      ]
+    },
+    "format144": {
+      "pages": 2,
+      "sizePt": [
+        595,
+        842
+      ],
+      "lines": 20,
+      "texts": 96,
+      "imgs": [
+        {
+          "name": "img_p0_1",
+          "x": 312,
+          "y": 662,
+          "w": 246.5,
+          "h": 119
+        }
+      ],
+      "form_background": false
+    }
+  },
+  "lineDelta": {
+    "onlyIn143Count": 32,
+    "onlyIn144Count": 20,
+    "onlyIn143": [
+      "19.8,822,575.3,822",
+      "20,822.3,20,20.8",
+      "19.8,21,575.3,21",
+      "575,822.3,575,20.8",
+      "20,522.5,299,522.5",
+      "20,716.5,300,716.5",
+      "20,549.5,300,549.5",
+      "20,491.5,575,491.5",
+      "299.5,801,299.5,462",
+      "20,632.5,299,632.5",
+      "21,800.5,574,800.5",
+      "20,461.5,574,461.5",
+      "299,584.5,575,584.5",
+      "150.5,549,150.5,523",
+      "150.5,523,150.5,492",
+      "150.5,493,150.5,462",
+      "20,441.5,573,441.5",
+      "20,418.5,575,418.5",
+      "23,396.9,105.4,396.9",
+      "23,387.6,109.3,387.6",
+      "23,378.2,35.4,378.2",
+      "23,340.7,101.5,340.7",
+      "20,214.5,575,214.5",
+      "20,192.5,575,192.5",
+      "20,169.5,575,169.5",
+      "199.5,192,199.5,169",
+      "322.5,192,322.5,169",
+      "450.5,192,450.5,169",
+      "20,99.5,575,99.5",
+      "298.5,170,298.5,100",
+      "299,136.5,575,136.5",
+      "298.5,100,298.5,20"
+    ],
+    "onlyIn144": [
+      "19.8,797,575.3,797",
+      "20,797.3,20,19.8",
+      "19.8,20,575.3,20",
+      "575,797.3,575,19.8",
+      "20,537.5,575,537.5",
+      "20,721.5,299,721.5",
+      "160.5,564,160.5,508",
+      "299.5,797,299.5,509",
+      "20,564.5,575,564.5",
+      "20,643.5,299,643.5",
+      "20,508.5,575,508.5",
+      "299,661.5,575,661.5",
+      "438.5,564,438.5,508",
+      "299,781.5,575,781.5",
+      "20,489.5,575,489.5",
+      "20,209.5,575,209.5",
+      "298.5,209,298.5,44",
+      "20,91.5,575,91.5",
+      "20,43.5,575,43.5",
+      "299,62.5,575,62.5"
+    ]
+  },
+  "labelDelta": {
+    "onlyIn143": [
+      "(Kgs/MT)",
+      "(Terms of Bill of Lading continued on the back hereof)",
+      "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM CHENNAI",
+      "125 PACKAGES",
+      "16-JAN-19",
+      "17,000.000 KGS",
+      "18,000.000 KGS",
+      "1X20' DC",
+      "AL NABHA",
+      "As Agent",
+      "As Carrier",
+      "BL NO . :",
+      "CHENNAI 28-JAN-19",
+      "CNTR. NO. /TYPE /LINER",
+      "Collect",
+      "Consignee (If To-Order to so Indicate)",
+      "Container Nos Seal No",
+      "DRAFT",
+      "Ex - Rate",
+      "FCL/FCL",
+      "FRESA DEMO INDIA PVT LTD",
+      "Final Destination",
+      "For and on behalf of",
+      "For delivery of goods Please apply to",
+      "Freight Amount As Charges",
+      "Goods",
+      "Gross Weight:",
+      "Gross Wt.",
+      "Holder as though the contract evidenced hereby had been made between them.",
+      "IN WITNESS whereof the number of original Bill of Lading stated below have been signed, one of which being",
+      "INDIA",
+      "JEBEL ALI, UNITED ARAB EMIRATES",
+      "MARKS AND NUMBERS",
+      "Marks and Numbers",
+      "NEAR MUBARAK CENTRE ROUND ABOUT",
+      "Net Weight",
+      "No of Containers",
+      "No of Packages, Kind of packages, General Description of",
+      "Notify Address (No claim shall attach for failure to notify)",
+      "Number of Original MTD(s)",
+      "ONE(1X20' DC) CONTAINER ONLY",
+      "On presentation of this document (duly endorsed) to the Carrier by or on behalf of the holders the rights and",
+      "One of the original Bill of Lading must be surrendered duly endorsed in exchange for the Goods Delivery Order.",
+      "PACKAGES",
+      "PREPAID",
+      "Particulars Declared By Shipper",
+      "Payble At",
+      "Place and Date of Issue",
+      "Pre-Carriage by",
+      "Prepaid",
+      "Prepaid At",
+      "RECEIVED in apparent good order and condition except as otherwise noted the total number of containers or",
+      "ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+      "Rate",
+      "SEAL NO. /CUSTOM SEAL",
+      "SHARJAH SHARJAH",
+      "SHIPPED ON BOARD :",
+      "SHIPPER",
+      "Total No. of Containers or packages (in words)",
+      "Total: 125.00",
+      "Vessel and voyage No:",
+      "accomplished. The other(s) to be void.",
+      "liabilities arising in according with the terms hereof shall (without prejudice to and rule of common law or",
+      "other packages of units enumerated below for transportation from the place of receipt of delivery subject to",
+      "statue rendering them binding on the Merchant) become binding all respects between the Carrier and the",
+      "support@fresatechnologies.com",
+      "the terms hereof."
+    ],
+    "onlyIn144": [
+      "(Name/Full Address-It is agreed that no responsibility shall to the carrier or agent for failure to Notify.)",
+      "(Unless provided otherwide, a consignment \"To ORDER\" means To Order of Shipper)",
+      "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+      "24 CBM",
+      "28-JAN-19",
+      "As Agents",
+      "BILL OF LADING",
+      "CENTRE ROUND ABOUT AL NABHA SHARJAH SHARJAH UAE",
+      "Consignee",
+      "Delivery Agent's Address :",
+      "Freight Payable at",
+      "Gross Weight",
+      "HEREOF AND THE TERMS AND CONDITIONS OF THE CARRIER'S APPLICABLE TARIFF) from",
+      "INSIDE THE CONTAINER UNKNOWN TO THE CARRIER.",
+      "JEBEL ALI, UNITED ARAB",
+      "Marks and Nos/ Container No./ Seal No.",
+      "Measurement",
+      "NET WT. :",
+      "Notify",
+      "Number and kind of packages; description of goods",
+      "Number of Original B/L",
+      "Particulars Furnished By Shipper-Carrier Not Responsible",
+      "Place and date of issue",
+      "Place of Delivery, whichever is applicable. One original Bill of Lading, duly endorsed, must be",
+      "Received by the carrier from the Shipper in apparent good order and condition(unless otherwise",
+      "SHIPPED ON BOARD : 16-JAN-19",
+      "SHIPPERS LOAD / STOW / COUNT & SEAL CARGO STUFFED",
+      "Shipper",
+      "Signed As Carrier FRESA DEMO INDIA PVT LTD",
+      "Terms of Shipment",
+      "Vessel/Voy No.",
+      "all of this tenor and date has been signed, one of which being accomplished the others to stand void.",
+      "lading by the Merchant. IN WITNESS WHEREOF the number of original Bills of Lading stated below",
+      "noted herein) the total number quantity of containers or other packages or unit indicated in the box",
+      "opposite entitled. Total No.of containers/Packages received by the Carrier for carriage subject to all",
+      "printed, stamped or writen, or otherwise incorporated, notwithstanding the non-signing of this Bill of",
+      "surrendered by the Merchant to the Carrier in exchange for the goods or delivery order. In accepting",
+      "the Place of Receipt or the Port of Loading, whichever is applicable, to the Port of Discharge or the",
+      "the terms and conditions hereof (INCLUDING THE TERMS AND CONDITIONS ON THE REVERSE",
+      "this Bill of Lading the Merchant expressly accepts and agrees to all its terms and conditions whether"
+    ]
+  },
+  "letterhead143": [
+    {
+      "str": "4G LOGISTICS INDIA PVT LTD",
+      "x": 23,
+      "y": 779.5,
+      "size": 7
+    },
+    {
+      "str": "FRESA DEMO INDIA PVT LTD",
+      "x": 359.9,
+      "y": 679.2,
+      "size": 11
+    },
+    {
+      "str": "MUMBAI--1111",
+      "x": 405.5,
+      "y": 664.4,
+      "size": 9
+    },
+    {
+      "str": "Phone : Level-1 : +91 7806805429 Email :",
+      "x": 352.4,
+      "y": 640.3,
+      "size": 9
+    },
+    {
+      "str": "support@fresatechnologies.com",
+      "x": 371.9,
+      "y": 628.2,
+      "size": 9
+    },
+    {
+      "str": "FRESA DEMO DUBAI UAE LLC",
+      "x": 302,
+      "y": 562.5,
+      "size": 7
+    },
+    {
+      "str": "DUBAI UAE",
+      "x": 302,
+      "y": 553.1,
+      "size": 7
+    },
+    {
+      "str": "TEL: 04-2339876 EMAIL: user@fresademocompany.com",
+      "x": 302,
+      "y": 543.8,
+      "size": 7
+    },
+    {
+      "str": "FRESA DEMO INDIA PVT LTD",
+      "x": 304,
+      "y": 66.9,
+      "size": 7
+    }
+  ],
+  "letterhead144": [
+    {
+      "str": "4G LOGISTICS INDIA PVT LTD",
+      "x": 23,
+      "y": 773.5,
+      "size": 8
+    },
+    {
+      "str": "FRESA DEMO DUBAI UAE LLC",
+      "x": 304,
+      "y": 640.5,
+      "size": 8
+    },
+    {
+      "str": "DUBAI UAE",
+      "x": 304,
+      "y": 629.7,
+      "size": 8
+    },
+    {
+      "str": "TEL: 04-2339876 EMAIL: user@fresademocompany.com",
+      "x": 304,
+      "y": 619,
+      "size": 8
+    },
+    {
+      "str": "Signed As Carrier FRESA DEMO INDIA PVT LTD",
+      "x": 303,
+      "y": 50.5,
+      "size": 8
+    }
+  ],
+  "delivery143": [
+    {
+      "str": "For delivery of goods Please apply to",
+      "x": 302,
+      "y": 575.5,
+      "w": 115.1,
+      "size": 7
+    },
+    {
+      "str": "Place of Delivery",
+      "x": 153,
+      "y": 483.5,
+      "w": 52.5,
+      "size": 7
+    },
+    {
+      "str": "other packages of units enumerated below for transportation from the place of receipt of delivery subject to",
+      "x": 22,
+      "y": 86,
+      "w": 235.6,
+      "size": 5
+    },
+    {
+      "str": "One of the original Bill of Lading must be surrendered duly endorsed in exchange for the Goods Delivery Order.",
+      "x": 22,
+      "y": 72.6,
+      "w": 247.5,
+      "size": 5
+    },
+    {
+      "str": "As Agent",
+      "x": 519,
+      "y": 32.5,
+      "w": 28.4,
+      "size": 7
+    }
+  ],
+  "delivery144": [
+    {
+      "str": "(Name/Full Address-It is agreed that no responsibility shall to the carrier or agent for failure to Notify.)",
+      "x": 48,
+      "y": 634.8,
+      "w": 245.6,
+      "size": 5.5
+    },
+    {
+      "str": "Delivery Agent's Address :",
+      "x": 304,
+      "y": 652.5,
+      "w": 93.5,
+      "size": 8
+    },
+    {
+      "str": "Place of Delivery",
+      "x": 441,
+      "y": 555.5,
+      "w": 60,
+      "size": 8
+    },
+    {
+      "str": "Place of Delivery, whichever is applicable. One original Bill of Lading, duly endorsed, must be",
+      "x": 302,
+      "y": 154.3,
+      "w": 271.7,
+      "size": 6
+    },
+    {
+      "str": "surrendered by the Merchant to the Carrier in exchange for the goods or delivery order. In accepting",
+      "x": 302,
+      "y": 146.3,
+      "w": 271.7,
+      "size": 6
+    },
+    {
+      "str": "As Agents",
+      "x": 302,
+      "y": 22.4,
+      "w": 36.4,
+      "size": 8
+    }
+  ],
+  "signature143": [
+    {
+      "str": "IN WITNESS whereof the number of original Bill of Lading stated below have been signed, one of which being",
+      "x": 22,
+      "y": 39.1,
+      "w": 243.1,
+      "size": 5
+    },
+    {
+      "str": "For and on behalf of",
+      "x": 302,
+      "y": 90.5,
+      "w": 62.6,
+      "size": 7
+    },
+    {
+      "str": "As Carrier",
+      "x": 304,
+      "y": 31.5,
+      "w": 31.5,
+      "size": 7
+    },
+    {
+      "str": "As Agent",
+      "x": 519,
+      "y": 32.5,
+      "w": 28.4,
+      "size": 7
+    }
+  ],
+  "signature144": [
+    {
+      "str": "all of this tenor and date has been signed, one of which being accomplished the others to stand void.",
+      "x": 302,
+      "y": 114.2,
+      "w": 267.8,
+      "size": 6
+    },
+    {
+      "str": "Signed As Carrier FRESA DEMO INDIA PVT LTD",
+      "x": 303,
+      "y": 50.5,
+      "w": 176.8,
+      "size": 8
+    },
+    {
+      "str": "By:",
+      "x": 303,
+      "y": 33.5,
+      "w": 11.5,
+      "size": 8
+    },
+    {
+      "str": "As Agents",
+      "x": 302,
+      "y": 22.4,
+      "w": 36.4,
+      "size": 8
+    }
+  ],
+  "draft143": [
+    {
+      "str": "DRAFT",
+      "x": 432,
+      "y": 220.5,
+      "w": 23.3,
+      "size": 7
+    }
+  ],
+  "draft144": [],
+  "title143": [
+    {
+      "str": "BL NO . :",
+      "x": 356,
+      "y": 808.2,
+      "w": 28.7,
+      "size": 7
+    },
+    {
+      "str": "One of the original Bill of Lading must be surrendered duly endorsed in exchange for the Goods Delivery Order.",
+      "x": 22,
+      "y": 72.6,
+      "w": 247.5,
+      "size": 5
+    },
+    {
+      "str": "IN WITNESS whereof the number of original Bill of Lading stated below have been signed, one of which being",
+      "x": 22,
+      "y": 39.1,
+      "w": 243.1,
+      "size": 5
+    },
+    {
+      "str": "(Terms of Bill of Lading continued on the back hereof)",
+      "x": 22,
+      "y": 23.7,
+      "w": 119,
+      "size": 5
+    }
+  ],
+  "title144": [
+    {
+      "str": "B/L",
+      "x": 303,
+      "y": 786.3,
+      "w": 15,
+      "size": 10
+    },
+    {
+      "str": "Number of Original B/L",
+      "x": 303,
+      "y": 527.5,
+      "w": 81.3,
+      "size": 8
+    },
+    {
+      "str": "BILL OF LADING",
+      "x": 242.5,
+      "y": 803.9,
+      "w": 108,
+      "size": 14
+    },
+    {
+      "str": "Place of Delivery, whichever is applicable. One original Bill of Lading, duly endorsed, must be",
+      "x": 302,
+      "y": 154.3,
+      "w": 271.7,
+      "size": 6
+    },
+    {
+      "str": "this Bill of Lading the Merchant expressly accepts and agrees to all its terms and conditions whether",
+      "x": 302,
+      "y": 138.3,
+      "w": 271.7,
+      "size": 6
+    }
+  ]
+}
