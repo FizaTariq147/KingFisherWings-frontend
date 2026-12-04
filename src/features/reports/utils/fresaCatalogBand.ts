@@ -2,6 +2,10 @@ import type { ReportTemplate } from '../types/reportCatalog.types';
 import type { FresaCatalogSectionId } from '../components/ReportCatalog/FresaCatalogSection';
 import type { FresaPageColumnId } from '../constants/fresaPageColumns';
 import { FRESA_CATALOG_SECTION_TITLE } from '../components/ReportCatalog/FresaCatalogSection';
+import {
+  isOfficialInvoiceReportFormatNumber,
+  parseInvoiceFormatNumber,
+} from '../constants/invoiceFormatCatalogNames';
 
 /** Band order inside each Fresa page column (matches sample-report-formats scanning). */
 export const FRESA_COLUMN_BAND_ORDER: Record<FresaPageColumnId, FresaCatalogSectionId[]> = {
@@ -19,13 +23,28 @@ export function fresaCatalogBandForTemplate(t: ReportTemplate): FresaCatalogSect
   const name = (t.name || '').toUpperCase();
   const family = (t.family || '').toLowerCase();
 
+  // LEFTOVER_* always belongs in Additional Formats — never Invoice Formats.
+  // (Name often contains "Invoice", which used to pull Jasper leftovers into the
+  // Invoice band and make S.No 28+ mirror the Fresa leftover sequence.)
+  if (code.startsWith('LEFTOVER_')) return 'leftover';
+
   if (/^HAWB_|HAWB/.test(code) || /\bHAWB\b/.test(name)) return 'hawb';
   if (/^MAWB_|MAWB/.test(code) || /\bMAWB\b/.test(name)) return 'other';
-  if (/^HBL_|FG_HBL_|LEFTOVER_HBL/.test(code) || /\bHBL\b/.test(name)) return 'hbl';
+  if (/^HBL_|FG_HBL_/.test(code) || /\bHBL\b/.test(name)) return 'hbl';
   if (/ARRIVAL_NOTICE|CARGO_ARRIVAL/.test(code) || /ARRIVAL NOTICE/.test(name)) return 'arrival';
   if (/DELIVERY_ORDER|^DO_/.test(code) || /DELIVERY ORDER/.test(name)) return 'delivery';
   if (/ADVANCE_SHIPPING|WMS|ASN/.test(code) || /\bASN\b|ADVANCE SHIPPING/.test(name)) return 'wms';
-  if (/INVOICE_REPORT_FORMAT|FG_INVOICE|TAX_INVOICE|DEBIT_NOTE/.test(code) || /INVOICE/.test(name)) {
+
+  const invoiceFormatNumber = parseInvoiceFormatNumber(code);
+  if (invoiceFormatNumber != null) {
+    // Only official Format-1…21 stay in Invoice Formats. 22+ are parked
+    // renumbers of Fresa Jasper leftovers → Additional Formats.
+    return isOfficialInvoiceReportFormatNumber(invoiceFormatNumber)
+      ? 'invoice'
+      : 'leftover';
+  }
+
+  if (/FG_INVOICE|TAX_INVOICE|DEBIT_NOTE/.test(code) || /INVOICE/.test(name)) {
     if (family === 'finance' && !/INVOICE/.test(code) && !/INVOICE/.test(name)) return 'accounts';
     return 'invoice';
   }

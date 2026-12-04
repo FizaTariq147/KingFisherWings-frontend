@@ -59,11 +59,14 @@ describe('Format-2 Tax Invoice India letterhead/footer', () => {
 
       const content = await page.getTextContent();
       const items = content.items
-        .filter((i): i is { str: string; transform: number[] } => 'str' in i && 'transform' in i)
+        .filter((i): i is { str: string; transform: number[]; width?: number } =>
+          'str' in i && 'transform' in i,
+        )
         .map((i) => ({
           str: i.str,
           x: i.transform[4] ?? 0,
           y: i.transform[5] ?? 0,
+          w: Number(i.width || 0),
         }));
       const companyHits = items.filter((i) => /^Zoyan Logistics$/i.test(i.str.trim()));
       expect(companyHits.length).toBeGreaterThanOrEqual(1);
@@ -72,6 +75,31 @@ describe('Format-2 Tax Invoice India letterhead/footer', () => {
         companyHits.filter((h) => h.x < 90).map((h) => `${Math.round(h.x)}:${Math.round(h.y)}`),
       );
       expect(letterheadBaselines.size).toBe(1);
+
+      const text = items.map((i) => i.str).join(' ');
+      expect(text).toMatch(/TAX INVOICE/);
+      expect(text).toMatch(/Amount \/ Qty/);
+      expect(text).toMatch(/Ex\.Rate/);
+      expect(text).toMatch(/FCY Amount/);
+      expect(text).toMatch(/SGST %/);
+      expect(text).toMatch(/Total Amount \(INR\)/);
+      expect(text).toMatch(/Volume \(CBM\)/);
+      expect(text).toMatch(/Bank Details/);
+      expect(text).toMatch(/Beneficiary Name:\s*Zoyan Logistics/);
+      // Letterhead overlap must not swallow Bank Details values (pin @y≈102).
+      expect(text).toMatch(/:\s*HDFC/);
+      expect(text).toMatch(/:\s*XXXXXXXXXXX/);
+      expect(text).toMatch(/official receipt\./);
+      expect(text).toMatch(/NONE will be accepted\./);
+      // Helvetica overflow must not clip the rightmost charge header past outer H≈822.
+      const totalHdr = items.find((i) => /Total Amount \(INR\)/i.test(i.str));
+      expect(totalHdr).toBeTruthy();
+      expect((totalHdr!.y || 0) + (totalHdr!.w || 0)).toBeLessThan(822.5);
+      expect(text).not.toMatch(/Created By\s*:\s*RAM/i);
+      expect(text).not.toMatch(/Powered By\s*:\s*Fresa/i);
+      expect(text).not.toMatch(/YOUR COMPANY NAME/i);
+      expect(text).not.toMatch(/FRESA DEMO/i);
+
       await doc.destroy();
 
       // Outer frame continuity (logo wipe must not leave a broken top edge).

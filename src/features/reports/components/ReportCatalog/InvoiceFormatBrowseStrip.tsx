@@ -1,3 +1,4 @@
+import { isOfficialInvoiceReportFormatNumber } from '../../constants/invoiceFormatCatalogNames';
 import { listInvoiceFormatPreviews } from '../../data/invoiceFormatPreviews';
 import { invoiceV2BadgeText } from '../../engine/invoiceV2Codes';
 import { invoiceV2ListRank, invoiceV2ApplicabilityHint, type InvoiceFitInput } from '../../engine/invoiceV2Applicability';
@@ -17,7 +18,7 @@ type InvoiceFormatBrowseStripProps = {
   invoiceCurrency?: InvoiceFitInput;
 };
 
-/** Invoice Formats — https://fresatechnologies.com/sample-report-formats/ */
+/** Invoice Formats — official Fresa Format-1…21 only. */
 export function InvoiceFormatBrowseStrip({
   selectedCode,
   onSelect,
@@ -28,7 +29,9 @@ export function InvoiceFormatBrowseStrip({
 }: InvoiceFormatBrowseStripProps) {
   if (!visible) return null;
 
+  // Format-22+ are parked leftover/Jasper renumbers (Additional Formats band).
   const all = listInvoiceFormatPreviews()
+    .filter((row) => isOfficialInvoiceReportFormatNumber(row.formatNumber))
     .slice()
     .sort((a, b) => invoiceV2ListRank(a.code, invoiceCurrency) - invoiceV2ListRank(b.code, invoiceCurrency) || a.formatNumber - b.formatNumber);
   const { items, scopedTotal, filterActive } = filterCatalogStripRows(all, {

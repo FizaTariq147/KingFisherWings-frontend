@@ -1,0 +1,246 @@
+ 819.9   26.5 | 2/8/2019
+ 819.9   57.6 |  
+ 819.9  276.1 | Proforma Invoice-CSI190007
+ 811.7  352.9 | FRESA DEMO INDIA PVT LTD
+ 800.4  512.2 | Chennai- 600 100
+ 791.4  514.0 | Tamil Nadu, India
+ 782.3  452.4 | WEB : www.fresatechnologies.com
+ 752.4  236.3 | PROFORMA INVOICE
+ 725.3   96.5 | Bill To
+ 725.3  120.1 |  
+ 725.3  125.8 | :
+ 725.3  128.4 |  
+ 725.3  134.2 | 4G LOGISTICS INDIA PVT LTD
+ 725.3  371.6 | Shipper
+ 725.3  401.0 |  
+ 725.3  406.8 | :
+ 725.3  409.4 |  
+ 725.3  415.1 | AL SHARQI SHIPPING CO LLC
+ 716.2  134.2 | 10 DBS CENTRE NUNGAMBAKKAM HIGH
+ 716.2  415.1 | 151 KHALID BIN WALID ROAD OFFICE 10
+ 707.2  134.2 | ROAD NUNGAMBAKKAM CHENNAI TAMIL
+ 707.2  415.1 | 4, AL SAFA C BLDG SAUDI ARABIA
+ 698.1  134.2 | NADU 600084 INDIA EMAIL: ram@fresatech
+ 698.1  415.1 | PHONE: +971 4 523 3999
+ 689.1  134.2 | nologies.com
+ 674.4   79.6 | Consignee
+ 674.4  120.1 |  
+ 674.4  125.8 | :
+ 674.4  128.4 |  
+ 674.4  134.2 | 4G LOGISTICS INDIA PVT LTD
+ 674.4  374.2 | Notify1
+ 674.4  401.0 |  
+ 674.4  406.8 | :
+ 674.4  409.4 |  
+ 674.4  415.1 | 4G LOGISTICS INDIA PVT LTD
+ 665.3  134.2 | 10 DBS CENTRE NUNGAMBAKKAM HIGH
+ 665.3  415.1 | 10 DBS CENTRE NUNGAMBAKKAM HIGH
+ 656.3  134.2 | ROAD NUNGAMBAKKAM CHENNAI TAMIL
+ 656.3  415.1 | ROAD NUNGAMBAKKAM CHENNAI TAMIL
+ 647.2  134.2 | NADU 600084 INDIA EMAIL: ram@fresatech
+ 647.2  415.1 | NADU 600084 INDIA
+ 638.2  134.2 | nologies.com
+ 624.1   96.1 | Job No :
+ 624.1  126.8 |  
+ 624.1  128.0 | CSI190007 / 10-FEB-19
+ 624.1  212.4 |  
+ 624.1  355.0 | Shipment No :
+ 624.1  407.7 |  
+ 624.1  408.9 | B/SI/19/0039 / 08-FEB-19
+ 613.9   61.3 | MAWB / MBL No :
+ 613.9  126.8 |  
+ 613.9  128.0 | MAEU9812678888 / 05-FEB-19
+ 613.9  239.7 |  
+ 613.9  344.1 | HAWB / HBL No :
+ 613.9  407.7 |  
+ 613.9  408.9 | DMMMAA20190202 / 01-FEB-19
+ 603.7   61.8 | Place of Receipt :
+ 603.7  126.8 |  
+ 603.7  128.0 | DAMMAM
+ 603.7  164.0 |  
+ 603.7  345.4 | Port of Loading :
+ 603.7  407.7 |  
+ 603.7  408.9 | JEBEL ALI, UNITED ARAB EMIRATES
+ 593.5   56.9 | Port of Discharge :
+ 593.5  126.8 |  
+ 593.5  128.0 | CHENNAI (EX MADRAS), INDIA
+ 593.5  243.2 |  
+ 593.5  312.4 | Port of Final Destination :
+ 593.5  407.7 |  
+ 593.5  408.9 | CHENNAI (EX MADRAS), INDIA
+ 583.4   59.5 | Place of Delivery :
+ 583.4  126.8 |  
+ 583.4  128.0 | CHENNAI
+ 583.4  163.6 |  
+ 583.4  388.0 | ETD :
+ 583.4  407.7 |  
+ 583.4  408.9 | 01-FEB-19
+ 573.2  107.7 | ETA :
+ 573.2  126.8 |  
+ 573.2  128.0 | 10-FEB-19
+ 573.2  166.2 |  
+ 573.2  346.7 | Airline / Carrier :
+ 573.2  407.7 |  
+ 573.2  408.9 | SAFMARINE
+ 563.0   23.5 | Vessel / Voyage / Flight Na
+ 563.0  124.1 | :
+ 563.0  126.8 |  
+ 563.0  128.0 | MSC MARINA / 982W
+ 563.0  205.8 |  
+ 563.0  355.6 | Service Type :
+ 563.0  407.7 |  
+ 563.0  408.9 | LCL
+ 554.0  111.4 | me
+ 543.8   94.3 | PP / CC :
+ 543.8  126.8 |  
+ 543.8  128.0 | PREPAID
+ 543.8  162.1 |  
+ 543.8  374.0 | IGM No. :
+ 543.8  407.7 |  
+ 543.8  408.9 | 878998 / 08-FEB-19
+ 533.6   56.5 | Line / Subline No. :
+ 533.6  126.8 |  
+ 533.6  128.0 | 1239 / 12
+ 521.2  480.9 | Volume
+ 516.7   24.7 | Container
+ 516.7   61.6 |  
+ 516.7  113.1 | Type
+ 516.7  131.0 |  
+ 516.7  219.8 | Description
+ 516.7  263.4 |  
+ 516.7  315.5 | No of Pcs
+ 516.7  352.0 |  
+ 516.7  360.7 | Gross Weight
+ 516.7  412.0 |  
+ 516.7  427.2 | Volume
+ 516.7  455.1 |  
+ 516.7  529.1 | Net Weight
+ 512.1  481.7 | Weight
+ 512.1  508.0 |  
+ 501.4  174.9 | STC: CARPETS WITH PACKING
+ 492.3  174.9 | MATERIALS FREIGHT PREPAID ALL
+ 487.8   17.2 | TTNU1982735 20' DC
+ 487.8  353.1 | 5
+ 487.8  357.5 |  
+ 487.8  378.2 | 2,450.000
+ 487.8  413.5 |  
+ 487.8  447.4 | 3.200
+ 487.8  467.2 |  
+ 487.8  541.6 | 2,358.000
+ 483.3  174.9 | CHARGES ARE CONSIGNEE'S
+ 474.3  174.9 | ACCOUNT
+ 459.6  322.4 | FCY
+ 459.6  445.1 | Taxable
+ 459.6  486.3 | Tax
+ 459.6  515.7 | Tax
+ 459.6  547.6 | Local
+ 455.0   42.3 | Charge
+ 455.0   69.5 |  
+ 455.0  119.4 | Unit
+ 455.0  134.8 |  
+ 455.0  164.8 | PP/CC
+ 455.0  189.0 |  
+ 455.0  197.7 | Currency Amount/Unit
+ 455.0  283.4 |  
+ 455.0  290.1 | Qty
+ 455.0  303.3 |  
+ 455.0  357.7 | Ex.Rate
+ 455.0  386.7 |  
+ 455.0  401.3 | Amount
+ 455.0  431.2 |  
+ 450.5  315.4 | Amount
+ 450.5  345.3 |  
+ 450.5  444.6 | Amount
+ 450.5  481.0 | Group
+ 450.5  507.3 | Amount
+ 450.5  542.9 | Amount
+ 439.8   17.2 | HANDLING
+ 435.3   96.3 | PER SHIPMENT PREPAID
+ 435.3  193.8 |  
+ 435.3  208.2 | INR
+ 435.3  221.8 |  
+ 435.3  252.6 | 1,500.00
+ 435.3  283.4 |  
+ 435.3  294.5 | 1
+ 435.3  298.9 |  
+ 435.3  319.9 | 1,500.00
+ 435.3  350.7 |  
+ 435.3  357.9 | 1.00000
+ 435.3  386.5 |  
+ 435.3  408.1 | 1,500.00
+ 435.3  438.9 |  
+ 435.3  447.7 | 1,500.00 GST18
+ 435.3  505.2 |  
+ 435.3  513.1 | 270.00
+ 435.3  537.3 |  
+ 435.3  546.0 | 1,770.00
+ 430.7   17.2 | CHARGES
+ 430.7   56.3 |  
+ 420.0   17.2 | TERMINAL
+ 415.5   96.3 | WEIGHT PER
+ 410.9   17.2 | HANDLING
+ 410.9  159.6 | PREPAID
+ 410.9  193.8 |  
+ 410.9  208.2 | INR
+ 410.9  221.8 |  
+ 410.9  259.2 | 250.00
+ 410.9  283.4 |  
+ 410.9  291.2 | 3.2
+ 410.9  302.2 |  
+ 410.9  326.5 | 800.00
+ 410.9  350.7 |  
+ 410.9  357.9 | 1.00000
+ 410.9  386.5 |  
+ 410.9  414.7 | 800.00
+ 410.9  438.9 |  
+ 410.9  454.3 | 800.00 GST18
+ 410.9  505.2 |  
+ 410.9  513.1 | 144.00
+ 410.9  537.3 |  
+ 410.9  552.6 | 944.00
+ 406.4   96.3 | MEASUREMENT 
+ 401.9   17.2 | CHARGES
+ 391.2   17.2 | DELIVERY ORDER
+ 386.6   96.3 | PER SHIPMENT PREPAID
+ 386.6  193.8 |  
+ 386.6  208.2 | INR
+ 386.6  221.8 |  
+ 386.6  252.6 | 2,500.00
+ 386.6  283.4 |  
+ 386.6  294.5 | 1
+ 386.6  298.9 |  
+ 386.6  319.9 | 2,500.00
+ 386.6  350.7 |  
+ 386.6  357.9 | 1.00000
+ 386.6  386.5 |  
+ 386.6  408.1 | 2,500.00
+ 386.6  438.9 |  
+ 386.6  447.7 | 2,500.00 GST18
+ 386.6  505.2 |  
+ 386.6  513.1 | 450.00
+ 386.6  537.3 |  
+ 386.6  546.0 | 2,950.00
+ 382.1   17.2 | FEE
+ 382.1   32.6 |  
+ 370.2  358.1 | Total :
+ 370.2  386.2 |  
+ 370.2  401.5 | 4,800.00 4,800.00
+ 370.2  478.5 |  
+ 370.2  507.9 | 864.00 5,664.00
+ 354.4  291.2 | Rupee Five Thousand Six Hundred Sixty-Four Only
+ 354.4  497.1 |  
+ 354.4  544.4 | 5,664.00
+ 332.4   16.6 | Terms
+ 304.1   16.6 | 1. Cheques should be in favour of FRESA DEMO INDIA PVT LTD and crossed A/C payee. The company is not responsible for any cash settlement without an
+ 295.1   16.6 | official receipt.
+ 278.1   16.6 | 2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.
+ 236.8   59.8 | User :
+ 236.8   79.0 |  
+ 236.8   80.9 | ram@fresatechnologies.com
+ 236.8  167.3 |  
+ 236.8  256.0 | 08-Feb-19 01:27:PM Asia/Kolkata
+ 236.8  357.8 |  
+ 236.8  442.1 | Powered by Fresa Technologies
+  17.0  547.8 |  
+  16.9   26.5 | http://demo.fresagold.com:19786/ords/f?p=127:3002:4948205312565:::3002:P3002_CPY_ID,P3002_USR_ID,P3002_RPM_ID,P3002_TABLE_N…
+  16.9  556.4 | 1/1

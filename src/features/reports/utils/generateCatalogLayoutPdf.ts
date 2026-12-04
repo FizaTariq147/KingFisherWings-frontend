@@ -39,6 +39,9 @@ import {
   generateOfficialMeasuredPdf,
   isOfficialMeasuredNativeCode,
 } from '../templates/official';
+import { coalesceCompanyName } from '../templates/official/officialBranding';
+import { resolveReportOrgChrome } from './resolveReportOrgChrome';
+import { resolveCommercialPdfLogoUrl } from '../constants/reportBranding.constants';
 import { isMawbDraftMeasuredCode } from '../templates/official/mawb/mawbDraftStamp';
 import { mapMawbToOfficialFaceData } from '../templates/official/mawb/mapMawbToOfficialFaceData';
 import { isHblDraftFormat6Code } from '../templates/official/hblDraftFormat6/hblDraftFormat6.types';
@@ -287,6 +290,39 @@ export async function generateCatalogLayoutPdf(
     !isHblJasperPilotCode(code) &&
     !isHawbOfficialNativeCode(code)
   ) {
+    // Generate panel / catalogue: always merge org chrome for measured faces so
+    // letterhead is never blank after pin FRESA wipes (Format-10/11 Generate).
+    let branded = data;
+    if (workflow === REPORT_PDF_WORKFLOW.FREIGHTNEST_GENERATE) {
+      try {
+        const orgChrome = await resolveReportOrgChrome();
+        branded = {
+          ...data,
+          companyName: coalesceCompanyName(data.companyName, orgChrome.company),
+          companyAddress: data.companyAddress || orgChrome.address,
+          companyWeb: data.companyWeb || orgChrome.web,
+          companyPhone: data.companyPhone || orgChrome.phone,
+          companyEmail: data.companyEmail || orgChrome.email,
+          logoUrl:
+            options.logoUrl ||
+            data.logoUrl ||
+            orgChrome.logoUrl ||
+            resolveCommercialPdfLogoUrl() ||
+            undefined,
+        };
+      } catch {
+        branded = {
+          ...data,
+          companyName: coalesceCompanyName(data.companyName),
+          logoUrl:
+            options.logoUrl ||
+            data.logoUrl ||
+            resolveCommercialPdfLogoUrl() ||
+            undefined,
+        };
+      }
+    }
+    data = branded;
     const isBlOrAwb =
       /^(HBL_|FG_HBL_|HAWB_|MAWB_|LEFTOVER_HBL)/i.test(code) ||
       /\bHBL\b|\bHAWB\b|\bMAWB\b/i.test(code);
@@ -319,7 +355,9 @@ export async function generateCatalogLayoutPdf(
       consigneeLines,
       notifyLines: data.notifyLines,
     };
-    const logoOpt = { logoUrl: options.logoUrl || data.logoUrl };
+    const resolvedLogoUrl =
+      options.logoUrl || data.logoUrl || resolveCommercialPdfLogoUrl() || undefined;
+    const logoOpt = { logoUrl: resolvedLogoUrl };
     const faceData = isHblDraft6
       ? mapHblDraftFormat6FaceData(
           {
@@ -342,7 +380,7 @@ export async function generateCatalogLayoutPdf(
                   companyPhone: data.companyPhone,
                   companyEmail: data.companyEmail,
                   companyWeb: data.companyWeb,
-                  logoUrl: options.logoUrl || data.logoUrl,
+                  logoUrl: resolvedLogoUrl,
                   printedBy: data.printedBy || data.companyEmail || data.companyName,
                   printedDate: data.printedDate,
                   entityBound: data.entityBound,

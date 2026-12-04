@@ -47,6 +47,48 @@ describe('fresaCatalogBandForTemplate', () => {
     ).toBe('arrival');
   });
 
+  it('keeps LEFTOVER invoice Jasper codes in Additional Formats, not Invoice Formats', () => {
+    expect(
+      fresaCatalogBandForTemplate(
+        tpl({
+          code: 'LEFTOVER_INVOICE_SINGAPORE_JASPER',
+          name: 'Invoice Singapore –Jasper',
+          family: 'commercial',
+        }),
+      ),
+    ).toBe('leftover');
+    expect(
+      fresaCatalogBandForTemplate(
+        tpl({
+          code: 'LEFTOVER_INVOICE_FORMAT12_JASPER',
+          name: 'Invoice Format12 –Jasper',
+          family: 'commercial',
+        }),
+      ),
+    ).toBe('leftover');
+  });
+
+  it('parks INVOICE_REPORT_FORMAT_22+ in Additional Formats (not Invoice Formats 1–21)', () => {
+    expect(
+      fresaCatalogBandForTemplate(
+        tpl({
+          code: 'INVOICE_REPORT_FORMAT_28',
+          name: 'Invoice Report Format Singapore',
+          family: 'commercial',
+        }),
+      ),
+    ).toBe('leftover');
+    expect(
+      fresaCatalogBandForTemplate(
+        tpl({
+          code: 'INVOICE_REPORT_FORMAT_21',
+          name: 'Invoice Report Format-21 Warehouse Invoice',
+          family: 'commercial',
+        }),
+      ),
+    ).toBe('invoice');
+  });
+
   it('orders sea bands HBL before arrival', () => {
     const bands = groupColumnIntoBands(
       'sea',

@@ -18,8 +18,9 @@ export function isClientLayoutFallbackEnabled(): boolean {
 
 /**
  * When to use client layout / official-sample PDF:
- * - Official sample available → yes (even if pack is ready) so formats stay distinct
- * - Pack ready + no official sample → no (pack-only)
+ * - Measured native faces → yes (even if pack is ready) so logo/company letterhead
+ *   slots paint; shared Puppeteer packs blank the header and look identical
+ * - Pack ready + no measured face → no (pack-only)
  * - Pack not ready + fallback enabled → yes
  */
 export function allowClientLayoutGenerate(opts: {
@@ -31,10 +32,13 @@ export function allowClientLayoutGenerate(opts: {
    * Kept for call-site compatibility; ignored for Generate eligibility.
    */
   hasOfficialSample?: boolean;
+  /** Official measured face — client generate applies org chrome at pin slots. */
+  measuredNative?: boolean;
 }): boolean {
   if (!isClientLayoutFallbackEnabled()) return false;
   // Phase 3: do not treat Fresa sample availability as a Generate path.
   void opts.hasOfficialSample;
+  if (opts.measuredNative) return true;
   if (opts.packReady) return false;
   void opts.templateActive;
   void opts.entityBound;

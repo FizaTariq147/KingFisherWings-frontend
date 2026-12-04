@@ -222,16 +222,23 @@ export function normalizeInvoiceFormat2BrandingSlots(
     height: logoHeight,
   };
   const companyX = Math.max(slots.company?.x ?? 36, logo.x + 2);
+  // Letterhead chrome sits on the visual right (high Y). Keep wipe/overlap boxes
+  // out of Bank Details values @y≈102 — only cover the right ~300pt of the strip.
+  const letterheadY = 520;
+  const letterheadW = 300;
   const company: ReportBrandingBox | null = slots.company
     ? {
         ...slots.company,
         x: round(companyX),
-        width: Math.min(slots.company.width || 716, Math.max(120, 820 - logoY)),
+        y: round(letterheadY),
+        width: letterheadW,
       }
     : null;
   const addressLines: ReportBrandingBox[] = (slots.addressLines || []).map((line, i) => ({
     ...line,
     x: round(Math.max(line.x, companyX + 10 + i * 9)),
+    y: round(letterheadY),
+    width: letterheadW,
   }));
   return {
     ...slots,
@@ -239,6 +246,933 @@ export function normalizeInvoiceFormat2BrandingSlots(
     company,
     addressLines,
     companyWipes: company ? [company, ...addressLines] : [],
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_10 (Standard Invoice): pin letterhead matches Format-4/9
+ * right stack (company @804 size 12 + address/WEB above INVOICE @723.9).
+ * Measured addressLines are empty; companyWipes wrongly include Client/Phone/
+ * Consignee FRESA samples @710.5/689/617.5. headerBand is fit-only — never
+ * stroke it as a second page box. Rebuild letterhead-only chrome.
+ */
+export function normalizeInvoiceFormat10BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 573;
+  const width = 230;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 804,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin contact baselines (~10–11pt leading), WEB on the last row above title @724.
+  const pinYs = [792, 781, 770, 759, 748];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7,
+    size: 7,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 742.9,
+      width: 551,
+      height: 77.1,
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_9 (Standard Invoice USA): pin letterhead is a right
+ * stack (company @804 size 12 + address/WEB above INVOICE title @723.9).
+ * Measured addressLines are empty (Fresa identity stripped) and companyWipes
+ * wrongly include Preparer Email @669.3. headerBand is fit-only — never stroke
+ * it as a second page box. Rebuild letterhead-only chrome.
+ */
+export function normalizeInvoiceFormat9BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 573;
+  const width = 230;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 804,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin contact baselines (~10–11pt leading), WEB on the last row above title @724.
+  const pinYs = [792, 781, 770, 759, 748];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7,
+    size: 7,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 742.9,
+      width: 551,
+      height: 77.1,
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_8 (Standard Invoice Arabic): pin letterhead is a right
+ * stack (company @804 size 12 + address/WEB above bilingual TAX INVOICE @724.9).
+ * Measured addressLines are empty (Fresa identity stripped) and companyWipes
+ * wrongly include Customer FRESA DEMO DUBAI samples @710.5/689. headerBand is
+ * fit-only — never stroke it as a second page box. Rebuild letterhead-only chrome.
+ */
+export function normalizeInvoiceFormat8BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 573;
+  const width = 230;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 804,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin contact baselines (~10–11pt leading), WEB on the last row above title @725.
+  const pinYs = [792, 781, 770, 759, 748];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7,
+    size: 7,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 742.9,
+      width: 551,
+      height: 77.1,
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_6 (Simple Invoice India): pin letterhead matches
+ * Format-1 density — company @811.7 size 15.8 + city/region/WEB @800.4→782.3
+ * above TAX INVOICE bar @759.2. Measured addressLines are tiny right fragments
+ * (w≈5–63) that clip live hub to "Q" and stack phone/email on one baseline;
+ * companyWipes wrongly include Bill To Phone @702.6. Rebuild 3-line stack;
+ * letterhead-only wipes.
+ */
+export function normalizeInvoiceFormat6BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 575;
+  const width = 222;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 811.7,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin contact baselines (≈9pt leading), WEB on the last row above title @759.
+  const pinYs = [800.4, 791.4, 782.3];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_5 (Tax Invoice India): pin letterhead is a right stack
+ * (company @812.9 size 15.8 + Chennai / Tamil Nadu / WEB @801.6→783.5) above the
+ * light-blue INVOICE bar (~y 760). Measured address slots are tiny fragments
+ * (width ~5–63) that clip live text to "Q" / "www.zoyan.e" and spill into the
+ * title bar. companyWipes also include Bill To samples. Rebuild full-width
+ * 3-line stack; letterhead-only wipes.
+ */
+export function normalizeInvoiceFormat5BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 581;
+  const width = 230;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 812.9,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin contact baselines (≈9pt leading), WEB on the last row above INVOICE bar.
+  const pinYs = [801.6, 792.5, 783.5];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_4 (Standard Tax Invoice): pin letterhead is a right
+ * stack (company @804 + address @792→759 + WEB @749, blue #0F4D96) above the
+ * TAX INVOICE title band (H 741/720). Measured addressLines are empty (Fresa
+ * identity stripped) and companyWipes wrongly include Client/Shipper samples.
+ * headerBand is fit-only — never stroke it as a second page box (that doubles
+ * the outer top and looks truncated). Rebuild letterhead-only chrome.
+ */
+export function normalizeInvoiceFormat4BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 573;
+  const width = 230;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 804,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin contact baselines (~10–11pt leading), WEB on the last row above H 741.
+  const pinYs = [791.6, 781.4, 770.6, 759.2, 749];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7,
+    size: 7,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 742.9,
+      width: 551,
+      height: 77.1,
+    },
+  };
+}
+
+/**
+ * PURCHASE_INVOICE_REPORT_FORMAT_2: Format-1 twin letterhead (company @811.7
+ * size 15.8 + crumbs @800.4→782.3 above PURCHASE INVOICE @759.2). Measured
+ * addressLines are tiny fragments (width ~5 clips hub to "Q"); companyWipes
+ * include those crumbs only. Pin User/Powered strip is @235.1 (not y=22).
+ * Rebuild letterhead + pin footer Y with light-on-dark chip ink.
+ */
+export function normalizePurchaseInvoiceFormat2BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^PURCHASE_INVOICE_REPORT_FORMAT_2$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 575;
+  const width = 222;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 811.7,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  const pinYs = [800.4, 791.4, 782.3];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || {
+      x: 27.4,
+      y: 784.6,
+      width: 82,
+      height: 39.6,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    footer: {
+      // Pin User strip @235.1 on coloured chips — white ink, no full-width wipe.
+      printedByLabel: {
+        x: 22,
+        y: 235.1,
+        width: 55,
+        height: 7,
+        size: 7,
+        color: '#FFFFFF',
+      },
+      printedByValue: {
+        x: 81.5,
+        y: 235.1,
+        width: 140,
+        height: 7,
+        size: 7,
+        color: '#FFFFFF',
+      },
+      printedDateLabel: {
+        x: 230,
+        y: 235.1,
+        width: 70,
+        height: 7,
+        size: 7,
+        color: '#FFFFFF',
+      },
+      printedDateValue: {
+        x: 300,
+        y: 235.1,
+        width: 120,
+        height: 7,
+        size: 7,
+        color: '#FFFFFF',
+      },
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
+ * PURCHASE_INVOICE_REPORT_FORMAT_1: pin letterhead is IMAGE-only (logo top-left
+ * + blue company stack top-right above PURCHASE INVOICE @736.5). Measured
+ * addressLines are empty and face.branding wrongly points at the title.
+ * Rebuild Format-14-class letterhead above headerBand floor @752.
+ */
+export function normalizePurchaseInvoiceFormat1BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 573;
+  const width = 220;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 804,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Contact stack inside header band (floor @752) above PURCHASE INVOICE @736.5.
+  const pinYs = [792, 781, 770, 759];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 8,
+    size: 8,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: {
+      x: 28,
+      y: 770,
+      width: 78,
+      height: 40,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 752,
+      width: 551,
+      height: 68,
+    },
+    footer: slots.footer || {
+      printedByLabel: {
+        x: 22,
+        y: 25.1,
+        width: 36.2,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      printedByValue: {
+        x: 63,
+        y: 25.1,
+        width: 89.2,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      printedDateLabel: {
+        x: 245.2,
+        y: 25.1,
+        width: 42.8,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      printedDateValue: {
+        x: 288,
+        y: 25.1,
+        width: 63.4,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      pageLabel: {
+        x: 517.8,
+        y: 25.2,
+        width: 40,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      poweredByWipe: {
+        x: 400,
+        y: 23.1,
+        width: 185,
+        height: 11,
+      },
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_14 / 15 / 17 (Invoice / Invoice FCY / Invoice Jasper):
+ * twin pins — letterhead is IMAGE-only (logo top-left + blue company stack
+ * top-right above title bar H 739). Measured: logo @28×770, company @353,804
+ * size 12 blue right w=220, addressLines empty, companyWipes wrongly include
+ * left-party Phone @675.4. Rebuild letterhead-only chrome + `For {org}`
+ * signature @429.6,41.4.
+ */
+export function normalizeInvoiceFormat14BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (
+    !/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+      slots.code || '',
+    )
+  ) {
+    return slots;
+  }
+  const right = 573;
+  const width = 220;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 804,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Contact stack above title-bar rule (~739); pin letterhead includes WEB.
+  const pinYs = [793, 783, 773, 763, 753];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 8,
+    size: 8,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: {
+      x: 28,
+      y: 770,
+      width: 78,
+      height: 40,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    signatureBy: {
+      x: 429.6,
+      y: 41.4,
+      width: 140,
+      height: 9,
+      size: 9,
+      color: '#000000',
+      align: 'left',
+    },
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 742.9,
+      width: 551,
+      height: 77.1,
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_13 (Standard Invoice USA): pin letterhead is LEFT stack
+ * (company @16.6,807.2 size 15.8 + DUBAI crumbs @786.9/777.8) above INVOICE
+ * title @734.9; logo top-right @492.6×781.8. Measured slots wrongly put company
+ * RIGHT near the logo and addressLines are tiny right fragments; companyWipes
+ * include BILL TO samples. Rebuild left letterhead-only chrome + pin logo.
+ */
+export function normalizeInvoiceFormat13BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const company: ReportBrandingBox = {
+    x: 16.6,
+    y: 807.2,
+    width: 240,
+    height: 14,
+    size: 15.8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Pin has 2 DUBAI rows; live org needs more room above INVOICE @734.9.
+  const pinYs = [786.9, 777.8, 768.7, 759.6];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: 16.6,
+    y: round(y),
+    width: 280,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'left' as const,
+  }));
+  return {
+    ...slots,
+    logo: {
+      x: 492.6,
+      y: 781.8,
+      width: 82,
+      height: 39.6,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 16,
+      y: 745,
+      width: 460,
+      height: 80,
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_16 (Standard Tax Invoice Preprinted): pin is 595×842
+ * with image-only letterhead (no extractable FRESA name above TAX INVOICE
+ * @699.3). Measured slots: logo @24×786, company @353,820 size 12 blue w=220;
+ * addressLines empty; companyWipes wrongly include Client FRESA @684.7 / Phone
+ * @667.1. Pin footer strip is @84.1 (not default y=22) with Powered By @402 —
+ * wrong footer Y doubles Printed By. Rebuild letterhead-only chrome + pin footer.
+ */
+export function normalizeInvoiceFormat16BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (
+    !/^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(
+      slots.code || '',
+    )
+  ) {
+    return slots;
+  }
+  const right = 573;
+  const width = 220;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 820,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Contact stack above TAX INVOICE @699.3 / letterhead rule.
+  const pinYs = [809, 798, 787, 776, 765];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 8,
+    size: 8,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || {
+      x: 24,
+      y: 786,
+      width: 82,
+      height: 40,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 20,
+      y: 710,
+      width: 555,
+      height: 120,
+    },
+    footer: {
+      printedByLabel: {
+        x: 22,
+        y: 84.1,
+        width: 48,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      printedByValue: {
+        x: 63,
+        y: 84.1,
+        width: 120,
+        height: 7,
+        size: 7,
+        color: '#101010',
+      },
+      printedDateLabel: {
+        x: 245.2,
+        y: 84.1,
+        width: 55,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      printedDateValue: {
+        x: 288,
+        y: 84.1,
+        width: 100,
+        height: 7,
+        size: 7,
+        color: '#101010',
+      },
+      pageLabel: {
+        x: 517.8,
+        y: 84.1,
+        width: 70,
+        height: 7,
+        size: 7,
+        color: '#000000',
+      },
+      poweredByWipe: {
+        x: 400,
+        y: 82,
+        width: 120,
+        height: 11,
+        size: 7,
+      },
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_18 (Land Freight) / FORMAT_19 (Debit Note Vietnam):
+ * twin Format-3-class letterheads (company @811.7 size 15.8 + Chennai/Tamil/WEB
+ * @800.4→782.3) above the title bar (VAT @760.3 / DEBIT NOTE @759.2). Measured
+ * addressLines are tiny fragments; Format-19 also mis-slots the DEBIT NOTE
+ * title @759.2 into addressLines/companyWipes. Rebuild letterhead-only chrome.
+ */
+export function normalizeInvoiceFormat18BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (
+    !/^INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE$|^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(
+      slots.code || '',
+    )
+  ) {
+    return slots;
+  }
+  const right = 575;
+  const width = 222;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 811.7,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin crumbs @800.4→782.3 leave ~22pt above VAT/TAX INVOICE @760.3 — keep that
+  // band empty (a 4th line @773.3 collapsed the header padding).
+  const pinYs = [800.4, 791.4, 782.3];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || {
+      x: 27.4,
+      y: 784.6,
+      width: 82,
+      height: 39.6,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_12 (Standard Invoice Preprinted): pin is 615×793 with
+ * preprinted letterhead (no extractable FRESA name/address). Measured slots:
+ * logo @24×737, company @373,771 size 10 blue w=220; addressLines empty;
+ * companyWipes wrongly include left party FRESA @675.6 / Phone @650.5.
+ * Rebuild letterhead-only chrome (contact stack under company above body ~677).
+ */
+export function normalizeInvoiceFormat12BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 593;
+  const width = 220;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 771,
+    width,
+    height: 10,
+    size: 10,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Contact baselines (~11pt), last row stays above body (~677).
+  const pinYs = [758, 747, 736, 725, 714];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 8,
+    size: 8,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || {
+      x: 24,
+      y: 737,
+      width: 82,
+      height: 40,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 20,
+      y: 700,
+      width: 575,
+      height: 85,
+    },
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_11 (Standard Invoice Land): pin is portrait A4 twin of
+ * Format-3 letterhead (company @811.7 size 15.8 + crumbs @800.4→764.3 WEB)
+ * above TAX INVOICE bar (~732). Measured company width is clipped (157 vs pin
+ * 257); addressLines are tiny fragments; companyWipes include Bill To /
+ * Consignee FRESA samples. Rebuild Format-3-class letterhead-only chrome.
+ */
+export function normalizeInvoiceFormat11BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 575;
+  const width = 257;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 811.7,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  const pinYs = [800.4, 791.4, 782.3, 773.3, 764.3];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_3 (Summary Invoice) / FORMAT_21 (Warehouse Invoice):
+ * twin letterheads — company @811.7 size 15.8 + crumbs @800.4→764.3 WEB above
+ * the title bar (~y 732). Measured address slots are tiny right-aligned
+ * fragments that clip live hub/phone/email; companyWipes wrongly include
+ * Client/Bill To samples. Rebuild full-width stack; letterhead-only wipes.
+ * Format-21 also invents Printed By @22 while pin User/Powered strip is @208.
+ */
+export function normalizeInvoiceFormat3BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  const isFmt21 = /^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i.test(
+    slots.code || '',
+  );
+  if (
+    !/^INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE$/i.test(slots.code || '') &&
+    !isFmt21
+  ) {
+    return slots;
+  }
+  const right = 575;
+  const width = 257;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 811.7,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  // Pin contact baselines (≈9pt leading), WEB on the last row.
+  const pinYs = [800.4, 791.4, 782.3, 773.3, 764.3];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || {
+      x: 27.4,
+      y: 775.6,
+      width: 82,
+      height: 39.6,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    ...(isFmt21
+      ? {
+          footer: {
+            printedByLabel: null,
+            printedByValue: null,
+            printedDateLabel: null,
+            printedDateValue: null,
+            pageLabel: null,
+            poweredByWipe: {
+              x: 16,
+              y: 200,
+              width: 560,
+              height: 18,
+            },
+          },
+        }
+      : {}),
   };
 }
 
@@ -251,7 +1185,25 @@ export function normalizeInvoiceFormat2BrandingSlots(
 export function normalizeInvoiceFormat1BrandingSlots(
   slots: ReportBrandingSlots,
 ): ReportBrandingSlots {
-  if (!/^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$/i.test(slots.code || '')) {
+  // Format-20 Tax Invoice India + Proforma All Charges twins share the Format-1
+  // letterhead (company @811.7 size 15.8 + crumbs @800.4→782.3 above title bar).
+  // Measured addressLines are tiny fragments (width ~5 clips hub to "Q");
+  // companyWipes wrongly include Bill To / Shipper samples.
+  const code = slots.code || '';
+  const isProformaFmt1 =
+    /^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$/i.test(code);
+  const isProformaFmt2 =
+    /^PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES$/i.test(code);
+  const isProformaAllCharges =
+    /^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$/i.test(code);
+  if (
+    !/^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$|^INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA$/i.test(
+      code,
+    ) &&
+    !isProformaAllCharges &&
+    !isProformaFmt1 &&
+    !isProformaFmt2
+  ) {
     return slots;
   }
   const right = 575;
@@ -280,11 +1232,66 @@ export function normalizeInvoiceFormat1BrandingSlots(
     color: '#000000',
     align: 'right' as const,
   }));
+  // Proforma User/Powered strip on coloured chips (white ink):
+  // All Charges @242.5 / Format-1 @236.8 / Format-2 @416.0.
+  const userStripY = isProformaAllCharges
+    ? 242.5
+    : isProformaFmt1
+      ? 236.8
+      : isProformaFmt2
+        ? 416.0
+        : null;
+  const proformaFooter =
+    userStripY != null
+      ? {
+          printedByLabel: {
+            x: 22,
+            y: userStripY,
+            width: 55,
+            height: 7,
+            size: 7,
+            color: '#FFFFFF',
+          },
+          printedByValue: {
+            x: 81.5,
+            y: userStripY,
+            width: 140,
+            height: 7,
+            size: 7,
+            color: '#FFFFFF',
+          },
+          printedDateLabel: {
+            x: 230,
+            y: userStripY,
+            width: 70,
+            height: 7,
+            size: 7,
+            color: '#FFFFFF',
+          },
+          printedDateValue: {
+            x: 300,
+            y: userStripY,
+            width: 120,
+            height: 7,
+            size: 7,
+            color: '#FFFFFF',
+          },
+          pageLabel: null,
+          poweredByWipe: null,
+        }
+      : undefined;
   return {
     ...slots,
+    logo: slots.logo || {
+      x: 27.4,
+      y: 784.6,
+      width: 82,
+      height: 39.6,
+    },
     company,
     addressLines,
     companyWipes: [company, ...addressLines],
+    ...(proformaFooter ? { footer: proformaFooter } : {}),
   };
 }
 
@@ -6865,6 +7872,21 @@ export function ensureReportBrandingChrome(
   base = normalizeFgHblFormat20BrandingSlots(base);
   base = normalizeInvoiceFormat1BrandingSlots(base);
   base = normalizeInvoiceFormat2BrandingSlots(base);
+  base = normalizeInvoiceFormat3BrandingSlots(base);
+  base = normalizeInvoiceFormat4BrandingSlots(base);
+  base = normalizeInvoiceFormat5BrandingSlots(base);
+  base = normalizeInvoiceFormat6BrandingSlots(base);
+  base = normalizeInvoiceFormat8BrandingSlots(base);
+  base = normalizeInvoiceFormat9BrandingSlots(base);
+  base = normalizeInvoiceFormat10BrandingSlots(base);
+  base = normalizeInvoiceFormat11BrandingSlots(base);
+  base = normalizeInvoiceFormat12BrandingSlots(base);
+  base = normalizeInvoiceFormat13BrandingSlots(base);
+  base = normalizeInvoiceFormat14BrandingSlots(base);
+  base = normalizeInvoiceFormat16BrandingSlots(base);
+  base = normalizeInvoiceFormat18BrandingSlots(base);
+  base = normalizePurchaseInvoiceFormat1BrandingSlots(base);
+  base = normalizePurchaseInvoiceFormat2BrandingSlots(base);
 
   if (!base.logo && !isHbl) {
     base = {
@@ -7083,7 +8105,22 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
   // FORMAT_149 is applied flat too (own-code match only).
   hit = normalizeHblDraftFormat149BrandingSlots(hit);
   // Nested normalizers (outer → inner). Keep paren count exact when adding formats.
-  return normalizeInvoiceFormat2BrandingSlots(
+  return normalizePurchaseInvoiceFormat2BrandingSlots(
+  normalizePurchaseInvoiceFormat1BrandingSlots(
+  normalizeInvoiceFormat18BrandingSlots(
+  normalizeInvoiceFormat16BrandingSlots(
+  normalizeInvoiceFormat14BrandingSlots(
+  normalizeInvoiceFormat13BrandingSlots(
+  normalizeInvoiceFormat12BrandingSlots(
+  normalizeInvoiceFormat11BrandingSlots(
+  normalizeInvoiceFormat10BrandingSlots(
+  normalizeInvoiceFormat9BrandingSlots(
+  normalizeInvoiceFormat8BrandingSlots(
+  normalizeInvoiceFormat6BrandingSlots(
+  normalizeInvoiceFormat5BrandingSlots(
+  normalizeInvoiceFormat4BrandingSlots(
+  normalizeInvoiceFormat3BrandingSlots(
+  normalizeInvoiceFormat2BrandingSlots(
     normalizeInvoiceFormat1BrandingSlots(
       normalizeFgHblFormat20BrandingSlots(
         normalizeFgHblFormat1BrandingSlots(
@@ -7213,6 +8250,21 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
         ),
       ),
     ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
+  ),
   );
 }
 

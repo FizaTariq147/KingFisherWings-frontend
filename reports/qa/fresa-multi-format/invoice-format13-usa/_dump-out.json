@@ -1,0 +1,238 @@
+{
+  "page": {
+    "view": [
+      0,
+      0,
+      594,
+      841.91998
+    ],
+    "viewport": {
+      "w": 594,
+      "h": 841.9
+    },
+    "rotate": 0,
+    "numPages": 1
+  },
+  "textCount": 67,
+  "topBandYs": [],
+  "longHTop12": [],
+  "longV": [],
+  "largeRects": [],
+  "titles": [
+    {
+      "str": "INVOICE",
+      "x": 16.6,
+      "y": 734.9,
+      "s": 15.8,
+      "w": 65.1
+    }
+  ],
+  "letterhead": [
+    {
+      "str": "1/28/2019",
+      "x": 26.5,
+      "y": 819.9,
+      "s": 8,
+      "w": 35.6
+    },
+    {
+      "str": "Standard Invoice-INV1800564",
+      "x": 276.3,
+      "y": 819.9,
+      "s": 8,
+      "w": 107.2
+    },
+    {
+      "str": "FRESA DEMO COMPANY LTD",
+      "x": 16.6,
+      "y": 807.2,
+      "s": 15.8,
+      "w": 223.6
+    },
+    {
+      "str": "DUBAI",
+      "x": 16.6,
+      "y": 786.9,
+      "s": 7.9,
+      "w": 24.2
+    },
+    {
+      "str": "DUBAI",
+      "x": 16.6,
+      "y": 777.8,
+      "s": 7.9,
+      "w": 24.2
+    }
+  ],
+  "parties": [
+    {
+      "str": "BILL TO",
+      "x": 16.6,
+      "y": 719.6,
+      "s": 7.9,
+      "w": 30.6
+    }
+  ],
+  "bank": [
+    {
+      "str": "TERMS :",
+      "x": 466.6,
+      "y": 689.1,
+      "s": 7.9,
+      "w": 31.6
+    },
+    {
+      "str": "If you are the importer of record, payment to the broker will not relieve you of liability for customs charges (duties, taxes, or other debts owed CBP) in the",
+      "x": 30.2,
+      "y": 500.3,
+      "s": 7.9,
+      "w": 533.6
+    }
+  ],
+  "fresa": [
+    {
+      "str": "FRESA DEMO COMPANY LTD",
+      "x": 16.6,
+      "y": 807.2,
+      "s": 15.8,
+      "w": 223.6
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 57.9,
+      "y": 719.6,
+      "s": 7.9,
+      "w": 95.4
+    },
+    {
+      "str": "ram.ae@fresatechnologies.com",
+      "x": 62.8,
+      "y": 427.9,
+      "s": 7.9,
+      "w": 119.4
+    },
+    {
+      "str": "ram.ae@fresatechnologies.com",
+      "x": 81.8,
+      "y": 395.7,
+      "s": 6.8,
+      "w": 95.9
+    },
+    {
+      "str": "Powered by Fresa Technologies",
+      "x": 444.3,
+      "y": 395.7,
+      "s": 6.8,
+      "w": 96.5
+    },
+    {
+      "str": "http://demo.fresagold.com:19786/ords/f?p=127:3002:5759556143869:::3002:P3002_CPY_ID,P3002_USR_ID,P3002_RPM_ID,P3002_TABLE_N…",
+      "x": 26.5,
+      "y": 16.9,
+      "s": 8,
+      "w": 521.3
+    }
+  ],
+  "yBuckets": [
+    {
+      "y": 820,
+      "n": 2
+    },
+    {
+      "y": 807,
+      "n": 1
+    },
+    {
+      "y": 787,
+      "n": 1
+    },
+    {
+      "y": 778,
+      "n": 1
+    },
+    {
+      "y": 735,
+      "n": 1
+    },
+    {
+      "y": 720,
+      "n": 5
+    },
+    {
+      "y": 711,
+      "n": 1
+    },
+    {
+      "y": 709,
+      "n": 2
+    },
+    {
+      "y": 702,
+      "n": 1
+    },
+    {
+      "y": 699,
+      "n": 2
+    },
+    {
+      "y": 693,
+      "n": 1
+    },
+    {
+      "y": 689,
+      "n": 2
+    },
+    {
+      "y": 664,
+      "n": 5
+    },
+    {
+      "y": 654,
+      "n": 3
+    },
+    {
+      "y": 639,
+      "n": 4
+    },
+    {
+      "y": 625,
+      "n": 4
+    },
+    {
+      "y": 611,
+      "n": 4
+    },
+    {
+      "y": 596,
+      "n": 4
+    },
+    {
+      "y": 582,
+      "n": 4
+    },
+    {
+      "y": 564,
+      "n": 2
+    },
+    {
+      "y": 547,
+      "n": 3
+    },
+    {
+      "y": 530,
+      "n": 2
+    },
+    {
+      "y": 500,
+      "n": 1
+    },
+    {
+      "y": 491,
+      "n": 1
+    },
+    {
+      "y": 482,
+      "n": 1
+    }
+  ]
+}

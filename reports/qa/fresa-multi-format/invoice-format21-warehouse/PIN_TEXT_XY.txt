@@ -1,0 +1,181 @@
+page 594x841.91998
+ 819.9   26.5 s 8.0 | 1/28/2019
+ 819.9   62.0 s 8.0 |  
+ 819.9  276.3 s 8.0 | Standard Invoice-INV1800564
+ 811.7  317.8 s15.8 | FRESA DEMO COMPANY LIMITED
+ 800.4  495.9 s 7.9 | Al Khabeeshi Building,
+ 791.4  496.8 s 7.9 | Mezzanine Floor 03/5,
+ 782.3  488.9 s 7.9 | Salahuddin Road, Deira,
+ 773.3  527.2 s 7.9 | Dubai, U.A.E.
+ 764.3  452.4 s 7.9 | WEB : www.fresatechnologies.com
+ 732.0  234.3 s11.9 | INVOICE - INV1800564
+ 706.0  100.9 s 7.9 | Client :
+ 706.0  126.8 s 7.9 |  
+ 706.0  128.0 s 7.9 | FRESA DEMO DUBAI LLC
+ 706.0  363.8 s 7.9 | Invoice No :
+ 706.0  407.7 s 7.9 |  
+ 706.0  408.9 s 7.9 | INV1800564
+ 697.0  128.0 s 7.9 | AL NABHA, DUBAI
+ 687.9  128.0 s 7.9 | Phone : 04-233456
+ 678.9  128.0 s 7.9 | GSTIN No. : 29760737473
+ 668.7   82.4 s 7.9 | Consignee :
+ 668.7  126.8 s 7.9 |  
+ 668.7  128.0 s 7.9 | FRESA DEMO DUBAI LLC
+ 668.7  223.4 s 7.9 |  
+ 668.7  386.7 s 7.9 | Date :
+ 668.7  407.7 s 7.9 |  
+ 668.7  408.9 s 7.9 | 27-NOV-18 (CREATED)
+ 658.5   96.1 s 7.9 | Job No :
+ 658.5  126.8 s 7.9 |  
+ 658.5  128.0 s 7.9 | CCDXBSI18000061 / 27-NOV-18
+ 658.5  244.6 s 7.9 |  
+ 658.5  355.0 s 7.9 | Shipment No :
+ 658.5  407.7 s 7.9 |  
+ 658.5  408.9 s 7.9 | 500138050266 / 10-OCT-18
+ 648.4   93.0 s 7.9 | MBL No :
+ 648.4  126.8 s 7.9 |  
+ 648.4  128.0 s 7.9 | NSA.JEA.18/26917 / 12-OCT-18
+ 648.4  241.9 s 7.9 |  
+ 648.4  342.7 s 7.9 | Place of Receipt :
+ 638.2   64.4 s 7.9 | Port of Loading :
+ 638.2  126.8 s 7.9 |  
+ 638.2  128.0 s 7.9 | NHAVA SHEVA (JAWAHARLAL NEHRU), INDI
+ 638.2  337.9 s 7.9 | Port of Discharge :
+ 638.2  407.7 s 7.9 |  
+ 638.2  408.9 s 7.9 | JEBEL ALI, UAE
+ 629.2  128.0 s 7.9 | A
+ 619.0   59.5 s 7.9 | Place of Delivery :
+ 619.0  126.8 s 7.9 |  
+ 619.0  128.0 s 7.9 | JEBEL ALI, UAE JEBEL ALI, UAE
+ 619.0  248.1 s 7.9 |  
+ 619.0  345.0 s 7.9 | Vessel / Voyage :
+ 619.0  407.7 s 7.9 |  
+ 619.0  408.9 s 7.9 | NORTHERN GENERAL / 0068
+ 608.8  107.1 s 7.9 | ETD :
+ 608.8  126.8 s 7.9 |  
+ 608.8  128.0 s 7.9 | 12-OCT-18
+ 608.8  167.1 s 7.9 |  
+ 608.8  388.6 s 7.9 | ETA :
+ 608.8  407.7 s 7.9 |  
+ 608.8  408.9 s 7.9 | 24-OCT-18
+ 598.6   87.7 s 7.9 | Narration :
+ 598.6  126.8 s 7.9 |  
+ 598.6  128.0 s 7.9 | BDXBSI180115 Job No. CCDXBSI18000061 /
+ 598.6  352.8 s 7.9 | Reference No :
+ 598.6  407.7 s 7.9 |  
+ 598.6  408.9 s 7.9 | REFE NO. 987890/22-NOV-18
+ 589.6  128.0 s 7.9 | MBL No. NSA.JEA.18/26917 / HBL No. 500138
+ 580.5  128.0 s 7.9 | 050266
+ 567.5   88.9 s 7.9 | Remarks : SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018
+ 554.0   59.1 s 7.9 | Container No
+ 554.0  105.8 s 7.9 |  
+ 554.0  171.4 s 7.9 | Type
+ 554.0  188.6 s 7.9 |  
+ 554.0  240.0 s 7.9 | No of Pcs
+ 554.0  274.3 s 7.9 |  
+ 554.0  324.8 s 7.9 | Gross Weight
+ 554.0  372.6 s 7.9 |  
+ 554.0  427.1 s 7.9 | Volume
+ 554.0  453.5 s 7.9 |  
+ 554.0  505.3 s 7.9 | Volume Weight
+ 543.2   55.9 s 7.9 | TEMU6105051
+ 543.2  109.1 s 7.9 |  
+ 543.2  168.0 s 7.9 | 40' HC
+ 543.2  192.0 s 7.9 |  
+ 543.2  252.7 s 7.9 | 12
+ 543.2  261.6 s 7.9 |  
+ 543.2  331.4 s 7.9 | 1,116.000
+ 543.2  366.0 s 7.9 |  
+ 543.2  430.4 s 7.9 | 1.903
+ 524.6  513.2 s 7.9 | Amount
+ 524.6  547.1 s 7.9 | Amount
+ 520.0  120.9 s 7.9 | Charges
+ 520.0  150.8 s 7.9 |  
+ 520.0  258.9 s 7.9 | GRN / GDN No
+ 520.0  313.0 s 7.9 |  
+ 520.0  322.7 s 7.9 | Client Ref No.
+ 520.0  371.9 s 7.9 |  
+ 520.0  406.1 s 7.9 | Unit
+ 520.0  420.2 s 7.9 |  
+ 520.0  472.9 s 7.9 | Qty
+ 520.0  485.2 s 7.9 |  
+ 515.5  518.4 s 7.9 | / Qty
+ 515.5  549.9 s 7.9 | (AED)
+ 501.4   18.9 s 7.9 | DELIVERY ORDER CHARGES
+ 501.4  130.0 s 7.9 |  
+ 501.4  380.7 s 7.9 | PER SHIPMENT
+ 501.4  440.0 s 7.9 |  
+ 501.4  502.9 s 7.9 | 1
+ 501.4  507.3 s 7.9 |  
+ 501.4  512.6 s 7.9 | 275.000
+ 501.4  541.2 s 7.9 |  
+ 501.4  546.5 s 7.9 | 275.000
+ 487.3   18.9 s 7.9 | THC CHARGES
+ 487.3   76.5 s 7.9 |  
+ 487.3  380.7 s 7.9 | W/M
+ 487.3  396.9 s 7.9 |  
+ 487.3  487.5 s 7.9 | 1.903
+ 487.3  507.3 s 7.9 |  
+ 487.3  517.0 s 7.9 | 50.000
+ 487.3  541.2 s 7.9 |  
+ 487.3  550.9 s 7.9 | 95.150
+ 473.1   18.9 s 7.9 | DOCUMENTATION CHARGES
+ 473.1  128.9 s 7.9 |  
+ 473.1  380.7 s 7.9 | PER SHIPMENT
+ 473.1  440.0 s 7.9 |  
+ 473.1  502.9 s 7.9 | 1
+ 473.1  507.3 s 7.9 |  
+ 473.1  512.6 s 7.9 | 100.000
+ 473.1  541.2 s 7.9 |  
+ 473.1  546.5 s 7.9 | 100.000
+ 459.0   18.9 s 7.9 | HANDLING CHARGES
+ 459.0  101.1 s 7.9 |  
+ 459.0  380.7 s 7.9 | PER SHIPMENT
+ 459.0  440.0 s 7.9 |  
+ 459.0  502.9 s 7.9 | 1
+ 459.0  507.3 s 7.9 |  
+ 459.0  512.6 s 7.9 | 250.000
+ 459.0  541.2 s 7.9 |  
+ 459.0  546.5 s 7.9 | 250.000
+ 440.3  287.3 s 8.5 | Dirham Seven Hundred Fifty-Six and Sixteen Fils Only
+ 440.3  505.0 s 8.5 |  
+ 440.3  546.7 s 8.5 | 756.160
+ 427.3   16.6 s 7.9 | Terms and conditions
+ 409.2   16.6 s 7.9 | ELECTRONIC & WIRE TRANSFER INFORMATION
+ 392.3   16.6 s 7.9 | FRESA DEMO COMPANY LTD
+ 392.3  112.3 s 7.9 |  
+ 392.3  155.9 s 7.9 | ACCOUNT
+ 392.3  186.3 s 7.9 |  
+ 392.3  260.3 s 7.9 | #: XXXXXXXXXXXXX (USD)
+ 382.7   16.6 s 7.9 | 473A- SAI SHAHI, 10TH STREET
+ 382.7  138.4 s 7.9 |  
+ 382.7  155.9 s 7.9 | SWIFT ID
+ 382.7  190.7 s 7.9 |  
+ 382.7  260.3 s 7.9 | #: 0198766
+ 373.1   16.6 s 7.9 | BUR DUBAI,
+ 373.1   60.1 s 7.9 |  
+ 373.1  155.9 s 7.9 | WIRE TRANSFER ROUTING
+ 373.1  247.2 s 7.9 |  
+ 373.1  260.3 s 7.9 | #: 9877777
+ 363.5   16.6 s 7.9 | DUBAI UAE
+ 363.5   55.8 s 7.9 |  
+ 363.5  155.9 s 7.9 | ACH/DOMESTIC/ABA ROUTING#: 9876666
+ 336.3   16.6 s 7.9 | Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+ 327.3   16.6 s 7.9 | All bank charges are for the account of the paying remitter
+ 318.2   16.6 s 7.9 | Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.
+ 309.2   16.6 s 7.9 | Payment before Delivery of Bill of Lading (Export) or containers (Import)
+ 300.1   16.6 s 7.9 | Please use Invoice Number or BL number for reference during payment
+ 284.3   16.6 s 7.9 | Collection Branch Address
+ 274.1   16.6 s 7.9 | DUBAI (DXB)
+ 265.1   16.6 s 7.9 | DUBAI, DUBAI
+ 244.7  159.6 s 7.9 | This is a computer generated document and does not require a signature
+ 208.0   60.7 s 6.8 | User :
+ 208.0   79.9 s 6.8 |  
+ 208.0   81.8 s 6.8 | ram.ae@fresatechnologies.com
+ 208.0  177.7 s 6.8 |  
+ 208.0  264.3 s 6.8 | 28-Jan-19 01:55:PM Asia/Kolkata
+ 208.0  365.3 s 6.8 |  
+ 208.0  444.3 s 6.8 | Powered by Fresa Technologies
+  17.0  547.8 s 8.0 |  
+  16.9   26.5 s 8.0 | http://demo.fresagold.com:19786/ords/f?p=127:3002:5759556143869:::3002:P3002_CPY_ID,P3002_USR_ID,P3002_RPM_ID,P3002_TABLE_N…
+  16.9  556.4 s 8.0 | 1/1

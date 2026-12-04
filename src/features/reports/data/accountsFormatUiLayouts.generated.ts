@@ -4700,6 +4700,8 @@ export const ACCOUNTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "currency": "INR",
       "total": "3",
       "words": "Jobs without sales invoice: 3",
+      "letterBody": "Please find below the list of jobs that are not yet invoiced.",
+      "heroTitle": "AR JOB NOT INVOICE",
       "fieldGrid": [
         {
           "k": "From Date",
@@ -4748,6 +4750,13 @@ export const ACCOUNTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "Open"
         ]
       ],
+      "signatureLabels": [
+        "Requested By",
+        "Checked By",
+        "Chq Issued By",
+        "Accountant",
+        "Approved By"
+      ],
       "termsLines": [
         "1. This is a computer generated document and does not require a signature."
       ]
@@ -4764,7 +4773,8 @@ export const ACCOUNTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "band": true
       },
       {
-        "type": "summaryHero"
+        "type": "fieldGrid",
+        "cols": 3
       },
       {
         "type": "letterBody"
@@ -4779,13 +4789,11 @@ export const ACCOUNTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "headerColor": "primary"
       },
       {
-        "type": "agingSummary"
-      },
-      {
         "type": "signatureRow"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -14521,4 +14529,4 @@ export const ACCOUNTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       }
     ]
   }
-] as InvoiceFormatUiLayout[];
+];

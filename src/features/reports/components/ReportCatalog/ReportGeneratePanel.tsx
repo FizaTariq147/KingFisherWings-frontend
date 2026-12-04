@@ -59,6 +59,7 @@ import { resolveCatalogFormatStatus, catalogPreviewSourceLabel } from '../../uti
 import { getSharedLayoutSource } from '../../data/sharedLayoutSource';
 import { FormatStatusBadge } from './FormatStatusBadge';
 import { resolveReportOrgChrome } from '../../utils/resolveReportOrgChrome';
+import { coalesceCompanyName } from '../../templates/official/officialBranding';
 import { getInvoiceFormatPreview } from '../../data/invoiceFormatPreviews';
 import { isInvoiceReportFormatCode } from '../../types/invoiceFormatPreview.types';
 import { InvoiceFormatAutoPdf } from './InvoiceFormatAutoPdf';
@@ -417,7 +418,7 @@ export function ReportGeneratePanel({
         }
         data = {
           ...data,
-          companyName: data.companyName || orgChrome.company,
+          companyName: coalesceCompanyName(data.companyName, orgChrome.company),
           companyAddress: data.companyAddress || orgChrome.address,
           companyWeb: data.companyWeb || orgChrome.web,
           companyPhone: data.companyPhone || orgChrome.phone,
@@ -531,7 +532,12 @@ export function ReportGeneratePanel({
           }
         }
         workingPackReady = isReportPackReady(working);
-        if (workingPackReady) {
+        // Measured pin faces brand logo/company via client slots. Shared packs
+        // wipe Fresa letterhead and leave the header empty (Format-11 Generate).
+        if (
+          workingPackReady &&
+          !(format === 'PDF' && isOfficialMeasuredNativeCode(resolved.code))
+        ) {
           await runLiveGenerate(working);
           return;
         }
@@ -541,6 +547,7 @@ export function ReportGeneratePanel({
           templateActive: resolved.is_active,
           entityBound,
           hasOfficialSample: hasOfficialSamplePdf(resolved.code),
+          measuredNative: isOfficialMeasuredNativeCode(resolved.code),
         });
         if (canClient && format === 'PDF' && (isInvoiceFormatPdf || hasLayout)) {
           await runClientSamplePdf();
@@ -557,12 +564,13 @@ export function ReportGeneratePanel({
 
     const preferClientSample =
       format === 'PDF' &&
-      (isInvoiceFormatPdf || hasLayout) &&
+      (isInvoiceFormatPdf || hasLayout || isOfficialMeasuredNativeCode(resolved.code)) &&
       allowClientLayoutGenerate({
         packReady: workingPackReady,
         templateActive: resolved.is_active,
         entityBound,
         hasOfficialSample: hasOfficialSamplePdf(resolved.code),
+        measuredNative: isOfficialMeasuredNativeCode(resolved.code),
       });
 
     if (preferClientSample) {
@@ -673,16 +681,19 @@ export function ReportGeneratePanel({
   const packReadyForGenerate = isReportPackReady(resolved);
   const entityBoundForUi = hasReportEntityContext(mergeReportContextIds(context, params));
   const officialSampleForUi = hasOfficialSamplePdf(resolved.code);
+  const measuredNative = isOfficialMeasuredNativeCode(resolved.code);
   const canClientLayoutPdf =
     format === 'PDF' &&
     (isInvoiceReportFormatCode(resolved.code) ||
       hasCatalogLayoutPdf(resolved.code) ||
+      measuredNative ||
       officialSampleForUi) &&
     allowClientLayoutGenerate({
       packReady: packReadyForGenerate,
       templateActive: resolved.is_active,
       entityBound: entityBoundForUi,
       hasOfficialSample: officialSampleForUi,
+      measuredNative,
     });
   const flowClientPdf = format === 'PDF' && isClientFlowInvoiceCode(resolved.code);
   const v2HardBlocked =
@@ -781,6 +792,7 @@ export function ReportGeneratePanel({
         templateActive: resolved.is_active,
         entityBound: entityBoundForUi,
         hasOfficialSample: officialSampleForUi,
+        measuredNative,
       }) ? (
         <InvoiceFormatAutoPdf
           code={resolved.code}

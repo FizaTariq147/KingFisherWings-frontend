@@ -1,0 +1,539 @@
+{
+  "page": {
+    "w": 595,
+    "h": 842
+  },
+  "top30": [
+    {
+      "str": "INVOICE",
+      "x": 268.8,
+      "y": 723.9,
+      "w": 57.5,
+      "sz": 14
+    },
+    {
+      "str": "Client",
+      "x": 24,
+      "y": 711.7,
+      "w": 22.2,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 94.2,
+      "y": 711.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 99,
+      "y": 710.5,
+      "w": 96.4,
+      "sz": 8
+    },
+    {
+      "str": "INV1800564",
+      "x": 394,
+      "y": 710.3,
+      "w": 44.5,
+      "sz": 8
+    },
+    {
+      "str": "Invoice No.",
+      "x": 304,
+      "y": 710.2,
+      "w": 42.7,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 710.2,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "AL NABHA, DUBAI",
+      "x": 99,
+      "y": 699.7,
+      "w": 68.4,
+      "sz": 8
+    },
+    {
+      "str": "27-NOV-18 (CREATED)",
+      "x": 394,
+      "y": 697.3,
+      "w": 86.2,
+      "sz": 8
+    },
+    {
+      "str": "Date",
+      "x": 304,
+      "y": 697.2,
+      "w": 17.3,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 697.2,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "Phone : 04-233456",
+      "x": 99,
+      "y": 689,
+      "w": 68,
+      "sz": 8
+    },
+    {
+      "str": "CCDXBSI18000061 / 27-NOV-18",
+      "x": 394,
+      "y": 684.3,
+      "w": 118.2,
+      "sz": 8
+    },
+    {
+      "str": "Job No.",
+      "x": 304,
+      "y": 684.2,
+      "w": 29.3,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 684.2,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "GSTIN No. : 29760737473",
+      "x": 99,
+      "y": 678.3,
+      "w": 94.6,
+      "sz": 8
+    },
+    {
+      "str": "BDXBSI180115 / 10-OCT-18",
+      "x": 394,
+      "y": 671.3,
+      "w": 102.6,
+      "sz": 8
+    },
+    {
+      "str": "Shipment No.",
+      "x": 304,
+      "y": 671.2,
+      "w": 51.6,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 671.2,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "Credit Term : CASH",
+      "x": 99,
+      "y": 667.6,
+      "w": 71.1,
+      "sz": 8
+    },
+    {
+      "str": "Place of Receipt",
+      "x": 304,
+      "y": 658.2,
+      "w": 61.8,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 658.2,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "Department",
+      "x": 24,
+      "y": 646.7,
+      "w": 44.4,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 94.2,
+      "y": 646.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "Port of Loading",
+      "x": 304,
+      "y": 646.7,
+      "w": 59.1,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 646.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "LCL IMPORT",
+      "x": 99,
+      "y": 646.5,
+      "w": 48,
+      "sz": 8
+    },
+    {
+      "str": "NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA",
+      "x": 394,
+      "y": 646.5,
+      "w": 174.1,
+      "sz": 8
+    },
+    {
+      "str": "Shipper",
+      "x": 24,
+      "y": 632.7,
+      "w": 29.8,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 94.2,
+      "y": 632.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "Port of Discharge",
+      "x": 304,
+      "y": 632.7,
+      "w": 66.7,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 632.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "PAHILAJRAI JAIKISHIN AND CO",
+      "x": 99,
+      "y": 632.5,
+      "w": 119.4,
+      "sz": 8
+    },
+    {
+      "str": "JEBEL ALI, UAE",
+      "x": 394,
+      "y": 632.5,
+      "w": 59.5,
+      "sz": 8
+    },
+    {
+      "str": "Consignee",
+      "x": 24,
+      "y": 617.7,
+      "w": 40.9,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 94.2,
+      "y": 617.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "Place of Delivery",
+      "x": 304,
+      "y": 617.7,
+      "w": 64,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 617.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 99,
+      "y": 617.5,
+      "w": 96.4,
+      "sz": 8
+    },
+    {
+      "str": "JEBEL ALI, UAE",
+      "x": 394,
+      "y": 617.5,
+      "w": 59.5,
+      "sz": 8
+    }
+  ],
+  "ygte700": [
+    {
+      "str": "INVOICE",
+      "x": 268.8,
+      "y": 723.9,
+      "w": 57.5,
+      "sz": 14
+    },
+    {
+      "str": "Client",
+      "x": 24,
+      "y": 711.7,
+      "w": 22.2,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 94.2,
+      "y": 711.7,
+      "w": 2.7,
+      "sz": 8
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 99,
+      "y": 710.5,
+      "w": 96.4,
+      "sz": 8
+    },
+    {
+      "str": "INV1800564",
+      "x": 394,
+      "y": 710.3,
+      "w": 44.5,
+      "sz": 8
+    },
+    {
+      "str": "Invoice No.",
+      "x": 304,
+      "y": 710.2,
+      "w": 42.7,
+      "sz": 8
+    },
+    {
+      "str": ":",
+      "x": 389.2,
+      "y": 710.2,
+      "w": 2.7,
+      "sz": 8
+    }
+  ],
+  "parties": [
+    {
+      "str": "Client",
+      "x": 24,
+      "y": 711.7,
+      "w": 22.2,
+      "sz": 8
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 99,
+      "y": 710.5,
+      "w": 96.4,
+      "sz": 8
+    },
+    {
+      "str": "AL NABHA, DUBAI",
+      "x": 99,
+      "y": 699.7,
+      "w": 68.4,
+      "sz": 8
+    },
+    {
+      "str": "Phone : 04-233456",
+      "x": 99,
+      "y": 689,
+      "w": 68,
+      "sz": 8
+    },
+    {
+      "str": "GSTIN No. : 29760737473",
+      "x": 99,
+      "y": 678.3,
+      "w": 94.6,
+      "sz": 8
+    },
+    {
+      "str": "Credit Term : CASH",
+      "x": 99,
+      "y": 667.6,
+      "w": 71.1,
+      "sz": 8
+    },
+    {
+      "str": "Consignee",
+      "x": 24,
+      "y": 617.7,
+      "w": 40.9,
+      "sz": 8
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 99,
+      "y": 617.5,
+      "w": 96.4,
+      "sz": 8
+    },
+    {
+      "str": "Department",
+      "x": 24,
+      "y": 646.7,
+      "w": 44.4,
+      "sz": 8
+    },
+    {
+      "str": "Shipper",
+      "x": 24,
+      "y": 632.7,
+      "w": 29.8,
+      "sz": 8
+    },
+    {
+      "str": "PAHILAJRAI JAIKISHIN AND CO",
+      "x": 99,
+      "y": 632.5,
+      "w": 119.4,
+      "sz": 8
+    },
+    {
+      "str": "FRESA DEMO COMPANY LTD",
+      "x": 25,
+      "y": 382.4,
+      "w": 98.8,
+      "sz": 7
+    }
+  ],
+  "bank": [
+    {
+      "str": "Terms and conditions",
+      "x": 25,
+      "y": 406.2,
+      "w": 66.9,
+      "sz": 7
+    },
+    {
+      "str": "ELECTRONIC & WIRE TRANSFER INFORMATION",
+      "x": 25,
+      "y": 390.3,
+      "w": 162.6,
+      "sz": 7
+    },
+    {
+      "str": "FRESA DEMO COMPANY LTD",
+      "x": 25,
+      "y": 382.4,
+      "w": 98.8,
+      "sz": 7
+    },
+    {
+      "str": "ACCOUNT",
+      "x": 185,
+      "y": 382.4,
+      "w": 34.6,
+      "sz": 7
+    },
+    {
+      "str": "473A- SAI SHAHI, 10TH STREET",
+      "x": 25,
+      "y": 374.4,
+      "w": 105.8,
+      "sz": 7
+    },
+    {
+      "str": "SWIFT ID",
+      "x": 185,
+      "y": 374.4,
+      "w": 30.7,
+      "sz": 7
+    },
+    {
+      "str": "BUR DUBAI,",
+      "x": 25,
+      "y": 366.5,
+      "w": 40.1,
+      "sz": 7
+    },
+    {
+      "str": "WIRE TRANSFER ROUTING",
+      "x": 185,
+      "y": 366.5,
+      "w": 92.2,
+      "sz": 7
+    },
+    {
+      "str": "DUBAI UAE",
+      "x": 25,
+      "y": 358.6,
+      "w": 37.7,
+      "sz": 7
+    },
+    {
+      "str": "ACH/DOMESTIC/ABA ROUTING",
+      "x": 185,
+      "y": 358.6,
+      "w": 103.8,
+      "sz": 7
+    },
+    {
+      "str": "Payment shall be made for full amount on or prior to due date, free of charges, without any deductions",
+      "x": 25,
+      "y": 334.8,
+      "w": 315.9,
+      "sz": 7
+    },
+    {
+      "str": "All bank charges are for the account of the paying remitter",
+      "x": 25,
+      "y": 326.9,
+      "w": 179.8,
+      "sz": 7
+    },
+    {
+      "str": "Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex",
+      "x": 25,
+      "y": 318.9,
+      "w": 384.8,
+      "sz": 7
+    },
+    {
+      "str": "release.",
+      "x": 25,
+      "y": 311,
+      "w": 24.9,
+      "sz": 7
+    },
+    {
+      "str": "Payment before Delivery of Bill of Lading (Export) or containers (Import)",
+      "x": 25,
+      "y": 303.1,
+      "w": 222.1,
+      "sz": 7
+    },
+    {
+      "str": "Please use Invoice Number or BL number for reference during payment",
+      "x": 25,
+      "y": 295.2,
+      "w": 221.8,
+      "sz": 7
+    }
+  ]
+}

@@ -602,7 +602,6 @@ INVOICE_REPORT_FORMAT_67,Invoice Report Format-67 FG Tax Invoice Malaysia,Accoun
 INVOICE_REPORT_FORMAT_68,Invoice Report Format-68 FG Tax Invoice Singapore,Accounts,commercial,no,,layout_only,no,no,yes,yes,json_shell_fallback,
 INVOICE_REPORT_FORMAT_69,Invoice Report Format-69 Warehouse Invoice,Accounts,commercial,no,,layout_only,no,no,yes,yes,json_shell_fallback,
 INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA,Invoice Report Format-6 Simple Invoice (India),Accounts,invoice,yes,reports/references/files/invoice-report-format-6-simple-invoice-(india).pdf,normalized_name,yes,no,no,yes,measured_fresa_face,https://fresatechnologies.com/wp-content/uploads/report-formats/invoice-report-format-6-simple-invoice-%28india%29.pdf
-INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA_REF,INVOICE REPORT FORMAT 6 SIMPLE INVOICE INDIA REF,Accounts,invoice,no,invoice-report-format-6-simple-invoice-_india_.pdf,measured_face,yes,no,yes,yes,measured_fresa_face,
 INVOICE_REPORT_FORMAT_70,Invoice Report Format-70 Warehouse Invoice India Format,Accounts,commercial,no,,layout_only,no,no,yes,yes,json_shell_fallback,
 INVOICE_REPORT_FORMAT_71,Invoice Report Format-71 Proforma Invoice All Charges,Accounts,commercial,no,,layout_only,no,no,yes,yes,json_shell_fallback,
 INVOICE_REPORT_FORMAT_72,Invoice Report Format-72 Standard Tax Invoice Format-13,Accounts,commercial,no,,layout_only,no,no,yes,yes,json_shell_fallback,

@@ -33,4 +33,15 @@ describe('allowClientLayoutGenerate', () => {
       }),
     ).toBe(true);
   });
+
+  it('prefers measured-native client generate even when pack is ready', () => {
+    expect(
+      allowClientLayoutGenerate({
+        packReady: true,
+        templateActive: true,
+        entityBound: false,
+        measuredNative: true,
+      }),
+    ).toBe(true);
+  });
 });
