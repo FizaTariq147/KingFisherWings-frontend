@@ -139,6 +139,8 @@ export type OfficialFaceData = {
   shippedOnBoardDate?: string;
   /** Optional freight payable-at place. */
   freightPayableAt?: string;
+  /** Optional cargo freight-terms note (e.g. ALL DESTINATION CHARGES…). */
+  freightTermsNote?: string;
   /** Multi-container cargo rows (HBL Draft Format-6). */
   containerRows?: Array<{
     marks: string;

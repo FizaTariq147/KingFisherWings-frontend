@@ -99,6 +99,8 @@ export type InvoiceFormatPdfData = {
   onBoardDate?: string;
   /** Optional freight payable-at place. */
   freightPayableAt?: string;
+  /** Optional cargo freight-terms note (e.g. ALL DESTINATION CHARGES…). */
+  freightTermsNote?: string;
   /** Ocean HBL cargo marks / totals-in-words. */
   marks?: string;
   containersInWords?: string;

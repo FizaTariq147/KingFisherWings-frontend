@@ -1529,7 +1529,9 @@ export const jobService = {
   /**
    * GET /jobs/accounts — Accounts tab (COMPLETED / DELIVERED / CLOSED).
    * Gate: jobs.accounts.view (not ops job_type scope). Tenant-scoped.
-   * If BE JWT pack lags (403 for Tenant Admin), fall back to GET /jobs status filters.
+   * OpenAPI whitelist: page, limit, search, branch_id, from_date, to_date only —
+   * `order` / `status` are forbidNonWhitelisted and return 400.
+   * Status chips use GET /jobs fallback; 403/404/400 also fall back.
    */
   async listAccountsJobs(
     params: AccountsJobListParams = {},
@@ -1537,10 +1539,8 @@ export const jobService = {
     const query: Record<string, string | number> = {
       page: params.page ?? 1,
       limit: clampApiListLimit(params.limit, 25),
-      order: params.order ?? 'desc',
     };
     if (params.search?.trim()) query.search = params.search.trim();
-    if (params.status?.trim()) query.status = params.status.trim();
     if (params.branch_id?.trim()) query.branch_id = params.branch_id.trim();
     if (params.from_date?.trim()) query.from_date = params.from_date.trim();
     if (params.to_date?.trim()) query.to_date = params.to_date.trim();
@@ -1681,12 +1681,32 @@ export const jobService = {
       };
     };
 
+    const statusFilter = String(params.status ?? '')
+      .trim()
+      .toUpperCase();
+    // BE accounts DTO has no `status` — use jobs list for a single status chip.
+    if (statusFilter && ['COMPLETED', 'DELIVERED', 'CLOSED'].includes(statusFilter)) {
+      try {
+        return await listFallback();
+      } catch (fallbackError) {
+        throw formatAxiosError(fallbackError);
+      }
+    }
+
     try {
       const res = await withGatewayRetry(() =>
         axiosInstance.get(JOB_API.accounts, { params: query, ...SOFT_ACL_AXIOS }),
       );
       const { items, meta } = unwrapList(res.data);
-      const jobs = mapAccountsRows(items);
+      let jobs = mapAccountsRows(items);
+      if (params.order === 'asc' || params.order === 'desc') {
+        const dir = params.order === 'asc' ? 1 : -1;
+        jobs = [...jobs].sort((a, b) => {
+          const an = String(a.job_number ?? a.id);
+          const bn = String(b.job_number ?? b.id);
+          return an.localeCompare(bn) * dir;
+        });
+      }
       return {
         jobs,
         meta: normalizePaginationMeta(meta, jobs.length, {
@@ -1698,9 +1718,12 @@ export const jobService = {
       const status = (error as { response?: { status?: number } })?.response?.status;
       const msg = getErrorMessage(error).toLowerCase();
       if (
+        status === 400 ||
         status === 403 ||
         status === 404 ||
-        /jobs\.accounts\.view|finance\.accounts\.view|forbidden|not found/i.test(msg)
+        /jobs\.accounts\.view|finance\.accounts\.view|forbidden|not found|should not exist|whitelist/i.test(
+          msg,
+        )
       ) {
         try {
           return await listFallback();

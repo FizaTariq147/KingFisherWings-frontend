@@ -375,6 +375,7 @@ export async function generateCatalogLayoutPdf(
                   loadType: data.loadType,
                   shippedOnBoardDate: data.shippedOnBoardDate || data.onBoardDate,
                   freightPayableAt: data.freightPayableAt,
+                  freightTermsNote: data.freightTermsNote,
                   handling: data.handling,
                   placeOfReceipt: data.placeOfReceipt || data.pol,
                   portOfLoading: data.portOfLoading || data.pol,

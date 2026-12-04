@@ -1,0 +1,26 @@
+{
+  "imgs": [],
+  "linesCount": 0,
+  "lines": [],
+  "textsCount": 0,
+  "fieldSlots": [
+    {
+      "key": "shipper",
+      "x": 93,
+      "y": 762.5,
+      "size": 8
+    },
+    {
+      "key": "consignee",
+      "x": 93,
+      "y": 694.5,
+      "size": 8
+    },
+    {
+      "key": "notify",
+      "x": 93,
+      "y": 624.5,
+      "size": 8
+    }
+  ]
+}

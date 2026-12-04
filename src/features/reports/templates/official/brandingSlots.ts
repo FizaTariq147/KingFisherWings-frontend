@@ -3139,6 +3139,44 @@ export function normalizeHblDraftFormat148BrandingSlots(
 }
 
 /**
+ * HBL_DRAFT_REPORT_FORMAT_149 (rpm_ref_1365 / BILL OF LADING FOR MULTIMODAL TRANSPORTATION,
+ * 595x842x2 page-2 empty): vector page 1 (19 black 0.5pt rules + outer box) + logo IMAGE
+ * @301x638 272x131 filling mid-right under BL/MTD chip down to H 633.5. FRESA DEMO is
+ * image-only — no under-logo letterhead. Destination Agent filled; For FRESA under signature.
+ * Raw slots: logo null, company parked on TITLE band, addressLines on DRAFT/BL chips, invented
+ * Printed By. Fix: logo = pin box; company / address / signatureBy / footer null; Destination
+ * Agent + For {org} stamped in bound chrome only.
+ */
+export function normalizeHblDraftFormat149BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = { x: 301, y: 638, width: 272, height: 131 };
+  return {
+    ...slots,
+    logo,
+    company: null,
+    addressLines: [],
+    companyWipes: [],
+    headerBand: null,
+    issuerCompany: null,
+    issuerAddressLines: [],
+    preparedByValue: null,
+    signatureBy: null,
+    barcode: null,
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: null,
+      poweredByWipe: null,
+    },
+  };
+}
+
+/**
  * HBL_DRAFT_REPORT_FORMAT_122 (rpm_ref_1221 / BILL OF LADING / Jasper 122):
  * pin is full-page form_background (595×842×3) with Promise Shipping logo +
  * company mid-right below BL/Originals chips / above AGENT DETAILS bar, BL
@@ -6822,6 +6860,7 @@ export function ensureReportBrandingChrome(
   base = normalizeHblDraftFormat146BrandingSlots(base);
   base = normalizeHblDraftFormat147BrandingSlots(base);
   base = normalizeHblDraftFormat148BrandingSlots(base);
+  base = normalizeHblDraftFormat149BrandingSlots(base);
   base = normalizeFgHblFormat1BrandingSlots(base);
   base = normalizeFgHblFormat20BrandingSlots(base);
   base = normalizeInvoiceFormat1BrandingSlots(base);
@@ -6926,7 +6965,8 @@ export function ensureReportBrandingChrome(
     !/^HBL_DRAFT_REPORT_FORMAT_145$/i.test(base.code || '') &&
     !/^HBL_DRAFT_REPORT_FORMAT_146$/i.test(base.code || '') &&
     !/^HBL_DRAFT_REPORT_FORMAT_147$/i.test(base.code || '') &&
-    !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(base.code || '')
+    !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(base.code || '') &&
+    !/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(base.code || '')
   ) {
     base = {
       ...base,
@@ -7040,6 +7080,8 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
   hit = normalizeHblDraftFormat147BrandingSlots(hit);
   // FORMAT_148 is applied flat too (own-code match only).
   hit = normalizeHblDraftFormat148BrandingSlots(hit);
+  // FORMAT_149 is applied flat too (own-code match only).
+  hit = normalizeHblDraftFormat149BrandingSlots(hit);
   // Nested normalizers (outer → inner). Keep paren count exact when adding formats.
   return normalizeInvoiceFormat2BrandingSlots(
     normalizeInvoiceFormat1BrandingSlots(
