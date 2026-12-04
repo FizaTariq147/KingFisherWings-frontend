@@ -3,6 +3,7 @@ import { useQueries } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
+  Check,
   ChevronRight,
   FileClock,
   Filter,
@@ -24,6 +25,8 @@ import type { Job } from '@/features/jobs/types/job.types';
 import { isAirwayBillJobType } from '@/features/jobs/utils/jobDetailTabs';
 import { jobDetailPath, jobDisplayNumber } from '@/features/jobs/utils/jobRoute';
 import { listJobContainerDisplays } from '@/features/jobs/utils/normalizeJobContainers';
+import { invoiceService } from '@/features/invoices/services/invoice.service';
+import { purchaseInvoiceService } from '@/features/purchaseInvoices/services/purchaseInvoice.service';
 import {
   pickOrgByType,
   resolveOrgPartyDisplay,
@@ -39,12 +42,16 @@ import {
   isDocsPending,
   jobClient,
   jobInitials,
+  formatInvoiceStatusLabel,
+  invoiceStatusToneClass,
   jobBlMbl,
+  jobInvoiceFlags,
   jobMawbHawb,
   jobMetaHints,
   jobMode,
   jobModeDetail,
   jobPortCode,
+  pickPrimaryInvoiceStatus,
   relativeTime,
   routeProgressInfo,
   shipmentStatusChip,
@@ -53,6 +60,13 @@ import {
   type ShipmentStatusChip,
 } from '../utils/dashboardFormat';
 import { cn } from '@/lib/utils';
+
+type JobInvoicePresence = {
+  sale: boolean;
+  purchase: boolean;
+  saleStatus?: string;
+  purchaseStatus?: string;
+};
 
 type ViewKey = 'all' | 'mine' | 'customs' | 'docs' | 'air';
 
@@ -426,6 +440,85 @@ export function ActiveShipmentsPanel({
     });
     return set;
   }, [jobsNeedingContainers, containerQueries]);
+
+  /**
+   * Invoice ticks + status: prefer job.has_* / *_invoice_status from BE.
+   * Else hydrate visible rows via GET /invoices?job_id= + purchase-invoices?job_id=.
+   */
+  const jobsNeedingInvoiceFlags = useMemo(
+    () =>
+      visibleRows
+        .filter((job) => {
+          if (!isUuid(job.id)) return false;
+          const flags = jobInvoiceFlags(job);
+          // Need hydrate when presence or status is missing.
+          return !flags.known || !flags.statusKnown;
+        })
+        .slice(0, 25),
+    [visibleRows],
+  );
+  const invoiceFlagQueries = useQueries({
+    queries: jobsNeedingInvoiceFlags.map((job) => ({
+      queryKey: [...jobKeys.detail(job.id), 'dashboard-invoice-flags'] as const,
+      queryFn: async (): Promise<JobInvoicePresence> => {
+        const [saleRes, purchaseRes] = await Promise.allSettled([
+          invoiceService.list({ job_id: job.id, page: 1, limit: 10 }),
+          purchaseInvoiceService.list({ job_id: job.id, page: 1, limit: 10 }),
+        ]);
+        const saleList =
+          saleRes.status === 'fulfilled' ? saleRes.value.invoices ?? [] : [];
+        const purchaseList =
+          purchaseRes.status === 'fulfilled'
+            ? purchaseRes.value.purchaseInvoices ?? []
+            : [];
+        const saleInvoices = saleList.filter((inv) => {
+          const t = String(inv.invoice_type ?? '').toUpperCase();
+          return (
+            !t ||
+            t.includes('CUSTOMER') ||
+            t.includes('SALE') ||
+            (t === 'INVOICE' && !t.includes('PURCHASE'))
+          );
+        });
+        const purchaseFromSaleApi = saleList.filter((inv) =>
+          String(inv.invoice_type ?? '')
+            .toUpperCase()
+            .includes('PURCHASE'),
+        );
+        const purchaseInvoices = [...purchaseList, ...purchaseFromSaleApi];
+        return {
+          sale: saleInvoices.length > 0,
+          purchase: purchaseInvoices.length > 0,
+          saleStatus: pickPrimaryInvoiceStatus(
+            saleInvoices.map((inv) => inv.status),
+          ),
+          purchaseStatus: pickPrimaryInvoiceStatus(
+            purchaseInvoices.map((inv) => inv.status),
+          ),
+        };
+      },
+      enabled: Boolean(accessToken) && isUuid(job.id),
+      staleTime: 60_000,
+    })),
+  });
+  const invoiceFlagsByJobId = useMemo(() => {
+    const map = new Map<string, JobInvoicePresence>();
+    jobsNeedingInvoiceFlags.forEach((job, i) => {
+      const data = invoiceFlagQueries[i]?.data;
+      if (data) map.set(job.id, data);
+    });
+    return map;
+  }, [jobsNeedingInvoiceFlags, invoiceFlagQueries]);
+  const invoiceFlagsLoadingIds = useMemo(() => {
+    const set = new Set<string>();
+    jobsNeedingInvoiceFlags.forEach((job, i) => {
+      if (invoiceFlagQueries[i]?.isLoading || invoiceFlagQueries[i]?.isFetching) {
+        set.add(job.id);
+      }
+    });
+    return set;
+  }, [jobsNeedingInvoiceFlags, invoiceFlagQueries]);
+
   const loadingRowCount = Math.min(8, Math.max(1, catalog.length || 3));
 
   const inTransitCount = chipCounts.in_transit + chipCounts.customs;
@@ -568,7 +661,7 @@ export function ActiveShipmentsPanel({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1680px] text-left">
+          <table className="w-full min-w-[1800px] text-left">
             <thead className="bg-[var(--color-neutral-50)]">
               <tr className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-neutral-400)]">
                 <th className="w-10 px-4 py-2.5" />
@@ -581,6 +674,7 @@ export function ActiveShipmentsPanel({
                 <th className="px-3 py-2.5 font-semibold">MAWB / HAWB</th>
                 <th className="px-3 py-2.5 font-semibold">BL</th>
                 <th className="px-3 py-2.5 font-semibold">MBL</th>
+                <th className="px-3 py-2.5 font-semibold">Invoice</th>
                 <th className="px-3 py-2.5 font-semibold">Container</th>
                 <th className="px-3 py-2.5 font-semibold">Container status</th>
                 <th className="px-3 py-2.5 font-semibold">With dept</th>
@@ -661,6 +755,28 @@ export function ActiveShipmentsPanel({
                   !blm.bl &&
                   !blm.mbl &&
                   docsPending;
+                const fromJobFlags = jobInvoiceFlags(source);
+                const hydratedFlags = invoiceFlagsByJobId.get(job.id);
+                const saleStatus =
+                  fromJobFlags.saleStatus || hydratedFlags?.saleStatus;
+                const purchaseStatus =
+                  fromJobFlags.purchaseStatus || hydratedFlags?.purchaseStatus;
+                const invoicePresence: JobInvoicePresence = {
+                  sale:
+                    fromJobFlags.sale === true ||
+                    hydratedFlags?.sale === true ||
+                    Boolean(saleStatus),
+                  purchase:
+                    fromJobFlags.purchase === true ||
+                    hydratedFlags?.purchase === true ||
+                    Boolean(purchaseStatus),
+                  saleStatus,
+                  purchaseStatus,
+                };
+                const invoicePending =
+                  (!fromJobFlags.known || !fromJobFlags.statusKnown) &&
+                  !hydratedFlags &&
+                  invoiceFlagsLoadingIds.has(job.id);
 
                 return (
                   <tr
@@ -795,6 +911,68 @@ export function ActiveShipmentsPanel({
                         <span className="text-[11px] text-[var(--color-neutral-400)]">…</span>
                       ) : (
                         <span className="text-[11px] text-[var(--color-neutral-400)]">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-3 align-top">
+                      {invoicePending ? (
+                        <span className="text-[11px] text-[var(--color-neutral-400)]">…</span>
+                      ) : (
+                        <div className="min-w-[132px] space-y-1.5">
+                          <div className="flex items-center gap-1.5 text-[11px]">
+                            <span className="w-14 shrink-0 text-[var(--color-neutral-500)]">
+                              Sale
+                            </span>
+                            {invoicePresence.sale ? (
+                              <span className="inline-flex items-center gap-1.5 min-w-0">
+                                <Check
+                                  className="h-3.5 w-3.5 shrink-0 text-[#3BA066]"
+                                  strokeWidth={2.5}
+                                  aria-label="Sale invoice created"
+                                />
+                                {invoicePresence.saleStatus ? (
+                                  <span
+                                    className={cn(
+                                      'truncate rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                                      invoiceStatusToneClass(invoicePresence.saleStatus),
+                                    )}
+                                  >
+                                    {formatInvoiceStatusLabel(invoicePresence.saleStatus)}
+                                  </span>
+                                ) : null}
+                              </span>
+                            ) : (
+                              <span className="text-[var(--color-neutral-400)]">—</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[11px]">
+                            <span className="w-14 shrink-0 text-[var(--color-neutral-500)]">
+                              Purchase
+                            </span>
+                            {invoicePresence.purchase ? (
+                              <span className="inline-flex items-center gap-1.5 min-w-0">
+                                <Check
+                                  className="h-3.5 w-3.5 shrink-0 text-[#3BA066]"
+                                  strokeWidth={2.5}
+                                  aria-label="Purchase invoice created"
+                                />
+                                {invoicePresence.purchaseStatus ? (
+                                  <span
+                                    className={cn(
+                                      'truncate rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                                      invoiceStatusToneClass(invoicePresence.purchaseStatus),
+                                    )}
+                                  >
+                                    {formatInvoiceStatusLabel(
+                                      invoicePresence.purchaseStatus,
+                                    )}
+                                  </span>
+                                ) : null}
+                              </span>
+                            ) : (
+                              <span className="text-[var(--color-neutral-400)]">—</span>
+                            )}
+                          </div>
+                        </div>
                       )}
                     </td>
                     <td className="px-3 py-3 align-top">

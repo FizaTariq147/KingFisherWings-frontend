@@ -354,6 +354,115 @@ export function jobMawbHawb(job: Job): { mawb?: string; hawb?: string } {
   };
 }
 
+const INVOICE_STATUS_RANK: Record<string, number> = {
+  PAID: 80,
+  PARTIALLY_PAID: 70,
+  SENT: 60,
+  POSTED: 50,
+  SUBMITTED: 40,
+  DRAFT: 30,
+  CANCELLED: 10,
+  VOID: 5,
+};
+
+/** Human label for invoice status codes (sale / purchase). */
+export function formatInvoiceStatusLabel(status?: string | null): string | undefined {
+  const raw = String(status ?? '').trim();
+  if (!raw) return undefined;
+  const key = raw.toUpperCase().replace(/\s+/g, '_');
+  const labels: Record<string, string> = {
+    DRAFT: 'Draft',
+    SUBMITTED: 'Submitted',
+    POSTED: 'Posted',
+    SENT: 'Sent',
+    PARTIALLY_PAID: 'Partially paid',
+    PAID: 'Paid',
+    CANCELLED: 'Cancelled',
+    CANCELED: 'Cancelled',
+    VOID: 'Void',
+  };
+  if (labels[key]) return labels[key];
+  return raw
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Colored pill classes for invoice status in the Active shipments grid. */
+export function invoiceStatusToneClass(status?: string | null): string {
+  const key = String(status ?? '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '_');
+  switch (key) {
+    case 'PAID':
+      return 'bg-[#E7F6EC] text-[#1F7A45]';
+    case 'PARTIALLY_PAID':
+      return 'bg-[#FFF4ED] text-[#C45A12]';
+    case 'SENT':
+    case 'POSTED':
+      return 'bg-[#E8EEF8] text-[#2C557A]';
+    case 'SUBMITTED':
+      return 'bg-[#EEF2F5] text-[#3D5A73]';
+    case 'DRAFT':
+      return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-600)]';
+    case 'CANCELLED':
+    case 'CANCELED':
+    case 'VOID':
+      return 'bg-[#FCE8EA] text-[#C6303E]';
+    default:
+      return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-600)]';
+  }
+}
+
+/** Pick the most relevant status when a job has several invoices. */
+export function pickPrimaryInvoiceStatus(
+  statuses: Array<string | undefined | null>,
+): string | undefined {
+  let best: string | undefined;
+  let bestRank = -1;
+  for (const raw of statuses) {
+    const s = String(raw ?? '').trim();
+    if (!s) continue;
+    const key = s.toUpperCase().replace(/\s+/g, '_');
+    const rank = INVOICE_STATUS_RANK[key] ?? 20;
+    if (rank > bestRank) {
+      bestRank = rank;
+      best = s;
+    }
+  }
+  return best;
+}
+
+/** Sale / purchase invoice presence + status from job fields (when BE sends them). */
+export function jobInvoiceFlags(job: Job): {
+  sale?: boolean;
+  purchase?: boolean;
+  saleStatus?: string;
+  purchaseStatus?: string;
+  /** True when presence flags or statuses were explicitly provided by the API. */
+  known: boolean;
+  /** True when status strings are present (can skip status hydrate). */
+  statusKnown: boolean;
+} {
+  const sale =
+    typeof job.has_sale_invoice === 'boolean' ? job.has_sale_invoice : undefined;
+  const purchase =
+    typeof job.has_purchase_invoice === 'boolean'
+      ? job.has_purchase_invoice
+      : undefined;
+  const saleStatus = job.sale_invoice_status?.trim() || undefined;
+  const purchaseStatus = job.purchase_invoice_status?.trim() || undefined;
+  return {
+    sale,
+    purchase,
+    saleStatus,
+    purchaseStatus,
+    known: sale !== undefined || purchase !== undefined,
+    statusKnown: Boolean(saleStatus || purchaseStatus),
+  };
+}
+
 /**
  * BL (house / HBL) and MBL from job sea fields + bills of lading.
  * Never copy MBL into the BL column (list payloads used to alias bl_number = mbl).

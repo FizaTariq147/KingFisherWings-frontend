@@ -1659,6 +1659,17 @@ export interface Job {
    */
   bl_number?: string;
   rotation_number?: string;
+  /**
+   * True when at least one sale (customer) invoice is linked to the job.
+   * Prefer BE list/detail flags so dashboards avoid per-row invoice lookups.
+   */
+  has_sale_invoice?: boolean;
+  /** True when at least one purchase invoice is linked to the job. */
+  has_purchase_invoice?: boolean;
+  /** Primary sale invoice status (DRAFT, POSTED, PARTIALLY_PAID, PAID, CANCELLED, …). */
+  sale_invoice_status?: string;
+  /** Primary purchase invoice status. */
+  purchase_invoice_status?: string;
   primary_container_number?: string;
   primary_container_status?: string;
   /** Tenant catalog code mirrored alongside enum when known. */
