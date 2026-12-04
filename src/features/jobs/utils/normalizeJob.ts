@@ -1190,6 +1190,46 @@ export function normalizeJob(raw: unknown): Job | null {
     resumed_at: pickString(r, 'resumed_at', 'resumedAt') || undefined,
     // Do not fall back to MBL/HBL — that made dashboard BL === MBL.
     bl_number: pickString(r, 'bl_number', 'blNumber') || undefined,
+    has_sale_invoice:
+      r.has_sale_invoice === true ||
+      r.hasSaleInvoice === true ||
+      r.has_sales_invoice === true ||
+      r.hasSalesInvoice === true
+        ? true
+        : r.has_sale_invoice === false ||
+            r.hasSaleInvoice === false ||
+            r.has_sales_invoice === false ||
+            r.hasSalesInvoice === false
+          ? false
+          : undefined,
+    has_purchase_invoice:
+      r.has_purchase_invoice === true ||
+      r.hasPurchaseInvoice === true ||
+      r.has_purchase_invoices === true ||
+      r.hasPurchaseInvoices === true
+        ? true
+        : r.has_purchase_invoice === false ||
+            r.hasPurchaseInvoice === false ||
+            r.has_purchase_invoices === false ||
+            r.hasPurchaseInvoices === false
+          ? false
+          : undefined,
+    sale_invoice_status:
+      pickString(
+        r,
+        'sale_invoice_status',
+        'saleInvoiceStatus',
+        'primary_sale_invoice_status',
+        'primarySaleInvoiceStatus',
+      ) || undefined,
+    purchase_invoice_status:
+      pickString(
+        r,
+        'purchase_invoice_status',
+        'purchaseInvoiceStatus',
+        'primary_purchase_invoice_status',
+        'primaryPurchaseInvoiceStatus',
+      ) || undefined,
     rotation_number: pickString(r, 'rotation_number', 'rotationNumber') || undefined,
     location_terminal:
       pickString(
