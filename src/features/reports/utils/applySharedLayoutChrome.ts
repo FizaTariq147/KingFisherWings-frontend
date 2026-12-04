@@ -41,6 +41,8 @@ export function applySharedLayoutChrome(
   chrome: SharedLayoutChrome = SHARED_LAYOUT_CHROME,
 ): InvoiceFormatUiLayout {
   const withParity = applyPriorityFresaParity(layout);
+  // Header/footer chrome is tenant-branded when profile data exists — never Fresa identity,
+  // and never fabricated KingFisher contact details when the profile is empty.
   const company = (chrome.company || '').trim();
   const address = (chrome.address || '').trim();
   const web = (chrome.web || '').trim();

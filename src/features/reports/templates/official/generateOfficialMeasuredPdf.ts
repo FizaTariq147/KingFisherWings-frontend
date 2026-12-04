@@ -10,6 +10,7 @@ import {
 import {
   assertNoFresaIdentity,
   isFresaIdentityText,
+  isSampleCompanyPlaceholder,
   officialCompanyName,
   replaceSampleCompanyPlaceholder,
 } from './officialBranding';
@@ -611,6 +612,8 @@ function plainLabel(text: string): string {
 const CHECK_MARK = /[\u221a\u2713\u2714]/;
 const CHECK_ONLY = /^[\s\u221a\u2713\u2714]+$/;
 const HAS_ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+/** Vietnamese / Central European letters — Arimo embeds these; Helvetica cannot. */
+const HAS_LATIN_EXTENDED = /[\u00C0-\u024F\u1E00-\u1EFF]/;
 
 /** Standard fonts encode WinAnsi only. Other characters are dropped, not thrown. */
 function winAnsiLabel(text: string): string {
@@ -621,14 +624,36 @@ function winAnsiLabel(text: string): string {
     .trim();
 }
 
+/** Keep Latin Extended when drawing with embedded Arimo (Format-19 Vietnamese). */
+function latinExtendedLabel(text: string): string {
+  return text
+    .replace(new RegExp(CHECK_MARK.source, 'g'), '')
+    .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function fontIsStandardHelvetica(font: PDFFont): boolean {
+  return /^Helvetica/i.test(String(font.name || ''));
+}
+
 async function loadFontBytes(url: string): Promise<Uint8Array | null> {
   try {
     const response = await fetch(url);
-    if (!response.ok) return null;
-    return new Uint8Array(await response.arrayBuffer());
+    if (response.ok) return new Uint8Array(await response.arrayBuffer());
   } catch {
-    return null;
+    /* fall through — Node/vitest has no Vite public server for /reports-fonts */
   }
+  if (url.startsWith('/reports-fonts/')) {
+    try {
+      const { readFileSync } = await import('node:fs');
+      const { resolve } = await import('node:path');
+      return new Uint8Array(readFileSync(resolve(process.cwd(), `public${url}`)));
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 type FaceFonts = {
@@ -709,10 +734,16 @@ function drawSafeText(
   const cleaned = plainLabel(text).replace(new RegExp(CHECK_MARK.source, 'g'), '').trim();
   if (!cleaned) return;
   const font = pickFont(fonts, cleaned, bold);
+  const keepLatinExt =
+    font !== fonts.arabic &&
+    HAS_LATIN_EXTENDED.test(cleaned) &&
+    !fontIsStandardHelvetica(font);
   let printable =
     font === fonts.arabic
       ? cleaned.slice(0, 180)
-      : winAnsiLabel(cleaned).slice(0, 180);
+      : keepLatinExt
+        ? latinExtendedLabel(cleaned).slice(0, 180)
+        : winAnsiLabel(cleaned).slice(0, 180);
   if (!printable) return;
   // HAWB Draft-1 pin uses 4–5pt legal/micro labels — do not clamp those up to 6.
   const fontSize = Math.max(4, Math.min(size || 8, 18));
@@ -903,6 +934,69 @@ function strokeInvoiceFormat1LetterheadBottom(
   });
 }
 
+/**
+ * Format-18/19: pin letterhead is a closed band — outer top @827, sides
+ * @14.9/579.1, bottom rule @780.4 (two segments under logo + address).
+ * Branding wipes nick the bottom rule / top edge — restroke the full header box.
+ */
+function strokeInvoiceFormat18HeaderBox(
+  page: PDFPage,
+  frame: PageFrame | null,
+  thickness = 0.55,
+): void {
+  const color = ink(0, 0, 0);
+  const left = frame?.left ?? 14.9;
+  const right = frame?.right ?? 579.1;
+  const top = 827;
+  const bottom = 780.4;
+  page.drawLine({
+    start: { x: left, y: top },
+    end: { x: right, y: top },
+    thickness: Math.max(thickness, 1.1),
+    color,
+  });
+  page.drawLine({
+    start: { x: left, y: bottom },
+    end: { x: right, y: bottom },
+    thickness,
+    color,
+  });
+  page.drawLine({
+    start: { x: left, y: bottom },
+    end: { x: left, y: top },
+    thickness: Math.max(thickness, 1.1),
+    color,
+  });
+  page.drawLine({
+    start: { x: right, y: bottom },
+    end: { x: right, y: top },
+    thickness: Math.max(thickness, 1.1),
+    color,
+  });
+}
+
+/**
+ * Format-3 Summary Invoice: pin letterhead rule is two segments @ y≈762.3
+ * (16→163.6 under logo + 163.6→578 under address). Contiguous address wipe
+ * nicks the right span so the header box looks open — restroke full width.
+ */
+function strokeInvoiceFormat3LetterheadBottom(
+  page: PDFPage,
+  frame: PageFrame | null,
+  thickness = 0.55,
+): void {
+  const color = ink(0, 0, 0);
+  const y = 762.3;
+  const left = frame?.left ?? 16;
+  const right = frame?.right ?? 578;
+  page.drawLine({
+    start: { x: left, y },
+    end: { x: right, y },
+    thickness,
+    color,
+  });
+}
+
 /** True when a glyph sits inside a branding chrome box (sample would double-print). */
 function overlapsBrandingChromeBox(
   x: number,
@@ -910,8 +1004,32 @@ function overlapsBrandingChromeBox(
   size: number,
   box: ReportBrandingBox | null | undefined,
   pad = 3,
+  textRotateDeg = 0,
 ): boolean {
   if (!box) return false;
+  // /Rotate 90: slot.width advances along +Y; height/size is the glyph band along X.
+  // Treating width as an X extent (portrait assumption) makes Format-2 company
+  // width≈716 swallow Bank Details values at y≈102.
+  if (textRotateDeg === 90) {
+    const band = Math.max(box.height || 0, box.size || size || 8, 8);
+    const advance = Math.max(box.width || 40, 12);
+    return (
+      x >= box.x - pad &&
+      x <= box.x + band + pad &&
+      y >= box.y - pad &&
+      y <= box.y + advance + pad
+    );
+  }
+  if (textRotateDeg === 270) {
+    const band = Math.max(box.height || 0, box.size || size || 8, 8);
+    const advance = Math.max(box.width || 40, 12);
+    return (
+      x >= box.x - pad &&
+      x <= box.x + band + pad &&
+      y <= box.y + pad &&
+      y >= box.y - advance - pad
+    );
+  }
   const bw = Math.max(box.width || 40, 24);
   const bh = Math.max(box.height || box.size || size || 8, size || 8);
   return x >= box.x - pad && x <= box.x + bw + pad && y >= box.y - pad && y <= box.y + bh + pad;
@@ -998,7 +1116,9 @@ function shouldSkipSampleBrandingGlyph(
     ...(slots.issuerAddressLines || []),
     slots.preparedByValue,
   ];
-  if (boxes.some((b) => overlapsBrandingChromeBox(x, y, size, b))) return true;
+  if (boxes.some((b) => overlapsBrandingChromeBox(x, y, size, b, 3, textRotateDeg))) {
+    return true;
+  }
 
   // Invoice / ASN letterhead: right-side sample company+address under the header band.
   // Do not drop form field labels (Invoice No., Job No., Shipper, …).
@@ -1010,8 +1130,55 @@ function shouldSkipSampleBrandingGlyph(
     y > face.heightPt * 0.78 &&
     x > face.widthPt * 0.42
   ) {
+    // Format-8/9: letterhead ends above INVOICE (~724). Right-col meta labels
+    // 6–9 (Booking / BL / HBL / File @710→669) sit under that floor — keep them.
+    // Format-14: letterhead ends above title bar H 739; meta grid (INVOICE DATE /
+    // CUSTOMER ID / SHIPMENT / DUE DATE / TERMS / JOB @702→632) + Page 1 of 1
+    // @722 must not be treated as sample letterhead.
     if (
-      /^(Invoice|Job|Shipper|Consignee|Bill|Client|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Currency|Reference|IGM|TRN|HOUSE|Non\s*Negotiable|Not\s*negotiable|Issued|B\/L\s*Number|B\/L\s*No|Ref\s*No|Registered\s*No|DRAFT)/i.test(
+      (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code) ||
+        /^INVOICE_REPORT_FORMAT_9_/i.test(face.code) ||
+        /^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+          face.code,
+        )) &&
+      y < 730
+    ) {
+      return false;
+    }
+    // Format-16: letterhead ends above TAX INVOICE @699.3; keep meta grid values
+    // (Date/Job/Shipment/HBL/Origin @685→554) that sit under companyInTopRight.
+    if (
+      /^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(face.code) &&
+      y < 710
+    ) {
+      return false;
+    }
+    // Format-1/20 / Proforma / Purchase-2 / 18/19: letterhead ends above title
+    // bar; keep body meta (Bill To / Client / Job / messrs) under companyInTopRight.
+    if (
+      /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$|^INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$|^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES$|^PURCHASE_INVOICE_REPORT_FORMAT_2$|^INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE$|^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(
+        face.code,
+      ) &&
+      y < 780
+    ) {
+      return false;
+    }
+    // Format-3/21: letterhead ends above INVOICE/TAX INVOICE (~732); keep Client
+    // / Invoice No meta under companyInTopRight.
+    if (
+      /^INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE$|^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i.test(
+        face.code,
+      ) &&
+      y < 750
+    ) {
+      return false;
+    }
+    // Purchase Invoice Format-1: letterhead ends above PURCHASE INVOICE @736.5.
+    if (/^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(face.code) && y < 740) {
+      return false;
+    }
+    if (
+      /^(?:\d+\.?\s*)?(Invoice|Job|Shipper|Consignee|Bill|Client|Customer|Due|MBL|MAWB|HAWB|HBL|Shipment|Terms|Page|Date|Department|Currency|Reference|IGM|TRN|HOUSE|Non\s*Negotiable|Not\s*negotiable|Issued|B\/L\s*Number|B\/L\s*No|Ref\s*No|Registered\s*No|DRAFT|Booking|File|Prepared|Preparer|Quote|Carrier|Payable|ETD|ETA|Port|Place|Move|Voyage|Origin|Final|BL\b)/i.test(
         text,
       )
     ) {
@@ -2464,9 +2631,59 @@ function applyBrandingSlots(
   const isHblDraft120 = /^HBL_DRAFT_REPORT_FORMAT_120$/i.test(slots.code || '');
   const isHblDraft122 = /^HBL_DRAFT_REPORT_FORMAT_122$/i.test(slots.code || '');
   const isFgHblFormat1 = /^FG_HBL_FORMAT_1$/i.test(slots.code || '');
-  const isInvoiceFmt1 = /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$/i.test(
+  const isInvoiceFmt1 =
+    /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$|^INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$|^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES$|^PURCHASE_INVOICE_REPORT_FORMAT_2$/i.test(
+      slots.code || '',
+    );
+  const isInvoiceFmt3 =
+    /^INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE$|^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i.test(
+      slots.code || '',
+    );
+  const isInvoiceFmt4 = /^INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE$/i.test(
     slots.code || '',
   );
+  const isInvoiceFmt5 = /^INVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt6 = /^INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt8 = /^INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt9 = /^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt10 = /^INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt11 = /^INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt12 = /^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt13 = /^INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA$/i.test(
+    slots.code || '',
+  );
+  // Format-14 Invoice / Format-15 FCY / Format-17 Jasper share letterhead + party geometry.
+  const isInvoiceFmt14 =
+    /^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+      slots.code || '',
+    );
+  // Purchase Invoice Format-1: Format-14-class image letterhead above PURCHASE INVOICE @736.5.
+  const isPurchaseInvFmt1 = /^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(
+    slots.code || '',
+  );
+  const isInvoiceFmt16 =
+    /^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(
+      slots.code || '',
+    );
+  // Format-18 Land Freight and Format-19 Debit Note Vietnam share letterhead geometry.
+  const isInvoiceFmt18 =
+    /^INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE$|^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(
+      slots.code || '',
+    );
   // HKG-style: F/Agent gets city only; Tel/Email sit under the logo issuer block.
   // Format-29: keep a multi-line right stack under company (never one long title-row run).
   // Format-1 HAWB: Issuing Carrier Agent cell is tight — short city/hub line only.
@@ -2540,7 +2757,168 @@ function applyBrandingSlots(
       ]
         .filter(Boolean)
         .slice(0, 3)
-    : isHblDraft137
+    : isInvoiceFmt18
+      ? [
+          // Format-18: 3 pin crumbs @800.4→782.3 — hub + phone + email/WEB so the
+          // ~22pt band above VAT @760.3 stays open (no 4th line).
+          (data.companyAddress || '')
+            .split(/[,\n]/)[0]
+            ?.trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 56) || '',
+          data.companyPhone
+            ? String(data.companyPhone).trim().slice(0, 28)
+            : (data.companyAddress || '')
+                .split(/[,\n]/)
+                .slice(1)
+                .join(',')
+                .trim()
+                .replace(/\s+/g, ' ')
+                .slice(0, 56) || '',
+          data.companyEmail
+            ? String(data.companyEmail).trim().slice(0, 42)
+            : data.companyWeb
+              ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim().slice(0, 40)}`
+              : '',
+        ]
+          .filter(Boolean)
+          .slice(0, 3)
+    : isInvoiceFmt3 || isInvoiceFmt11
+      ? [
+          // Format-3/11 pin letterhead: address crumbs + WEB above TAX INVOICE bar.
+          (data.companyAddress || '')
+            .split(/[,\n]/)[0]
+            ?.trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 56) || '',
+          (data.companyAddress || '')
+            .split(/[,\n]/)
+            .slice(1)
+            .join(',')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 56) || '',
+          data.companyPhone ? String(data.companyPhone).trim().slice(0, 28) : '',
+          data.companyEmail ? String(data.companyEmail).trim().slice(0, 42) : '',
+          data.companyWeb
+            ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim().slice(0, 40)}`
+            : '',
+        ]
+          .filter(Boolean)
+          .slice(0, 5)
+      : isInvoiceFmt13
+        ? [
+            // Format-13 left letterhead: hub + address crumbs above INVOICE @734.9.
+            (data.companyAddress || '')
+              .split(/[,\n]/)[0]
+              ?.trim()
+              .replace(/\s+/g, ' ')
+              .slice(0, 52) || '',
+            (data.companyAddress || '')
+              .split(/[,\n]/)
+              .slice(1, 3)
+              .map((p) => p.trim())
+              .filter(Boolean)
+              .join(', ')
+              .slice(0, 52) || '',
+            data.companyPhone ? String(data.companyPhone).trim().slice(0, 28) : '',
+            data.companyEmail ? String(data.companyEmail).trim().slice(0, 42) : '',
+          ]
+            .filter(Boolean)
+            .slice(0, 4)
+      : isInvoiceFmt14 || isInvoiceFmt16 || isPurchaseInvFmt1
+        ? [
+            // Format-14/16 / Purchase-1 right letterhead: hub + rest + phone + email (+ WEB).
+            (data.companyAddress || '')
+              .split(/[,\n]/)[0]
+              ?.trim()
+              .replace(/\s+/g, ' ')
+              .slice(0, 48) || '',
+            (data.companyAddress || '')
+              .split(/[,\n]/)
+              .slice(1)
+              .join(',')
+              .trim()
+              .replace(/\s+/g, ' ')
+              .slice(0, 48) || '',
+            data.companyPhone ? String(data.companyPhone).trim().slice(0, 28) : '',
+            data.companyEmail ? String(data.companyEmail).trim().slice(0, 42) : '',
+            ...(isPurchaseInvFmt1
+              ? []
+              : [
+                  data.companyWeb
+                    ? String(data.companyWeb)
+                        .replace(/^https?:\/\//i, '')
+                        .trim()
+                        .slice(0, 40)
+                    : '',
+                ]),
+          ]
+            .filter(Boolean)
+            .slice(0, isPurchaseInvFmt1 ? 4 : 5)
+      : isInvoiceFmt4 || isInvoiceFmt8 || isInvoiceFmt9 || isInvoiceFmt10 || isInvoiceFmt12
+        ? [
+            // Format-4/8/9/10/12 pin letterhead: address stack + WEB (Fmt12: phone/email too).
+            ...(isInvoiceFmt12
+              ? [
+                  (data.companyAddress || '')
+                    .split(/[,\n]/)[0]
+                    ?.trim()
+                    .replace(/\s+/g, ' ')
+                    .slice(0, 48) || '',
+                  (data.companyAddress || '')
+                    .split(/[,\n]/)
+                    .slice(1)
+                    .join(',')
+                    .trim()
+                    .replace(/\s+/g, ' ')
+                    .slice(0, 48) || '',
+                  data.companyPhone ? String(data.companyPhone).trim().slice(0, 28) : '',
+                  data.companyEmail ? String(data.companyEmail).trim().slice(0, 42) : '',
+                  data.companyWeb
+                    ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim().slice(0, 40)}`
+                    : '',
+                ]
+              : [
+                  ...(data.companyAddress || '')
+                    .split(/[,\n]/)
+                    .map((p) => p.trim().replace(/\s+/g, ' ').slice(0, 48))
+                    .filter(Boolean)
+                    .slice(0, 4),
+                  data.companyWeb
+                    ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim().slice(0, 40)}`
+                    : '',
+                ]),
+          ]
+            .filter(Boolean)
+            .slice(0, 5)
+      : isInvoiceFmt5 || isInvoiceFmt6
+        ? [
+            // Format-5/6 pin letterhead: city / region / WEB above title bar.
+            (data.companyAddress || '')
+              .split(/[,\n]/)[0]
+              ?.trim()
+              .replace(/\s+/g, ' ')
+              .slice(0, 48) || '',
+            (data.companyAddress || '')
+              .split(/[,\n]/)
+              .slice(1)
+              .join(',')
+              .trim()
+              .replace(/\s+/g, ' ')
+              .slice(0, 48) ||
+              (data.companyPhone
+                ? String(data.companyPhone).trim().slice(0, 28)
+                : ''),
+            data.companyWeb
+              ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim().slice(0, 40)}`
+              : data.companyEmail
+                ? String(data.companyEmail).trim().slice(0, 42)
+                : '',
+          ]
+            .filter(Boolean)
+            .slice(0, 3)
+      : isHblDraft137
       ? [
           // FORMAT_137: pin FOR DELIVERY cell = company + city line + TEL/EMAIL line —
           // hub, then combined TEL + EMAIL (2 baselines above routing top H 520.5).
@@ -2762,7 +3140,25 @@ function applyBrandingSlots(
     // Format-1: pin hub @800.4 sits under company @811.7 size 15.8. boxesOverlap
     // with pad=4 false-positives and drops the hub slot → address/phone shift onto
     // email baselines (catalogue overlap). Use baseline gap instead.
-    if (isInvoiceFmt1 && !textRotateDeg) {
+    // Format-3/4/5: same right stack under company (pad=4 false-drops hub).
+    if (
+      (isInvoiceFmt1 ||
+        isInvoiceFmt3 ||
+        isInvoiceFmt11 ||
+        isInvoiceFmt18 ||
+        isInvoiceFmt4 ||
+        isInvoiceFmt5 ||
+        isInvoiceFmt6 ||
+        isInvoiceFmt8 ||
+        isInvoiceFmt9 ||
+        isInvoiceFmt10 ||
+        isInvoiceFmt12 ||
+        isInvoiceFmt13 ||
+        isInvoiceFmt14 ||
+        isInvoiceFmt16 ||
+        isPurchaseInvFmt1) &&
+      !textRotateDeg
+    ) {
       return box.y < companySlot.y - 8;
     }
     // FG_HBL_FORMAT_1: agent city line sits ~10pt under company; boxesOverlap
@@ -2968,8 +3364,26 @@ function applyBrandingSlots(
       if (!companySlot) return true;
       // Rotated letterhead: "below" company is toward +X (visual down).
       if (textRotateDeg === 90) return b.x > companySlot.x + 4;
-      // Format-1 pin hub is ~11pt under company baseline.
-      return b.y < companySlot.y - (isInvoiceFmt1 ? 8 : 4);
+      // Format-1/3/4/5/6/8 pin hub is ~11pt under company baseline.
+      return b.y <
+        companySlot.y -
+          (isInvoiceFmt1 ||
+          isInvoiceFmt3 ||
+          isInvoiceFmt11 ||
+          isInvoiceFmt18 ||
+          isInvoiceFmt4 ||
+          isInvoiceFmt5 ||
+          isInvoiceFmt6 ||
+          isInvoiceFmt8 ||
+          isInvoiceFmt9 ||
+          isInvoiceFmt10 ||
+          isInvoiceFmt12 ||
+          isInvoiceFmt13 ||
+          isInvoiceFmt14 ||
+          isInvoiceFmt16 ||
+          isPurchaseInvFmt1
+            ? 8
+            : 4);
     });
     const targets = (belowCompany.length >= 1 ? belowCompany : uniqueY).slice(0, lines.length);
     // One contiguous wipe clears leftover sample address fragments (overlap fix).
@@ -3104,12 +3518,52 @@ function applyBrandingSlots(
             : Math.min(...targets.map((b) => b.x)) - 2;
       const rightEdge = Math.max(
         ...targets.map((b) => b.x + (b.width || 160)),
-        isInvoiceFmt1 ? 575 : 0,
+        isInvoiceFmt1 ||
+          isInvoiceFmt3 ||
+          isInvoiceFmt11 ||
+          isInvoiceFmt18 ||
+          isInvoiceFmt4 ||
+          isInvoiceFmt5 ||
+          isInvoiceFmt6 ||
+          isInvoiceFmt8 ||
+          isInvoiceFmt9 ||
+          isInvoiceFmt10 ||
+          isInvoiceFmt12 ||
+          isInvoiceFmt13 ||
+          isInvoiceFmt14 ||
+          isInvoiceFmt16 ||
+          isPurchaseInvFmt1
+          ? isInvoiceFmt13
+            ? 300
+            : isInvoiceFmt12
+              ? 593
+              : isInvoiceFmt14 || isInvoiceFmt16 || isPurchaseInvFmt1
+                ? 573
+                : 575
+          : 0,
       );
       const top =
         Math.max(
           ...targets.map((b) => b.y + (b.size || 8)),
-          isInvoiceFmt1 ? 808 : 0,
+          isInvoiceFmt1 ||
+            isInvoiceFmt3 ||
+            isInvoiceFmt11 ||
+            isInvoiceFmt18 ||
+            isInvoiceFmt4 ||
+            isInvoiceFmt5 ||
+            isInvoiceFmt6 ||
+            isInvoiceFmt8 ||
+            isInvoiceFmt9 ||
+            isInvoiceFmt10 ||
+            isInvoiceFmt12 ||
+            isInvoiceFmt13 ||
+            isInvoiceFmt14 ||
+            isInvoiceFmt16 ||
+            isPurchaseInvFmt1
+            ? isInvoiceFmt12
+              ? 780
+              : 808
+            : 0,
         ) + 2;
       // Format-1: wipe through the letterhead rule so sample WEB/city cannot peek.
       // FORMAT_20: stay above Notify/routing floor (H 544.5).
@@ -3160,8 +3614,40 @@ function applyBrandingSlots(
       // FORMAT_118: stay above legal floor (H 586.3) for under-logo letterhead.
       // FORMAT_120: stay above routing floor (H 617.5) for DESTINATION AGENT.
       // FORMAT_122: stay above routing floor (H 560) for AGENT DETAILS.
-      const bottom = isInvoiceFmt1
-        ? 780.4
+      const bottom = isInvoiceFmt1 || isInvoiceFmt6
+        ? // Format-1/6: stay above letterhead rule; WEB sits @782.3, title @759.
+          780.4
+        : isInvoiceFmt3 || isInvoiceFmt11
+          ? // Pin letterhead rule @762.3 — wipe through it (like Format-1 @780.4),
+            // then restroke full-width after branding so the header box stays closed.
+            762.3
+          : isInvoiceFmt18
+            ? // Stay above letterhead bottom rule @780.4 (header box floor).
+              781.5
+          : isInvoiceFmt4
+            ? // Stay above TAX INVOICE title rule (H 741); WEB sits @749.
+              748
+            : isInvoiceFmt8 || isInvoiceFmt9 || isInvoiceFmt10
+              ? // Stay above INVOICE title (~724); WEB sits @748.
+                746
+            : isInvoiceFmt12
+              ? // Stay above preprinted body (~677); WEB sits @714.
+                700
+            : isInvoiceFmt13
+              ? // Stay above INVOICE title @734.9; last contact @759.6.
+                750
+            : isInvoiceFmt14
+              ? // Stay above title-bar rule H 739; last contact @760.
+                742
+            : isPurchaseInvFmt1
+              ? // Stay above PURCHASE INVOICE @736.5; last contact @759.
+                752
+            : isInvoiceFmt16
+              ? // Stay above TAX INVOICE @699.3; last contact @765.
+                710
+            : isInvoiceFmt5
+              ? // Stay above INVOICE title bar (~760); WEB sits @783.5.
+                782
         : isFgHblFormat20
           ? Math.max(546, Math.min(...targets.map((b) => b.y)) - 2)
           : isHblDraft25
@@ -3312,8 +3798,25 @@ function applyBrandingSlots(
       );
     }
     let lastY = companySlot?.y ?? targets[0]?.y ?? 0;
-    // Format-1 pin leading ≈9pt; never let live hub wrap/crowd into phone/email.
-    const minContactGap = isInvoiceFmt1 ? 9 : 8;
+    // Format-1/3/4/5/6/8/9/10 pin leading ≈9–11pt; never let live hub wrap/crowd into next line.
+    const minContactGap =
+      isInvoiceFmt1 ||
+      isInvoiceFmt3 ||
+      isInvoiceFmt11 ||
+      isInvoiceFmt18 ||
+      isInvoiceFmt4 ||
+      isInvoiceFmt5 ||
+      isInvoiceFmt6 ||
+      isInvoiceFmt8 ||
+      isInvoiceFmt9 ||
+      isInvoiceFmt10 ||
+      isInvoiceFmt12 ||
+      isInvoiceFmt13 ||
+      isInvoiceFmt14 ||
+      isInvoiceFmt16 ||
+      isPurchaseInvFmt1
+        ? 9
+        : 8;
     targets.forEach((box, index) => {
       const value = lines[index];
       if (!value) return;
@@ -3327,16 +3830,103 @@ function applyBrandingSlots(
       // Keep contact lines on distinct baselines (avoids "Dubai, UAE+971" glue).
       let drawY = drawBox.y;
       if (!textRotateDeg && index > 0 && lastY - drawY < minContactGap) {
-        drawY = lastY - (isInvoiceFmt1 ? 9.1 : 9);
+        drawY =
+          lastY -
+          (isInvoiceFmt1 ||
+          isInvoiceFmt3 ||
+          isInvoiceFmt11 ||
+          isInvoiceFmt18 ||
+          isInvoiceFmt4 ||
+          isInvoiceFmt5 ||
+          isInvoiceFmt6 ||
+          isInvoiceFmt8 ||
+          isInvoiceFmt9 ||
+          isInvoiceFmt10 ||
+          isInvoiceFmt12 ||
+          isInvoiceFmt13 ||
+          isInvoiceFmt14 ||
+          isInvoiceFmt16 ||
+          isPurchaseInvFmt1
+            ? 9.1
+            : 9);
       }
-      // Format-1: never drop a contact baseline through the letterhead rule (~780.4).
-      if (isInvoiceFmt1 && !textRotateDeg && drawY < 782.3) {
+      // Format-1/6: never drop a contact baseline through the letterhead rule (~780.4).
+      if ((isInvoiceFmt1 || isInvoiceFmt6) && !textRotateDeg && drawY < 782.3) {
         drawY = 782.3;
+      }
+      // Format-3: keep WEB / last contact above the TAX INVOICE bar (~732).
+      if ((isInvoiceFmt3 || isInvoiceFmt11) && !textRotateDeg && drawY < 764.3) {
+        drawY = 764.3;
+      }
+      // Format-18: keep last contact on pin WEB baseline (padding above VAT @760.3).
+      if (isInvoiceFmt18 && !textRotateDeg && drawY < 782.3) {
+        drawY = 782.3;
+      }
+      // Format-4: keep WEB above TAX INVOICE title rule (H 741).
+      if (isInvoiceFmt4 && !textRotateDeg && drawY < 749) {
+        drawY = 749;
+      }
+      // Format-8/9/10: keep WEB above INVOICE title (~724).
+      if (
+        (isInvoiceFmt8 || isInvoiceFmt9 || isInvoiceFmt10) &&
+        !textRotateDeg &&
+        drawY < 748
+      ) {
+        drawY = 748;
+      }
+      // Format-12: keep last contact above body (~677).
+      if (isInvoiceFmt12 && !textRotateDeg && drawY < 714) {
+        drawY = 714;
+      }
+      // Format-13: keep last contact above INVOICE title @734.9.
+      if (isInvoiceFmt13 && !textRotateDeg && drawY < 759.6) {
+        drawY = 759.6;
+      }
+      // Format-14: keep last contact (WEB) above title-bar rule H 739.
+      if (isInvoiceFmt14 && !textRotateDeg && drawY < 753) {
+        drawY = 753;
+      }
+      // Purchase Invoice Format-1: keep last contact above PURCHASE INVOICE @736.5.
+      if (isPurchaseInvFmt1 && !textRotateDeg && drawY < 759) {
+        drawY = 759;
+      }
+      // Format-16: keep last contact (WEB) above TAX INVOICE @699.3.
+      if (isInvoiceFmt16 && !textRotateDeg && drawY < 765) {
+        drawY = 765;
+      }
+      // Format-5: keep WEB above the light-blue INVOICE bar (~760).
+      if (isInvoiceFmt5 && !textRotateDeg && drawY < 783.5) {
+        drawY = 783.5;
       }
       lastY = drawY;
       wipeTextSlot(
         page,
-        { ...drawBox, y: drawY, width: Math.max(drawBox.width || 200, isInvoiceFmt1 ? 222 : 40) },
+        {
+          ...drawBox,
+          y: drawY,
+          width: Math.max(
+            drawBox.width || 200,
+            isInvoiceFmt1 || isInvoiceFmt6
+              ? 222
+              : isInvoiceFmt3 || isInvoiceFmt11
+                ? 257
+                : isInvoiceFmt18
+                  ? 222
+                : isInvoiceFmt13
+                  ? 280
+                  : isInvoiceFmt4 ||
+                      isInvoiceFmt5 ||
+                      isInvoiceFmt8 ||
+                      isInvoiceFmt9 ||
+                      isInvoiceFmt10 ||
+                      isInvoiceFmt12 ||
+                      isInvoiceFmt14 ||
+                      isInvoiceFmt16 ||
+                      isPurchaseInvFmt1
+                    ? 230
+                    : 40,
+          ),
+        },
         textRotateDeg,
         1,
         clamp,
@@ -3346,8 +3936,24 @@ function applyBrandingSlots(
         drawBox.width || 200,
         textRotateDeg === 90
           ? pageHeight - drawY - 16
-          : isInvoiceFmt1
+          : isInvoiceFmt1 || isInvoiceFmt6
             ? 222
+            : isInvoiceFmt3 || isInvoiceFmt11
+              ? 257
+              : isInvoiceFmt18
+                ? 222
+              : isInvoiceFmt13
+                ? 280
+                : isInvoiceFmt4 ||
+                    isInvoiceFmt5 ||
+                    isInvoiceFmt8 ||
+                    isInvoiceFmt9 ||
+                    isInvoiceFmt10 ||
+                    isInvoiceFmt12 ||
+                    isInvoiceFmt14 ||
+                    isInvoiceFmt16 ||
+                    isPurchaseInvFmt1
+                  ? 230
             : isHblDraft96 ||
                 isHblDraft97 ||
                 isHblDraft99 ||
@@ -3477,7 +4083,8 @@ function applyBrandingSlots(
   // Long org names wrap to a second letterhead line (Formats 4/8 long_party) so
   // the overflow suffix stays extractable — single-run drawText overflows the
   // page and pdfjs only surfaces the first ≈100 glyphs of one item.
-  if (companySlot) {
+  // Never paint the stub "Company" — leave the pin letterhead slot empty.
+  if (companySlot && company !== 'Company') {
     const size = companySlot.size || companySlot.height || 11;
     const maxAdvance =
       textRotateDeg === 90
@@ -3767,6 +4374,11 @@ function applyBrandingSlots(
     // Format-142 pin: "For FRESA DEMO INDIA PVT LTD" black @304,76.5 size 8 — pin glyph dropped in
     // the face loop (isFormat142PinDemoGlyph); restamped ONCE here as `For {org}` (black bold).
     const isFmt142Sig = /^HBL_DRAFT_REPORT_FORMAT_142$/i.test(slots.code || '');
+    // Format-14/15 invoice: pin "For FRESA DEMO INDIA PVT LTD" @429.6,41.4.
+    const isInvoiceFmt14Sig =
+      /^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+        slots.code || '',
+      );
     const isFmt16Sig = /^FG_HBL_FORMAT_16$/i.test(slots.code || '');
     // Format-29 pin: "FOR GRACE…" @ ~418,76. Format-26 pin: "For FRESA DEMO…" @370,105.4.
     // Format-36 pin: "For FRESA DEMO" @448,131.3 + "INDIA PVT LTD" @458,114.9.
@@ -3805,6 +4417,7 @@ function applyBrandingSlots(
     // Format-127: Delivery Agent left; right signature = org company name only in green
     // (no "For …" prefix — pin IFE line wiped; Authorised Signatory stays on underlay).
     const useForSig =
+      isInvoiceFmt14Sig ||
       isFmt29Sig ||
       isFmt26Sig ||
       isFmt36Sig ||
@@ -3967,6 +4580,8 @@ function applyBrandingSlots(
     pageWidth,
     pageHeight,
   );
+  // Format-14/15: disclaimer must paint after the full-width footer wipe.
+  stampInvoiceFormat14ComputerGenerated(page, fonts, slots.code || '');
 }
 
 /**
@@ -3991,7 +4606,9 @@ function paintFresaFooterStrip(
   // Rotated faces keep measured slot geometry (advance along +Y); portrait gets
   // the Fresa one-line strip layout.
   if (textRotateDeg === 90 || textRotateDeg === 270) {
-    const printedBy = (data.printedBy || company || '').trim();
+    const printedByRaw = (data.printedBy || company || '').trim();
+    const printedBy =
+      printedByRaw && printedByRaw !== 'Company' ? printedByRaw : '';
     const byBox = footerValueBox(
       footer.printedByLabel,
       footer.printedByValue,
@@ -4108,10 +4725,20 @@ function paintFresaFooterStrip(
   // Do not clamp to the outer frame here: Format-6 Printed By sits just under the
   // content bottom (y≈22 vs frame y=25); clamp would shove the wipe into the box.
   // strokeOuterFrame after branding restores the nicked bottom edge.
+  // Format-14/15: pin disclaimer @31.6 sits just above Printed By @22.1 — a tall
+  // full-width wipe (size+6) clips the bottom half of that line. Cap wipe top ≤28.5.
   if (!textRotateDeg && !lightOnDark && (paintPrintedBy || paintPrintedDate)) {
+    const isInvoiceFmt14Family =
+      /^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+        slots.code || '',
+      );
+    const wipeY = y - 2;
+    const wipeH = isInvoiceFmt14Family
+      ? Math.max(4, Math.min(size + 6, 28.5 - wipeY))
+      : size + 6;
     wipeBox(
       page,
-      { x: Math.min(14, byLabelX - 2), y: y - 2, width: pageWidth - 28, height: size + 6 },
+      { x: Math.min(14, byLabelX - 2), y: wipeY, width: pageWidth - 28, height: wipeH },
       0,
     );
   }
@@ -4143,7 +4770,9 @@ function paintFresaFooterStrip(
   // has Printed By / Printed Date slots. Never invent them for page-only footers.
   if (paintPrintedBy) {
     stamp('Printed By :', byLabelX, false, 55);
-    const printedBy = (data.printedBy || company || '').trim();
+    const printedByRaw = (data.printedBy || company || '').trim();
+    const printedBy =
+      printedByRaw && printedByRaw !== 'Company' ? printedByRaw : '';
     if (printedBy) stamp(printedBy.slice(0, 42), byValueX, false, 150);
   }
 
@@ -4227,6 +4856,8 @@ function drawHeuristicLetterhead(
   shiftForLogo: boolean,
 ): void {
   const company = officialCompanyName(data.companyName);
+  // Never paint the stub "Company" placeholder into the letterhead.
+  if (!company || company === 'Company') return;
   const slot = letterheadAnchor(face, facePage.texts);
   const letterheadX = shiftForLogo ? Math.max(slot.x, 96) : slot.x;
   const nameWidth = Math.min(190, Math.max(80, company.length * 5.6));
@@ -4313,13 +4944,16 @@ function drawFacePage(
     /^(printed by\s*:?|printed date\s*:?|created by\b.*|powered by|this is a computer|user\s*:)/i;
   const isHblFacePage = /^(HBL_|FG_HBL_)/i.test(face.code);
   const isHawbFacePage = /^HAWB_/i.test(face.code);
-  const isInvoiceFacePage = /^INVOICE_REPORT_FORMAT_/i.test(face.code);
+  const isInvoiceFacePage =
+    /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_/i.test(
+      face.code,
+    );
   const hawbDemoLeftover =
     /BABU|AL NASER|FRESA|176-?23456882|\d{3}\|[A-Z0-9]+\|\d+|[A-Z]{3}\/[A-Z]{3}\/\d+|MAA\/DXB|1,?250\.00|EK9876|18-FEB|20-FEB|STC:|CTN\s|N\.V\.D|AS PER INV|N\.C\.V|^NIL$|^INR$|^DXB$|^PP$|AS ARRANGED|^RAM$|PAPER CUPS|DIMS IN|CHENNAI, INDIA|DUBAI INTERNATIONAL|NEELANKARAI|MAKTHOOM|UNITED ARAB|SHARJAH|PHONE:|04-233|CAE190028|GLOBAL EXPORT|GULF IMPORT|^100$|^0\.00$|TOTAL\s*:\s*\(|EMIRATES|PACKAGES ONLY/i;
   // Invoice sample party/demo leftovers (Format 2/14/15/17): wipe+label skip alone
   // misses same-column Consignee blocks and rotated Format 2 value glyphs.
   const invoiceDemoLeftover =
-    /BABU|AL NASER|FRESA\s*DEMO|YOUR COMPANY NAME|4G\s*LOGISTICS|GLOBAL EXPORT|GULF IMPORT/i;
+    /BABU|AL NASER|FRESA\s*DEMO|YOUR COMPANY NAME|4G\s*LOGISTICS|4GLOGIST001|B\/EXP\/19\/0251|GLOBAL EXPORT|GULF IMPORT|PAHILAJRAI|AL NABHA|TRANS WORLD SHIPPING|SAME AS CONSIGNEE|^RAM$|ram\.ae@fresatechnologies|fresatechnologies\.com/i;
   // Format-1: pin Narration shares the ETA row — drop sample narration value runs
   // when bound so leftover MBL/HBL text cannot collide with the right column.
   const invoiceFmt1NarrationLeftover =
@@ -4370,17 +5004,310 @@ function drawFacePage(
   const hblPartyBands = skipHblPartySamples
     ? collectHblPartyBands(facePage, face)
     : [];
+  // Org letterhead alone (catalogue Generate) must still drop pin 4G / AL NASER
+  // party glyphs — otherwise Shipper wipe leaves "…gistics" under Zoyan.
+  // Bound: full sample-key wipe for parties + doc nos. Branded-only: party
+  // samples only — never Job No / MBL belowPad (that ate ":" and Place of Receipt).
+  const invoiceOrgBranded = invoiceHasOrgChrome(data);
   const invoiceSampleKeys =
     isInvoiceFacePage && data.entityBound
       ? collectInvoiceSampleValueRuns(facePage, face)
-      : null;
+      : isInvoiceFacePage && invoiceOrgBranded
+        ? collectInvoiceSampleValueRuns(facePage, face, { partiesOnly: true })
+        : null;
   for (const run of facePage.texts) {
     const [raw, x, y, size, bold] = run;
-    const text = plainLabel(raw || '');
-    if (!text || isFresaIdentityText(text)) continue;
+    let text = plainLabel(raw || '');
+    // Format-14/15 terms cite FRESA DEMO INDIA PVT LTD — rewrite to org (do not drop
+    // the whole clause). "For FRESA…" is skipped and restamped via signatureBy.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+        face.code,
+      ) &&
+      /FRESA\s*DEMO/i.test(text)
+    ) {
+      if (/^For\s+FRESA/i.test(text)) continue;
+      const org = officialCompanyName(data.companyName);
+      if (!org || org === 'Company') continue;
+      text = text.replace(
+        /FRESA\s*DEMO(?:\s+INDIA)?(?:\s+PVT\.?\s*LTD\.?)?/gi,
+        org,
+      );
+    } else if (!text || isFresaIdentityText(text)) {
+      continue;
+    }
+    if (!text) continue;
     // HAWB measured faces: never leave pin demo cargo glyphs under live stamps.
     if (isHawbFacePage && hawbDemoLeftover.test(text)) continue;
-    if (isInvoiceFacePage && data.entityBound && invoiceDemoLeftover.test(text)) continue;
+    // Keep "Beneficiary Name: YOUR COMPANY NAME" for placeholder swap — leftover
+    // skip would erase the whole bank beneficiary row (Format-5 and peers).
+    if (
+      isInvoiceFacePage &&
+      (data.entityBound || invoiceOrgBranded) &&
+      invoiceDemoLeftover.test(text) &&
+      !isSampleCompanyPlaceholder(text)
+    ) {
+      continue;
+    }
+    // Format-2 (and peers): pin "Created By : RAM" is Fresa sample operator — never ship.
+    if (
+      isInvoiceFacePage &&
+      (/^Created By\s*:\s*RAM$/i.test(text) ||
+        (/^RAM$/i.test(text) && textRotateDeg === 90 && x > face.widthPt * 0.9))
+    ) {
+      continue;
+    }
+    // Format-3 bank left column: pin FRESA address (473A / BUR DUBAI / DUBAI UAE)
+    // shares baselines with SWIFT/ACCOUNT — drop demo address; org restamped below.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE$/i.test(face.code) &&
+      x < 150 &&
+      y >= 320 &&
+      y <= 360 &&
+      (/473A|SAI SHAHI|BUR DUBAI|^DUBAI UAE$/i.test(text) ||
+        (/COMPANY LTD/i.test(text) && !/Zoyan|Live /i.test(text)))
+    ) {
+      continue;
+    }
+    // Format-21 Warehouse: bank left FRESA @392.3→363.5 beside ACCOUNT @155.9.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i.test(face.code) &&
+      x < 150 &&
+      y >= 355 &&
+      y <= 405 &&
+      (/473A|SAI SHAHI|BUR DUBAI|^DUBAI UAE$/i.test(text) ||
+        (/FRESA\s*DEMO|COMPANY LTD/i.test(text) && !/Zoyan|Live /i.test(text)))
+    ) {
+      continue;
+    }
+    // Format-21: drop pin top chrome filename row (+ sample date).
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i.test(face.code) &&
+      y > 810 &&
+      (/Standard\s*Invoice-/i.test(text) ||
+        /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(text.trim()))
+    ) {
+      continue;
+    }
+    // Format-21 Client / Consignee FRESA samples under Client @706.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i.test(face.code) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      x < 320 &&
+      y >= 640 &&
+      y <= 720 &&
+      (/FRESA\s*DEMO|AL NABHA|Phone\s*:\s*04-233|GSTIN No\.\s*:\s*297607/i.test(
+        text,
+      ) &&
+        !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Purchase Invoice Format-1: Client sample (4G) @696.7 / 380.
+    if (
+      isInvoiceFacePage &&
+      /^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(face.code) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      y >= 680 &&
+      y <= 710 &&
+      x >= 360 &&
+      (/4G\s*LOGISTICS|FRESA\s*DEMO/i.test(text) && !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Purchase Invoice Format-2: Client sample (4G) @720.7 / 408.9.
+    if (
+      isInvoiceFacePage &&
+      /^PURCHASE_INVOICE_REPORT_FORMAT_2$/i.test(face.code) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      y >= 710 &&
+      y <= 735 &&
+      x >= 380 &&
+      (/4G\s*LOGISTICS|FRESA\s*DEMO/i.test(text) && !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Format-4 bank left column: same FRESA address crumbs beside SWIFT @185.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE$/i.test(face.code) &&
+      x < 180 &&
+      y >= 365 &&
+      y <= 410 &&
+      (/473A|SAI SHAHI|BUR DUBAI|^DUBAI UAE$/i.test(text) ||
+        (/COMPANY LTD/i.test(text) && !/Zoyan|Live /i.test(text)))
+    ) {
+      continue;
+    }
+    // Format-10 bank left column: FRESA crumbs @382→358 beside SWIFT @185.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE$/i.test(face.code) &&
+      x < 180 &&
+      y >= 350 &&
+      y <= 395 &&
+      (/473A|SAI SHAHI|BUR DUBAI|^DUBAI UAE$/i.test(text) ||
+        (/FRESA\s*DEMO|COMPANY LTD/i.test(text) && !/Zoyan|Live /i.test(text)))
+    ) {
+      continue;
+    }
+    // Format-12 bank left: FRESA crumbs @115.9→78.2 beside ACCOUNT @220 / SWIFT @180.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i.test(face.code) &&
+      x < 175 &&
+      y >= 70 &&
+      y <= 130 &&
+      (/473A|SAI SHAHI|BUR DUBAI|^DUBAI UAE$/i.test(text) ||
+        (/FRESA\s*DEMO|COMPANY LTD/i.test(text) && !/Zoyan|Live /i.test(text)))
+    ) {
+      continue;
+    }
+    // Format-16 bank left: FRESA crumbs @364.4→340.6 beside ACCOUNT @185 / SWIFT @185.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(face.code) &&
+      x < 175 &&
+      y >= 330 &&
+      y <= 375 &&
+      (/473A|SAI SHAHI|BUR DUBAI|^DUBAI UAE$/i.test(text) ||
+        (/FRESA\s*DEMO|COMPANY LTD/i.test(text) && !/Zoyan|Live /i.test(text)))
+    ) {
+      continue;
+    }
+    // Format-16 Client samples (FRESA / AL NABHA / Phone) under Client @684.7.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(face.code) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      x < 280 &&
+      y >= 640 &&
+      y <= 690 &&
+      (/FRESA\s*DEMO|AL NABHA|Phone\s*:\s*04-233|GSTIN No\.\s*:\s*2976|Credit Term\s*:\s*CASH/i.test(
+        text,
+      ) &&
+        !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Format-18 Bill To samples (4G / DBS / Phone / GSTIN) under BILL TO:- @698.7.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE$/i.test(
+        face.code,
+      ) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      x < 380 &&
+      y >= 640 &&
+      y <= 690 &&
+      (/FRESA\s*DEMO|4G\s*LOGISTICS|DBS CENTRE|NUNGAMBAKKAM|Phone\s*:\s*N\/A|GSTIN No\.\s*:\s*GSTNO987/i.test(
+        text,
+      ) &&
+        !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Format-1/20 / Proforma / Purchase-2 / 18/19: drop pin top chrome filename
+    // row (+ sample date) — letterhead owns the header band.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$|^INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$|^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES$|^PURCHASE_INVOICE_REPORT_FORMAT_2$|^INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE$|^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(
+        face.code,
+      ) &&
+      y > 810 &&
+      (/TAX_INVOICE_|Proforma\s*Invoice-|Purchase\s*Invoice-|LAND_FREIGHT__TRANSPORTATION|Debit\s*Note\s*-/i.test(
+        text,
+      ) ||
+        /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(text.trim()))
+    ) {
+      continue;
+    }
+    // Format-19: clear pin messrs party sample (4G) under Kính Gủi @725.8.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(face.code) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      y >= 710 &&
+      y <= 735 &&
+      x >= 150 &&
+      x < 400 &&
+      (/4G\s*LOGISTICS|FRESA\s*DEMO/i.test(text) && !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Format-12 left party samples (no Bill To label — preprinted colon only).
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i.test(face.code) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      x < 280 &&
+      y >= 640 &&
+      y <= 685 &&
+      (/FRESA\s*DEMO|AL NABHA|Phone\s*:\s*04-233/i.test(text) && !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Format-13: pin left letterhead DUBAI crumbs + BILL TO FRESA samples.
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA$/i.test(face.code) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      x < 320 &&
+      ((y >= 760 && y <= 820 && /^DUBAI$/i.test(text)) ||
+        (y >= 685 &&
+          y <= 730 &&
+          (/FRESA\s*DEMO|AL NABHA|Phone\s*:\s*04-233/i.test(text) && !/Zoyan|Live /i.test(text))))
+    ) {
+      continue;
+    }
+    // Format-14/15: unlabeled left customer block (4G / DBS / Phone N/A / GSTIN sample).
+    if (
+      isInvoiceFacePage &&
+      /^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+        face.code,
+      ) &&
+      (data.entityBound || invoiceOrgBranded) &&
+      x < 320 &&
+      y >= 660 &&
+      y <= 710 &&
+      (/4G\s*LOGISTICS|DBS\s*CENTRE|NUNGAMBAKKAM|TAMILNADU|Phone\s*:\s*N\/A|GSTNO987|GSTIN No\.\s*:\s*GSTNO/i.test(
+        text,
+      ) &&
+        !/Zoyan|Live /i.test(text))
+    ) {
+      continue;
+    }
+    // Format-8/9/11 bank / wire block: pin FRESA DEMO COMPANY LTD + address crumbs.
+    if (
+      isInvoiceFacePage &&
+      (/^INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC$/i.test(face.code) ||
+        /^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i.test(face.code) ||
+        /^INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND$/i.test(face.code)) &&
+      x < 200 &&
+      y >= 235 &&
+      y <= 290 &&
+      (/473A|SAI SHAHI|BUR DUBAI|^DUBAI UAE$/i.test(text) ||
+        (/FRESA\s*DEMO|COMPANY LTD/i.test(text) && !/Zoyan|Live /i.test(text)))
+    ) {
+      continue;
+    }
+    // Format-9/11: measured face truncates Telex @120 — skip; restamped in full below.
+    if (
+      isInvoiceFacePage &&
+      (/^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i.test(face.code) ||
+        /^INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND$/i.test(face.code) ||
+        /^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(
+          face.code,
+        )) &&
+      /Telex Released issued in USA/i.test(text)
+    ) {
+      continue;
+    }
     if (
       isInvoiceFacePage &&
       data.entityBound &&
@@ -5907,19 +6834,33 @@ function drawFacePage(
     }
   // Portrait footer band — paintFresaFooterStrip owns Printed By/Date when present.
   // FORMAT_20 (and similar) only redraw Page n of m — keep "Bill of Lading Number".
-  if (!textRotateDeg && y < 55 && slots?.footer) {
-    const redrawsPrintedChrome = Boolean(
-      slots.footer.printedByLabel ||
-        slots.footer.printedByValue ||
-        slots.footer.printedDateLabel ||
-        slots.footer.printedDateValue,
-    );
-    if (redrawsPrintedChrome) continue;
-    if (
-      slots.footer.pageLabel &&
-      /^(page\s+\d|powered by)/i.test(text)
-    ) {
-      continue;
+  // Format-9 (and peers): keep body copy in y∈[40,55] (THANK YOU / computer generated).
+  // Format-16 pin footer strip is @84.1 (disclaimer @99.7) — not the default y=22 band.
+  if (!textRotateDeg && slots?.footer) {
+    const footerBandY =
+      slots.footer.printedByLabel?.y ??
+      slots.footer.printedByValue?.y ??
+      slots.footer.printedDateLabel?.y ??
+      slots.footer.pageLabel?.y ??
+      22;
+    const inFooterBand =
+      footerBandY <= 30 ? y < 55 : Math.abs(y - footerBandY) <= 8;
+    if (inFooterBand) {
+      const redrawsPrintedChrome = Boolean(
+        slots.footer.printedByLabel ||
+          slots.footer.printedByValue ||
+          slots.footer.printedDateLabel ||
+          slots.footer.printedDateValue,
+      );
+      const keepFooterBody =
+        /thank\s*you|computer\s*generated|terms\s*and\s*conditions/i.test(text);
+      if (redrawsPrintedChrome && !keepFooterBody) continue;
+      if (
+        slots.footer.pageLabel &&
+        /^(page\s+\d|powered by)/i.test(text)
+      ) {
+        continue;
+      }
     }
   }
     if (CHECK_ONLY.test(text)) {
@@ -5958,13 +6899,38 @@ function drawFacePage(
       }
       continue;
     }
+    // FORMAT_2 /Rotate 90: Helvetica/Arimo runs ~6–8% wider than pin Arial, so
+    // headers like "Total Amount (INR)" @y≈758 overshoot outer H 822 and look cut.
+    // Nudge 8pt body to 7.5 and shrink-to-fit against the landscape right edge
+    // (never slice glyphs — that reintroduces visible truncation).
+    let drawSize = size || 8;
+    if (
+      textRotateDeg === 90 &&
+      /^INVOICE_REPORT_FORMAT_2_/i.test(face.code)
+    ) {
+      if (drawSize >= 7.8 && drawSize <= 8.2) drawSize = 7.5;
+      const limitY = frame?.top ?? face.heightPt - 20;
+      const maxAdv = Math.max(4, limitY - y - 1);
+      const font = pickFont(
+        fonts,
+        drawn,
+        isEmphasizedRun(drawn, bold, size || 8),
+      );
+      const printable = winAnsiLabel(drawn) || drawn;
+      while (
+        drawSize > 5 &&
+        font.widthOfTextAtSize(printable, drawSize) > maxAdv
+      ) {
+        drawSize -= 0.25;
+      }
+    }
     drawSafeText(
       page,
       fonts,
       drawn,
       x,
       y,
-      size || 8,
+      drawSize,
       isEmphasizedRun(drawn, bold, size || 8),
       // FORMAT_134: pin title glyph is red (#de0804); face runs carry no colour.
       // FORMAT_137: pin "For notification purpose" glyph is red (209,8,4).
@@ -6663,72 +7629,152 @@ function drawFacePage(
 
   // Invoice portrait: stamp Bill To / Shipper / Consignee / Invoice No at sample
   // value anchors (fieldSlots often sit on the label, not the value cell).
-  const isInvoiceFace = /^INVOICE_REPORT_FORMAT_/i.test(face.code);
-  if (isInvoiceFace && data.entityBound) {
+  const isInvoiceFace =
+    /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_/i.test(
+      face.code,
+    );
+  if (isInvoiceFace && (data.entityBound || invoiceHasOrgChrome(data))) {
     // Prefer hard line breaks so wrapTextToWidth keeps address rows (pin Bill To).
     const billTo =
       (data.billToLines || []).filter(Boolean).join('\n') ||
-      (data.consigneeLines || []).filter(Boolean).join('\n') ||
-      (data.shipperLines || []).filter(Boolean).join('\n');
-    stampInvoiceLabeledValue(page, fonts, facePage, face, 'Bill\\s*To', billTo, frame);
-    stampInvoiceLabeledValue(
-      page,
-      fonts,
-      facePage,
-      face,
-      'Shipper',
-      (data.shipperLines || []).filter(Boolean).join('\n'),
-      frame,
-    );
-    stampInvoiceLabeledValue(
-      page,
-      fonts,
-      facePage,
-      face,
-      'Consignee',
-      (data.consigneeLines || []).filter(Boolean).join('\n'),
-      frame,
-    );
-    stampInvoiceLabeledValue(
-      page,
-      fonts,
-      facePage,
-      face,
-      'Invoice\\s*No',
-      data.invoiceNumber,
-      frame,
-    );
-    stampInvoiceLabeledValue(
-      page,
-      fonts,
-      facePage,
-      face,
-      'Job\\s*No',
-      data.jobNumber,
-      frame,
-    );
-    stampInvoiceLabeledValue(
-      page,
-      fonts,
-      facePage,
-      face,
-      'HBL',
-      data.hblNo,
-      frame,
-    );
-    stampInvoiceLabeledValue(
-      page,
-      fonts,
-      facePage,
-      face,
-      'Client',
-      billTo,
-      frame,
-    );
+      (data.consigneeLines || []).filter(Boolean).join('\n');
+    // Shipper: live lines, else letterhead org name + address (Format-5 pin is
+    // one row above Job No — compact single line when falling back to header).
+    const shipper = invoiceShipperStampText(data, face.code);
+    if (billTo) {
+      stampInvoiceLabeledValue(page, fonts, facePage, face, 'Bill\\s*To', billTo, frame);
+      // Format-8 bilingual face uses Customer (not Bill To) — left value @103.
+      // Format-14/15/17 "CUSTOMER ID" and Format-18 "Customer Ref." must not match
+      // bare Customer (would stamp into the meta/reference grid).
+      if (
+        !/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$|^INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE$/i.test(
+          face.code,
+        )
+      ) {
+        stampInvoiceLabeledValue(page, fonts, facePage, face, 'Customer', billTo, frame);
+      }
+      // Format-10 Standard Invoice / Purchase Format-2: Client (not Bill To).
+      // Purchase-2 pin Client is a single meta-grid row @720.7 — never stack
+      // address lines into HBL/MBL.
+      const clientStamp = /^PURCHASE_INVOICE_REPORT_FORMAT_2$/i.test(face.code)
+        ? billTo.split(/\n/)[0]?.trim() || billTo
+        : billTo;
+      stampInvoiceLabeledValue(page, fonts, facePage, face, 'Client', clientStamp, frame);
+      // Format-9 USA numbered label "22.Shipper/Bill To".
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        '\\d+\\.?\\s*Shipper/Bill\\s*To',
+        billTo,
+        frame,
+      );
+      // Format-19 Vietnam: "Kính Gủi (messrs)" party line.
+      if (/^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(face.code)) {
+        stampInvoiceFormat19Messrs(page, fonts, face, data);
+      }
+    }
+    if (shipper) {
+      stampInvoiceLabeledValue(page, fonts, facePage, face, 'Shipper', shipper, frame);
+    }
+    const consignee = (data.consigneeLines || []).filter(Boolean).join('\n');
+    stampInvoiceLabeledValue(page, fonts, facePage, face, 'Consignee', consignee, frame);
+    // Format-9: "25.Consignee / Notify".
+    if (consignee) {
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        '\\d+\\.?\\s*Consignee\\s*/\\s*Notify',
+        consignee,
+        frame,
+      );
+    }
+    // Proforma Format-1: Notify1 column (pin sample 4G).
+    const notify =
+      (data.notifyLines || []).filter(Boolean).join('\n') || consignee || billTo;
+    if (
+      notify &&
+      /^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$/i.test(
+        face.code,
+      )
+    ) {
+      stampInvoiceLabeledValue(page, fonts, facePage, face, 'Notify\\d*', notify, frame);
+    }
+    if (data.entityBound) {
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Invoice\\s*No',
+        data.invoiceNumber,
+        frame,
+      );
+      // Format-9 numbered "1.Invoice No."
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        '\\d+\\.?\\s*Invoice\\s*No',
+        data.invoiceNumber,
+        frame,
+      );
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Job\\s*No',
+        data.jobNumber,
+        frame,
+      );
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'HBL',
+        data.hblNo,
+        frame,
+      );
+      // Format-10 Client is stamped with billTo above (org chrome / bound).
+      // Format-9 Payable to = org (pin FRESA issuer).
+      const payableTo = officialCompanyName(data.companyName);
+      if (payableTo && payableTo !== 'Company') {
+        stampInvoiceLabeledValue(
+          page,
+          fonts,
+          facePage,
+          face,
+          '\\d+\\.?\\s*Payable\\s*to',
+          payableTo,
+          frame,
+        );
+      }
+      stampInvoiceFormat3BankLeft(page, fonts, face, data);
+      stampInvoiceFormat21BankLeft(page, fonts, face, data);
+      stampInvoiceFormat4BankLeft(page, fonts, face, data);
+      stampInvoiceFormat8BankLeft(page, fonts, face, data);
+      stampInvoiceFormat9BankLeft(page, fonts, face, data);
+      stampInvoiceFormat10BankLeft(page, fonts, face, data);
+      stampInvoiceFormat11BankLeft(page, fonts, face, data);
+      stampInvoiceFormat12BankLeft(page, fonts, face, data);
+      stampInvoiceFormat12PartyBlock(page, fonts, face, data);
+      stampInvoiceFormat16BankLeft(page, fonts, face, data);
+      stampInvoiceFormat14PartyBlock(page, fonts, face, data);
+      stampInvoiceFormat14Terms(page, fonts, face, data);
+    }
+    // Face extract caps Telex at 120 glyphs — always restamp pin string for Format-9/11/16.
+    stampInvoiceFormat9TelexTerms(page, fonts, face);
+    stampInvoiceFormat11TelexTerms(page, fonts, face);
+    stampInvoiceFormat16TelexTerms(page, fonts, face);
   }
-  // Catalogue unbound with explicit party lines (preview fixtures): still wrap
-  // into columns so Bill To cannot spill into Invoice No.
-  if (isInvoiceFace && !data.entityBound) {
+  // Catalogue unbound without org chrome: still wrap explicit fixture parties.
+  if (isInvoiceFace && !data.entityBound && !invoiceHasOrgChrome(data)) {
     const previewBill =
       (data.billToLines || []).filter(Boolean).join('\n') ||
       (data.consigneeLines || []).filter(Boolean).join('\n');
@@ -6915,15 +7961,20 @@ function drawFacePage(
       continue;
     }
     // Invoice parties/doc nos stamped at label-adjacent sample anchors above.
+    // Skip fieldSlots whenever org chrome stamps Shipper (bound or letterhead fallback)
+    // so catalogue Generate cannot double-draw name at the slot x≈90 and value @133.
     if (
       isInvoiceFace &&
-      data.entityBound &&
+      (data.entityBound || invoiceHasOrgChrome(data)) &&
       (field.key === 'shipper' ||
         field.key === 'consignee' ||
+        field.key === 'notify' ||
         field.key === 'invoiceNumber' ||
         field.key === 'jobNumber' ||
         field.key === 'hblNo' ||
-        field.key === 'referenceNo')
+        field.key === 'referenceNo' ||
+        field.key === 'billTo' ||
+        field.key === 'customer')
     ) {
       continue;
     }
@@ -8123,25 +9174,88 @@ function stampHblPartyBlock(
   });
 }
 
+function invoiceHasOrgChrome(data: OfficialFaceData): boolean {
+  const company = officialCompanyName(data.companyName);
+  return Boolean(company && company !== 'Company');
+}
+
+/**
+ * Shipper cell: prefer live shipperLines. When missing (or only the bare org
+ * name from tenant enrich), fill from letterhead company + address. Format-5
+ * pin keeps Shipper on one row above Job No — compact name + short address.
+ */
+function invoiceShipperStampText(data: OfficialFaceData, faceCode: string): string {
+  const explicit = (data.shipperLines || [])
+    .map((line) => String(line || '').trim())
+    .filter(Boolean);
+  const company = officialCompanyName(data.companyName);
+  const orgName = company && company !== 'Company' ? company : '';
+  const addrParts = String(data.companyAddress || '')
+    .split(/[,\n]/)
+    .map((part) => part.trim().replace(/\s+/g, ' '))
+    .filter(Boolean);
+  const bareOrgName =
+    Boolean(orgName) &&
+    explicit.length === 1 &&
+    explicit[0]!.localeCompare(orgName, undefined, { sensitivity: 'accent' }) === 0;
+  if (explicit.length && !bareOrgName) {
+    return explicit.join('\n');
+  }
+  if (!orgName) return explicit.join('\n');
+  // Format-5 pin Shipper is one row above Job No. Prefer name; keep a short
+  // address fragment so the value column does not mid-word-clip ("Airpo").
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(faceCode)) {
+    const shortAddr = addrParts[0] || '';
+    return shortAddr ? `${orgName}, ${shortAddr}` : orgName;
+  }
+  return [orgName, ...addrParts].join('\n');
+}
+
 function isInvoiceSampleNearLabel(
   lx: number,
   ly: number,
   tx: number,
   ty: number,
   labelText: string,
+  faceCode?: string,
 ): boolean {
-  const partyHeader = /^(Shipper|Consignee|Bill\s*To|Client)\b/i.test(labelText);
-  // Bill To pin wraps name + ~3 addr + Phone + GSTIN (~741→696). Wipe that band
-  // so sample Phone/GSTIN do not sit under live stamps. Consignee stays tight.
-  const belowPad = /^(Bill\s*To|Client)\b/i.test(labelText)
-    ? 48
-    : partyHeader
-      ? 14
-      : 28;
-  // Same row, value to the right of the label.
-  if (tx > lx + 8 && tx < lx + 240 && Math.abs(ty - ly) <= 3) return true;
-  // Value block under the label (multi-line Bill To / Client).
-  if (tx > lx + 8 && tx < lx + 240 && ty < ly - 2 && ty > ly - belowPad) return true;
+  // Format-14 "CUSTOMER ID" is a meta-grid label — never a party header.
+  const partyHeader =
+    /^(?:\d+\.?\s*)?(Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Bill\s*To|Client|Customer(?!\s*ID))\b/i.test(
+      labelText,
+    );
+  // Bill To / Customer / Shipper-Bill To pin wraps name + addr + Phone + GSTIN.
+  // Shipper/Consignee on Format-5 are single-row — a wide belowPad eats Job No.
+  // Proforma Format-1 parties are multi-line (~3 addr rows under Bill To/Shipper/
+  // Consignee/Notify1) — use the Bill To pad so leftovers do not survive.
+  const isProformaFmt1Party =
+    /^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$/i.test(
+      faceCode || '',
+    );
+  const belowPad =
+    /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper\/Bill\s*To|Consignee\s*\/\s*Notify)\b/i.test(
+      labelText,
+    ) ||
+    (isProformaFmt1Party &&
+      /^(?:\d+\.?\s*)?(Shipper|Consignee|Notify\d*)\b/i.test(labelText))
+      ? 52
+      : partyHeader
+        ? 6
+        : 10;
+  // Same row, value to the right of the label (stop before the other column).
+  if (tx > lx + 8 && tx < lx + 170 && Math.abs(ty - ly) <= 3) return true;
+  // Value block under the label (multi-line Bill To / Client / Customer).
+  if (tx > lx + 8 && tx < lx + 170 && ty < ly - 2 && ty > ly - belowPad) return true;
+  // Format-8 Customer: mirrored English column @x≈300 beside Arabic العميل.
+  if (
+    /^Customer\b/i.test(labelText) &&
+    tx >= 280 &&
+    tx < 450 &&
+    ty <= ly + 3 &&
+    ty > ly - belowPad
+  ) {
+    return true;
+  }
   // Same-column party block under SHIPPER / CONSIGNEE headers (Format 14 family).
   if (
     partyHeader &&
@@ -8154,13 +9268,24 @@ function isInvoiceSampleNearLabel(
   return false;
 }
 
+/** Face labels that must never be treated as replaceable samples (value column
+ *  may still start with Phone/GSTIN — those are Bill To pin content to drop).
+ *  Include AWB/CONTR/CUSTOMS — Format-13 Bill To same-column pad (56pt) reaches
+ *  the AWB row @664 and would otherwise treat that static label as a sample. */
+const invoiceDetailStructureRe =
+  /^(Bill\s*To|Client|Customer(?:\s*ID)?|Shipper|Consignee|Invoice\s*No\.?|Invoice#|Job\s*No\.?|MBL|MAWB|HAWB|HBL|AWB|CONTR\.?\s*NO|CUSTOMS\s*ENTRY|Shipment\s*No\.?|SHIPMENT|Place of|Port of|Vessel|Narration|Reference|IGM|INCO|Currency|Exchange|ETD|ETA|Remarks|Due\s*Date|Department|Notify|Final destination|Number of Packs|Weight in|Volume in|Paymet Due|Payment Due|TERMS|BALANCE|Charges|Qty|Amount)\b/i;
+
 function collectInvoiceSampleValueRuns(
   facePage: OfficialMeasuredFace['pages'][number],
   face: OfficialMeasuredFace,
+  opts?: { partiesOnly?: boolean },
 ): Set<string> {
   const keys = new Set<string>();
-  const labelRe =
-    /^(Bill\s*To|Client|Shipper|Consignee|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL|Shipment\s*No)/i;
+  // Customer(?!\s*ID): Format-14 meta "CUSTOMER ID" must not act as a party label
+  // (52pt belowPad was eating SHIPMENT / DUE DATE / TERMS values).
+  const labelRe = opts?.partiesOnly
+    ? /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*)\b/i
+    : /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL|Shipment\s*No|Payable\s*to)/i;
   const labels = facePage.texts.filter(
     (run) => labelRe.test(String(run[0] || '')) && (run[1] || 0) < face.widthPt * 0.92,
   );
@@ -8171,13 +9296,551 @@ function collectInvoiceSampleValueRuns(
     for (const run of facePage.texts) {
       const tx = run[1] || 0;
       const ty = run[2] || 0;
-      const text = String(run[0] || '');
-      if (labelRe.test(text)) continue;
-      if (!isInvoiceSampleNearLabel(lx, ly, tx, ty, labelText)) continue;
+      const text = String(run[0] || '').trim();
+      if (!text || /^[:.\-–—]$/.test(text)) continue;
+      if (labelRe.test(text) || invoiceDetailStructureRe.test(text)) continue;
+      if (!isInvoiceSampleNearLabel(lx, ly, tx, ty, labelText, face.code)) continue;
       keys.add(`${Math.round(tx * 10)}:${Math.round(ty * 10)}:${text.slice(0, 40)}`);
     }
   }
   return keys;
+}
+
+/**
+ * Format-3 Summary Invoice: pin bank block is 2-column — left org address
+ * (@16.6, baselines 355→326.1) beside SWIFT/ACCOUNT (@155.9). Measure strips
+ * FRESA company; address crumbs (473A / BUR DUBAI / DUBAI UAE) are skipped in
+ * the face loop. Restamp org name + address with maxW clear of the SWIFT column.
+ */
+function stampInvoiceFormat3BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE$/i,
+    x: 16.6,
+    size: 7.9,
+    maxW: 135,
+    pinYs: [355, 345.4, 335.8, 326.1],
+  });
+}
+
+/**
+ * Format-21 Warehouse Invoice: bank left org @16.6 beside ACCOUNT @155.9
+ * (baselines 392.3→363.5). Same 2-column restamp as Format-3.
+ */
+function stampInvoiceFormat21BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i,
+    x: 16.6,
+    size: 7.9,
+    maxW: 135,
+    pinYs: [392.3, 382.7, 373.1, 363.5],
+  });
+}
+
+/**
+ * Format-4 Standard Tax Invoice: bank left column @25 beside SWIFT @185
+ * (baselines 395.4→371.6). Same restamp pattern as Format-3.
+ */
+function stampInvoiceFormat4BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE$/i,
+    x: 25,
+    size: 7,
+    maxW: 152,
+    pinYs: [395.4, 387.5, 379.5, 371.6],
+  });
+}
+
+/**
+ * Format-8 Standard Invoice Arabic: pin wire/bank left org name + address
+ * (@25, baselines ≈273→249) under ELECTRONIC & WIRE TRANSFER INFORMATION.
+ */
+function stampInvoiceFormat8BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC$/i,
+    x: 25,
+    size: 7,
+    maxW: 180,
+    pinYs: [273.4, 265.5, 257.5, 249.6],
+  });
+}
+
+/** Format-9 USA: wire block left org name + address (@26, ≈270→246). */
+function stampInvoiceFormat9BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i,
+    x: 26,
+    size: 7,
+    // Stay clear of ACCOUNT label @186.
+    maxW: 155,
+    pinYs: [270.4, 262.4, 254.4, 246.4],
+  });
+}
+
+/** Format-10 Standard Invoice: wire block left org (@25, ≈382→358) beside SWIFT @185. */
+function stampInvoiceFormat10BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE$/i,
+    x: 25,
+    size: 7,
+    maxW: 152,
+    pinYs: [382.4, 374.4, 366.5, 358.6],
+  });
+}
+
+/**
+ * Format-11 Standard Invoice Land: bank left org @16.6 beside SWIFT/ACCOUNT @155.9
+ * (baselines 269.1→240.2). Same 2-column restamp as Format-3/8/9.
+ */
+function stampInvoiceFormat11BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND$/i,
+    x: 16.6,
+    size: 7.9,
+    maxW: 135,
+    pinYs: [269.1, 259.4, 249.8, 240.2],
+  });
+}
+
+/**
+ * Format-19 Debit Note Vietnam: pin messrs value sits after "Kính Gủi (messrs)"
+ * colon @157.4,725.8. Wipe 4G sample and restamp ": {billTo}" on that baseline.
+ */
+function stampInvoiceFormat19Messrs(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(face.code)) return;
+  const lines = (data.billToLines || []).filter(Boolean);
+  const name =
+    lines[0]?.replace(/\s+/g, ' ').trim() ||
+    officialCompanyName(data.companyName);
+  if (!name || name === 'Company') return;
+  const x = 157.4;
+  const y = 725.8;
+  const size = 7.9;
+  const maxW = 280;
+  page.drawRectangle({
+    x: x - 0.5,
+    y: y - 1.5,
+    width: maxW + 1,
+    height: size + 2.5,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+  drawSafeText(
+    page,
+    fonts,
+    `: ${name.slice(0, 46)}`,
+    x,
+    y,
+    size,
+    false,
+    rgb(0.05, 0.05, 0.08),
+    'left',
+    maxW,
+  );
+}
+
+/**
+ * Format-12 Preprinted: bank left org @20 beside ACCOUNT @220 / SWIFT @180
+ * (baselines 115.9→78.2).
+ */
+function stampInvoiceFormat12BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i,
+    x: 20,
+    size: 10,
+    maxW: 155,
+    pinYs: [115.9, 103.3, 90.7, 78.2],
+  });
+}
+
+/**
+ * Format-16 Preprinted: bank left org @25 beside ACCOUNT @185 / SWIFT @185
+ * (baselines 364.4→340.6).
+ */
+function stampInvoiceFormat16BankLeft(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  stampInvoiceBankLeftColumn(page, fonts, face, data, {
+    codeRe: /^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i,
+    x: 25,
+    size: 7,
+    maxW: 155,
+    pinYs: [364.4, 356.4, 348.5, 340.6],
+  });
+}
+
+/**
+ * Format-12: left party block has no extractable Bill To label (preprinted colon
+ * @91.8). Wipe pin FRESA/AL NABHA/Phone samples and restamp billTo at pin Ys.
+ */
+function stampInvoiceFormat12PartyBlock(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i.test(face.code)) return;
+  const lines = (data.billToLines || []).filter(Boolean);
+  if (!lines.length) return;
+  const x = 97;
+  const size = 10;
+  const maxW = 195;
+  const pinYs = [675.6, 663, 650.5];
+  const fitted = lines
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .slice(0, pinYs.length);
+  for (let i = 0; i < pinYs.length; i += 1) {
+    const y = pinYs[i]!;
+    page.drawRectangle({
+      x: x - 0.5,
+      y: y - 1.5,
+      width: maxW + 1,
+      height: size + 2.5,
+      color: rgb(1, 1, 1),
+      borderWidth: 0,
+    });
+    const raw = fitted[i];
+    if (!raw) continue;
+    drawSafeText(page, fonts, raw, x, y, size, i === 0, rgb(0.05, 0.05, 0.08), 'left', maxW);
+  }
+}
+
+/**
+ * Format-14/15: pin disclaimer @175.9,31.6 sits between Transfer-Funds floor H 38
+ * and Printed By @22.1. Footer strip wipe / Powered-By wipe can nick it — restamp
+ * last so the full line stays readable.
+ */
+function stampInvoiceFormat14ComputerGenerated(
+  page: PDFPage,
+  fonts: FaceFonts,
+  code: string,
+): void {
+  if (
+    !/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+      code,
+    )
+  ) {
+    return;
+  }
+  const text =
+    'This is a computer generated document and does not require a signature';
+  const x = 175.9;
+  const y = 31.6;
+  const size = 7;
+  const maxW = 250;
+  page.drawRectangle({
+    x: x - 0.5,
+    y: y - 1.2,
+    width: maxW + 1,
+    height: size + 1.5,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+  drawSafeText(
+    page,
+    fonts,
+    text,
+    x,
+    y,
+    size,
+    false,
+    rgb(0.05, 0.05, 0.08),
+    'left',
+    maxW,
+  );
+}
+
+/**
+ * Format-14/15: pin terms 1/2/7 cite FRESA DEMO INDIA PVT LTD and were stripped from
+ * the measured face. Restamp with org name at pin baselines.
+ */
+function stampInvoiceFormat14Terms(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (
+    !/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+      face.code,
+    )
+  ) {
+    return;
+  }
+  const org = officialCompanyName(data.companyName);
+  if (!org || org === 'Company') return;
+  const size = 7;
+  const x = 25;
+  const maxW = 545;
+  const lines: Array<{ y: number; text: string }> = [
+    {
+      y: 191.2,
+      text: `1. Kindly arrange DD, Cheques, Online payments favouring "${org}".`,
+    },
+    {
+      y: 183.3,
+      text: `2. Any discrepancies in the invoices to be notified to "${org}" within 7 working days from the date of invoice`,
+    },
+    {
+      y: 127.8,
+      text: `7. All transactions are governed under ${org}., terms and conditions.`,
+    },
+  ];
+  for (const row of lines) {
+    page.drawRectangle({
+      x: x - 0.5,
+      y: row.y - 1.5,
+      width: maxW + 1,
+      height: size + 2.5,
+      color: rgb(1, 1, 1),
+      borderWidth: 0,
+    });
+    drawSafeText(
+      page,
+      fonts,
+      row.text,
+      x,
+      row.y,
+      size,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      maxW,
+    );
+  }
+}
+
+/**
+ * Format-14/15: unlabeled left customer block under title (@24, 703.5→666). Wipe pin
+ * 4G/DBS/Phone/GSTIN samples and restamp billTo (stop left of meta grid ~330).
+ */
+function stampInvoiceFormat14PartyBlock(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (
+    !/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+      face.code,
+    )
+  ) {
+    return;
+  }
+  const lines = (data.billToLines || []).filter(Boolean);
+  if (!lines.length) return;
+  const x = 24;
+  const size = 7;
+  // Stay clear of meta-grid left edge (~332).
+  const maxW = 300;
+  const pinYs = [703.5, 694.1, 684.8, 675.4, 666];
+  page.drawRectangle({
+    x: x - 0.5,
+    y: 664,
+    width: Math.min(maxW, 305) + 1,
+    height: 48,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+  const fitted = lines
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .slice(0, pinYs.length);
+  for (let i = 0; i < fitted.length; i += 1) {
+    const y = pinYs[i]!;
+    const raw = fitted[i];
+    if (!raw) continue;
+    drawSafeText(
+      page,
+      fonts,
+      raw,
+      x,
+      y,
+      size,
+      i === 0,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      maxW,
+    );
+  }
+}
+
+/** Format-9: measured face truncates Telex terms at 120 glyphs — restamp pin string. */
+function stampInvoiceFormat9TelexTerms(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i.test(face.code)) return;
+  const pin =
+    'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex';
+  const x = 26;
+  const y = 206.95;
+  const size = 7;
+  page.drawRectangle({
+    x: x - 0.5,
+    y: y - 1.5,
+    width: 545,
+    height: size + 2.5,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+  drawSafeText(page, fonts, pin, x, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 545);
+}
+
+/** Format-11: measured face truncates Telex @120 — restamp full pin string @16.6,195. */
+function stampInvoiceFormat11TelexTerms(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND$/i.test(face.code)) return;
+  const pin =
+    'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.';
+  const x = 16.6;
+  const y = 195;
+  const size = 7.9;
+  page.drawRectangle({
+    x: x - 0.5,
+    y: y - 1.5,
+    width: 560,
+    height: size + 2.5,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+  drawSafeText(page, fonts, pin, x, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 560);
+}
+
+/** Format-16: measured face truncates Telex @120 — restamp pin line @25,300.9. */
+function stampInvoiceFormat16TelexTerms(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+): void {
+  if (
+    !/^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(face.code)
+  ) {
+    return;
+  }
+  const pin =
+    'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex';
+  const x = 25;
+  const y = 300.9;
+  const size = 7;
+  page.drawRectangle({
+    x: x - 0.5,
+    y: y - 1.5,
+    width: 545,
+    height: size + 2.5,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+  drawSafeText(page, fonts, pin, x, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 545);
+}
+
+function stampInvoiceBankLeftColumn(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+  opts: {
+    codeRe: RegExp;
+    x: number;
+    size: number;
+    maxW: number;
+    pinYs: number[];
+  },
+): void {
+  if (!opts.codeRe.test(face.code)) return;
+  const company = officialCompanyName(data.companyName);
+  if (!company || company === 'Company') return;
+  const { x, size, maxW, pinYs } = opts;
+  const addressParts = String(data.companyAddress || '')
+    .split(/[,\n]/)
+    .map((p) => p.trim().replace(/\s+/g, ' '))
+    .filter(Boolean);
+  const addressLines =
+    addressParts.length <= 3
+      ? addressParts
+      : [
+          addressParts[0]!,
+          addressParts[1]!,
+          addressParts.slice(2).join(', '),
+        ];
+  const fitBankLine = (raw: string, maxChars: number): string => {
+    const t = raw.replace(/\s+/g, ' ').trim();
+    if (t.length <= maxChars) return t;
+    const cut = t.lastIndexOf(' ', maxChars);
+    return (cut > 12 ? t.slice(0, cut) : t.slice(0, maxChars)).trim();
+  };
+  const lines = [fitBankLine(company, 48), ...addressLines.map((p) => fitBankLine(p, 44))]
+    .filter(Boolean)
+    .slice(0, pinYs.length);
+  if (lines.length < 2 && addressParts.length === 0) {
+    lines.push('—');
+  }
+  for (let i = 0; i < lines.length; i += 1) {
+    const y = pinYs[i];
+    if (y == null) break;
+    const raw = lines[i] || '';
+    page.drawRectangle({
+      x: x - 0.5,
+      y: y - 1.5,
+      width: maxW + 1,
+      height: size + 2.5,
+      color: rgb(1, 1, 1),
+      borderWidth: 0,
+    });
+    drawSafeText(page, fonts, raw, x, y, size, i === 0, rgb(0.05, 0.05, 0.08), 'left', maxW);
+  }
 }
 
 function stampInvoiceLabeledValue(
@@ -8197,36 +9860,84 @@ function stampInvoiceLabeledValue(
   const lx = label[1] || 0;
   const ly = label[2] || 0;
   const labelText = String(label[0] || '');
+  // Bare Shipper / Consignee are single-row on most invoice pins — never adopt a
+  // sample from the row below (Format-8 Consignee was landing on Notify).
+  // Format-9 "22.Shipper/Bill To" / "25.Consignee / Notify" are multi-line cells.
+  // Proforma Format-1 / All Charges: Shipper/Consignee/Notify are multi-line.
+  const isProformaMultiParty =
+    /^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$/i.test(
+      face.code,
+    );
+  const singleRowParty =
+    /^(Shipper|Consignee)\b/i.test(labelText) && !isProformaMultiParty;
   const samples = facePage.texts
     .filter((run) => {
       const raw = String(run[0] || '').trim();
+      // Ignore spacer runs (pin Shipper has a trailing space @246) — they pull
+      // the stamp origin right and leave "…gistics" from 4G LOGISTICS.
       if (!raw || labelRe.test(raw) || /^[:.\-–—]$/.test(raw)) return false;
-      return isInvoiceSampleNearLabel(lx, ly, run[1] || 0, run[2] || 0, labelText);
+      const ty = run[2] || 0;
+      if (singleRowParty && Math.abs(ty - ly) > 3) return false;
+      return isInvoiceSampleNearLabel(
+        lx,
+        ly,
+        run[1] || 0,
+        ty,
+        labelText,
+        face.code,
+      );
     })
     .sort(
       (a, b) =>
         (b[2] || 0) - (a[2] || 0) ||
-        String(b[0] || '').length - String(a[0] || '').length ||
+        String(b[0] || '').trim().length - String(a[0] || '').trim().length ||
         (a[1] || 0) - (b[1] || 0),
     );
   const sample = samples[0];
   const sameColumn = sample != null && Math.abs((sample[1] || 0) - lx) <= 6;
-  // Pin Format-1 values sit at x≈134.2 (after the ":"); never anchor on the colon glyph.
-  const x = sample?.[1] ?? (sameColumn ? lx : Math.max(lx + 110, 134));
-  const y = sample?.[2] ?? ly;
-  const size = sample?.[3] || 8;
+  // Pin values sit after the ":" (Format-5 left @133.6 / right @415.7). Prefer the
+  // colon anchor so live text never draws in front of the label.
+  const colon = facePage.texts.find((run) => {
+    const raw = String(run[0] || '').trim();
+    if (raw !== ':') return false;
+    const cx = run[1] || 0;
+    const cy = run[2] || 0;
+    return Math.abs(cy - ly) <= 2 && cx > lx + 4 && cx < lx + 150;
+  });
+  const x =
+    colon != null
+      ? (colon[1] || 0) + 6.7
+      : (sample?.[1] ?? (sameColumn ? lx : Math.max(lx + 110, 134)));
+  // Pin party / Payable name shares the label baseline. When FRESA name glyphs
+  // were stripped at extract, samples fall to address rows (~10pt low).
+  const partyNameOnLabelBaseline =
+    /^(?:\d+\.?\s*)?(Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Payable\s*to|Bill\s*To|Client|Customer)\b/i.test(
+      labelText,
+    );
+  let y = sample?.[2] ?? colon?.[2] ?? ly;
+  if (
+    partyNameOnLabelBaseline &&
+    sample != null &&
+    (sample[2] || 0) < ly - 3
+  ) {
+    y = colon?.[2] ?? ly;
+  }
+  const size = sample?.[3] || colon?.[3] || 8;
   // Stop before the next label on the same row (Bill To must not erase Invoice No.).
   const nextLabelX = facePage.texts
     .filter(
       (run) =>
         Math.abs((run[2] || 0) - ly) <= 4 &&
         (run[1] || 0) > x + 24 &&
-        /^(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Client|Bill|ETD|ETA|Currency|INCO|Narration)/i.test(
+        /^(?:\d+\.?\s*)?(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Client|Bill|ETD|ETA|Currency|INCO|Narration|Place|Port|Vessel|Reference|Payable|Prepared|Booking|Quote)/i.test(
           String(run[0] || ''),
         ),
     )
     .map((run) => run[1] || 0)
     .sort((a, b) => a - b)[0];
+  // Always wipe through to the next same-row label (Consignee @302) so pin
+  // "4G LOGISTICS…" cannot leave a "…gistics" tail beside the live stamp.
+  // Never wipe left of the value origin — that would erase the ":" column.
   const wipeW = Math.max(
     48,
     Math.min(
@@ -8238,21 +9949,52 @@ function stampInvoiceLabeledValue(
   // Party cells (Bill To / Consignee / Shipper): wrap into the left/right column
   // like the pin — never one long run into Invoice No / Job No.
   const isParty =
-    /^(Bill\s*To|Client|Shipper|Consignee)\b/i.test(labelText) ||
-    /Bill\\s\*To|Client|Shipper|Consignee/i.test(labelWord);
+    /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*)\b/i.test(
+      labelText,
+    ) || /Bill\\s\*To|Client|Customer|Shipper|Consignee|Notify/i.test(labelWord);
   // Pin Bill To leading ≈9pt; stop before Due Date (~685.7) / next party row.
   const leading = isParty ? Math.max(size + 1.1, 9) : size + 1.2;
-  const isBillTo = /^(Bill\s*To|Client)\b/i.test(labelText) || /Bill\\s\*To|Client/i.test(labelWord);
+  const isBillTo =
+    /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer|Shipper\/Bill\s*To)\b/i.test(labelText) ||
+    /Bill\\s\*To|Client|Customer|Shipper\/Bill/i.test(labelWord) ||
+    (isProformaMultiParty &&
+      (/^(?:\d+\.?\s*)?(Shipper|Consignee|Notify\d*)\b/i.test(labelText) ||
+        /Notify/i.test(labelWord)));
   // Pin Consignee is a single row above Shipment No (~665); extra wrap collides.
-  const isConsignee = /^Consignee\b/i.test(labelText) || /Consignee/i.test(labelWord);
-  const maxLines = isBillTo ? 5 : isConsignee ? 1 : isParty ? 3 : 1;
+  // Format-9 Consignee/Notify is a multi-line cell — treat as Bill To height.
+  const isConsigneeNotify =
+    /^(?:\d+\.?\s*)?Consignee\s*\/\s*Notify\b/i.test(labelText) ||
+    /Consignee\\s\*\/\\s\*Notify/i.test(labelWord);
+  const isConsignee =
+    !isConsigneeNotify &&
+    (/^Consignee\b/i.test(labelText) || /Consignee/i.test(labelWord));
+  const isShipper =
+    !isBillTo && (/^Shipper\b/i.test(labelText) || /^Shipper$/i.test(labelWord));
+  // Format-5 Shipper sits ~10pt above Job No — one line only (name + short addr).
+  const format5Shipper =
+    isShipper && /^INVOICE_REPORT_FORMAT_5_/i.test(face.code);
+  const maxLines =
+    isBillTo || isConsigneeNotify ? 5 : isConsignee || format5Shipper ? 1 : isParty ? 3 : 1;
   const lines = isParty
     ? wrapTextToWidth(fonts.latin, live, size, wipeW - 2, maxLines)
     : [live.slice(0, 55)];
+  // Prefer whole words on the single Format-5 Shipper row (no "Airpo" clip).
+  if (format5Shipper && lines[0]) {
+    let fitted = lines[0];
+    while (
+      fitted.length > 8 &&
+      fonts.latin.widthOfTextAtSize(fitted, size) > wipeW - 2
+    ) {
+      const cut = fitted.lastIndexOf(' ');
+      if (cut < 8) break;
+      fitted = fitted.slice(0, cut);
+    }
+    lines[0] = fitted;
+  }
   const lineCount = Math.max(1, lines.length);
   const wipeBottom = Math.min(
     y - (lineCount - 1) * leading - 2,
-    ...samples.map((s) => s[2] || y),
+    ...(samples.length ? samples.map((s) => s[2] || y) : [y]),
   );
   const wipeTop = Math.max(y + size, ly + 2);
   wipeBox(
@@ -8817,6 +10559,11 @@ export async function generateOfficialMeasuredPdf(
       const logoLeftOfCompany =
         Boolean(slots?.logo && slots?.company) &&
         (slots!.logo!.x + (slots!.logo!.width || 0) + 12) < slots!.company!.x;
+      // Format-13 USA: left letterhead + top-right logo — logo wipe never nicks
+      // company; a post-logo restamp doubles the org name at the same baseline.
+      const companyLeftOfLogo =
+        Boolean(slots?.logo && slots?.company) &&
+        (slots!.company!.x + (slots!.company!.width || 0) + 12) < slots!.logo!.x;
       const logoAboveCompanyRotated =
         rotateDeg === 90 &&
         Boolean(slots?.logo && slots?.company) &&
@@ -8827,6 +10574,7 @@ export async function generateOfficialMeasuredPdf(
         !isFgHblFormat20Face &&
         !isHblDraft122CompanySkip &&
         !logoLeftOfCompany &&
+        !companyLeftOfLogo &&
         !logoAboveCompanyRotated
       ) {
         const company = officialCompanyName(data.companyName);
@@ -8887,9 +10635,44 @@ export async function generateOfficialMeasuredPdf(
         drawMeasuredBarcode(page, slots.barcode, barcodeValue);
       }
       // Branding wipes can nick letterhead / page boxes — restore frames last.
-      strokeHeaderBandBox(page, slots?.headerBand, 0.55);
-      if (/^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$/i.test(face.code)) {
+      // Format-4/8/9/10 headerBand is fit-only — stroking it doubles the outer top (looks truncated).
+      if (
+        !/^INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE$/i.test(face.code) &&
+        !/^INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC$/i.test(face.code) &&
+        !/^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i.test(face.code) &&
+        !/^INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE$/i.test(face.code) &&
+        !/^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i.test(face.code) &&
+        !/^INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA$/i.test(face.code) &&
+        !/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+          face.code,
+        ) &&
+        !/^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(face.code) &&
+        !/^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(face.code)
+      ) {
+        strokeHeaderBandBox(page, slots?.headerBand, 0.55);
+      }
+      if (
+        /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$|^INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$|^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES$|^PURCHASE_INVOICE_REPORT_FORMAT_2$/i.test(
+          face.code,
+        ) ||
+        /^INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA$/i.test(face.code)
+      ) {
         strokeInvoiceFormat1LetterheadBottom(page, frame, 0.55);
+      }
+      if (
+        /^INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE$|^INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE$/i.test(
+          face.code,
+        ) ||
+        /^INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND$/i.test(face.code)
+      ) {
+        strokeInvoiceFormat3LetterheadBottom(page, frame, 0.55);
+      }
+      if (
+        /^INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE$|^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(
+          face.code,
+        )
+      ) {
+        strokeInvoiceFormat18HeaderBox(page, frame, 0.55);
       }
       if (frame) {
         if (isHblDraft6Doc) {

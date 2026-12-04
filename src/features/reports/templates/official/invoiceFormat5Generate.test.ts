@@ -1,0 +1,213 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { generateOfficialMeasuredPdf } from './generateOfficialMeasuredPdf';
+import { getReportBrandingSlots } from './brandingSlots';
+
+const CODE = 'INVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA';
+const OUT = path.resolve(
+  process.cwd(),
+  'reports/qa/fresa-multi-format/invoice-format5-tax-india',
+);
+
+const TINY_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+describe('INVOICE_REPORT_FORMAT_5 Tax Invoice India', () => {
+  it('has letterhead chrome and footer wipe', () => {
+    const slots = getReportBrandingSlots(CODE);
+    expect(slots?.logo).toBeTruthy();
+    expect(slots?.company).toBeTruthy();
+    expect(slots?.company?.color?.toLowerCase()).toBe('#0f4d96');
+    expect(slots?.addressLines?.length).toBe(3);
+    expect(slots?.addressLines?.[0]?.width).toBeGreaterThanOrEqual(200);
+    expect(slots?.footer?.poweredByWipe).toBeTruthy();
+    for (const wipe of slots?.companyWipes || []) {
+      expect(wipe.y, JSON.stringify(wipe)).toBeGreaterThan(770);
+    }
+  });
+
+  it(
+    'LIVE Zayan: letterhead stack, bank clear, no Fresa identity, no collapse',
+    { timeout: 120000 },
+    async () => {
+      mkdirSync(OUT, { recursive: true });
+      const logoBytes = existsSync('public/kingfisher-logo.png')
+        ? readFileSync('public/kingfisher-logo.png')
+        : null;
+      const logoUrl = logoBytes
+        ? `data:image/png;base64,${logoBytes.toString('base64')}`
+        : TINY_PNG;
+
+      const result = await generateOfficialMeasuredPdf(CODE, {
+        entityBound: true,
+        companyName: 'Zoyan Logistics',
+        companyAddress: 'QuickParcel hub Dubai, Dubai Airport Free Zone, Dubai, UAE',
+        companyPhone: '+971541266616',
+        companyEmail: 'ops@zoyan.example',
+        companyWeb: 'www.zoyan.example',
+        logoUrl,
+        printedBy: 'ops@zoyan.example',
+        printedDate: '04-DEC-26 11:13AM',
+        invoiceNumber: 'MAAINV1900717',
+        billToLines: ['Live Bill To LLC', 'Bill To Road 1', 'Dubai, UAE'],
+        shipperLines: ['Live Shipper LLC'],
+        consigneeLines: ['Live Consignee LLC'],
+      });
+      expect(result.blob.size).toBeGreaterThan(5000);
+      const bytes = Buffer.from(await result.blob.arrayBuffer());
+      writeFileSync(path.join(OUT, 'GENERATED.pdf'), bytes);
+
+      const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
+      expect(doc.numPages).toBe(1);
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const items = content.items
+        .filter((i): i is { str: string; transform: number[]; width?: number } =>
+          Boolean(i && 'str' in i && i.str),
+        )
+        .map((i) => ({
+          str: String(i.str),
+          x: Number(i.transform[4] || 0),
+          y: Number(i.transform[5] || 0),
+          w: Number(i.width || 0),
+        }));
+      const text = items.map((i) => i.str).join(' ');
+
+      expect(text).toMatch(/INVOICE/);
+      expect(text).toMatch(/Bill To/);
+      expect(text).toMatch(/Zoyan Logistics/);
+      expect(text).toMatch(/Live Bill To LLC/);
+      expect(text).toMatch(/Live Consignee LLC/);
+      expect(text).toMatch(/Live Shipper LLC/);
+      expect(text).toMatch(/WEB\s*:\s*www\.zoyan\.example/i);
+      expect(text).toMatch(/Beneficiary Name:\s*Zoyan Logistics/i);
+      expect(text).toMatch(/QuickParcel hub Dubai/i);
+
+      expect(text).not.toMatch(/FRESA DEMO/i);
+      expect(text).not.toMatch(/fresatechnologies/i);
+      expect(text).not.toMatch(/Powered by Fresa/i);
+      expect(text).not.toMatch(/473A-?\s*SAI SHAHI/i);
+      expect(text).not.toMatch(/PAHILAJRAI/i);
+      expect(text).not.toMatch(/YOUR COMPANY NAME/i);
+
+      const letterhead = items.filter(
+        (i) => /^Zoyan Logistics$/i.test(i.str.trim()) && i.y > 780,
+      );
+      expect(letterhead.length).toBeGreaterThanOrEqual(1);
+
+      // Letterhead contacts must stay above the INVOICE title bar (~760).
+      const contacts = items.filter(
+        (i) =>
+          i.y >= 760 &&
+          i.y <= 810 &&
+          i.x > 350 &&
+          /QuickParcel|Dubai|Airport|WEB|zoyan|971/i.test(i.str),
+      );
+      for (const run of contacts) {
+        expect(run.y, run.str).toBeGreaterThanOrEqual(783);
+      }
+
+      await doc.destroy();
+
+      try {
+        execFileSync(
+          'pdftoppm',
+          ['-png', '-r', '120', '-singlefile', path.join(OUT, 'GENERATED.pdf'), path.join(OUT, 'gen')],
+          { stdio: 'ignore' },
+        );
+      } catch {
+        // optional
+      }
+    },
+  );
+
+  it(
+    'Shipper falls back to letterhead name+address; no pin 4G/gistics remnant',
+    { timeout: 120000 },
+    async () => {
+      mkdirSync(OUT, { recursive: true });
+      const logoBytes = existsSync('public/kingfisher-logo.png')
+        ? readFileSync('public/kingfisher-logo.png')
+        : null;
+      const logoUrl = logoBytes
+        ? `data:image/png;base64,${logoBytes.toString('base64')}`
+        : TINY_PNG;
+
+      // Catalogue Generate: org chrome set, shipper only bare org name (tenant enrich).
+      const result = await generateOfficialMeasuredPdf(CODE, {
+        entityBound: false,
+        companyName: 'Zoyan Logistics',
+        companyAddress:
+          'QuickParcel hub Dubai Airport Free Zone, Resident Khalifa City A, Abu Dhabi, Dubai, AE',
+        companyPhone: '+971541266616',
+        companyEmail: 'ops@zoyan.example',
+        companyWeb: 'www.zoyan.example',
+        logoUrl,
+        shipperLines: ['Zoyan Logistics'],
+      });
+      expect(result.blob.size).toBeGreaterThan(5000);
+      const bytes = Buffer.from(await result.blob.arrayBuffer());
+      writeFileSync(path.join(OUT, 'GENERATED-shipper-header.pdf'), bytes);
+
+      const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const items = content.items
+        .filter((i): i is { str: string; transform: number[]; width?: number } =>
+          Boolean(i && 'str' in i && i.str),
+        )
+        .map((i) => ({
+          str: String(i.str),
+          x: Number(i.transform[4] || 0),
+          y: Number(i.transform[5] || 0),
+        }));
+      const text = items.map((i) => i.str).join(' ');
+
+      const shipperRow = items.filter(
+        (i) => Math.abs(i.y - 687.4) <= 2 && i.x >= 80 && i.x < 300,
+      );
+      const shipperText = shipperRow.map((i) => i.str).join(' ');
+      expect(shipperText).toMatch(/Zoyan Logistics/i);
+      expect(shipperText).toMatch(/QuickParcel hub Dubai/i);
+      // One stamp only — fieldSlot must not double-draw bare name at x≈90.
+      const zoyanOnShipperRow = shipperRow.filter((i) => /Zoyan Logistics/i.test(i.str));
+      expect(zoyanOnShipperRow.length).toBe(1);
+      // Value after ":" column (pin @133.6) — never in front of the Shipper label.
+      expect(zoyanOnShipperRow[0]!.x).toBeGreaterThan(130);
+      expect(zoyanOnShipperRow[0]!.x).toBeLessThan(140);
+      // No mid-word clip of Airport / no pin 4G remnant.
+      expect(shipperText).not.toMatch(/Airpo$/i);
+      expect(shipperText).not.toMatch(/(^|[^Lo])gistics/i);
+      expect(shipperText).not.toMatch(/4G/i);
+      expect(text).not.toMatch(/4G\s*LOGISTICS/i);
+      expect(text).not.toMatch(/AL NASER/i);
+      expect(text).not.toMatch(/GSTNO9876666554/i);
+      expect(text).not.toMatch(/NUNGAMBAKKAM/i);
+
+      // Detail grid: colons + structure labels stay aligned (not eaten by sample skip).
+      const colonAtShipper = items.some(
+        (i) => Math.abs(i.y - 687.4) <= 2 && i.str.trim() === ':' && i.x > 120 && i.x < 132,
+      );
+      expect(colonAtShipper).toBe(true);
+      expect(text).toMatch(/Place of Receipt/i);
+      expect(text).toMatch(/Vessel\s*\/\s*Voyage/i);
+      expect(text).toMatch(/Port of Discharge/i);
+
+      // Single Shipper baseline — must not collide with Job No @677.2.
+      const shipperBelow = items.filter(
+        (i) =>
+          i.y < 685 &&
+          i.y > 670 &&
+          i.x >= 120 &&
+          i.x < 280 &&
+          /Zoyan|QuickParcel|Airport|Khalifa/i.test(i.str),
+      );
+      expect(shipperBelow).toHaveLength(0);
+
+      await doc.destroy();
+    },
+  );
+});

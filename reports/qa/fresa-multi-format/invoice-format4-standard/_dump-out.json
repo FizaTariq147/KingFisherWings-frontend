@@ -1,0 +1,25 @@
+﻿node : node:internal/modules/run_main:107
+At line:1 char:1
++ node reports/qa/fresa-multi-format/invoice-format4-standard/_dump-pin ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: not implemented... yet...
+      at makeNetworkError (node:internal/deps/undici/undici:11790:35)
+      at schemeFetch (node:internal/deps/undici/undici:13343:34)
+      at mainFetch (node:internal/deps/undici/undici:13191:30)
+      at fetching (node:internal/deps/undici/undici:13160:7)
+      at fetch (node:internal/deps/undici/undici:13024:20)
+      at fetch (node:internal/deps/undici/undici:17692:10)
+      at fetch (node:internal/bootstrap/web/exposed-window-or-worker:83:12)
+      at file:///D:/KingFisherWings-frontend/reports/qa/fresa-multi-format/invoice-format4-standard/_dump-pin.mjs:8:43
+      at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+      at async node:internal/modules/esm/loader:643:26
+}
+
+Node.js v24.18.0

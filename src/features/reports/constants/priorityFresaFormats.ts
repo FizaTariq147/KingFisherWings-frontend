@@ -4,9 +4,11 @@
  * Samples: https://fresatechnologies.com/sample-report-formats/
  */
 
+import { OFFICIAL_INVOICE_FORMAT_MAX } from './invoiceFormatCatalogNames';
+
 /** Invoice Report Format-1…21 (Accounts column on Fresa page). */
 export const PRIORITY_INVOICE_FORMAT_NUMBERS = Array.from(
-  { length: 21 },
+  { length: OFFICIAL_INVOICE_FORMAT_MAX },
   (_, i) => i + 1,
 ) as readonly number[];
 
@@ -46,7 +48,7 @@ export function isPriorityFresaFormat(code: string, formatNumber?: number): bool
   if (
     formatNumber != null &&
     formatNumber >= 1 &&
-    formatNumber <= 21 &&
+    formatNumber <= OFFICIAL_INVOICE_FORMAT_MAX &&
     /INVOICE_REPORT_FORMAT/i.test(c)
   ) {
     return true;

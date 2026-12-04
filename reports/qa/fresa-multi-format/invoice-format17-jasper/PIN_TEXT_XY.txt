@@ -1,0 +1,171 @@
+page 595x842
+ 722.3  476.0  s9.0 | Page 1 of 1
+ 717.8   27.6 s20.0 | INVOICE MAAINV1900716
+ 703.5   24.0  s7.0 | 4G LOGISTICS INDIA PVT LTD
+ 702.7  332.1  s8.0 | INVOICE DATE
+ 702.7  389.0  s8.0 |  
+ 702.5  393.0  s8.0 | 28-JAN-19
+ 694.1   24.0  s7.0 | 10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD, NUNGAMBAKKAM, CHENNAI,
+ 688.7  333.0  s8.0 | CUSTOMER ID
+ 688.5  393.0  s8.0 | 4GLOGIST001
+ 684.8   24.0  s7.0 | TAMILNADU, INDIA, 600084
+ 675.4   24.0  s7.0 | Phone : N/A
+ 674.7  347.7  s8.0 | SHIPMENT
+ 674.5  393.0  s8.0 | B/EXP/19/0251
+ 666.0   24.0  s7.0 | GSTIN No. : GSTNO9876666554
+ 660.7  348.1  s8.0 | DUE DATE
+ 660.5  393.0  s8.0 | 28-JAN-19
+ 646.7  335.2  s8.0 | JOB NUMBER
+ 646.7  389.0  s8.0 |  
+ 646.5  393.0  s8.0 | CEXP190148
+ 632.7  304.1  s8.0 | TERMS OF SHIPMENT
+ 632.7  389.0  s8.0 |  
+ 632.5  393.0  s8.0 | CFR
+ 617.7   24.0  s8.0 | SHIPMENT DETAILS
+ 605.7   24.0  s8.0 | SHIPPER
+ 605.7  302.0  s8.0 | CONSIGNEE
+ 592.5   24.0  s8.0 | 4G LOGISTICS INDIA PVT LTD
+ 592.5  138.1  s8.0 |  
+ 592.5  302.0  s8.0 | AL NASER TRADING COMPANY LLC
+ 579.7   24.0  s8.0 | SHIPPERS REFERENCE
+ 579.7  302.0  s8.0 | REFERENCE NO / DATE
+ 579.5  402.0  s8.0 | REFE NO. 987890/17-JAN-19
+ 566.7   24.0  s8.0 | GOODS DESCRIPTION
+ 554.5   24.0  s8.0 | STC: VALVE MATERIALS HS 76890000 EXPRESS RELEASE ALL DESTINATION CHARGES ARE IN CONSIGNEES ACCOUNT FREIGHT PREPAID
+ 541.7   24.0  s8.0 | GROSS WEIGHT
+ 541.7  113.0  s8.0 | PACKAGES
+ 541.7  203.0  s8.0 | VOLUME
+ 530.5   46.2  s8.0 | 18,000.000KGS
+ 529.5  113.0  s8.0 | 125 PACKAGES
+ 529.5  235.0  s8.0 | 20.000 CBM
+ 518.7  301.0  s8.0 | OCEAN BILL OF LADING
+ 517.7   24.0  s8.0 | VESSEL / VOYAGE / IMO(LLOYDS)
+ 517.7  156.0  s8.0 |  
+ 517.7  436.0  s8.0 | HOUSE BILL OF LADING
+ 506.4   24.0  s8.0 | MSC MARINA 876
+ 506.4  301.0  s8.0 | MBLC9878909999
+ 506.4  436.0  s8.0 | PLMAAJEA00080
+ 493.7   24.0  s8.0 | ORIGIN
+ 493.7   52.4  s8.0 |  
+ 493.7  206.0  s8.0 | ETD
+ 493.7  301.0  s8.0 | DESTINATION
+ 493.7  481.0  s8.0 | ETA
+ 481.4   24.0  s8.0 | INMAA - CHENNAI (EX MADRAS), INDIA
+ 481.4  206.0  s8.0 | 28-JAN-19
+ 481.4  301.0  s8.0 | AEJEA - JEBEL ALI, UNITED ARAB EMIRATES
+ 481.4  481.0  s8.0 | 05-FEB-19
+ 468.7   24.0  s8.0 | CONTAINERS
+ 455.4   24.0  s8.0 | TCNU9876543 / 20' DC
+ 443.2   24.0  s8.0 | CHARGES
+ 430.2   84.0  s8.0 | Charge Details
+ 430.2  140.0  s8.0 |  
+ 430.2  204.0  s8.0 | Cur.
+ 430.2  220.0  s8.0 |  
+ 430.2  239.4  s8.0 | Rate/Unit
+ 430.2  274.6  s8.0 |  
+ 430.2  303.8  s8.0 | Qty
+ 430.2  317.2  s8.0 |  
+ 430.2  334.3  s8.0 | Curr Amount
+ 430.2  383.7  s8.0 |  
+ 430.2  400.8  s8.0 | Ex.Rate
+ 430.2  430.2  s8.0 |  
+ 430.2  455.9  s8.0 | Amount
+ 430.2  486.1  s8.0 |  
+ 430.2  512.8  s8.0 | Total Amt (INR)
+ 418.2   24.0  s7.0 | FREIGHT CHARGE
+ 418.2   86.6  s7.0 |  
+ 418.2  204.6  s7.0 | USD
+ 418.2  219.4  s7.0 |  
+ 418.2  269.6  s7.0 | 100.00
+ 418.2  291.0  s7.0 |  
+ 418.2  308.6  s7.0 | 1
+ 418.2  312.4  s7.0 |  
+ 418.2  366.6  s7.0 | 100.00
+ 418.2  388.0  s7.0 |  
+ 418.2  400.9  s7.0 | 70.00000
+ 418.2  430.1  s7.0 |  
+ 418.2  471.8  s7.0 | 7,000.00
+ 418.2  499.0  s7.0 |  
+ 418.2  543.8  s7.0 | 7,000.00
+ 406.2   24.0  s7.0 | TERMINAL HANDLING CHARGES 20"GP
+ 406.2  156.3  s7.0 |  
+ 406.2  206.0  s7.0 | INR
+ 406.2  218.0  s7.0 |  
+ 406.2  263.8  s7.0 | 5,500.00
+ 406.2  291.0  s7.0 |  
+ 406.2  308.6  s7.0 | 1
+ 406.2  312.4  s7.0 |  
+ 406.2  360.8  s7.0 | 5,500.00
+ 406.2  388.0  s7.0 |  
+ 406.2  402.9  s7.0 | 1.00000
+ 406.2  428.1  s7.0 |  
+ 406.2  471.8  s7.0 | 5,500.00
+ 406.2  499.0  s7.0 |  
+ 406.2  543.8  s7.0 | 6,490.00
+ 394.2   24.0  s7.0 | SEAL FEE
+ 394.2   57.4  s7.0 |  
+ 394.2  206.0  s7.0 | INR
+ 394.2  218.0  s7.0 |  
+ 394.2  269.6  s7.0 | 300.00
+ 394.2  291.0  s7.0 |  
+ 394.2  308.6  s7.0 | 1
+ 394.2  312.4  s7.0 |  
+ 394.2  366.6  s7.0 | 300.00
+ 394.2  388.0  s7.0 |  
+ 394.2  402.9  s7.0 | 1.00000
+ 394.2  428.1  s7.0 |  
+ 394.2  477.6  s7.0 | 300.00
+ 394.2  499.0  s7.0 |  
+ 394.2  549.6  s7.0 | 354.00
+ 382.2   24.0  s7.0 | BILL OF LADING
+ 382.2   78.0  s7.0 |  
+ 382.2  206.0  s7.0 | INR
+ 382.2  218.0  s7.0 |  
+ 382.2  263.8  s7.0 | 3,000.00
+ 382.2  291.0  s7.0 |  
+ 382.2  308.6  s7.0 | 1
+ 382.2  312.4  s7.0 |  
+ 382.2  360.8  s7.0 | 3,000.00
+ 382.2  388.0  s7.0 |  
+ 382.2  402.9  s7.0 | 1.00000
+ 382.2  428.1  s7.0 |  
+ 382.2  471.8  s7.0 | 3,000.00
+ 382.2  499.0  s7.0 |  
+ 382.2  543.8  s7.0 | 3,540.00
+ 370.2  356.1  s7.0 | SubTotal :
+ 370.2  388.0  s7.0 |  
+ 370.2  467.9  s7.0 | 15,800.00
+ 370.2  499.0  s7.0 |  
+ 370.2  539.9  s7.0 | 17,384.00
+ 212.7  178.6  s8.0 | Rupee Seventeen Thousand Three Hundred Eighty-Four Only
+ 212.7  412.0  s8.0 |  
+ 212.7  423.0  s8.0 | Total :
+ 212.7  447.0  s8.0 |  
+ 212.7  478.2  s8.0 | INR
+ 212.7  535.4  s8.0 | 17,384.00
+ 199.2   25.0  s7.0 | Terms & conditions
+ 191.2   25.0  s7.0 | 1. Kindly arrange DD, Cheques, Online payments favouring ”FRESA DEMO INDIA PVT LTD”.
+ 183.3   25.0  s7.0 | 2. Any discrepancies in the invoices to be notified to “FRESA DEMO INDIA PVT LTD” within 7 working days from the date of invoice
+ 175.4   25.0  s7.0 | and in absence of such notification the invoice will be presumed as correct in all aspects.
+ 167.4   25.0  s7.0 | 3. Interest is chargeable on all overdue invoices at 18% p.a. if payments not received within the stipulated credit period.
+ 159.5   25.0  s7.0 | 4. For Air and Ocean Import shipments, cargo has not been checked while issuing this invoice. Delivery order will be issued only
+ 151.6   25.0  s7.0 | after cargo is checked and handed over to the custodian.
+ 143.7   25.0  s7.0 | 5. Kindly produce proper authorization letter while approaching us for documents collection.
+ 135.7   25.0  s7.0 | 6. Exchange rate applied is subject to upward revisions.
+ 127.8   25.0  s7.0 | 7. All transactions are governed under FRESA DEMO INDIA PVT LTD., terms and conditions.
+  99.1   24.0  s7.0 | E&OE
+  88.1   23.9  s7.0 | Transfer Funds To :
+  80.2   24.0  s7.0 | Terms
+  72.2   24.0  s7.0 | 1. Payment to be made by cash. The company is not responsible
+  64.3   24.0  s7.0 | for any cash settlement without an official receipt.
+  56.4   24.0  s7.0 | 2. Any discrepancy should be notified to us in writing within 15
+  48.5   24.0  s7.0 | days from the invoice date after which NONE will be accepted.
+  41.4  429.6  s9.0 | For FRESA DEMO INDIA PVT LTD
+  40.5   24.0  s7.0 | Bank Details
+  31.6  175.9  s7.0 | This is a computer generated document and does not require a signature
+  22.1   22.0  s7.0 | Printed By :
+  22.1   58.2  s7.0 |  
+  22.1   63.0  s7.0 | ram@fresatechnologies.com
+  22.1  245.2  s7.0 | Printed Date :
+  22.1  288.0  s7.0 | 28-Jan-19 11:27AM
+  22.1  434.5  s7.0 | Powered By : Fresa Technologies

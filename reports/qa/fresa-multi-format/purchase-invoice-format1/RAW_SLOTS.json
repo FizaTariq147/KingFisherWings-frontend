@@ -1,0 +1,79 @@
+{
+  "code": "PURCHASE_INVOICE_REPORT_FORMAT_1",
+  "logo": {
+    "x": 28,
+    "y": 770,
+    "width": 78,
+    "height": 40
+  },
+  "company": {
+    "x": 353,
+    "y": 804,
+    "width": 220,
+    "height": 12,
+    "size": 12,
+    "color": "#0F4D96",
+    "align": "right"
+  },
+  "addressLines": [],
+  "companyWipes": [],
+  "headerBand": {
+    "x": 22,
+    "y": 752,
+    "width": 551,
+    "height": 68
+  },
+  "issuerCompany": null,
+  "issuerAddressLines": [],
+  "preparedByValue": null,
+  "signatureBy": null,
+  "barcode": null,
+  "footer": {
+    "printedByLabel": {
+      "x": 22,
+      "y": 25.1,
+      "width": 36.2,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedByValue": {
+      "x": 63,
+      "y": 25.1,
+      "width": 89.2,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateLabel": {
+      "x": 245.2,
+      "y": 25.1,
+      "width": 42.8,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "printedDateValue": {
+      "x": 288,
+      "y": 25.1,
+      "width": 63.4,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "pageLabel": {
+      "x": 517.8,
+      "y": 25.2,
+      "width": 22.2,
+      "height": 7,
+      "size": 7,
+      "color": "#000000"
+    },
+    "poweredByWipe": {
+      "x": 400,
+      "y": 23.1,
+      "width": 185,
+      "height": 11
+    }
+  }
+}

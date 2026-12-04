@@ -173,21 +173,6 @@ export function JsonInvoiceLayoutRenderer({ layout, className = '', pageLabel }:
             />
           </div>
         ))}
-        {/* Fresa samples: disclaimer sits just above the footer band (not under it). */}
-        <p
-          data-invoice-disclaimer="true"
-          style={{
-            color: theme.gray,
-            fontSize: 8,
-            lineHeight: 1.4,
-            paddingTop: 10,
-            paddingBottom: 6,
-            margin: 0,
-            wordBreak: 'break-word',
-          }}
-        >
-          This is a computer generated document and does not require a signature
-        </p>
       </div>
       {/* Grows only when body + footer are shorter than one page — keeps footer at bottom. */}
       <div
@@ -209,9 +194,24 @@ export function JsonInvoiceLayoutRenderer({ layout, className = '', pageLabel }:
           paddingBottom: 6,
         }}
       >
+        {/* Fresa samples: disclaimer sits immediately above the footer band (not above the spacer). */}
+        <p
+          data-invoice-disclaimer="true"
+          style={{
+            color: theme.gray,
+            fontSize: 8,
+            lineHeight: 1.4,
+            paddingTop: 4,
+            paddingBottom: 6,
+            margin: 0,
+            wordBreak: 'break-word',
+          }}
+        >
+          This is a computer generated document and does not require a signature
+        </p>
         <InvoiceUserFooter
           theme={theme}
-          poweredBy={branding.company}
+          poweredBy={branding.company || 'KingFisher Wings'}
           pageLabel={pageLabel || 'Page 1 of 1'}
           variant={footerVariant}
         />
@@ -254,8 +254,8 @@ function Block({
                 <td
                   style={{
                     width: '28%',
-                    verticalAlign: 'top',
-                    padding: '6px 10px 8px 0',
+                    verticalAlign: 'middle',
+                    padding: '8px 10px 10px 0',
                   }}
                 >
                   {(() => {
@@ -266,9 +266,9 @@ function Block({
                         alt={branding.company || 'Company logo'}
                         crossOrigin="anonymous"
                         style={{
-                          height: 42,
+                          height: 48,
                           width: 'auto',
-                          maxWidth: 120,
+                          maxWidth: 130,
                           objectFit: 'contain',
                           display: 'block',
                         }}
@@ -277,8 +277,8 @@ function Block({
                       // Reserve Fresa logo box so the header never collapses left.
                       <div
                         style={{
-                          height: 42,
-                          width: 82,
+                          height: 48,
+                          width: 96,
                           border: `1px dashed ${theme.fill || '#ddd'}`,
                           boxSizing: 'border-box',
                         }}
@@ -290,64 +290,79 @@ function Block({
                   style={{
                     width: '72%',
                     verticalAlign: 'top',
-                    padding: '6px 0 8px 12px',
+                    padding: '8px 0 10px 12px',
                     textAlign: 'right',
                   }}
                 >
-                  <div
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      lineHeight: 1.3,
-                      color: theme.accent || theme.primary || theme.ink,
-                      wordBreak: 'break-word',
-                      overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {branding.company}
-                  </div>
-                  <div
-                    style={{
-                      marginTop: 3,
-                      fontSize: 8.5,
-                      textTransform: 'uppercase',
-                      lineHeight: 1.4,
-                      color: theme.ink,
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    {branding.address}
-                  </div>
-                  <div
-                    style={{
-                      marginTop: 2,
-                      fontSize: 8.5,
-                      lineHeight: 1.4,
-                      color: theme.ink,
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    WEB : {branding.web}
-                  </div>
+                  {branding.company ? (
+                    <div
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        lineHeight: 1.3,
+                        color: theme.accent || theme.primary || theme.ink,
+                        wordBreak: 'break-word',
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {branding.company}
+                    </div>
+                  ) : null}
+                  {branding.address ? (
+                    <div
+                      style={{
+                        marginTop: branding.company ? 3 : 0,
+                        fontSize: 8.5,
+                        textTransform: 'uppercase',
+                        lineHeight: 1.4,
+                        color: theme.ink,
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      {branding.address}
+                    </div>
+                  ) : null}
+                  {branding.web ? (
+                    <div
+                      style={{
+                        marginTop: 2,
+                        fontSize: 8.5,
+                        lineHeight: 1.4,
+                        color: theme.ink,
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      WEB : {branding.web}
+                    </div>
+                  ) : null}
                   {block.showContact ? (
                     <div
                       style={{
-                        marginTop: 3,
-                        fontSize: 8,
+                        marginTop: branding.company || branding.address || branding.web ? 3 : 0,
+                        fontSize: 8.5,
                         lineHeight: 1.45,
-                        color: theme.gray,
+                        color: theme.ink,
                         wordBreak: 'break-word',
                       }}
                     >
                       {branding.phone ? `Phone : ${branding.phone}` : ''}
-                      {branding.phone && branding.email ? ' · ' : ''}
-                      {branding.email ? `Email : ${branding.email}` : ''}
+                      {branding.phone && branding.email ? (
+                        <span style={{ display: 'block' }}>{`Email : ${branding.email}`}</span>
+                      ) : branding.email ? (
+                        `Email : ${branding.email}`
+                      ) : (
+                        ''
+                      )}
                       {!branding.phone && !branding.email && demo.billToPhone
                         ? `Phone : ${demo.billToPhone}`
                         : ''}
-                      {demo.vatNo ? ` · VAT No. : ${demo.vatNo}` : ''}
-                      {demo.tinNo ? ` · TIN No. : ${demo.tinNo}` : ''}
+                      {demo.vatNo ? (
+                        <span style={{ display: 'block' }}>{`VAT No. : ${demo.vatNo}`}</span>
+                      ) : null}
+                      {demo.tinNo ? (
+                        <span style={{ display: 'block' }}>{`TIN No. : ${demo.tinNo}`}</span>
+                      ) : null}
                     </div>
                   ) : null}
                   {block.title ? (
@@ -497,30 +512,79 @@ function Block({
           ? 'SUMMARY INVOICE'
           : layout.name?.replace(/\s*Report Format.*$/i, '').trim() ||
             (layout.formatNumber ? `DOCUMENT FORMAT-${layout.formatNumber}` : 'DOCUMENT'));
+      const heroLogo = brandLogoSrc(branding);
       return (
         <div>
           <ThemeBar theme={theme} size="lg" />
           <div
-            className="flex items-center justify-between px-4 py-3"
-            style={{ backgroundColor: theme.primary }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              padding: '10px 14px',
+              backgroundColor: theme.primary,
+              boxSizing: 'border-box',
+              width: '100%',
+              minHeight: 56,
+            }}
           >
-            {brandLogoSrc(branding) ? (
-              <img
-                src={brandLogoSrc(branding)}
-                alt={branding.company || ''}
-                className="h-8 w-auto brightness-0 invert"
-              />
-            ) : null}
-            <div className="text-end text-white">
+            <div style={{ flex: '0 1 42%', minWidth: 0 }}>
+              {heroLogo ? (
+                <img
+                  src={heroLogo}
+                  alt={branding.company || ''}
+                  crossOrigin="anonymous"
+                  style={{
+                    height: 36,
+                    width: 'auto',
+                    maxWidth: 140,
+                    objectFit: 'contain',
+                    display: 'block',
+                    filter: 'brightness(0) invert(1)',
+                  }}
+                />
+              ) : branding.company ? (
+                <p
+                  style={{
+                    margin: 0,
+                    color: theme.white,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    lineHeight: 1.3,
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {branding.company}
+                </p>
+              ) : null}
+            </div>
+            <div style={{ flex: '1 1 58%', textAlign: 'right', color: theme.white, minWidth: 0 }}>
               <p
-                className="text-[8px] font-semibold uppercase tracking-[0.12em]"
-                style={{ color: theme.orange }}
+                style={{
+                  margin: 0,
+                  fontSize: 8,
+                  fontWeight: 600,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: theme.orange,
+                  lineHeight: 1.3,
+                }}
               >
                 ALL MODES OF TRANSPORT
               </p>
-              <p className="text-base font-bold uppercase">{heroTitle}</p>
-              <p className="text-[7px] text-white/70">
-                {layout.formatNumber ? `Format-${layout.formatNumber}` : layout.code}
+              <p
+                style={{
+                  margin: '2px 0 0',
+                  fontSize: 14,
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  lineHeight: 1.25,
+                  wordBreak: 'break-word',
+                }}
+              >
+                {heroTitle}
               </p>
             </div>
           </div>

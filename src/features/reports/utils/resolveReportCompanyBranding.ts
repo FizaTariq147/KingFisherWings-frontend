@@ -4,6 +4,7 @@
  * Do not invent endpoints or hardcode company identity.
  */
 import type { OrganizationProfile } from '@/features/organization/types/organization.types';
+import { coalesceCompanyName } from '../templates/official/officialBranding';
 import {
   chromeFromOrganizationProfile,
   resolveReportOrgChrome,
@@ -59,7 +60,8 @@ export function applyReportCompanyBrandingToPdfData(
 ): InvoiceFormatPdfData {
   return {
     ...data,
-    companyName: data.companyName || branding.companyName,
+    // Prefer real org name over blank / literal "Company" stubs from prior merges.
+    companyName: coalesceCompanyName(data.companyName, branding.companyName),
     companyAddress: data.companyAddress || branding.companyAddress,
     companyWeb: data.companyWeb || branding.companyWeb,
     companyPhone: data.companyPhone || branding.companyPhone,

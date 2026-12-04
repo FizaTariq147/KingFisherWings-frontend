@@ -1,0 +1,350 @@
+{
+  "page": {
+    "view": [
+      0,
+      0,
+      594,
+      841.91998
+    ],
+    "viewport": {
+      "w": 594,
+      "h": 841.9
+    },
+    "rotate": 0,
+    "numPages": 1
+  },
+  "textCount": 179,
+  "topBandYs": [],
+  "longHTop12": [],
+  "longV": [],
+  "largeRects": [],
+  "titles": [
+    {
+      "str": "TAX INVOICE - INV1800564",
+      "x": 221.2,
+      "y": 732,
+      "s": 11.9,
+      "w": 151.5
+    }
+  ],
+  "letterhead": [
+    {
+      "str": "1/28/2019",
+      "x": 26.5,
+      "y": 819.9,
+      "s": 8,
+      "w": 35.6
+    },
+    {
+      "str": "Standard Invoice-INV1800564",
+      "x": 276.3,
+      "y": 819.9,
+      "s": 8,
+      "w": 107.2
+    },
+    {
+      "str": "FRESA DEMO COMPANY LIMITED",
+      "x": 317.8,
+      "y": 811.7,
+      "s": 15.8,
+      "w": 257.4
+    },
+    {
+      "str": "Al Khabeeshi Building,",
+      "x": 495.9,
+      "y": 800.4,
+      "s": 7.9,
+      "w": 79.2
+    },
+    {
+      "str": "Mezzanine Floor 03/5,",
+      "x": 496.8,
+      "y": 791.4,
+      "s": 7.9,
+      "w": 78.3
+    },
+    {
+      "str": "Salahuddin Road, Deira,",
+      "x": 488.9,
+      "y": 782.3,
+      "s": 7.9,
+      "w": 86.2
+    },
+    {
+      "str": "Dubai, U.A.E.",
+      "x": 527.2,
+      "y": 773.3,
+      "s": 7.9,
+      "w": 47.9
+    },
+    {
+      "str": "WEB : www.fresatechnologies.com",
+      "x": 452.4,
+      "y": 764.3,
+      "s": 7.9,
+      "w": 122.7
+    }
+  ],
+  "parties": [
+    {
+      "str": "Bill To :",
+      "x": 99.3,
+      "y": 692.5,
+      "s": 7.9,
+      "w": 27.4
+    },
+    {
+      "str": "Consignee :",
+      "x": 82.4,
+      "y": 637.1,
+      "s": 7.9,
+      "w": 44.3
+    },
+    {
+      "str": "Shipper :",
+      "x": 374.4,
+      "y": 637.1,
+      "s": 7.9,
+      "w": 33.3
+    }
+  ],
+  "bank": [
+    {
+      "str": "Terms and conditions",
+      "x": 16.6,
+      "y": 304.1,
+      "s": 7.9,
+      "w": 81.6
+    },
+    {
+      "str": "ELECTRONIC & WIRE TRANSFER INFORMATION",
+      "x": 16.6,
+      "y": 286,
+      "s": 7.9,
+      "w": 184.9
+    },
+    {
+      "str": "ACCOUNT",
+      "x": 155.9,
+      "y": 269.1,
+      "s": 7.9,
+      "w": 30.5
+    },
+    {
+      "str": "SWIFT ID",
+      "x": 155.9,
+      "y": 259.4,
+      "s": 7.9,
+      "w": 34.8
+    },
+    {
+      "str": "WIRE TRANSFER ROUTING",
+      "x": 155.9,
+      "y": 249.8,
+      "s": 7.9,
+      "w": 91.4
+    },
+    {
+      "str": "Payment shall be made for full amount on or prior to due date, free of charges, without any deductions",
+      "x": 16.6,
+      "y": 213.1,
+      "s": 7.9,
+      "w": 385.6
+    },
+    {
+      "str": "All bank charges are for the account of the paying remitter",
+      "x": 16.6,
+      "y": 204,
+      "s": 7.9,
+      "w": 219.9
+    },
+    {
+      "str": "Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.",
+      "x": 16.6,
+      "y": 195,
+      "s": 7.9,
+      "w": 496
+    },
+    {
+      "str": "Payment before Delivery of Bill of Lading (Export) or containers (Import)",
+      "x": 16.6,
+      "y": 186,
+      "s": 7.9,
+      "w": 271.3
+    },
+    {
+      "str": "Please use Invoice Number or BL number for reference during payment",
+      "x": 16.6,
+      "y": 176.9,
+      "s": 7.9,
+      "w": 268.7
+    }
+  ],
+  "fresa": [
+    {
+      "str": "FRESA DEMO COMPANY LIMITED",
+      "x": 317.8,
+      "y": 811.7,
+      "s": 15.8,
+      "w": 257.4
+    },
+    {
+      "str": "WEB : www.fresatechnologies.com",
+      "x": 452.4,
+      "y": 764.3,
+      "s": 7.9,
+      "w": 122.7
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 128,
+      "y": 692.5,
+      "s": 7.9,
+      "w": 95.4
+    },
+    {
+      "str": "FRESA DEMO DUBAI LLC",
+      "x": 128,
+      "y": 637.1,
+      "s": 7.9,
+      "w": 95.4
+    },
+    {
+      "str": "FRESA DEMO COMPANY LTD",
+      "x": 16.6,
+      "y": 269.1,
+      "s": 7.9,
+      "w": 95.7
+    },
+    {
+      "str": "ram.ae@fresatechnologies.com",
+      "x": 62.8,
+      "y": 102.3,
+      "s": 7.9,
+      "w": 119.4
+    },
+    {
+      "str": "ram.ae@fresatechnologies.com",
+      "x": 81.8,
+      "y": 33.9,
+      "s": 6.8,
+      "w": 95.9
+    },
+    {
+      "str": "Powered by Fresa Technologies",
+      "x": 444.3,
+      "y": 33.9,
+      "s": 6.8,
+      "w": 96.5
+    },
+    {
+      "str": "http://demo.fresagold.com:19786/ords/f?p=127:3002:16622732302740:::3002:P3002_CPY_ID,P3002_USR_ID,P3002_RPM_ID,P3002_TABLE_…",
+      "x": 26.5,
+      "y": 16.9,
+      "s": 8,
+      "w": 520
+    }
+  ],
+  "yBuckets": [
+    {
+      "y": 820,
+      "n": 2
+    },
+    {
+      "y": 812,
+      "n": 1
+    },
+    {
+      "y": 800,
+      "n": 1
+    },
+    {
+      "y": 791,
+      "n": 1
+    },
+    {
+      "y": 782,
+      "n": 1
+    },
+    {
+      "y": 773,
+      "n": 1
+    },
+    {
+      "y": 764,
+      "n": 1
+    },
+    {
+      "y": 732,
+      "n": 1
+    },
+    {
+      "y": 719,
+      "n": 1
+    },
+    {
+      "y": 693,
+      "n": 4
+    },
+    {
+      "y": 683,
+      "n": 1
+    },
+    {
+      "y": 674,
+      "n": 1
+    },
+    {
+      "y": 665,
+      "n": 1
+    },
+    {
+      "y": 656,
+      "n": 2
+    },
+    {
+      "y": 647,
+      "n": 1
+    },
+    {
+      "y": 637,
+      "n": 4
+    },
+    {
+      "y": 627,
+      "n": 4
+    },
+    {
+      "y": 617,
+      "n": 3
+    },
+    {
+      "y": 607,
+      "n": 4
+    },
+    {
+      "y": 598,
+      "n": 1
+    },
+    {
+      "y": 587,
+      "n": 4
+    },
+    {
+      "y": 577,
+      "n": 4
+    },
+    {
+      "y": 567,
+      "n": 4
+    },
+    {
+      "y": 558,
+      "n": 1
+    },
+    {
+      "y": 549,
+      "n": 1
+    }
+  ]
+}

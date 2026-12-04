@@ -17,6 +17,7 @@ import {
   REPORT_PDF_WORKFLOW,
 } from '../utils/reportPdfWorkflow';
 import { isOfficialMeasuredNativeCode } from '../templates/official';
+import { coalesceCompanyName } from '../templates/official/officialBranding';
 import { isReferenceAccuratePdfCode } from '../templates/referenceAccurate';
 
 type UseCatalogFormatLayoutPdfArgs = {
@@ -82,7 +83,7 @@ export function useCatalogFormatLayoutPdf({
           }
           const merged = {
             ...data,
-            companyName: data.companyName || orgChrome.company,
+            companyName: coalesceCompanyName(data.companyName, orgChrome.company),
             companyAddress: data.companyAddress || orgChrome.address,
             companyWeb: data.companyWeb || orgChrome.web,
             companyPhone: data.companyPhone || orgChrome.phone,

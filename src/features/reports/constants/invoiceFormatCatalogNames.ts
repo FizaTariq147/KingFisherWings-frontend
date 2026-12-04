@@ -1,12 +1,18 @@
 /**
  * Catalog display names.
- * Formats 1–21 follow https://fresatechnologies.com/sample-report-formats/
- * Higher numbers are additional sample-PDF variants (kept; not removed).
+ * Formats 1–21 are the official Invoice Formats column on
+ * https://fresatechnologies.com/sample-report-formats/
+ * Higher numbers are parked/additional sample-PDF variants (kept registered, but
+ * they must not appear in the Invoice Formats band — they duplicate Fresa’s
+ * leftover Jasper invoice list that already lives under LEFTOVER_* / Additional).
  */
 import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 
+/** Official Invoice Report Format-1…21 on the Fresa sample page. */
+export const OFFICIAL_INVOICE_FORMAT_MAX = 21;
+
 export const INVOICE_FORMAT_CATALOG_NAMES: Record<number, string> = {
-  // Official Fresa sample-report-formats page
+  // Official Fresa sample-report-formats page (Invoice Formats 1–21)
   1: 'Invoice Report Format-1 Tax Invoice India',
   2: 'Invoice Report Format-2 Tax Invoice India',
   3: 'Invoice Report Format-3 Summary Invoice',
@@ -28,7 +34,7 @@ export const INVOICE_FORMAT_CATALOG_NAMES: Record<number, string> = {
   19: 'Invoice Report Format-19 Debit Note Vietnam',
   20: 'Invoice Report Format-20 Tax Invoice India',
   21: 'Invoice Report Format-21 Warehouse Invoice',
-  // Additional / legacy (sample PDF batches — functionality preserved)
+  // Additional / legacy (sample PDF batches — shown under Additional Formats)
   22: 'Invoice Report Format-22 Standard Tax Invoice Format-22',
   23: 'Invoice Report Format-23 Purchase Invoice',
   24: 'Invoice Report Format-24 Simple Invoice With OS',
@@ -99,6 +105,20 @@ export function parseInvoiceFormatNumber(code: string): number | undefined {
   return Number(m[1]);
 }
 
+/** True for Invoice Report Format-1…21 (Fresa Invoice Formats column). */
+export function isOfficialInvoiceReportFormatNumber(formatNumber: number): boolean {
+  return (
+    Number.isFinite(formatNumber) &&
+    formatNumber >= 1 &&
+    formatNumber <= OFFICIAL_INVOICE_FORMAT_MAX
+  );
+}
+
+export function isOfficialInvoiceReportFormatCode(code: string): boolean {
+  const n = parseInvoiceFormatNumber(code);
+  return n != null && isOfficialInvoiceReportFormatNumber(n);
+}
+
 export function getInvoiceFormatCatalogName(
   formatNumber: number,
   fallback?: string,
@@ -115,12 +135,14 @@ export function resolveInvoiceFormatDisplayName(code: string, fallbackName: stri
 
 export function invoiceFormatsMatchSearch(searchQuery: string): boolean {
   return catalogRowsMatchSearch(
-    Object.entries(INVOICE_FORMAT_CATALOG_NAMES).map(([num, name]) => ({
-      name,
-      code: `INVOICE_REPORT_FORMAT_${num}`,
-      kind: 'invoice',
-      formatNumber: Number(num),
-    })),
+    Object.entries(INVOICE_FORMAT_CATALOG_NAMES)
+      .filter(([num]) => isOfficialInvoiceReportFormatNumber(Number(num)))
+      .map(([num, name]) => ({
+        name,
+        code: `INVOICE_REPORT_FORMAT_${num}`,
+        kind: 'invoice',
+        formatNumber: Number(num),
+      })),
     searchQuery,
   );
 }

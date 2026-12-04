@@ -1,0 +1,220 @@
+ 814.0  482.2 | Zoyan Logistics
+ 798.0  491.7 | QuickParcel hub Dubai
+ 787.0  441.2 | Dubai Airport Free Zone, Dubai, UAE
+ 776.0  515.0 | +971541266616
+ 765.0  498.9 | ops@zoyan.example
+ 699.3  252.8 | TAX INVOICE
+ 685.7  395.9 | INV1800564
+ 684.7   24.0 | Client
+ 684.7   44.4 |  
+ 684.7   94.2 | :
+ 684.7   96.4 |  
+ 684.7  100.9 | Live Bill To LLC
+ 684.7  304.0 | Invoice No.
+ 684.7  389.2 | :
+ 675.7  100.9 | Bill To Road 1
+ 672.7  394.0 | 27-NOV-18 (CREATED)
+ 671.7  304.0 | Date
+ 671.7  320.9 |  
+ 671.7  389.2 | :
+ 666.7  100.9 | Dubai, UAE
+ 659.7  395.9 | CCDXBSI18000061
+ 658.7  304.0 | Job No.
+ 658.7  389.2 | :
+ 645.7  304.0 | Shipment No.
+ 645.7  389.2 | :
+ 633.7  394.0 | LCL IMPORT
+ 632.7  304.0 | Department
+ 632.7  345.8 |  
+ 632.7  389.2 | :
+ 620.7   99.0 | VATNO98766655555
+ 619.7   24.0 | VAT / TRN No.
+ 619.7   77.3 |  
+ 619.7   94.2 | :
+ 619.7  304.0 | HBL No.
+ 619.7  389.2 | :
+ 607.7  394.0 | NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA
+ 606.7   24.0 | MBL No.
+ 606.7   55.1 |  
+ 606.7   94.2 | :
+ 606.7  304.0 | Origin
+ 606.7  389.2 | :
+ 606.7  391.4 |  
+ 594.7  100.9 | Live Shipper LLC
+ 594.7  394.0 | JEBEL ALI, UAE
+ 593.7   24.0 | Shipper
+ 593.7   51.6 |  
+ 593.7   94.2 | :
+ 593.7  304.0 | Destination
+ 593.7  389.2 | :
+ 580.7   24.0 | Consignee
+ 580.7   62.2 |  
+ 580.7   94.2 | :
+ 580.7  100.9 | Live Consignee LLC
+ 580.7  304.0 | Vsl / Voyage
+ 580.7  348.9 |  
+ 580.7  389.2 | :
+ 580.7  391.4 |  
+ 580.7  394.0 | NORTHERN GENERAL / 0068
+ 568.7   99.0 | 12-Oct-18
+ 567.7   24.0 | ETD
+ 567.7   40.0 |  
+ 567.7   94.2 | :
+ 567.7  304.0 | Reference No.
+ 567.7  355.6 |  
+ 567.7  389.2 | :
+ 567.7  394.0 | REFE NO. 987890/22-NOV-18
+ 555.7   99.0 | 24-Oct-18
+ 554.7   24.0 | ETA
+ 554.7   94.2 | :
+ 554.7  304.0 | Currency
+ 554.7  336.4 |  
+ 554.7  389.2 | :
+ 554.7  391.4 |  
+ 554.7  394.0 | AED 1.000000
+ 536.2   91.6 | 12.00
+ 536.2  111.6 | , G.Weight :
+ 536.2  153.8 |  
+ 536.2  158.3 | 1,116.00
+ 536.2  189.4 | , Volume :
+ 536.2  225.4 |  
+ 536.2  229.8 | 1.903
+ 536.2  249.9 | , V.Weight :
+ 526.0   99.0 | SHIPMENT FROM INDIA - PO REF # 7778909 DATE
+ 526.0  394.0 | BDXBSI180115 Job No. CCDXBSI18000061 / MBL No.
+ 524.7   24.0 | Remarks
+ 524.7   56.0 |  
+ 524.7  304.0 | Narration
+ 524.7  390.2 | :
+ 523.2   94.2 | :
+ 523.2   96.4 |  
+ 517.2   99.0 | 14/10/2018
+ 517.2  394.0 | NSA.JEA.18/26917 / HBL No. 500138050266
+ 504.2   22.0 | Charge
+ 504.2   48.2 |  
+ 504.2  211.7 | Qty
+ 504.2  224.1 |  
+ 504.2  230.0 | Cur.
+ 504.2  245.1 |  
+ 504.2  257.7 | Ex.Rate
+ 504.2  286.2 |  
+ 504.2  293.8 | Amount / Qty
+ 504.2  340.5 |  
+ 504.2  350.9 | Tax %
+ 504.2  373.6 |  
+ 504.2  386.6 | FCY Amount
+ 504.2  432.4 |  
+ 504.2  457.0 | VAT
+ 504.2  472.6 |  
+ 504.2  518.3 | Amount (AED)
+ 491.6   22.0 | DELIVERY ORDER CHARGES
+ 491.6  120.4 |  
+ 491.6  211.4 | 1.00
+ 491.6  225.0 |  
+ 491.6  230.8 | AED
+ 491.6  245.2 |  
+ 491.6  257.8 | 1.000000
+ 491.6  287.0 |  
+ 491.6  318.7 | 275.000
+ 491.6  344.0 |  
+ 491.6  360.4 | 5.00
+ 491.6  374.0 |  
+ 491.6  413.6 | 275.00
+ 491.6  435.0 |  
+ 491.6  475.5 | 13.75
+ 491.6  493.0 |  
+ 491.6  551.6 | 288.75
+ 478.6   22.0 | THC CHARGES
+ 478.6   72.9 |  
+ 478.6  211.4 | 1.90
+ 478.6  225.0 |  
+ 478.6  230.8 | AED
+ 478.6  245.2 |  
+ 478.6  257.8 | 1.000000
+ 478.6  287.0 |  
+ 478.6  322.6 | 50.000
+ 478.6  344.0 |  
+ 478.6  360.4 | 5.00
+ 478.6  374.0 |  
+ 478.6  417.5 | 95.15
+ 478.6  435.0 |  
+ 478.6  479.4 | 4.76
+ 478.6  493.0 |  
+ 478.6  555.5 | 99.91
+ 465.6   22.0 | DOCUMENTATION CHARGES
+ 465.6  120.4 |  
+ 465.6  211.4 | 1.00
+ 465.6  225.0 |  
+ 465.6  230.8 | AED
+ 465.6  245.2 |  
+ 465.6  257.8 | 1.000000
+ 465.6  287.0 |  
+ 465.6  318.7 | 100.000
+ 465.6  344.0 |  
+ 465.6  360.4 | 5.00
+ 465.6  374.0 |  
+ 465.6  413.6 | 100.00
+ 465.6  435.0 |  
+ 465.6  479.4 | 5.00
+ 465.6  493.0 |  
+ 465.6  551.6 | 105.00
+ 452.6   22.0 | HANDLING CHARGES
+ 452.6   94.7 |  
+ 452.6  211.4 | 1.00
+ 452.6  225.0 |  
+ 452.6  230.8 | AED
+ 452.6  245.2 |  
+ 452.6  257.8 | 1.000000
+ 452.6  287.0 |  
+ 452.6  318.7 | 250.000
+ 452.6  344.0 |  
+ 452.6  360.4 | 5.00
+ 452.6  374.0 |  
+ 452.6  413.6 | 250.00
+ 452.6  435.0 |  
+ 452.6  475.5 | 12.50
+ 452.6  493.0 |  
+ 452.6  551.6 | 262.50
+ 436.6  550.6 | 720.15
+ 436.2  457.7 | Sub Total :
+ 436.2  496.4 |  
+ 421.6  524.2 | VAT-05 : 36.01
+ 403.7  204.6 | Dirham Seven Hundred Fifty-Six and Sixteen Fils Only
+ 403.7  397.1 |  
+ 403.7  421.0 | Total :
+ 403.7  443.2 |  
+ 403.7  473.1 | AED
+ 403.7  548.5 | 756.16
+ 388.2   25.0 | Terms and conditions
+ 372.3   25.0 | ELECTRONIC & WIRE TRANSFER INFORMATION
+ 364.4   25.0 | Zoyan Logistics
+ 364.4  185.0 | ACCOUNT
+ 364.4  219.6 |  
+ 364.4  305.0 | #: XXXXXXXXXXXXX (USD)
+ 356.5  185.0 | SWIFT ID
+ 356.5  215.7 |  
+ 356.5  305.0 | #: 0198766
+ 356.4   25.0 | QuickParcel hub Dubai
+ 348.5   25.0 | Dubai Airport Free Zone
+ 348.5  185.0 | WIRE TRANSFER ROUTING
+ 348.5  277.2 |  
+ 348.5  305.0 | #: 9877777
+ 340.6   25.0 | Dubai, UAE
+ 340.6  185.0 | ACH/DOMESTIC/ABA ROUTING
+ 340.6  288.8 |  
+ 340.6  305.0 | #: 9876666
+ 316.8   25.0 | Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+ 308.9   25.0 | All bank charges are for the account of the paying remitter
+ 300.9   25.0 | Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex
+ 293.0   25.0 | release.
+ 285.1   25.0 | Payment before Delivery of Bill of Lading (Export) or containers (Import)
+ 277.2   25.0 | Please use Invoice Number or BL number for reference during payment
+  99.7  168.3 | This is a computer generated document and does not require a signature
+  84.1   22.0 | Printed By :
+  84.1   58.2 |  
+  84.1   63.0 | ops@zoyan.example
+  84.1  128.5 |  
+  84.1  245.2 | Printed Date :
+  84.1  288.0 | 04-DEC-26 2:18PM
+  84.1  349.1 |  
+  84.1  517.8 | Page 1 of 1

@@ -15,11 +15,21 @@ export function listOfficialMeasuredFaces(): readonly OfficialMeasuredFace[] {
 }
 
 export function getOfficialMeasuredFace(code: string): OfficialMeasuredFace | undefined {
-  return BY_CODE.get(code.trim().toUpperCase());
+  const needle = code.trim().toUpperCase();
+  const hit = BY_CODE.get(needle);
+  if (hit) return hit;
+  // Collapsed measure duplicates (e.g. …_FORMAT_6_…_REF) resolve to the canonical face.
+  if (/_REF$/i.test(needle)) {
+    return BY_CODE.get(needle.replace(/_REF$/i, ''));
+  }
+  return undefined;
 }
 
 export function isOfficialMeasuredNativeCode(code: string): boolean {
-  return BY_CODE.has(code.trim().toUpperCase());
+  const needle = code.trim().toUpperCase();
+  // Do not treat collapsed `_REF` measure duplicates as separate catalogue natives.
+  if (/_REF$/i.test(needle) && !BY_CODE.has(needle)) return false;
+  return BY_CODE.has(needle);
 }
 
 export function listOfficialMeasuredFacesByFamily(

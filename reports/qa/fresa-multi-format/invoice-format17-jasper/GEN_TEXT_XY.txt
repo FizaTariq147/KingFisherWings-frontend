@@ -1,0 +1,172 @@
+ 804.0  482.2 | Zoyan Logistics
+ 793.0  491.7 | QuickParcel hub Dubai
+ 783.0  441.2 | Dubai Airport Free Zone, Dubai, UAE
+ 773.0  515.0 | +971541266616
+ 763.0  498.9 | ops@zoyan.example
+ 753.0  500.9 | www.zoyan.example
+ 722.3  476.0 | Page 1 of 1
+ 717.8   27.6 | INVOICE MAAINV1900716
+ 717.8  247.7 |  
+ 703.5   24.0 | Live Bill To LLC
+ 702.7  332.1 | INVOICE DATE
+ 702.7  388.6 |  
+ 702.5  393.0 | 28-JAN-19
+ 694.1   24.0 | Bill To Road 1
+ 688.7  333.0 | CUSTOMER ID
+ 684.8   24.0 | Chennai, India
+ 674.7  347.7 | SHIPMENT
+ 660.7  348.1 | DUE DATE
+ 660.5  393.0 | 28-JAN-19
+ 646.7  335.2 | JOB NUMBER
+ 646.7  387.6 |  
+ 646.5  393.0 | CEXP190148
+ 632.7  304.1 | TERMS OF SHIPMENT
+ 632.7  389.0 |  
+ 632.5  393.0 | CFR
+ 617.7   24.0 | SHIPMENT DETAILS
+ 605.7   24.0 | SHIPPER
+ 605.7   59.1 |  
+ 605.7  134.0 | Live Shipper LLC
+ 605.7  302.0 | CONSIGNEE
+ 605.7  412.0 | Live Consignee LLC
+ 596.6  134.0 | Shipper Road
+ 579.7   24.0 | SHIPPERS REFERENCE
+ 579.7  302.0 | REFERENCE NO / DATE
+ 579.5  402.0 | REFE NO. 987890/17-JAN-19
+ 541.7   24.0 | GROSS WEIGHT
+ 541.7  113.0 | PACKAGES
+ 541.7  203.0 | VOLUME
+ 530.5   46.2 | 18,000.000KGS
+ 529.5  113.0 | 125 PACKAGES
+ 529.5  235.0 | 20.000 CBM
+ 518.7  301.0 | OCEAN BILL OF LADING
+ 517.7   24.0 | VESSEL / VOYAGE / IMO(LLOYDS)
+ 517.7  154.3 |  
+ 517.7  436.0 | HOUSE BILL OF LADING
+ 506.5   24.0 | MSC MARINA 876
+ 506.5  301.0 | MBLC9878909999
+ 493.7   24.0 | ORIGIN
+ 493.7   52.4 |  
+ 493.7  206.0 | ETD
+ 493.7  301.0 | DESTINATION
+ 493.7  481.0 | ETA
+ 481.5   24.0 | INMAA - CHENNAI (EX MADRAS), INDIA
+ 481.5  206.0 | 28-JAN-19
+ 481.5  301.0 | AEJEA - JEBEL ALI, UNITED ARAB EMIRATES
+ 481.5  481.0 | 05-FEB-19
+ 468.7   24.0 | CONTAINERS
+ 455.5   24.0 | TCNU9876543 / 20' DC
+ 443.2   24.0 | CHARGES
+ 430.2   84.0 | Charge Details
+ 430.2  136.9 |  
+ 430.2  204.0 | Cur.
+ 430.2  219.1 |  
+ 430.2  239.4 | Rate/Unit
+ 430.2  272.7 |  
+ 430.2  303.8 | Qty
+ 430.2  316.2 |  
+ 430.2  334.3 | Curr Amount
+ 430.2  379.6 |  
+ 430.2  400.8 | Ex.Rate
+ 430.2  429.3 |  
+ 430.2  455.9 | Amount
+ 430.2  483.5 |  
+ 430.2  512.8 | Total Amt (INR)
+ 418.2   24.0 | FREIGHT CHARGE
+ 418.2   86.6 |  
+ 418.2  204.6 | USD
+ 418.2  219.4 |  
+ 418.2  269.6 | 100.00
+ 418.2  291.0 |  
+ 418.2  308.6 | 1
+ 418.2  312.5 |  
+ 418.2  366.6 | 100.00
+ 418.2  388.0 |  
+ 418.2  400.9 | 70.00000
+ 418.2  430.1 |  
+ 418.2  471.8 | 7,000.00
+ 418.2  499.0 |  
+ 418.2  543.8 | 7,000.00
+ 406.2   24.0 | TERMINAL HANDLING CHARGES 20"GP
+ 406.2  156.4 |  
+ 406.2  206.0 | INR
+ 406.2  218.1 |  
+ 406.2  263.8 | 5,500.00
+ 406.2  291.0 |  
+ 406.2  308.6 | 1
+ 406.2  312.5 |  
+ 406.2  360.8 | 5,500.00
+ 406.2  388.0 |  
+ 406.2  402.9 | 1.00000
+ 406.2  428.2 |  
+ 406.2  471.8 | 5,500.00
+ 406.2  499.0 |  
+ 406.2  543.8 | 6,490.00
+ 394.2   24.0 | SEAL FEE
+ 394.2   57.5 |  
+ 394.2  206.0 | INR
+ 394.2  218.1 |  
+ 394.2  269.6 | 300.00
+ 394.2  291.0 |  
+ 394.2  308.6 | 1
+ 394.2  312.5 |  
+ 394.2  366.6 | 300.00
+ 394.2  388.0 |  
+ 394.2  402.9 | 1.00000
+ 394.2  428.2 |  
+ 394.2  477.6 | 300.00
+ 394.2  499.0 |  
+ 394.2  549.6 | 354.00
+ 382.2   24.0 | BILL OF LADING
+ 382.2   80.0 |  
+ 382.2  206.0 | INR
+ 382.2  218.1 |  
+ 382.2  263.8 | 3,000.00
+ 382.2  291.0 |  
+ 382.2  308.6 | 1
+ 382.2  312.5 |  
+ 382.2  360.8 | 3,000.00
+ 382.2  388.0 |  
+ 382.2  402.9 | 1.00000
+ 382.2  428.2 |  
+ 382.2  471.8 | 3,000.00
+ 382.2  499.0 |  
+ 382.2  543.8 | 3,540.00
+ 370.2  356.1 | SubTotal :
+ 370.2  388.0 |  
+ 370.2  467.9 | 15,800.00
+ 370.2  499.0 |  
+ 370.2  539.9 | 17,384.00
+ 212.7  178.6 | Rupee Seventeen Thousand Three Hundred Eighty-Four Only
+ 212.7  398.7 |  
+ 212.7  423.0 | Total :
+ 212.7  445.2 |  
+ 212.7  478.2 | INR
+ 212.7  535.4 | 17,384.00
+ 199.2   25.0 | Terms & conditions
+ 191.2   25.0 | 1. Kindly arrange DD, Cheques, Online payments favouring "Zoyan Logistics".
+ 183.3   25.0 | 2. Any discrepancies in the invoices to be notified to "Zoyan Logistics" within 7 working days from the date of invoice
+ 175.4   25.0 | and in absence of such notification the invoice will be presumed as correct in all aspects.
+ 167.5   25.0 | 3. Interest is chargeable on all overdue invoices at 18% p.a. if payments not received within the stipulated credit peri
+ 159.5   25.0 | 4. For Air and Ocean Import shipments, cargo has not been checked while issuing this invoice. Delivery order will be iss
+ 151.6   25.0 | after cargo is checked and handed over to the custodian.
+ 143.7   25.0 | 5. Kindly produce proper authorization letter while approaching us for documents collection.
+ 135.7   25.0 | 6. Exchange rate applied is subject to upward revisions.
+ 127.8   25.0 | 7. All transactions are governed under Zoyan Logistics., terms and conditions.
+  99.1   24.0 | E&OE
+  88.1   23.9 | Transfer Funds To :
+  80.2   24.0 | Terms
+  72.2   24.0 | 1. Payment to be made by cash. The company is not responsible
+  64.3   24.0 | for any cash settlement without an official receipt.
+  56.4   24.0 | 2. Any discrepancy should be notified to us in writing within 15
+  41.4  429.6 | For Zoyan Logistics
+  31.6  175.9 | This is a computer generated document and does not require a signature
+  31.6  175.9 | This is a computer generated document and does not require a signature
+  22.1   22.0 | Printed By :
+  22.1   58.2 |  
+  22.1   63.0 | ops@zoyan.example
+  22.1  128.5 |  
+  22.1  245.2 | Printed Date :
+  22.1  288.0 | 04-DEC-26 2:30PM
+  22.1  349.1 |  
+  22.1  505.0 | Page 1 of 1

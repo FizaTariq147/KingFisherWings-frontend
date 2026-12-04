@@ -34,8 +34,27 @@ export function assertNoFresaIdentity(values: string[], context: string): void {
   }
 }
 
-export function officialCompanyName(name: string | undefined): string {
+/** True when name is empty, the literal "Company" stub, or Fresa identity. */
+export function isBlankOrPlaceholderCompany(name: string | undefined): boolean {
   const trimmed = (name || '').trim();
-  if (!trimmed || isFresaIdentityText(trimmed)) return 'Company';
+  return !trimmed || /^company$/i.test(trimmed) || isFresaIdentityText(trimmed);
+}
+
+/** First real org/display name from candidates (skips blank / "Company" / Fresa). */
+export function coalesceCompanyName(
+  ...candidates: Array<string | undefined | null>
+): string {
+  for (const candidate of candidates) {
+    if (!isBlankOrPlaceholderCompany(candidate || undefined)) {
+      return String(candidate).trim();
+    }
+  }
+  return '';
+}
+
+export function officialCompanyName(name: string | undefined): string {
+  const trimmed = coalesceCompanyName(name);
+  // Callers that paint letterhead must skip when this is the stub "Company".
+  if (!trimmed) return 'Company';
   return trimmed;
 }

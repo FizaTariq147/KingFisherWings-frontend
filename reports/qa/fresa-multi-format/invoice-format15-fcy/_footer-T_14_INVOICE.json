@@ -1,0 +1,80 @@
+{
+  "code": "INVOICE_REPORT_FORMAT_14_INVOICE",
+  "lines": [
+    [
+      22,
+      86.3,
+      22,
+      37.8,
+      0,
+      0,
+      0,
+      0.5
+    ],
+    [
+      21.8,
+      38,
+      296.3,
+      38,
+      0,
+      0,
+      0,
+      0.5
+    ],
+    [
+      296,
+      86.3,
+      296,
+      37.8,
+      0,
+      0,
+      0,
+      0.5
+    ]
+  ],
+  "rects": [],
+  "texts": [
+    [
+      "Printed By :",
+      22,
+      22.1,
+      7,
+      0
+    ],
+    [
+      "28-Jan-19 11:26AM",
+      288,
+      22.1,
+      7,
+      0
+    ],
+    [
+      "Printed Date :",
+      245.2,
+      22.1,
+      7,
+      0
+    ],
+    [
+      "This is a computer generated document and does not require a signature",
+      175.9,
+      31.6,
+      7,
+      0
+    ],
+    [
+      "days from the invoice date after which NONE will be accepted.",
+      24,
+      48.5,
+      7,
+      0
+    ],
+    [
+      "Bank Details",
+      24,
+      40.5,
+      7,
+      0
+    ]
+  ]
+}

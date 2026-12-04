@@ -1,0 +1,284 @@
+﻿Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+==== PIN page 595.0 x 842.0 n= 146
+"INVOICE"                                             268.8  723.9 h=14 w=57.5
+"INV1800564"                                            110  710.3 h=8 w=44.5
+"BDXBSI180115 / 10-OCT-18"                              404  710.3 h=8 w=102.6
+"1.Invoice No."                                          22  710.2 h=8 w=46.7
+":"                                                   105.2  710.2 h=8 w=2.7
+"6.Booking No."                                         301  710.2 h=8 w=50.2
+":"                                                   399.2  710.2 h=8 w=2.7
+"27-NOV-18 (CREATED)"                                   110  697.3 h=8 w=86.2
+"NSA.JEA.18/26917 / 12-OCT-18"                          404  697.3 h=8 w=115.5
+"2.Invoice Date"                                         22  697.2 h=8 w=51.1
+":"                                                   105.2  697.2 h=8 w=2.7
+"7.BL No's"                                             301  697.2 h=8 w=34.4
+":"                                                   399.2  697.2 h=8 w=2.7
+"RAM"                                                   110  683.3 h=8 w=17.8
+"500138050266 / 10-OCT-18"                              404  683.3 h=8 w=100
+"3.Prepared By"                                          22  683.2 h=8 w=51.1
+":"                                                   105.2  683.2 h=8 w=2.7
+"8.HBL No's"                                            301  683.2 h=8 w=40.2
+":"                                                   399.2  683.2 h=8 w=2.7
+"ram.ae@fresatechnologies.com"                          110  669.3 h=8 w=113
+"CCDXBSI18000061 / 27-NOV-18"                           404  669.3 h=8 w=118.2
+"4.Preparer Email"                                       22  669.2 h=8 w=60
+":"                                                   105.2  669.2 h=8 w=2.7
+"9.File No."                                            301  669.2 h=8 w=34.2
+":"                                                   399.2  669.2 h=8 w=2.7
+"5.Quote Reference"                                      22  655.2 h=8 w=67.6
+":"                                                   105.2  655.2 h=8 w=2.7
+"10.Carrier Name / Ref"                                 301  655.2 h=8 w=78.2
+":"                                                   399.2  655.2 h=8 w=2.7
+"12-OCT-18"                                             404  642.3 h=8 w=40
+"11.Place of Receipt"                                    22  642.2 h=8 w=69.4
+":"                                                   105.2  642.2 h=8 w=2.7
+"17.ETD Origin Port"                                    301  642.2 h=8 w=67.6
+":"                                                   399.2  642.2 h=8 w=2.7
+"NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA"                 110  629.3 h=8 w=174.1
+"24-OCT-18"                                             404  629.3 h=8 w=40
+"12.Port of Loading"                                     22  629.2 h=8 w=65.4
+":"                                                   105.2  629.2 h=8 w=2.7
+"18.ETA Discharge Port"                                 301  629.2 h=8 w=81.8
+":"                                                   399.2  629.2 h=8 w=2.7
+"JEBEL ALI, UAE"                                        110  615.3 h=8 w=59.5
+"24-OCT-18"                                             404  615.3 h=8 w=40
+"14.Port of Discharge"                                   22  615.2 h=8 w=72.9
+":"                                                   105.2  615.2 h=8 w=2.7
+"19.ETA Final Destn"                                    301  615.2 h=8 w=69.4
+":"                                                   399.2  615.2 h=8 w=2.7
+"JEBEL ALI, UAE"                                        110  601.3 h=8 w=59.5
+"NORTHERN GENERAL"                                      404  601.3 h=8 w=85.7
+"15.Final Destination"                                   22  601.2 h=8 w=70.7
+":"                                                   105.2  601.2 h=8 w=2.7
+"20.Origin Vessel Name"                                 301  601.2 h=8 w=82.2
+":"                                                   399.2  601.2 h=8 w=2.7
+"LCL"                                                   110  587.3 h=8 w=14.7
+"0068"                                                  404  587.3 h=8 w=17.8
+"16.Move Type"                                           22  587.2 h=8 w=50.7
+":"                                                   105.2  587.2 h=8 w=2.7
+"21.Voyage"                                             301  587.2 h=8 w=38.2
+":"                                                   399.2  587.2 h=8 w=2.7
+"FRESA DEMO DUBAI LLC"                                  110  575.5 h=8 w=96.4
+"FRESA DEMO COMPANY LIMITED"                            404  575.5 h=8 w=129.2
+"22.Shipper/Bill To"                                     22  574.2 h=8 w=63.1
+":"                                                   105.2  574.2 h=8 w=2.7
+"23.Payable to"                                         301  574.2 h=8 w=48.9
+":"                                                   399.2  574.2 h=8 w=2.7
+"AL NABHA, DUBAI"                                       110  564.7 h=8 w=68.4
+"DUBAI, DUBAI"                                          404  564.7 h=8 w=53.3
+"Phone : 04-233456"                                     110    554 h=8 w=68
+"GSTIN No. : 29760737473"                               110  543.3 h=8 w=94.6
+"CASH"                                                  404  523.3 h=8 w=22.2
+"24.Payable by"                                         301  523.2 h=8 w=50.7
+":"                                                   399.2  523.2 h=8 w=2.7
+"FRESA DEMO DUBAI LLC"                                  110  511.5 h=8 w=96.4
+"25.Consignee / Notify"                                  22  510.2 h=8 w=76.5
+":"                                                   105.2  510.2 h=8 w=2.7
+"26.Tracking Information & Remarks (if any)"            301  510.2 h=8 w=152.5
+"AL NABHA DUBAI"                                        110  500.7 h=8 w=66.2
+"SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018"    301  498.5 h=8 w=233.2
+"PHONE: 04-233456"                                      110    490 h=8 w=71.1
+"PREPAID"                                               110  446.3 h=8 w=35.1
+"ORIGINAL"                                              404  446.3 h=8 w=38.2
+"27.Terms of Freight"                                    22  446.2 h=8 w=69.8
+":"                                                   105.2  446.2 h=8 w=2.7
+"28. BL Type"                                           301  446.2 h=8 w=43.1
+":"                                                   399.2  446.2 h=8 w=2.7
+"PARTICULARS FURNISHED BY SHIPPER"                    219.9  432.2 h=8 w=155.1
+"TEMU6105051 12 PACKAGES 1,116.000KGS 1.903 CBM STC: 12 PACKAGE(S) 12 PACKAGE(S)"    176  418.5 h=8 w=353.6
+"29.Description of Packages and Goods"                   22  418.2 h=8 w=138.7
+":"                                                   170.2  418.2 h=8 w=2.7
+"30.PARTICULARS"                                      100.3  381.7 h=8 w=68.4
+"31.Currency"                                         256.4  381.7 h=8 w=46.2
+"32.AMOUNT IN USD"                                    322.4  381.7 h=8 w=75.6
+"33.QUANTITY"                                           414  381.7 h=8 w=52
+"34.Amount (AED)"                                     507.2  381.7 h=8 w=65.8
+"DELIVERY ORDER CHARGES"                                 23  367.5 h=8 w=112.4
+"AED"                                                 271.3  367.5 h=8 w=16.4
+"275.000"                                             370.1  367.5 h=8 w=28.9
+"1.000"                                                 459  367.5 h=8 w=20
+"275.00"                                              549.5  367.5 h=8 w=24.5
+"THC CHARGES"                                            23  353.5 h=8 w=58.2
+"AED"                                                 271.3  353.5 h=8 w=16.4
+"50.000"                                              374.5  353.5 h=8 w=24.5
+"1.903"                                                 459  353.5 h=8 w=20
+"95.15"                                                 554  353.5 h=8 w=20
+"DOCUMENTATION CHARGES"                                  23  339.5 h=8 w=112.4
+"AED"                                                 271.3  339.5 h=8 w=16.4
+"100.000"                                             370.1  339.5 h=8 w=28.9
+"1.000"                                                 459  339.5 h=8 w=20
+"100.00"                                              549.5  339.5 h=8 w=24.5
+"HANDLING CHARGES"                                       23  325.5 h=8 w=83.1
+"AED"                                                 271.3  325.5 h=8 w=16.4
+"250.000"                                             370.1  325.5 h=8 w=28.9
+"1.000"                                                 459  325.5 h=8 w=20
+"250.00"                                              549.5  325.5 h=8 w=24.5
+"Dirham Seven Hundred Fifty-Six and Sixteen Fils Only"  204.6  302.7 h=8 w=205.4
+"Total :"                                               421  302.7 h=8 w=24
+"AED"                                                 473.1  302.7 h=8 w=16.9
+"756.16"                                              548.5  302.7 h=8 w=24.5
+"Terms and conditions"                                   26  294.2 h=7 w=66.9
+"ELECTRONIC & WIRE TRANSFER INFORMATION"                 26  278.3 h=7 w=162.6
+"FRESA DEMO COMPANY LTD"                                 26  270.4 h=7 w=98.8
+"ACCOUNT"                                               186  270.4 h=7 w=34.6
+"#: XXXXXXXXXXXXX (USD)"                                306  270.4 h=7 w=89.9
+"473A- SAI SHAHI, 10TH STREET"                           26  262.5 h=7 w=105.8
+"SWIFT ID"                                              186  262.5 h=7 w=30.7
+"#: 0198766"                                            306  262.5 h=7 w=35
+"BUR DUBAI,"                                             26  254.5 h=7 w=40.1
+"WIRE TRANSFER ROUTING"                                 186  254.5 h=7 w=92.2
+"#: 9877777"                                            306  254.5 h=7 w=35
+"DUBAI UAE"                                              26  246.6 h=7 w=37.7
+"ACH/DOMESTIC/ABA ROUTING"                              186  246.6 h=7 w=103.8
+"#: 9876666"                                            306  246.6 h=7 w=35
+"Payment shall be made for full amount on or prior to due date, free of charges, without any deductions"     26  222.8 h=7 w=315.9
+"All bank charges are for the account of the paying remitter"     26  214.9 h=7 w=179.8
+"Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex"     26    207 h=7 w=384.8
+"release."                                               26    199 h=7 w=24.9
+"Payment before Delivery of Bill of Lading (Export) or containers (Import)"     26  191.1 h=7 w=222.1
+"Please use Invoice Number or BL number for reference during payment"     26  183.2 h=7 w=221.8
+"THANK YOU FOR YOUR BUSINESS & CONTINUED SUPPORT"     195.1   52.2 h=7 w=202.8
+"This is a computer generated document and does not require a signature"  168.3   40.7 h=8 w=258.4
+"Page 1"                                              517.8   22.7 h=7 w=22.2
+"of 1"                                                542.9   22.7 h=7 w=11.7
+"Printed By :"                                           22   22.6 h=7 w=36.2
+"ram.ae@fresatechnologies.com"                           63   22.6 h=7 w=98.9
+"Printed Date :"                                      245.2   22.6 h=7 w=42.8
+"28-JAN-19 01:52PM"                                     288   22.6 h=7 w=63.4
+"Powered By : Fresa Technologies"                       402   22.6 h=7 w=105
+\n\n
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+==== GEN page 595.0 x 842.0 n= 130
+"Zoyan Logistics"                                     482.2    804 h=12 w=91.4
+"QuickParcel hub Dubai Airport Free Zone"             444.9    792 h=7 w=128.4
+"Resident Khalifa City A"                             501.6    781 h=7 w=71.6
+"Abu Dhabi"                                           540.5    770 h=7 w=32.7
+"Dubai"                                               554.7    759 h=7 w=18.3
+"WEB : www.zoyan.example"                             488.5    748 h=7 w=86
+"INVOICE"                                             268.8  723.9 h=14 w=57.6
+"INV1800564"                                          111.9  710.3 h=8 w=44.5
+"1.Invoice No."                                          22  710.2 h=8 w=46.7
+":"                                                   105.2  710.2 h=8 w=2.2
+"27-NOV-18 (CREATED)"                                   110  697.3 h=8 w=86.2
+"2.Invoice Date"                                         22  697.2 h=8 w=51.1
+":"                                                   105.2  697.2 h=8 w=2.2
+"3.Prepared By"                                          22  683.2 h=8 w=51.1
+":"                                                   105.2  683.2 h=8 w=2.2
+"4.Preparer Email"                                       22  669.2 h=8 w=60
+":"                                                   105.2  669.2 h=8 w=2.2
+"5.Quote Reference"                                      22  655.2 h=8 w=67.6
+":"                                                   105.2  655.2 h=8 w=2.2
+"10.Carrier Name / Ref"                                 301  655.2 h=8 w=78.2
+":"                                                   399.2  655.2 h=8 w=2.2
+"12-OCT-18"                                             404  642.3 h=8 w=40
+"11.Place of Receipt"                                    22  642.2 h=8 w=69.4
+":"                                                   105.2  642.2 h=8 w=2.2
+"17.ETD Origin Port"                                    301  642.2 h=8 w=67.6
+":"                                                   399.2  642.2 h=8 w=2.2
+"NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA"                 110  629.3 h=8 w=174.2
+"24-OCT-18"                                             404  629.3 h=8 w=40
+"12.Port of Loading"                                     22  629.2 h=8 w=65.4
+":"                                                   105.2  629.2 h=8 w=2.2
+"18.ETA Discharge Port"                                 301  629.2 h=8 w=81.8
+":"                                                   399.2  629.2 h=8 w=2.2
+"JEBEL ALI, UAE"                                        110  615.3 h=8 w=59.6
+"24-OCT-18"                                             404  615.3 h=8 w=40
+"14.Port of Discharge"                                   22  615.2 h=8 w=72.9
+":"                                                   105.2  615.2 h=8 w=2.2
+"19.ETA Final Destn"                                    301  615.2 h=8 w=69.4
+":"                                                   399.2  615.2 h=8 w=2.2
+"JEBEL ALI, UAE"                                        110  601.3 h=8 w=59.6
+"NORTHERN GENERAL"                                      404  601.3 h=8 w=85.8
+"15.Final Destination"                                   22  601.2 h=8 w=70.7
+":"                                                   105.2  601.2 h=8 w=2.2
+"20.Origin Vessel Name"                                 301  601.2 h=8 w=82.2
+":"                                                   399.2  601.2 h=8 w=2.2
+"LCL"                                                   110  587.3 h=8 w=14.7
+"0068"                                                  404  587.3 h=8 w=17.8
+"16.Move Type"                                           22  587.2 h=8 w=50.7
+":"                                                   105.2  587.2 h=8 w=2.2
+"21.Voyage"                                             301  587.2 h=8 w=38.2
+":"                                                   399.2  587.2 h=8 w=2.2
+"22.Shipper/Bill To"                                     22  574.2 h=8 w=63.1
+":"                                                   105.2  574.2 h=8 w=2.2
+"23.Payable to"                                         301  574.2 h=8 w=48.9
+":"                                                   399.2  574.2 h=8 w=2.2
+"Live Bill To LLC"                                    111.9  564.7 h=8 w=56
+"Zoyan Logistics"                                     405.9  564.7 h=8 w=55.6
+"Bill To Road 1"                                      111.9  555.6 h=8 w=50.2
+"Dubai, UAE"                                          111.9  546.5 h=8 w=41.8
+"CASH"                                                  404  523.3 h=8 w=22.2
+"24.Payable by"                                         301  523.2 h=8 w=50.7
+":"                                                   399.2  523.2 h=8 w=2.2
+"25.Consignee / Notify"                                  22  510.2 h=8 w=76.5
+":"                                                   105.2  510.2 h=8 w=2.2
+"26.Tracking Information & Remarks (if any)"            301  510.2 h=8 w=152.5
+"Live Consignee LLC"                                  111.9  500.7 h=8 w=72
+"SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018"    301  498.5 h=8 w=233.4
+"PREPAID"                                               110  446.3 h=8 w=35.1
+"ORIGINAL"                                              404  446.3 h=8 w=38.2
+"27.Terms of Freight"                                    22  446.2 h=8 w=69.8
+":"                                                   105.2  446.2 h=8 w=2.2
+"28. BL Type"                                           301  446.2 h=8 w=43.1
+":"                                                   399.2  446.2 h=8 w=2.2
+"PARTICULARS FURNISHED BY SHIPPER"                    219.9  432.2 h=8 w=155.1
+"TEMU6105051 12 PACKAGES 1,116.000KGS 1.903 CBM STC: 12 PACKAGE(S) 12 PACKAGE(S)"    176  418.5 h=8 w=353.9
+"29.Description of Packages and Goods"                   22  418.2 h=8 w=138.7
+":"                                                   170.2  418.2 h=8 w=2.2
+"30.PARTICULARS"                                      100.3  381.7 h=8 w=67.1
+"31.Currency"                                         256.4  381.7 h=8 w=43.6
+"32.AMOUNT IN USD"                                    322.4  381.7 h=8 w=75.1
+"33.QUANTITY"                                           414  381.7 h=8 w=51.6
+"34.Amount (AED)"                                     507.2  381.7 h=8 w=62.7
+"DELIVERY ORDER CHARGES"                                 23  367.5 h=8 w=112.5
+"AED"                                                 271.3  367.5 h=8 w=16.4
+"275.000"                                             370.1  367.5 h=8 w=28.9
+"1.000"                                                 459  367.5 h=8 w=20
+"275.00"                                              549.5  367.5 h=8 w=24.5
+"THC CHARGES"                                            23  353.5 h=8 w=58.2
+"AED"                                                 271.3  353.5 h=8 w=16.4
+"50.000"                                              374.5  353.5 h=8 w=24.5
+"1.903"                                                 459  353.5 h=8 w=20
+"95.15"                                                 554  353.5 h=8 w=20
+"DOCUMENTATION CHARGES"                                  23  339.5 h=8 w=112.4
+"AED"                                                 271.3  339.5 h=8 w=16.4
+"100.000"                                             370.1  339.5 h=8 w=28.9
+"1.000"                                                 459  339.5 h=8 w=20
+"100.00"                                              549.5  339.5 h=8 w=24.5
+"HANDLING CHARGES"                                       23  325.5 h=8 w=83.1
+"AED"                                                 271.3  325.5 h=8 w=16.4
+"250.000"                                             370.1  325.5 h=8 w=28.9
+"1.000"                                                 459  325.5 h=8 w=20
+"250.00"                                              549.5  325.5 h=8 w=24.5
+"Dirham Seven Hundred Fifty-Six and Sixteen Fils Only"  204.6  302.7 h=8 w=192.5
+"Total :"                                               421  302.7 h=8 w=22.2
+"AED"                                                 473.1  302.7 h=8 w=16.4
+"756.16"                                              548.5  302.7 h=8 w=24.5
+"Terms and conditions"                                   26  294.2 h=7 w=66.9
+"ELECTRONIC & WIRE TRANSFER INFORMATION"                 26  278.3 h=7 w=162.6
+"Zoyan Logistics"                                        26  270.4 h=7 w=53.3
+"ACCOUNT"                                               186  270.4 h=7 w=34.6
+"#: XXXXXXXXXXXXX (USD)"                                306  270.4 h=7 w=89.9
+"SWIFT ID"                                              186  262.5 h=7 w=30.7
+"#: 0198766"                                            306  262.5 h=7 w=35
+"QuickParcel hub Dubai Airport Free Z"                   26  262.4 h=7 w=116.7
+"WIRE TRANSFER ROUTING"                                 186  254.5 h=7 w=92.2
+"#: 9877777"                                            306  254.5 h=7 w=35
+"Resident Khalifa City A"                                26  254.4 h=7 w=71.6
+"ACH/DOMESTIC/ABA ROUTING"                              186  246.6 h=7 w=103.8
+"#: 9876666"                                            306  246.6 h=7 w=35
+"Abu Dhabi, Dubai, AE"                                   26  246.4 h=7 w=68.1
+"Payment shall be made for full amount on or prior to due date, free of charges, without any deductions"     26  222.8 h=7 w=315.9
+"All bank charges are for the account of the paying remitter"     26  214.9 h=7 w=179.8
+"Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees fo"     26    207 h=7 w=365.7
+"release."                                               26    199 h=7 w=24.9
+"Payment before Delivery of Bill of Lading (Export) or containers (Import)"     26  191.1 h=7 w=222.1
+"Please use Invoice Number or BL number for reference during payment"     26  183.2 h=7 w=221.8
+"Printed By :"                                           22   22.6 h=7 w=36.2
+"ops@zoyan.example"                                      63   22.6 h=7 w=65.5
+"Printed Date :"                                      245.2   22.6 h=7 w=42.8
+"04-DEC-26 12:03PM"                                     288   22.6 h=7 w=65
+"Page 1 of 1"                                         517.8   22.6 h=7 w=35.8
