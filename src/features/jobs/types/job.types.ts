@@ -1057,15 +1057,21 @@ export interface ChangeJobStatusDto {
   notes?: string | null;
 }
 
-/** GET /jobs/accounts — finance/accounts aggregate (COMPLETED / DELIVERED / CLOSED). */
+/**
+ * GET /jobs/accounts — finance/accounts aggregate (COMPLETED / DELIVERED / CLOSED).
+ * API query whitelist: page, limit, search, branch_id, from_date, to_date.
+ * `status` / `order` are FE-only (status → GET /jobs fallback; order → client sort).
+ */
 export interface AccountsJobListParams {
   page?: number;
   limit?: number;
   search?: string;
+  /** FE-only — not accepted by GET /jobs/accounts (uses GET /jobs). */
   status?: JobStatus | string;
   branch_id?: string;
   from_date?: string;
   to_date?: string;
+  /** FE-only — not accepted by GET /jobs/accounts. */
   order?: 'asc' | 'desc';
 }
 

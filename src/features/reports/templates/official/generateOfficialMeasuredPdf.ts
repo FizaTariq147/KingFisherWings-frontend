@@ -554,6 +554,13 @@ import {
   stampHblDraftFormat148BoundChrome,
   strokeHblDraftFormat148SectionGrid,
 } from './hblDraftFormat148';
+import {
+  isFormat149LegalGlyph,
+  isFormat149PinDemoGlyph,
+  stampHblDraftFormat149BlValue,
+  stampHblDraftFormat149BoundChrome,
+  strokeHblDraftFormat149SectionGrid,
+} from './hblDraftFormat149';
 import { stampFgHblMagiclogisysBoundChrome } from './fgHblMagiclogisys/stampFgHblMagiclogisysBoundChrome';
 import { stampFgHblFormat14BoundChrome } from './fgHblFormat14/stampFgHblFormat14BoundChrome';
 import type {
@@ -968,6 +975,17 @@ function shouldSkipSampleBrandingGlyph(
   if (
     /^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code) &&
     isFormat148LegalGlyph(x, y, size || 8)
+  ) {
+    return false;
+  }
+  // FORMAT_149: keep title / DRAFT / BL label band (logo fills mid-right below H 797.5; no
+  // under-logo letterhead). Taken-in-charge legal kept by isFormat149LegalGlyph.
+  if (/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code) && y >= 770) {
+    return false;
+  }
+  if (
+    /^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code) &&
+    isFormat149LegalGlyph(x, y, size || 8)
   ) {
     return false;
   }
@@ -1681,6 +1699,9 @@ function shouldSkipSampleBrandingGlyph(
     // FORMAT_148 right column holds BL/DRAFT + logo/letterhead + Agent at Destination — demo
     // glyphs dropped by position (isFormat148PinDemoGlyph).
     !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code) &&
+    // FORMAT_149 right column holds BL/MTD + DRAFT + logo + Taken-in-charge legal — demo glyphs
+    // dropped by position (isFormat149PinDemoGlyph).
+    !/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code) &&
     x > face.widthPt * 0.48 &&
     y > face.heightPt * 0.68 &&
     y < face.heightPt * 0.92
@@ -4343,7 +4364,9 @@ function drawFacePage(
     // FORMAT_147: demo glyphs are dropped by position in `isFormat147PinDemoGlyph`.
     !/^HBL_DRAFT_REPORT_FORMAT_147$/i.test(face.code) &&
     // FORMAT_148: demo glyphs are dropped by position in `isFormat148PinDemoGlyph`.
-    !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code);
+    !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code) &&
+    // FORMAT_149: demo glyphs are dropped by position in `isFormat149PinDemoGlyph`.
+    !/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code);
   const hblPartyBands = skipHblPartySamples
     ? collectHblPartyBands(facePage, face)
     : [];
@@ -4419,6 +4442,12 @@ function drawFacePage(
         /^description of goods \( said to contain\)$/i.test(text) &&
         y > 468 &&
         y < 478;
+      // FORMAT_149: PARTICULARS header + Taken-in-charge opener both contain "said to contain"
+      // and trip hblDemoLeftover — keep as static form chrome / legal (not demo cargo).
+      const keepFmt149SaidToContainChrome =
+        /^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code) &&
+        (/PARTICULARS FURNISHED BY CONSIGNOR/i.test(text) ||
+          isFormat149LegalGlyph(x, y, size || 8));
       // FORMAT_137 freight-table COLLECT column header @499.9,165.5 — not a demo mark.
       const keepFmt137FreightCollectHeader =
         /^HBL_DRAFT_REPORT_FORMAT_137$/i.test(face.code) &&
@@ -4434,6 +4463,7 @@ function drawFacePage(
         !keepFmt143FreightCollectHeader &&
         !keepFmt129CargoHeaderLabel &&
         !keepFmt136CargoHeaderLabel &&
+        !keepFmt149SaidToContainChrome &&
         (dropFmt1TitleCarrier ||
           dropFmt1PinIssuer ||
           data.entityBound ||
@@ -5479,6 +5509,16 @@ function drawFacePage(
     ) {
       continue;
     }
+    // FORMAT_149: skip Destination Agent Fresa stack + For FRESA + every pin DEMO VALUE (BL,
+    // parties, routing, cargo, originals/issue) — always. Titles / DRAFT / labels / Taken-in-
+    // charge legal / footnotes / Authorised Signatory stay; live values in bound chrome.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code) &&
+      isFormat149PinDemoGlyph(x, y, size || 8, text)
+    ) {
+      continue;
+    }
     // FORMAT_109: skip pin BL/export-ref demo + FORWARDING AGENT sample +
     // FORWARDING AGENT label (restamped after agent wipes).
     if (
@@ -5954,7 +5994,8 @@ function drawFacePage(
         /^HBL_DRAFT_REPORT_FORMAT_138$/i.test(face.code) ||
         /^HBL_DRAFT_REPORT_FORMAT_142$/i.test(face.code) ||
         /^HBL_DRAFT_REPORT_FORMAT_144$/i.test(face.code) ||
-        /^HBL_DRAFT_REPORT_FORMAT_147$/i.test(face.code))
+        /^HBL_DRAFT_REPORT_FORMAT_147$/i.test(face.code) ||
+        /^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code))
     )
   ) {
     applyBrandingSlots(
@@ -6027,6 +6068,7 @@ function drawFacePage(
     loadType: data.loadType || '',
     shippedOnBoardDate: data.shippedOnBoardDate || '',
     freightPayableAt: data.freightPayableAt || '',
+    freightTermsNote: data.freightTermsNote || '',
     placeOfReceipt: data.placeOfReceipt || '',
     portOfLoading: data.portOfLoading || '',
     placeOfDelivery: data.placeOfDelivery || '',
@@ -6132,7 +6174,9 @@ function drawFacePage(
     // FORMAT_147: parties stamped in bound chrome (generic stamp mis-anchors on the label row).
     !/^HBL_DRAFT_REPORT_FORMAT_147$/i.test(face.code) &&
     // FORMAT_148: parties stamped in bound chrome (generic stamp mis-anchors on the label row).
-    !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code)
+    !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code) &&
+    // FORMAT_149: parties stamped in bound chrome (generic stamp mis-anchors on the label row).
+    !/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code)
   ) {
     // FORMAT_26 / 36 / 53 / 55 / 56 / 59 pins use "Consignor" / "Consignor / Shipper" (not bare Shipper).
     if (
@@ -6611,6 +6655,11 @@ function drawFacePage(
   if (isHblFace) {
     stampHblDraftFormat148BoundChrome(page, fonts, facePage, face, data, values, frame);
   }
+  // FORMAT_149 Multimodal: pin demo dropped; BL + parties + routing + cargo + Destination Agent
+  // + For {org} when bound. Logo-only mid-right; Printed By never stamped. Page 2 empty stub.
+  if (isHblFace) {
+    stampHblDraftFormat149BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
 
   // Invoice portrait: stamp Bill To / Shipper / Consignee / Invoice No at sample
   // value anchors (fieldSlots often sit on the label, not the value cell).
@@ -6841,6 +6890,9 @@ function drawFacePage(
           ['referenceNo', 'shipper', 'consignee', 'notify', 'hblNo'].includes(field.key)) ||
         // Format-148: fieldSlots sit on label rows — values stamped in bound chrome.
         (/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code) &&
+          ['referenceNo', 'shipper', 'consignee', 'notify', 'hblNo'].includes(field.key)) ||
+        // Format-149: fieldSlots sit on label/title rows — values stamped in bound chrome.
+        (/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code) &&
           ['referenceNo', 'shipper', 'consignee', 'notify', 'hblNo'].includes(field.key)) ||
         // Format-137: referenceNo fieldSlot sits on the EXPORT REFERENCES label row — Booking No.
         // is stamped in bound chrome at the pin Booking value cell.
@@ -8582,6 +8634,7 @@ export async function generateOfficialMeasuredPdf(
         const isHblDraft146Face = /^HBL_DRAFT_REPORT_FORMAT_146$/i.test(face.code);
         const isHblDraft147Face = /^HBL_DRAFT_REPORT_FORMAT_147$/i.test(face.code);
         const isHblDraft148Face = /^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code);
+        const isHblDraft149Face = /^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code);
         // Format-6 / HKG pin marks are compact — measured HKG logo slot (155×75)
         // overfills the agent band and crowds Tel/Email.
         const logoBox =
@@ -8672,7 +8725,8 @@ export async function generateOfficialMeasuredPdf(
             isHblDraft145Face ||
             isHblDraft146Face ||
             isHblDraft147Face ||
-            isHblDraft148Face) &&
+            isHblDraft148Face ||
+            isHblDraft149Face) &&
           slots?.logo
         ) {
           wipeBox(
@@ -8757,7 +8811,9 @@ export async function generateOfficialMeasuredPdf(
         // FORMAT_147: company is null (logo-only; PARTY TO CONTACT org in bound chrome).
         /^HBL_DRAFT_REPORT_FORMAT_147$/i.test(face.code) ||
         // FORMAT_148: company @340,728 sits BELOW the logo box (y<737) — same guard.
-        /^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code);
+        /^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code) ||
+        // FORMAT_149: company is null (logo-only; Destination Agent + For org in bound chrome).
+        /^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code);
       const logoLeftOfCompany =
         Boolean(slots?.logo && slots?.company) &&
         (slots!.logo!.x + (slots!.logo!.width || 0) + 12) < slots!.company!.x;
@@ -9248,6 +9304,12 @@ export async function generateOfficialMeasuredPdf(
       if (/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code)) {
         strokeHblDraftFormat148SectionGrid(page);
         stampHblDraftFormat148BlValue(page, fonts, face, data, {}, frame);
+      }
+      // FORMAT_149 Multimodal: logo / BL / Destination Agent / For wipes nick the 19 pin rules —
+      // restore last, then restamp the BL value (page-loop has `data` only).
+      if (/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code)) {
+        strokeHblDraftFormat149SectionGrid(page);
+        stampHblDraftFormat149BlValue(page, fonts, face, data, {}, frame);
       }
       // FORMAT_128 BILL OF LADING: logo / Delivery Agent / BL / party / cargo wipes nick pin rules — restore last.
       // Then restamp B/L + Booking (page-loop has `data` only — BlValue falls back to data fields).
