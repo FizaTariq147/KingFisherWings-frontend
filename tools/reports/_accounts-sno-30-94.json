@@ -1,0 +1,1942 @@
+{
+  "meta": {
+    "accountsTotal": 527,
+    "bandCounts": {
+      "invoice": 131,
+      "accounts": 95,
+      "commercial_extra": 81,
+      "leftover": 144,
+      "arrival": 29,
+      "delivery": 38,
+      "hawb": 5,
+      "ops_list": 4
+    },
+    "invoiceBandSnoRange": [
+      1,
+      131
+    ],
+    "note": "S.No is Accounts-column serial across bands (invoice → accounts → commercial_extra → leftover), same as FresaSamplePageTable.",
+    "fgInvoiceSnoRange": [
+      24,
+      39
+    ]
+  },
+  "sno1to29_preview": [
+    "1\tinvoice\tINVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA\tInvoice Report Format-1 Tax Invoice India",
+    "2\tinvoice\tINVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA\tInvoice Report Format-2 Tax Invoice India",
+    "3\tinvoice\tINVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE\tInvoice Report Format-3 Summary Invoice",
+    "4\tinvoice\tINVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE\tInvoice Report Format-4 Standard Tax Invoice",
+    "5\tinvoice\tINVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA\tInvoice Report Format-5 Tax Invoice India",
+    "6\tinvoice\tINVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA\tInvoice Report Format-6 Simple Invoice (India)",
+    "7\tinvoice\tINVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE\tInvoice Report Format-7 Simple Invoice",
+    "8\tinvoice\tINVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC\tInvoice Report Format-8 Standard Invoice Arabic",
+    "9\tinvoice\tINVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA\tInvoice Report Format-9 Standard Invoice USA",
+    "10\tinvoice\tINVOICE_REPORT_FORMAT_10_STANDARD_INVOICE\tInvoice Report Format-10 Standard Invoice",
+    "11\tinvoice\tINVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND\tInvoice Report Format-11 Standard Invoice Land",
+    "12\tinvoice\tINVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED\tInvoice Report Format-12 Standard Invoice Preprinted",
+    "13\tinvoice\tINVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA\tInvoice Report Format-13 Standard Invoice USA",
+    "14\tinvoice\tINVOICE_REPORT_FORMAT_14_INVOICE\tInvoice Report Format-14 Invoice",
+    "15\tinvoice\tINVOICE_REPORT_FORMAT_15_INVOICE_FCY\tInvoice Report Format-15 Invoice FCY",
+    "16\tinvoice\tINVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED\tInvoice Report Format-16 Standard Tax Invoice Preprinted",
+    "17\tinvoice\tINVOICE_REPORT_FORMAT_17_INVOICE_JASPER\tInvoice Report Format-17 Invoice Jasper",
+    "18\tinvoice\tINVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE\tInvoice Report Format-18 Land Freight Transportation Invoice",
+    "19\tinvoice\tINVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM\tInvoice Report Format-19 Debit Note Vietnam",
+    "20\tinvoice\tINVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA\tInvoice Report Format-20 Tax Invoice India",
+    "21\tinvoice\tINVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE\tInvoice Report Format-21 Warehouse Invoice",
+    "22\tinvoice\tAR_JOB_NOT_INVOICE_REPORT_FORMAT\tAR Job Not Invoice Report Format",
+    "23\tinvoice\tDEBIT_NOTE_REPORT_FORMAT_1\tDebit Note Report Format-1",
+    "24\tinvoice\tFG_INVOICE_FORMAT1_RPM_REF_443\tFG INVOICE FORMAT1 RPM REF 443",
+    "25\tinvoice\tFG_INVOICE_FORMAT2_FCY_RPM_REF_490\tFG INVOICE FORMAT2 FCY RPM REF 490",
+    "26\tinvoice\tFG_INVOICE_FORMAT3_FCY_RPM_REF_1012\tFG INVOICE FORMAT3 FCY RPM REF 1012",
+    "27\tinvoice\tFG_INVOICE_FORMAT3_RPM_REF_478\tFG INVOICE FORMAT3 RPM REF 478",
+    "28\tinvoice\tFG_INVOICE_FORMAT4_FCY_RPM_REF_1433\tFG INVOICE FORMAT4 FCY RPM REF 1433",
+    "29\tinvoice\tFG_INVOICE_FORMAT5_RPM_REF_672\tFG INVOICE FORMAT5 RPM REF 672"
+  ],
+  "table_30_94": [
+    {
+      "sno": 30,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT6_RPM_REF_691",
+      "name": "FG INVOICE FORMAT6 RPM REF 691",
+      "branding": [
+        "normalizer:normalizeFgInvoiceFormat6",
+        "invoiceFace:FG_INVOICE_*"
+      ],
+      "letterheadClass": "Fmt14-like (logo+company+6 addr; coY=811.7; coW=53.7)",
+      "letterheadCluster": "Fmt1_class_stack_noisy (co@811.7/w53.7, addr6)",
+      "addressCount": 6,
+      "companyY": 811.7,
+      "companyW": 53.7,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "FRESA DEMO INDIA PVT LTD | 473A - SAI SHAHI, 10TH STREET | MUMBAI. | MAHARASTRA- 600 100 | WEB : www.fresatechnologies.com | INVOICE | Customer : DEMO LOGISTICS INDIA PVT LTD                                        Invoice No. : BOMINV230500382 (POSTED) | Address : 21, PORT BLAIR KRISHNA ST 676876                                           Date : 17-MAY-23 | City : MANNARGUDI                                                           Due Date : 17-MAY-23 | Country : INDIA                                                                    State : TAMIL NADU"
+    },
+    {
+      "sno": 31,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT7_INR_RPM_REF_897",
+      "name": "FG INVOICE FORMAT7 INR RPM REF 897",
+      "branding": [
+        "normalizer:normalizeInvoiceFormat14 (FG14_LETTERHEAD_ONLY)",
+        "invoiceFace:FG_INVOICE_*"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INV No. : BOMINV230500382 | To             : DEMO LOGISTICS INDIA PVT LTD                                                           INV Date                    17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, | 676876                                                                                 Due Date                    17-MAY-23 | Phone : 798798798                                                                      PAN No.                     AABCT1557F | Fax : 9879878 | GST No.                     27AAACI9260R002 | Currency                    INR | GSTIN No. :                                                                                             Total Amount                4,776.00 | Master B/L No.                :                                                                         No. Of PKGS                 :3"
+    },
+    {
+      "sno": 32,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT7_RPM_REF_894",
+      "name": "FG INVOICE FORMAT7 RPM REF 894",
+      "branding": [
+        "normalizer:normalizeInvoiceFormat14 (FG14_LETTERHEAD_ONLY)",
+        "invoiceFace:FG_INVOICE_*"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INV No. : BOMINV230500382 | To        : DEMO LOGISTICS INDIA PVT LTD                                                                 INV Date         05/17/2023 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA,                                                     05/17/2023 | Due Date | 676876 | Phone : 798798798                                                                             Post Date        05/17/2023 | Fax : 9879878 | Remarks | Currency         INR | Total Amount     4,776.00"
+    },
+    {
+      "sno": 33,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT8_RPM_REF_1011",
+      "name": "FG INVOICE FORMAT8 RPM REF 1011",
+      "branding": [
+        "normalizer:normalizeInvoiceFormat14 (FG14_WITH_FOR_SIG)",
+        "invoiceFace:FG_INVOICE_*"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE                     BOMINV230500382                                                                                             Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                                  INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876 | Phone : 798798798 | CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878                                                                                       SHIPMENT BOM/EXP/23/05/B/0709 | VAT No. : 68768978898098 | DUE DATE 17-MAY-23 | TERMS CASH | PLACE OF SUPPLY              TAMIL NADU                                                        JOB NUMBER"
+    },
+    {
+      "sno": 34,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT9_RPM_REF_1055",
+      "name": "FG INVOICE FORMAT9 RPM REF 1055",
+      "branding": [
+        "normalizer:normalizeInvoiceFormat14 (FG14_LETTERHEAD_ONLY)",
+        "invoiceFace:FG_INVOICE_*"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE BOMINV230500382                                                                                                             Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                             INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876 | Phone : 798798798 | CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878                                                                                  SHIPMENT BOM/EXP/23/05/B/0709 | VAT No. : 68768978898098 | DUE DATE 17-MAY-23 | JOB NUMBER | TERMS OF SHIPMENT FOB"
+    },
+    {
+      "sno": 35,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT12_RPM_REF_1199",
+      "name": "FG INVOICE FORMAT12 RPM REF 1199",
+      "branding": [
+        "invoiceFace:FG_INVOICE_*",
+        "NO_DEDICATED_FG_NORMALIZER"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX DISBURSEMENT INVOICE BOMINV230500382                                                                                            Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                             INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                                         CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878                                                                            DECLARATION BOM/EXP/23/05/B/0709 | VAT No. : 68768978898098 | CLIENT VAT # 68768978898098 | DUE DATE 17-MAY-23 | TERMS CASH | BROKERAGE DETAILS"
+    },
+    {
+      "sno": 36,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT14_RPM_REF_1325",
+      "name": "FG INVOICE FORMAT14 RPM REF 1325",
+      "branding": [
+        "invoiceFace:FG_INVOICE_*",
+        "NO_DEDICATED_FG_NORMALIZER"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE | Invoice To :     DEMO LOGISTICS INDIA PVT LTD                         Invoice No. :          BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST,                          Date :                 17-May-23    Due Date : 17-May-23 | Job No. : | MANNARGUDI, TAMIL NADU, INDIA, | Shipment No. :         BOM/EXP/23/05/B/0709 / 16-MAY-23 | 676876 | Department :           FCL EXPORT | MBL No. :                                                             HBL No. :              NSAJED85630124277 | Shipper :        DEMO-SHIPPER ENGG COMPANY                            Origin :               NHAVA SHEVA, INDIA"
+    },
+    {
+      "sno": 37,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT15_RPM_REF_1384",
+      "name": "FG INVOICE FORMAT15 RPM REF 1384",
+      "branding": [
+        "invoiceFace:FG_INVOICE_*",
+        "NO_DEDICATED_FG_NORMALIZER"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=820; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@820/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 820,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "DEMO LOGISTICS INDIA PVT LTD                                                       INVOICE NO BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876               INVOICE DATE 17-MAY-23 | Phone : 798798798 | CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878 | VAT No. : 68768978898098 | SHIPMENT BOM/EXP/23/05/B/0709 | JOB NUMBER | PLACE OF SUPPLY TAMIL NADU | SHIPMENT DETAILS                                                             DECLARATION NO."
+    },
+    {
+      "sno": 38,
+      "band": "invoice",
+      "code": "FG_INVOICE_FORMAT15_STANDARD_RPM_REF_1394",
+      "name": "FG INVOICE FORMAT15 STANDARD RPM REF 1394",
+      "branding": [
+        "invoiceFace:FG_INVOICE_*",
+        "NO_DEDICATED_FG_NORMALIZER"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "DEMO LOGISTICS INDIA PVT LTD                                                       INVOICE NO BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876               INVOICE DATE 17-MAY-23 | Phone : 798798798 | CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878 | VAT No. : 68768978898098 | SHIPMENT BOM/EXP/23/05/B/0709 | JOB NUMBER | PLACE OF SUPPLY TAMIL NADU | SHIPMENT DETAILS                                                             DECLARATION NO."
+    },
+    {
+      "sno": 39,
+      "band": "invoice",
+      "code": "FG_INVOICE_SINGAPORE_RPM_REF_1069",
+      "name": "FG INVOICE SINGAPORE RPM REF 1069",
+      "branding": [
+        "invoiceFace:FG_INVOICE_*",
+        "NO_DEDICATED_FG_NORMALIZER"
+      ],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Customer             : DEMO LOGISTICS INDIA PVT LTD                          Invoice No.                                : BOMINV230500382 | 21, PORT BLAIR KRISHNA ST MANNARGUDI TAMIL NADU INDIA Invoice Date                               : 17-MAY-23 | 676876 | Reference No.                              : | Terms                   : COD | Job No.                 : | MBL No.                    :                                    DATE:                Inco Terms              : FOB | HBL No.                    : NSAJED85630124277                  DATE:                Shipper                 : DEMO-SHIPPER ENGG COMPANY | Vsl / Voyage               : CAP SAN JUAN / 310W                                     Place of Receipt        : INMAA-CHENNAI"
+    },
+    {
+      "sno": 40,
+      "band": "invoice",
+      "code": "FG_KSA_INVOICE_ARABIC_RPM_REF_1161",
+      "name": "FG KSA INVOICE ARABIC RPM REF 1161",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | TAX INVOICE | Invoice Number:           BOMINV230500382                     BOMINV230500382                                                  ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Issue Date:       17/05/2023                          17/05/2023                                           :‫ﺗﺎﺭﻳﺦ ﺇﺻﺪﺍﺭ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Date of Supply:           17/05/2023                          17/05/2023                                                       :‫ﺗﺎﺭﻳﺦ ﺍﻟﺘﻮﺭﻳﺪ‬ | Seller:                                                                                 :‫ ﺗﺎﺟﺮ‬Buyer:                                                                                                  :‫ﻣﺸﺘﺮ‬ | Name:                     FRESA DEMO INDIA PVT LTD                                      :‫ ﺍﺳﻢ‬Name:                                  ENGLISH                                                            :‫ﺍﺳﻢ‬ | Building No.              406, 4TH FLOOR, D-21 CORPORATE                             .‫ ﻻ ﻟﻠﺒﻨﺎﺀ‬Building No.                         21                                                              .‫ﻻ ﻟﻠﺒﻨﺎﺀ‬ | Street Name               MUMBAI                                               ‫ ﺍﺳﻢ ﺍﻟﺸﺎﺭﻉ‬Street Name                               KRISHNA ST                                                 ‫ﺍﺳﻢ ﺍﻟﺸﺎﺭﻉ‬ | District                                                                              ‫ ﻳﺼﺮﻑ‬District                                                                                                  ‫ﻳﺼﺮﻑ‬"
+    },
+    {
+      "sno": 41,
+      "band": "invoice",
+      "code": "FG_OVERSEAS_DEBIT_NOTE_FORMAT2_RPM_REF_1343",
+      "name": "FG OVERSEAS DEBIT NOTE FORMAT2 RPM REF 1343",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "EXPORT INVOICE | SUPPLY MEANT FOR EXPORT ON PAYMENT OF INTEGRATED TAX/SUPPLY MEANT FOR EXPORT UNDER BOND OR | LETTER OF UNDERTAKING WITHOUT PAYMENT OF INTEGRATED TAX | Client              : DEMO LOGISTICS INDIA PVT LTD                               Invoice No.          : BOMINV230500382 | VAT/TRN No : 888329087642356                               Date                 : 17-MAY-23 (POSTED) | 21, PORT BLAIR KRISHNA ST MANNARGUDI | Job No.              : | TAMIL NADU INDIA 676876 | Phone : 798798798                                          Shipment No.         : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Place of Receipt     : INMAA-CHENNAI"
+    },
+    {
+      "sno": 42,
+      "band": "invoice",
+      "code": "FG_SIMPLE_INVOICE_INDIA_RPM_REF_862",
+      "name": "FG SIMPLE INVOICE INDIA RPM REF 862",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382 | Client             : DEMO LOGISTICS INDIA PVT LTD                             Invoice No.        : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR,                                          Currency           : INR 1.000000 | KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                Reference No. : | Phone : 798798798 | Fax : 9879878 | Email:aaa@fresa.io | VAT No. : 68768978898098 | Credit Term : CASH"
+    },
+    {
+      "sno": 43,
+      "band": "invoice",
+      "code": "FG_SIMPLE_INVOICE_RPM_REF_861",
+      "name": "FG SIMPLE INVOICE RPM REF 861",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382 | Client             : DEMO LOGISTICS INDIA PVT LTD                                  Invoice No.          : BOMINV230500382 / 17-MAY-23 | 21, PORT BLAIR,                                               Currency             : INR 1.000000 | KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                     Reference No.        : | Phone : 798798798 | Fax : 9879878 | Email:aaa@fresa.io | VAT No. : 68768978898098 | Credit Term : CASH"
+    },
+    {
+      "sno": 44,
+      "band": "invoice",
+      "code": "FG_SIMPLE_INVOICE_USA_RPM_REF_1274",
+      "name": "FG SIMPLE INVOICE USA RPM REF 1274",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE - BOMINV230500382 | Client             : DEMO LOGISTICS INDIA PVT LTD                              Invoice No.         : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR,                                           Currency            : INR 1.000000 | KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                 Reference No. : | Phone : 798798798 | Fax : 9879878 | Email:aaa@fresa.io | VAT No. : 68768978898098 | Credit Term : CASH"
+    },
+    {
+      "sno": 45,
+      "band": "invoice",
+      "code": "FG_STANDARD_COURIER_INVOICE_RPM_REF_773",
+      "name": "FG STANDARD COURIER INVOICE RPM REF 773",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE | Acc. Name         : DEMO LOGISTICS INDIA PVT LTD                                Invoice No.       : BOMINV230500382 | Address           : 21, PORT BLAIR KRISHNA ST MANNARGUDI                        Invoice Date      : 17-MAY-23 (POSTED) | TAMIL NADU INDIA 676876                                     Invoice Period    : MAY-23 | Phone : 798798798                                           Job No.           : | Fax : 9879878 | Attention of      : | L.No.   Charges                             AWB No.            Date            Destination              Group                     Weight      Amount (INR) | 1    FREIGHT CHARGE                                                         JEDDAH, SAUDI            PACKAGES                                   1,500.00 | ARABIA"
+    },
+    {
+      "sno": 46,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT1_RPM_REF_939",
+      "name": "FG STANDARD INVOICE ARABIC FORMAT1 RPM REF 939",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Invoice Receiver ‫ﻓﺎﺗﻮﺭﺓ ﺇﻟﻰ‬                                                           Invoice No ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬         : BOMINV230500382 | DEMO LOGISTICS INDIA PVT LTD                                                          Invoice Date ‫ﺗﺎﺭﻳﺦ‬              : 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, | Job No ‫ﺭﻗﻢ ﺍﻟﻮﻇﻴﻔﺔ‬              : | 676876 | Phone : 798798798                                                                     Attention ‫ﺍﻧﺘﺒﺎﻩ‬                : | Fax : 9879878 | PO/BL No. ‫ﺃﻣﺮ ﺷﺮﺍﺀ‬              : NSAJED85630124277 | VAT No. : 68768978898098"
+    },
+    {
+      "sno": 47,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT1_RPM_REF_941",
+      "name": "FG STANDARD INVOICE ARABIC FORMAT1 RPM REF 941",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=820; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@820/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 820,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Invoice Receiver ‫ﻓﺎﺗﻮﺭﺓ ﺇﻟﻰ‬                                                           Invoice No ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬         : BOMINV230500382 | DEMO LOGISTICS INDIA PVT LTD                                                          Invoice Date ‫ﺗﺎﺭﻳﺦ‬              : 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, | Job No ‫ﺭﻗﻢ ﺍﻟﻮﻇﻴﻔﺔ‬              : | 676876 | Phone : 798798798                                                                     Attention ‫ﺍﻧﺘﺒﺎﻩ‬                : | Fax : 9879878 | PO/BL No. ‫ﺃﻣﺮ ﺷﺮﺍﺀ‬              : NSAJED85630124277 | VAT No. : 68768978898098"
+    },
+    {
+      "sno": 48,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT2_RPM_REF_1171",
+      "name": "FG STANDARD INVOICE ARABIC FORMAT2 RPM REF 1171",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE                                                                                ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                  ENGLISH                                                                           ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                       21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                     MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                             676876 | Fax : 9879878                                                 Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                           68768978898098                                                                ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                BOMINV230500382                                                                           ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                               17-MAY-23 (POSTED)                                                                               ‫ﺗﺎﺭﻳﺦ‬"
+    },
+    {
+      "sno": 49,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT3_RPM_REF_1183",
+      "name": "FG STANDARD INVOICE ARABIC FORMAT3 RPM REF 1183",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE                                                                                  ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                   : DEMO LOGISTICS INDIA PVT LTD                                  ENGLISH                                                                       ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                       21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                     MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                             676876 | Fax : 9879878                                                 Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                            68768978898098                                                               ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                 BOMINV230500382                                                                          ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                17-MAY-2023 (POSTED)                                                                               ‫ﺗﺎﺭﻳﺦ‬"
+    },
+    {
+      "sno": 50,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT4_RPM_REF_1215",
+      "name": "FG STANDARD INVOICE ARABIC FORMAT4 RPM REF 1215",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE                                                                                   ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                   : DEMO LOGISTICS INDIA PVT LTD                                  ENGLISH                                                                            ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                       21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                     MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                             676876 | Fax : 9879878                                                 Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                               68768978898098                                                                ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                    BOMINV230500382                                                                           ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                   17-MAY-23 (POSTED)                                                                               ‫ﺗﺎﺭﻳﺦ‬"
+    },
+    {
+      "sno": 51,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT5_RPM_REF_1385",
+      "name": "FG STANDARD INVOICE ARABIC FORMAT5 RPM REF 1385",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE                                                                                    ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                   ENGLISH                                                                          ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                        21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                      MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                              676876 | Fax : 9879878                                                  Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                           68768978898098                                                                ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                BOMINV230500382                                                                           ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                               2023-05-17 (POSTED)                                                                              ‫ﺗﺎﺭﻳﺦ‬"
+    },
+    {
+      "sno": 52,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT7_RPM_REF_1400",
+      "name": "FG STANDARD INVOICE ARABIC FORMAT7 RPM REF 1400",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE                                                                           ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                    : DEMO LOGISTICS INDIA PVT LTD                            ENGLISH                                                                           ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                 21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                               MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                       676876 | Fax : 9879878                                           Phone : 798798798 | VAT No. : 68768978898098                                Fax : 9879878 | Customer VAT No.            :                                             68768978898098                                                               ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                 :                                             BOMINV230500382                                                                          ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                :                                             17-MAY-23 (POSTED)                                                                              ‫ﺗﺎﺭﻳﺦ‬"
+    },
+    {
+      "sno": 53,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_OMAN_RPM_REF_747",
+      "name": "FG STANDARD INVOICE ARABIC OMAN RPM REF 747",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE OMAN                                                                                             ‫ﻓﺎﺗﻮﺭﺓ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                    ENGLISH                                                                            ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                         21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                       MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                               676876 | Fax : 9879878                                                   Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                             68768978898098                                                                 ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                  BOMINV230500382                                                                            ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                 17-MAY-23 (POSTED)                                                                                ‫ﺗﺎﺭﻳﺦ‬"
+    },
+    {
+      "sno": 54,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_ARABIC_RPM_REF_464",
+      "name": "FG STANDARD INVOICE ARABIC RPM REF 464",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE                                                                                    ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                    ENGLISH                                                                         ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                         21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                       MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                               676876 | Fax : 9879878                                                   Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                             68768978898098                                                              ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                  BOMINV230500382                                                                         ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                 17-MAY-23 (POSTED)                                                                             ‫ﺗﺎﺭﻳﺦ‬"
+    },
+    {
+      "sno": 55,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_FCY_RPM_REF_1029",
+      "name": "FG STANDARD INVOICE FCY RPM REF 1029",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE / DEBIT NOTE | Agent                          : DEMO LOGISTICS INDIA PVT LTD                                           Invoice No.                  : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | IRN No                         : | Shipper                        : DEMO-SHIPPER ENGG COMPANY                                              Credit Term                  : CASH | Consignee                      : DEMO STEEL FACTORY CO. LTD.                                            Due Date                     : 17-MAY-23 | Job No.                        :                                                                        Shipment No.                 : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+    },
+    {
+      "sno": 56,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_FORMAT2_RPM_REF_778",
+      "name": "FG STANDARD INVOICE FORMAT2 RPM REF 778",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                          Date                        : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Job No.                     : | Phone : 798798798 | Fax : 9879878                                                    Shipment No.                : BOM/EXP/23/05/B/0709 | Place of Receipt            : INMAA-CHENNAI | Department            : FCL EXPORT                                                       Port of Loading             : NHAVA SHEVA, INDIA | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Port of Discharge           : JEDDAH, SAUDI ARABIA"
+    },
+    {
+      "sno": 57,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_FORMAT4_RPM_REF_1419",
+      "name": "FG STANDARD INVOICE FORMAT4 RPM REF 1419",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=820; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@820/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 820,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Bill To                : DEMO LOGISTICS INDIA PVT LTD                        Invoice No.                       : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, Date of Invoice                   : 17-MAY-23 | INDIA, 676876 | Due Date of                       : 17-MAY-23 | Phone : 798798798 | Fax : 9879878 | Consignee              : DEMO STEEL FACTORY CO. LTD.                                 ETD                   : 01-MAR-23 | Shipper                : DEMO-SHIPPER ENGG COMPANY                                   ETA                   : 20-MAR-23 | MBL / MAWB No. :       :                                                             BOE No                :"
+    },
+    {
+      "sno": 58,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_RPM_REF_217",
+      "name": "FG STANDARD INVOICE RPM REF 217",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | VAT/TRN No : 888329087642356                                     Date                        : 17-MAY-23 (POSTED) | 21, PORT BLAIR KRISHNA ST MANNARGUDI | Job No.                     : | TAMIL NADU INDIA 676876 | Phone : 798798798                                                Shipment No.                : BOM/EXP/23/05/B/0709 | Place of Receipt            : INMAA-CHENNAI | Department            : FCL EXPORT                                                       Port of Loading             : NHAVA SHEVA, INDIA | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Port of Discharge           : JEDDAH, SAUDI ARABIA"
+    },
+    {
+      "sno": 59,
+      "band": "invoice",
+      "code": "FG_STANDARD_INVOICE_TANZANIA_RPM_REF_1431",
+      "name": "FG STANDARD INVOICE TANZANIA RPM REF 1431",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE / RECEIPT | Client               : BOORTMALT ASIA PACIFIC PTY LTD                                 Invoice No.               : TZSINV2310071 | 11, 28 FRESHWATER PLACE, MELBOURNE, VIC                        Date                      : 03-MAY-23 (POSTED) | 3006, AUSTRALIA, AUSTRALIA | Remarks                   : | Phone : 4867239856 | Narration                 : MBL NO... / HBL NO. TZSFE230400004 / JOB | Mobile : 4867239856 | NO. | Charge Description                                                                                                 Amount / Qty       Qty                     Amount"
+    },
+    {
+      "sno": 60,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT3_RPM_REF_687",
+      "name": "FG STANDARD TAX INVOICE FORMAT3 RPM REF 687",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | Date                                   : 17-MAY-23 (POSTED) | INDIA, 676876 | Phone : 798798798                                   Job No.                                : | Fax : 9879878                                       Shipment No.                           : BOM/EXP/23/05/B/0709 | TRN No.               : 888329087642356                                                  Department                  : FCL EXPORT | MBL No.               :                                                                  HBL No.                     : NSAJED85630124277 | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Origin                      : NHAVA SHEVA, INDIA"
+    },
+    {
+      "sno": 61,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT5_RPM_REF_699",
+      "name": "FG STANDARD TAX INVOICE FORMAT5 RPM REF 699",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Date                        : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                              Job No.                     : | Fax : 9879878                                                  Shipment No.                : BOM/EXP/23/05/B/0709 / 16-MAY-23 | VAT No. : 68768978898098 | Department                  : FCL EXPORT | TRN No.               : 888329087642356                                                  HBL No.                     : NSAJED85630124277"
+    },
+    {
+      "sno": 62,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT6_RPM_REF_751",
+      "name": "FG STANDARD TAX INVOICE FORMAT6 RPM REF 751",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE | Client              : DEMO LOGISTICS INDIA PVT LTD                                       Invoice No.                 : BOMINV230500382 | VAT/TRN No : 888329087642356                                       Date                        : 17-MAY-23 | 21, PORT BLAIR KRISHNA ST MANNARGUDI | Job No.                     : | TAMIL NADU INDIA 676876 | Phone : 798798798                                                  Payment Due Date            : 17-MAY-23 | Place of Receipt            : INMAA-CHENNAI | Department          : FCL EXPORT                                                         Port of Loading             : NHAVA SHEVA, INDIA | Shipper             : DEMO-SHIPPER ENGG COMPANY                                          Port of Discharge           : JEDDAH, SAUDI ARABIA"
+    },
+    {
+      "sno": 63,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT9_RPM_REF_799",
+      "name": "FG STANDARD TAX INVOICE FORMAT9 RPM REF 799",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | DEMO LOGISTICS INDIA PVT LTD                                                     Invoice No.           : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, | Invoice Date          : 17-MAY-23 (POSTED) | 676876 | Fax : 9879878                                                                    PAN                   : AABCT1557F | GSTIN                  :                                                         TAN                   : TAN123 | MBL / MAWB No.         :                                                         HBL / HAWB No.        : NSAJED85630124277 | Consignee              : DEMO STEEL FACTORY CO. LTD.                             No. of Pkg/WT/CBM     : 3.00 PACKAGES / 22,700.00 KGS / | Cargo Type             : FCL                                                     Vessel/Flight         : CAP SAN JUAN / 310W"
+    },
+    {
+      "sno": 64,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT10_RPM_REF_801",
+      "name": "FG STANDARD TAX INVOICE FORMAT10 RPM REF 801",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Client              : DEMO LOGISTICS INDIA PVT LTD                                 Invoice No.                : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | Date                              : 17-MAY-23 (POSTED) | INDIA, 676876 | Phone : 798798798                                   Payment Due date                  : 17-MAY-23 | Fax : 9879878 | Job No.                           : | VAT No. : 68768978898098 | Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+    },
+    {
+      "sno": 65,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT12_LETTERHEAD_RPM_REF_869",
+      "name": "FG STANDARD TAX INVOICE FORMAT12 LETTERHEAD RPM REF 869",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=820; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@820/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 820,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Invoice Receiver              : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.              : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Date                     : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                     Payment Due date         : 17-MAY-23 | Fax : 9879878 | Consignee                : DEMO STEEL FACTORY CO. LTD. | Job No.                  : | GSTIN                         :                                                                         MBL No.                  :"
+    },
+    {
+      "sno": 66,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT13_RPM_REF_882",
+      "name": "FG STANDARD TAX INVOICE FORMAT13 RPM REF 882",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=790; coW=220)",
+      "letterheadCluster": "logo+company+addr0 (co@790/w220)",
+      "addressCount": 0,
+      "companyY": 790,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Invoice Receiver              : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.               : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                             Date                      : 17-MAY-23 (POSTED) | Phone : 798798798                                                     Consignee                 : DEMO STEEL FACTORY CO. LTD. | Fax : 9879878 | Job No.                   : | MBL No.                   : | GSTIN                         :                                                                         Port of Discharge         : JEDDAH, SAUDI ARABIA | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Place of Delivery         : JEDDAH SAUDI ARABIA"
+    },
+    {
+      "sno": 67,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT14_RPM_REF_921",
+      "name": "FG STANDARD TAX INVOICE FORMAT14 RPM REF 921",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Invoice Receiver              : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.               : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Date                      : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                     Payment Due date          : 17-MAY-23 | Fax : 9879878 | Job No.                   : | TRN No.                       : 68768978898098                                                          Consignee                 : DEMO STEEL FACTORY CO. LTD. | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Port of Discharge         : JEDDAH, SAUDI ARABIA"
+    },
+    {
+      "sno": 68,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT15_RPM_REF_997",
+      "name": "FG STANDARD TAX INVOICE FORMAT15 RPM REF 997",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=820; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@820/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 820,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Invoice To          Demo Logistics India Pvt Ltd                            Date                    17-MAY-23 | 21, Port Blair, Krishna St, Mannargudi,                 Invoice #               BOMINV230500382 | Tamil Nadu, INDIA, 676876 | Phone : 798798798                                       Customer ID #           DEMOCLIEJK001 | Fax : 9879878                                           Payment Due By          17-MAY-23 | Our Ref                                                                     Your Ref | Origin             Nhava Sheva, India                                       Destination             Jeddah, Saudi Arabia | Volume             1 x 40' FLAT                                             Cargo                   GENERAL CARGO | BL Ref             NSAJED85630124277"
+    },
+    {
+      "sno": 69,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT16_CUM_AN_RPM_REF_1186",
+      "name": "FG STANDARD TAX INVOICE FORMAT16 CUM AN RPM REF 1186",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=801; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@801/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 801,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "CARGO ARRIVAL NOTICE / HBL NO. - NSAJED85630124277 | Client : DEMO LOGISTICS INDIA PVT LTD                                    Shipper : DEMO-SHIPPER ENGG COMPANY | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | TRN No. : 68768978898098 | Credit Term : CASH | Consignee : DEMO STEEL FACTORY CO. LTD.                                       Notify1 : | P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI"
+    },
+    {
+      "sno": 70,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT16_RPM_REF_1170",
+      "name": "FG STANDARD TAX INVOICE FORMAT16 RPM REF 1170",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382 | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.             : BOMINV230500382 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | TRN No. : 68768978898098 | Credit Term : CASH                                                    Job No.                 : | Consignee                     : DEMO STEEL FACTORY CO. LTD.                                             Shipper                 : DEMO-SHIPPER ENGG COMPANY | Shipment No.                  : BOM/EXP/23/05/B/0709 / 16-MAY-23                                        Job No.                 :"
+    },
+    {
+      "sno": 71,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT17_RPM_REF_1309",
+      "name": "FG STANDARD TAX INVOICE FORMAT17 RPM REF 1309",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE | Invoice To       : DEMO LOGISTICS INDIA PVT LTD                         Invoice No.            : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST,                        Date                   : 17-May-23 | MANNARGUDI, TAMIL NADU, INDIA,                     Job No.                : | 676876                                             Shipment No.           : BOM/EXP/23/05/B/0709 / 16-May-23 | Department             : FCL EXPORT | MBL No.          :                                                      HBL No.                : NSAJED85630124277 | Shipper          : DEMO-SHIPPER ENGG COMPANY                            Origin                 : NHAVA SHEVA, INDIA | Consignee        : DEMO STEEL FACTORY CO. LTD.                          Destination            : JEDDAH, SAUDI ARABIA | ETD              : 01-Mar-23                                            Vessel /Voyage         : CAP SAN JUAN / 310W"
+    },
+    {
+      "sno": 72,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT18_RPM_REF_1319",
+      "name": "FG STANDARD TAX INVOICE FORMAT18 RPM REF 1319",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Bill To                : DEMO STEEL FACTORY CO. LTD.                                            Invoice No.                   : BOMINV230500382 / (POSTED) | P.O BOX 11700, 8100 UNIT NO 2, JEDDAH, SAUDI                           Date                          : 17-MAY-23 | ARABIA, 21463, SAUDI ARABIA                                            Currency                      : INR 1.000000 | PHONE: +966 | MOBILE:+966                                                            Job No.                       : | Shipment No.                  : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Shipper                : DEMO-SHIPPER ENGG COMPANY                                              Consignee                     : DEMO STEEL FACTORY CO. LTD. | P.O BOX 11700, 8100 UNIT NO 2 JEDDAH | SAUDI ARABIA 21463 SAUDI ARABIA"
+    },
+    {
+      "sno": 73,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT19_RPM_REF_1344",
+      "name": "FG STANDARD TAX INVOICE FORMAT19 RPM REF 1344",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | Date                                   : 17-MAY-23 (POSTED) | INDIA, 676876 | Phone : 798798798                                   Job No.                                : | Fax : 9879878                                       Shipment No.                           : BOM/EXP/23/05/B/0709 | TRN No.               : 888329087642356                                                  Department                  : FCL EXPORT | MBL No.               :                                                                  HBL No.                     : NSAJED85630124277 | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Origin                      : NHAVA SHEVA, INDIA"
+    },
+    {
+      "sno": 74,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT20_RPM_REF_1345",
+      "name": "FG STANDARD TAX INVOICE FORMAT20 RPM REF 1345",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382 | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.             : BOMINV230500382 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Job No.                 : | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                     Shipment No.            : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Fax : 9879878 | HBL/AWB No.             : NSAJED85630124277 | TRN No. : 68768978898098 | Credit Term : CASH"
+    },
+    {
+      "sno": 75,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT21_RPM_REF_1407",
+      "name": "FG STANDARD TAX INVOICE FORMAT21 RPM REF 1407",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "INVOICE | Invoice To         : DEMO LOGISTICS INDIA PVT LTD                             Invoice No.             : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                  Date                    : 17-May-23 | TAMIL NADU, INDIA, 676876 | Job No.                 : | Tax ID : 68768978898098 | Shipment No.            : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Department              : FCL EXPORT | MBL No.            :                                                          HBL No.                 : NSAJED85630124277 | Shipper            : DEMO-SHIPPER ENGG COMPANY                                Origin                  : NHAVA SHEVA, INDIA"
+    },
+    {
+      "sno": 76,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_FORMAT22_RPM_REF_1425",
+      "name": "FG STANDARD TAX INVOICE FORMAT22 RPM REF 1425",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | To Account          DEMO LOGISTICS INDIA PVT LTD                              Invoice No.             : BOMINV230500382 | Of,                 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                   Date                    : 17-May-23 | TAMIL NADU, INDIA, 676876 | Job No.                 : | Tax ID : 68768978898098 | Terms                   : 0 Days | Vesel Details | Vessel              : CAP SAN JUAN                      Voyage          : 310W                              ETD/ETA : 01-MAR-23/20-MAR-23 | HBL No.             : NSAJED85630124277                 MBL No.         :"
+    },
+    {
+      "sno": 77,
+      "band": "invoice",
+      "code": "FG_STANDARD_TAX_INVOICE_RPM_REF_385",
+      "name": "FG STANDARD TAX INVOICE RPM REF 385",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | INDIA, 676876 | Date                                   : 17-MAY-23 (POSTED) | Phone : 798798798                                   Job No.                                : | Fax : 9879878 | Shipment No.                           : BOM/EXP/23/05/B/0709 / 16-MAY-23 | VAT No. : 68768978898098 | Department                  : FCL EXPORT"
+    },
+    {
+      "sno": 78,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT1_RPM_REF_796",
+      "name": "FG TAX INVOICE INDIA FORMAT1 RPM REF 796",
+      "branding": [],
+      "letterheadClass": "Fmt1/6-like (logo+company+3 addr; coY=98; coW=716)",
+      "letterheadCluster": "rotate90_wide_company (coY=98, coW=716, addr=3)",
+      "addressCount": 3,
+      "companyY": 98,
+      "companyW": 716,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Client   DEMO LOGISTICS INDIA PVT LTD                                             Invoice No.         : BOMINV230500382 / 17-MAY-23 (POSTED)                   Shipper            : DEMO-SHIPPER ENGG COMPANY | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU,                      Job No.             :                                                        Shipper Ref No.    : | INDIA, 676876                                                            Shipment No.        : BOM/EXP/23/05/B/0709 / 16-MAY-23                       Consignee          : DEMO STEEL FACTORY CO. LTD. | Phone : 798798798                                                        MBL No.             :                                                        Origin             : NHAVA SHEVA, INDIA | Fax : 9879878                                                            HBL No.             : NSAJED85630124277                                      Destination        : JEDDAH, SAUDI ARABIA | State :TN - TAMIL NADU                                                   Vessel /Voyage      : CAP SAN JUAN / 310W                                    Currency           : INR 1.00000 | Due Date             : 17-MAY-23        GST RCM     : No                          Cargo Type          : General                                                Line Name          :/ | Place of Supply      : TN - TAMIL NADU                                            ETA                 : 20-MAR-23                                              Division           : FCL | IRN No.              :                                                                                                                                         Reference No.      :"
+    },
+    {
+      "sno": 79,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT2_RPM_REF_911",
+      "name": "FG TAX INVOICE INDIA FORMAT2 RPM REF 911",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382                                                                   (ORIGINAL FOR RECIPIENT) | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | IRN No.                       : | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                       :                                                                         Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+    },
+    {
+      "sno": 80,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT3_RPM_REF_977",
+      "name": "FG TAX INVOICE INDIA FORMAT3 RPM REF 977",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382                                                                   (ORIGINAL FOR RECIPIENT) | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                       Currency                   : INR | Fax : 9879878 | IRN No.                       : | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                       :                                                                         Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+    },
+    {
+      "sno": 81,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT4_RPM_REF_1007",
+      "name": "FG TAX INVOICE INDIA FORMAT4 RPM REF 1007",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=805; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@805/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 805,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Bill To                         : CHENNAI GLOBAL EXPORTS PVT. LTD.                                          Invoice No.                : MUMIN262700005 / 07-SEP-26 (POSTED) | PAN NO : AACCF1219P | Due Date                   : 07-OCT-26 | GSTIN : 27AACCF1219P1ZO | , BUILDING N 25, MIDC INDUSTRIAL AREA, ANDHERI                            Place of Supply            : MAHARASHTRA | EAST, MUMBAI, MAHARASHTRA, INDIA, 400093                                                             : No | GST RCM | Phone : 914545465767 | State Code.                     : MH                                                                        LUT No                     : LUT2024/001"
+    },
+    {
+      "sno": 82,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT5_RPM_REF_1009",
+      "name": "FG TAX INVOICE INDIA FORMAT5 RPM REF 1009",
+      "branding": [],
+      "letterheadClass": "Fmt14-like (logo+company+5 addr; coY=778; coW=220)",
+      "letterheadCluster": "logo+company+addr5 (co@778/w220)",
+      "addressCount": 5,
+      "companyY": 778,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "ORIGINAL FOR RECIPIENT | JOB NO. | INVOICE NO. BOMINV230500382 | ISSUE DATE 17-MAY-23 | DUE DATE 17-MAY-23 | INVOICE TO                                                NO OF CONTAINER                           OFFICE OF ISSUE                   BILL OF LADING NO. | NSAJED85630124277 | DEMO LOGISTICS INDIA PVT LTD          40' FLAT x 1 | 21, PORT BLAIR, KRISHNA ST,                                                                         PLACE OF RECEIPT                  PORT OF LOADING | MANNARGUDI, TAMIL NADU, INDIA, 676876                                                               INMAA-CHENNAI                     INNSA - NHAVA SHEVA,"
+    },
+    {
+      "sno": 83,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT6_RPM_REF_1059",
+      "name": "FG TAX INVOICE INDIA FORMAT6 RPM REF 1059",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382                                                             (ORIGINAL FOR RECIPIENT) | Bill To                 : DEMO LOGISTICS INDIA PVT LTD                                Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                     Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876                                                              : | Job No. | Phone : 798798798 | Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Fax : 9879878 | Shipper                    : DEMO-SHIPPER ENGG COMPANY | Consignee                  : DEMO STEEL FACTORY CO. LTD."
+    },
+    {
+      "sno": 84,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT7_RPM_REF_1067",
+      "name": "FG TAX INVOICE INDIA FORMAT7 RPM REF 1067",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382                                                             (ORIGINAL FOR RECIPIENT) | Bill To                  : DEMO LOGISTICS INDIA PVT LTD                               Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | IRN No.                  : | Shipper                  : DEMO-SHIPPER ENGG COMPANY                                  Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                  :                                                            Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+    },
+    {
+      "sno": 85,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_FORMAT8_RPM_REF_1159",
+      "name": "FG TAX INVOICE INDIA FORMAT8 RPM REF 1159",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE - BOMINV230500382                                                                   (ORIGINAL FOR RECIPIENT) | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                       Shipper                    : DEMO-SHIPPER ENGG COMPANY | Fax : 9879878 | IRN No.                       :                                                                         Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                       :                                                                         Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23 | MBL No.                       :                                                                         HBL No.                    : NSAJED85630124277"
+    },
+    {
+      "sno": 86,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_INDIA_RPM_REF_237",
+      "name": "FG TAX INVOICE INDIA RPM REF 237",
+      "branding": [],
+      "letterheadClass": "Fmt1/6-like (logo+company+3 addr; coY=98; coW=716)",
+      "letterheadCluster": "rotate90_wide_company (coY=98, coW=716, addr=3)",
+      "addressCount": 3,
+      "companyY": 98,
+      "companyW": 716,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE | Client : HARSHA LOGISTICS                                                   Invoice No.          : CN/INV/09/25/00052 / 05-SEP-25 (CREATED)                Shipper               : HARSHA LOGISTICS | 58, KAMARAJ STREET, CHENNAI, INDIA                                 Job No.              : CN/FE/IN/25/09/01097 / 04-SEP-25                        Consignee             : OFD LOGISTICS | Phone : 93222365478                                                Shipment No.         : CN/FE/25/09/B01374 / 04-SEP-25                          Origin                : INLINE-CHENNAI | Credit Term : CREDIT                                               MBL No.              : BOMCMR39656                                             Destination           : TUTICORIN | HBL No.              : O TUT799                                                Currency              : INR         1.00000 | Vessel /Voyage       : mcde / 154797                                           Reference No.         : 12345 / 10-SEP-25 | ETD                  : 04-SEP-25                                               IGM No.               : IGM4567 / 10-SEP-25 | ETA                  : 10-SEP-25                                               Line / Subline No.    : INMAA8 / H0031 | INCO Terms           : DDP                                                     PO No.                :"
+    },
+    {
+      "sno": 87,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_MALAYSIA_RPM_REF_736",
+      "name": "FG TAX INVOICE MALAYSIA RPM REF 736",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE BOMINV230500382                                                                                                                        Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                                        INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU,                                                 CUSTOMER ID DEMOCLIEJK001 | INDIA, 676876 | SHIPMENT BOM/EXP/23/05/B/0709 | Phone : 798798798 | Fax : 9879878                                                                                           DUE DATE 17-MAY-23 | VAT No. : 68768978898098                                                                                    TERMS COD | PLACE OF SUPPLY                TAMIL NADU                                                           JOB NUMBER | SHIPMENT DETAILS"
+    },
+    {
+      "sno": 88,
+      "band": "invoice",
+      "code": "FG_TAX_INVOICE_SINGAPORE_RPM_REF_737",
+      "name": "FG TAX INVOICE SINGAPORE RPM REF 737",
+      "branding": [],
+      "letterheadClass": "image-letterhead (logo+company+0 addr; coY=804; coW=220)",
+      "letterheadCluster": "Fmt14_image_letterhead (co@804/w220, addr0)",
+      "addressCount": 0,
+      "companyY": 804,
+      "companyW": 220,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "TAX INVOICE BOMINV230500382                                                                                                                        Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                                        INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                                                             CUSTOMER ID DEMOCLIEJK001 | TAMIL NADU, INDIA, 676876                                                                              SHIPMENT BOM/EXP/23/05/B/0709 | Phone : 798798798                                                                                       DUE DATE 17-MAY-23 | Fax : 9879878 | TERMS COD | PLACE OF SUPPLY                TAMIL NADU                                                           JOB NUMBER | SHIPMENT DETAILS | SHIPPER                                                                                  CONSIGNEE"
+    },
+    {
+      "sno": 89,
+      "band": "invoice",
+      "code": "LAND_FREIGHT_TRANSPORTATION_INVOICE_RPM_REF_525",
+      "name": "LAND FREIGHT TRANSPORTATION INVOICE RPM REF 525",
+      "branding": [],
+      "letterheadClass": "Fmt14-like (logo+company+6 addr; coY=811.7; coW=53.7)",
+      "letterheadCluster": "Fmt1_class_stack_noisy (co@811.7/w53.7, addr6)",
+      "addressCount": 6,
+      "companyY": 811.7,
+      "companyW": 53.7,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "FRESA DEMO INDIA PVT LTD | 473A - SAI SHAHI, 10TH STREET | MUMBAI. | MAHARASTRA- 600 100 | WEB : www.fresatechnologies.com | VAT/ TAX INVOICE | (TRN # 100617975600003) | LAND FREIGHT/ TRANSPORTATION | BILL TO:-                                                                                        REFERENCE | Invoice Number                      : BOMINV230500382"
+    },
+    {
+      "sno": 90,
+      "band": "invoice",
+      "code": "LAND_FREIGHT_TRANSPORTATION_INVOICEFORMAT1_RPM_REF_1485",
+      "name": "LAND FREIGHT TRANSPORTATION INVOICEFORMAT1 RPM REF 1485",
+      "branding": [],
+      "letterheadClass": "Fmt14-like (logo+company+6 addr; coY=811.7; coW=53.7)",
+      "letterheadCluster": "Fmt1_class_stack_noisy (co@811.7/w53.7, addr6)",
+      "addressCount": 6,
+      "companyY": 811.7,
+      "companyW": 53.7,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "FRESA DEMO INDIA PVT LTD | 473A - SAI SHAHI, 10TH STREET | MUMBAI. | MAHARASTRA- 600 100 | WEB : www.fresatechnologies.com | TRANSPORTATION INVOICE | BILL TO:-                                                            REFERENCE | Invoice Number                 : BOMINV230500382 | TRN No : 888329087642356DEMO LOGISTICS INDIA PVT LTD | Invoice Date                   : 17-MAY-23"
+    },
+    {
+      "sno": 91,
+      "band": "invoice",
+      "code": "OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES",
+      "name": "Outstanding Letter Report Format-5 Outstanding Letter With Invoices",
+      "branding": [],
+      "letterheadClass": "Fmt14-like (logo+company+6 addr; coY=811.7; coW=157.4)",
+      "letterheadCluster": "Fmt1_class_stack_noisy (co@811.7/w157.4, addr6)",
+      "addressCount": 6,
+      "companyY": 811.7,
+      "companyW": 157.4,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "2/8/2019                                                           <h3>OUTSTANDING LETTER</h3> | FRESA DEMO COMPANY LIMITED | 473A - Sai Shahi, 10th Street | Kamakotti Nagar Pallikaranai | Mumbai- 600 100 | Maharastra, India | WEB : www.fresatechnologies.com | OUTSTANDING LETTER | To | 4G LOGISTICS INDIA PVT LTD"
+    },
+    {
+      "sno": 92,
+      "band": "invoice",
+      "code": "PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT",
+      "name": "Proforma Invoice All Charges Report Format",
+      "branding": [
+        "invoiceFace:related_invoice_family"
+      ],
+      "letterheadClass": "Fmt14-like (logo+company+5 addr; coY=811.7; coW=202.3)",
+      "letterheadCluster": "Fmt1_class_stack_noisy (co@811.7/w202.3, addr5)",
+      "addressCount": 5,
+      "companyY": 811.7,
+      "companyW": 202.3,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "2/18/2019                                                                Proforma Invoice-CAE190028 | FRESA DEMO INDIA PVT LTD | Chennai- 600 100 | Tamil Nadu, India | WEB : www.fresatechnologies.com | PROFORMA INVOICE | Bill To : 4G LOGISTICS INDIA PVT LTD                                             Shipper : BABU SECTOR PTLTD | 10 DBS CENTRE NUNGAMBAKKAM HIGH                                                  144/78B GKM TOWERS MUTHUSAMY STR | ROAD NUNGAMBAKKAM CHENNAI TAMIL                                                  EET, NEAR A2B SIGNAL, NEELANKARAI C | NADU 600084 EMAIL: ram@fresatechnologi                                           HENNAI TAMILNADU INDIA"
+    },
+    {
+      "sno": 93,
+      "band": "invoice",
+      "code": "PROFORMA_INVOICE_FORMAT_1_RPM_REF_815",
+      "name": "PROFORMA INVOICE FORMAT 1 RPM REF 815",
+      "branding": [
+        "invoiceFace:related_invoice_family"
+      ],
+      "letterheadClass": "Fmt14-like (logo+company+6 addr; coY=812.9; coW=53.7)",
+      "letterheadCluster": "Fmt1_class_stack_noisy (co@812.9/w53.7, addr6)",
+      "addressCount": 6,
+      "companyY": 812.9,
+      "companyW": 53.7,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "FRESA DEMO INDIA PVT LTD | 473A - SAI SHAHI, 10TH STREET | MUMBAI. | MAHARASTRA- 600 100 | WEB : www.fresatechnologies.com | PROFORMA INVOICE | Bill To                         : DEMO LOGISTICS INDIA PVT LTD                Invoice No.                    : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGU | DI, TAMIL NADU, INDIA, 676876 | Phone : 798798798"
+    },
+    {
+      "sno": 94,
+      "band": "invoice",
+      "code": "PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES",
+      "name": "Proforma Invoice Report Format-1 Proforma Invoice All Charges",
+      "branding": [
+        "invoiceFace:related_invoice_family"
+      ],
+      "letterheadClass": "Fmt14-like (logo+company+5 addr; coY=811.7; coW=202.3)",
+      "letterheadCluster": "Fmt1_class_stack_noisy (co@811.7/w202.3, addr5)",
+      "addressCount": 5,
+      "companyY": 811.7,
+      "companyW": 202.3,
+      "hasLogo": true,
+      "hasCompany": true,
+      "textHeader": "2/8/2019                                                                Proforma Invoice-CSI190007 | FRESA DEMO INDIA PVT LTD | Chennai- 600 100 | Tamil Nadu, India | WEB : www.fresatechnologies.com | PROFORMA INVOICE | Bill To : 4G LOGISTICS INDIA PVT LTD                                              Shipper : AL SHARQI SHIPPING CO LLC | 10 DBS CENTRE NUNGAMBAKKAM HIGH                                                   151 KHALID BIN WALID ROAD OFFICE 10 | ROAD NUNGAMBAKKAM CHENNAI TAMIL                                                   4, AL SAFA C BLDG SAUDI ARABIA | NADU 600084 INDIA EMAIL: ram@fresatech                                            PHONE: +971 4 523 3999"
+    }
+  ],
+  "namespaces": {
+    "FG_INVOICE_star": [
+      {
+        "sno": 24,
+        "code": "FG_INVOICE_FORMAT1_RPM_REF_443",
+        "band": "invoice"
+      },
+      {
+        "sno": 25,
+        "code": "FG_INVOICE_FORMAT2_FCY_RPM_REF_490",
+        "band": "invoice"
+      },
+      {
+        "sno": 26,
+        "code": "FG_INVOICE_FORMAT3_FCY_RPM_REF_1012",
+        "band": "invoice"
+      },
+      {
+        "sno": 27,
+        "code": "FG_INVOICE_FORMAT3_RPM_REF_478",
+        "band": "invoice"
+      },
+      {
+        "sno": 28,
+        "code": "FG_INVOICE_FORMAT4_FCY_RPM_REF_1433",
+        "band": "invoice"
+      },
+      {
+        "sno": 29,
+        "code": "FG_INVOICE_FORMAT5_RPM_REF_672",
+        "band": "invoice"
+      },
+      {
+        "sno": 30,
+        "code": "FG_INVOICE_FORMAT6_RPM_REF_691",
+        "band": "invoice"
+      },
+      {
+        "sno": 31,
+        "code": "FG_INVOICE_FORMAT7_INR_RPM_REF_897",
+        "band": "invoice"
+      },
+      {
+        "sno": 32,
+        "code": "FG_INVOICE_FORMAT7_RPM_REF_894",
+        "band": "invoice"
+      },
+      {
+        "sno": 33,
+        "code": "FG_INVOICE_FORMAT8_RPM_REF_1011",
+        "band": "invoice"
+      },
+      {
+        "sno": 34,
+        "code": "FG_INVOICE_FORMAT9_RPM_REF_1055",
+        "band": "invoice"
+      },
+      {
+        "sno": 35,
+        "code": "FG_INVOICE_FORMAT12_RPM_REF_1199",
+        "band": "invoice"
+      },
+      {
+        "sno": 36,
+        "code": "FG_INVOICE_FORMAT14_RPM_REF_1325",
+        "band": "invoice"
+      },
+      {
+        "sno": 37,
+        "code": "FG_INVOICE_FORMAT15_RPM_REF_1384",
+        "band": "invoice"
+      },
+      {
+        "sno": 38,
+        "code": "FG_INVOICE_FORMAT15_STANDARD_RPM_REF_1394",
+        "band": "invoice"
+      },
+      {
+        "sno": 39,
+        "code": "FG_INVOICE_SINGAPORE_RPM_REF_1069",
+        "band": "invoice"
+      }
+    ],
+    "LEFTOVER_INVOICE_star": [
+      {
+        "sno": 371,
+        "code": "LEFTOVER_INVOICE_FORMAT1_JASPER",
+        "band": "leftover",
+        "name": "Invoice format1 –Jasper"
+      },
+      {
+        "sno": 372,
+        "code": "LEFTOVER_INVOICE_FORMAT2_FCY_JASPER",
+        "band": "leftover",
+        "name": "Invoice format2 FCY- Jasper"
+      },
+      {
+        "sno": 373,
+        "code": "LEFTOVER_INVOICE_FORMAT3_JASPER",
+        "band": "leftover",
+        "name": "Invoice format3 –Jasper"
+      },
+      {
+        "sno": 374,
+        "code": "LEFTOVER_INVOICE_FORMAT3_FCY_WITH_QRIRN_JASPER",
+        "band": "leftover",
+        "name": "Invoice format3 FCY with QR/IRN –Jasper"
+      },
+      {
+        "sno": 375,
+        "code": "LEFTOVER_INVOICE_FORMAT4_FCY_JASPER",
+        "band": "leftover",
+        "name": "Invoice format4 FCY- Jasper"
+      },
+      {
+        "sno": 376,
+        "code": "LEFTOVER_INVOICE_FORMAT5_JASPER",
+        "band": "leftover",
+        "name": "Invoice format5 –Jasper"
+      },
+      {
+        "sno": 377,
+        "code": "LEFTOVER_INVOICE_FORMAT6",
+        "band": "leftover",
+        "name": "Invoice format6"
+      },
+      {
+        "sno": 378,
+        "code": "LEFTOVER_INVOICE_FORMAT7_JASPER_INDIA",
+        "band": "leftover",
+        "name": "Invoice format7 –Jasper India"
+      },
+      {
+        "sno": 379,
+        "code": "LEFTOVER_INVOICE_FORMAT7_JASPER_USA",
+        "band": "leftover",
+        "name": "Invoice format7 –Jasper USA"
+      },
+      {
+        "sno": 380,
+        "code": "LEFTOVER_INVOICE_FORMAT8_WITH_QRIRN_JASPER",
+        "band": "leftover",
+        "name": "Invoice Format8 with QR/IRN –Jasper"
+      },
+      {
+        "sno": 381,
+        "code": "LEFTOVER_INVOICE_FORMAT9_WITH_QRIRN_JASPER",
+        "band": "leftover",
+        "name": "Invoice Format9 with QR/IRN –Jasper"
+      },
+      {
+        "sno": 382,
+        "code": "LEFTOVER_INVOICE_FORMAT12_JASPER",
+        "band": "leftover",
+        "name": "Invoice Format12 –Jasper"
+      },
+      {
+        "sno": 383,
+        "code": "LEFTOVER_INVOICE_FORMAT14_JASPER",
+        "band": "leftover",
+        "name": "Invoice Format14 –Jasper"
+      },
+      {
+        "sno": 384,
+        "code": "LEFTOVER_INVOICE_FORMAT15_JASPER_PREPRINTED",
+        "band": "leftover",
+        "name": "Invoice format15 –Jasper Preprinted"
+      },
+      {
+        "sno": 385,
+        "code": "LEFTOVER_INVOICE_FORMAT15_JASPER_STANDARD",
+        "band": "leftover",
+        "name": "Invoice format15 –Jasper Standard"
+      },
+      {
+        "sno": 386,
+        "code": "LEFTOVER_INVOICE_SINGAPORE_JASPER",
+        "band": "leftover",
+        "name": "Invoice Singapore –Jasper"
+      }
+    ],
+    "INVOICE_REPORT_FORMAT_22_plus": [
+      {
+        "sno": 308,
+        "code": "INVOICE_REPORT_FORMAT_22",
+        "band": "leftover",
+        "name": "Invoice Report Format-22 Standard Tax Invoice Format-22"
+      },
+      {
+        "sno": 309,
+        "code": "INVOICE_REPORT_FORMAT_23",
+        "band": "leftover",
+        "name": "Invoice Report Format-23 Purchase Invoice"
+      },
+      {
+        "sno": 310,
+        "code": "INVOICE_REPORT_FORMAT_24",
+        "band": "leftover",
+        "name": "Invoice Report Format-24 Simple Invoice With OS"
+      },
+      {
+        "sno": 311,
+        "code": "INVOICE_REPORT_FORMAT_25",
+        "band": "leftover",
+        "name": "Invoice Report Format-25 Simple Invoice India With OS"
+      },
+      {
+        "sno": 312,
+        "code": "INVOICE_REPORT_FORMAT_26",
+        "band": "leftover",
+        "name": "Invoice Report Format-26 FG Simple Invoice"
+      },
+      {
+        "sno": 313,
+        "code": "INVOICE_REPORT_FORMAT_27",
+        "band": "leftover",
+        "name": "Invoice Report Format-27 Standard Invoice Tanzania"
+      },
+      {
+        "sno": 314,
+        "code": "INVOICE_REPORT_FORMAT_28",
+        "band": "leftover",
+        "name": "Invoice Report Format Singapore"
+      },
+      {
+        "sno": 315,
+        "code": "INVOICE_REPORT_FORMAT_29",
+        "band": "leftover",
+        "name": "Invoice Report Format Land Freight Transportation"
+      },
+      {
+        "sno": 316,
+        "code": "INVOICE_REPORT_FORMAT_30",
+        "band": "leftover",
+        "name": "Invoice Report Format Overseas Debit Note Format-2"
+      },
+      {
+        "sno": 317,
+        "code": "INVOICE_REPORT_FORMAT_34",
+        "band": "leftover",
+        "name": "Invoice Report Format-34 Standard Invoice Arabic"
+      },
+      {
+        "sno": 318,
+        "code": "INVOICE_REPORT_FORMAT_35",
+        "band": "leftover",
+        "name": "Invoice Report Format-35 Standard Invoice Arabic Format-1"
+      },
+      {
+        "sno": 319,
+        "code": "INVOICE_REPORT_FORMAT_36",
+        "band": "leftover",
+        "name": "Invoice Report Format-36 Standard Invoice Arabic Format-1 Alt"
+      },
+      {
+        "sno": 320,
+        "code": "INVOICE_REPORT_FORMAT_37",
+        "band": "leftover",
+        "name": "Invoice Report Format-37 Standard Invoice Arabic Oman"
+      },
+      {
+        "sno": 321,
+        "code": "INVOICE_REPORT_FORMAT_38",
+        "band": "leftover",
+        "name": "Invoice Report Format-38 Standard Invoice Arabic Format-2"
+      },
+      {
+        "sno": 322,
+        "code": "INVOICE_REPORT_FORMAT_39",
+        "band": "leftover",
+        "name": "Invoice Report Format-39 Standard Invoice Arabic Format-3"
+      },
+      {
+        "sno": 323,
+        "code": "INVOICE_REPORT_FORMAT_40",
+        "band": "leftover",
+        "name": "Invoice Report Format-40 Standard Invoice Arabic Format-4"
+      },
+      {
+        "sno": 324,
+        "code": "INVOICE_REPORT_FORMAT_41",
+        "band": "leftover",
+        "name": "Invoice Report Format-41 Standard Invoice Arabic Format-5"
+      },
+      {
+        "sno": 325,
+        "code": "INVOICE_REPORT_FORMAT_42",
+        "band": "leftover",
+        "name": "Invoice Report Format-42 Standard Invoice Arabic Format-7"
+      },
+      {
+        "sno": 326,
+        "code": "INVOICE_REPORT_FORMAT_43",
+        "band": "leftover",
+        "name": "Invoice Report Format-43 Standard Courier Invoice"
+      },
+      {
+        "sno": 327,
+        "code": "INVOICE_REPORT_FORMAT_44",
+        "band": "leftover",
+        "name": "Invoice Report Format-44 Standard Invoice FCY"
+      },
+      {
+        "sno": 328,
+        "code": "INVOICE_REPORT_FORMAT_45",
+        "band": "leftover",
+        "name": "Invoice Report Format-45 Standard Invoice FCY Format-2"
+      },
+      {
+        "sno": 329,
+        "code": "INVOICE_REPORT_FORMAT_46",
+        "band": "leftover",
+        "name": "Invoice Report Format-46 FG Standard Invoice FCY"
+      },
+      {
+        "sno": 330,
+        "code": "INVOICE_REPORT_FORMAT_47",
+        "band": "leftover",
+        "name": "Invoice Report Format-47 Standard Invoice Kampala"
+      },
+      {
+        "sno": 331,
+        "code": "INVOICE_REPORT_FORMAT_48",
+        "band": "leftover",
+        "name": "Invoice Report Format-48 Standard Invoice USA"
+      },
+      {
+        "sno": 332,
+        "code": "INVOICE_REPORT_FORMAT_49",
+        "band": "leftover",
+        "name": "Invoice Report Format-49 Standard Tax Invoice Format-16 Cum AN"
+      },
+      {
+        "sno": 333,
+        "code": "INVOICE_REPORT_FORMAT_50",
+        "band": "leftover",
+        "name": "Invoice Report Format-50 Standard Invoice Malaysia"
+      },
+      {
+        "sno": 334,
+        "code": "INVOICE_REPORT_FORMAT_51",
+        "band": "leftover",
+        "name": "Invoice Report Format-51 Standard Invoice USA Format-2"
+      },
+      {
+        "sno": 335,
+        "code": "INVOICE_REPORT_FORMAT_52",
+        "band": "leftover",
+        "name": "Invoice Report Format-52 Standard Tax Invoice"
+      },
+      {
+        "sno": 336,
+        "code": "INVOICE_REPORT_FORMAT_53",
+        "band": "leftover",
+        "name": "Invoice Report Format-53 Summary Invoice"
+      },
+      {
+        "sno": 337,
+        "code": "INVOICE_REPORT_FORMAT_54",
+        "band": "leftover",
+        "name": "Invoice Report Format-54 Tax Invoice India"
+      },
+      {
+        "sno": 338,
+        "code": "INVOICE_REPORT_FORMAT_55",
+        "band": "leftover",
+        "name": "Invoice Report Format-55 Tax Invoice India Reimbursement Bill"
+      },
+      {
+        "sno": 339,
+        "code": "INVOICE_REPORT_FORMAT_56",
+        "band": "leftover",
+        "name": "Invoice Report Format-56 FG Tax Invoice India"
+      },
+      {
+        "sno": 340,
+        "code": "INVOICE_REPORT_FORMAT_57",
+        "band": "leftover",
+        "name": "Invoice Report Format-57 FG Tax Invoice India Format-1"
+      },
+      {
+        "sno": 341,
+        "code": "INVOICE_REPORT_FORMAT_58",
+        "band": "leftover",
+        "name": "Invoice Report Format-58 Tax Invoice India Format-1"
+      },
+      {
+        "sno": 342,
+        "code": "INVOICE_REPORT_FORMAT_59",
+        "band": "leftover",
+        "name": "Invoice Report Format-59 Tax Invoice India Format-2"
+      },
+      {
+        "sno": 343,
+        "code": "INVOICE_REPORT_FORMAT_60",
+        "band": "leftover",
+        "name": "Invoice Report Format-60 FG Tax Invoice India Format-2"
+      },
+      {
+        "sno": 344,
+        "code": "INVOICE_REPORT_FORMAT_61",
+        "band": "leftover",
+        "name": "Invoice Report Format-61 FG Tax Invoice India Format-6"
+      },
+      {
+        "sno": 345,
+        "code": "INVOICE_REPORT_FORMAT_62",
+        "band": "leftover",
+        "name": "Invoice Report Format-62 FG Tax Invoice India Format-7"
+      },
+      {
+        "sno": 346,
+        "code": "INVOICE_REPORT_FORMAT_63",
+        "band": "leftover",
+        "name": "Invoice Report Format-63 FG Tax Invoice India Format-8"
+      },
+      {
+        "sno": 347,
+        "code": "INVOICE_REPORT_FORMAT_64",
+        "band": "leftover",
+        "name": "Invoice Report Format-64 FG Tax Invoice India Format-3"
+      },
+      {
+        "sno": 348,
+        "code": "INVOICE_REPORT_FORMAT_65",
+        "band": "leftover",
+        "name": "Invoice Report Format-65 FG Tax Invoice India Format-4"
+      },
+      {
+        "sno": 349,
+        "code": "INVOICE_REPORT_FORMAT_66",
+        "band": "leftover",
+        "name": "Invoice Report Format-66 FG Tax Invoice India Format-5"
+      },
+      {
+        "sno": 350,
+        "code": "INVOICE_REPORT_FORMAT_67",
+        "band": "leftover",
+        "name": "Invoice Report Format-67 FG Tax Invoice Malaysia"
+      },
+      {
+        "sno": 351,
+        "code": "INVOICE_REPORT_FORMAT_68",
+        "band": "leftover",
+        "name": "Invoice Report Format-68 FG Tax Invoice Singapore"
+      },
+      {
+        "sno": 352,
+        "code": "INVOICE_REPORT_FORMAT_69",
+        "band": "leftover",
+        "name": "Invoice Report Format-69 Warehouse Invoice"
+      },
+      {
+        "sno": 353,
+        "code": "INVOICE_REPORT_FORMAT_70",
+        "band": "leftover",
+        "name": "Invoice Report Format-70 Warehouse Invoice India Format"
+      },
+      {
+        "sno": 354,
+        "code": "INVOICE_REPORT_FORMAT_71",
+        "band": "leftover",
+        "name": "Invoice Report Format-71 Proforma Invoice All Charges"
+      },
+      {
+        "sno": 355,
+        "code": "INVOICE_REPORT_FORMAT_72",
+        "band": "leftover",
+        "name": "Invoice Report Format-72 Standard Tax Invoice Format-13"
+      },
+      {
+        "sno": 356,
+        "code": "INVOICE_REPORT_FORMAT_73",
+        "band": "leftover",
+        "name": "Invoice Report Format-73 Standard Tax Invoice Format-14"
+      },
+      {
+        "sno": 357,
+        "code": "INVOICE_REPORT_FORMAT_74",
+        "band": "leftover",
+        "name": "Invoice Report Format-74 Standard Tax Invoice Format-15"
+      },
+      {
+        "sno": 358,
+        "code": "INVOICE_REPORT_FORMAT_75",
+        "band": "leftover",
+        "name": "Invoice Report Format-75 Standard Tax Invoice Format-16"
+      },
+      {
+        "sno": 359,
+        "code": "INVOICE_REPORT_FORMAT_76",
+        "band": "leftover",
+        "name": "Invoice Report Format-76 Standard Tax Invoice Format-17"
+      },
+      {
+        "sno": 360,
+        "code": "INVOICE_REPORT_FORMAT_77",
+        "band": "leftover",
+        "name": "Invoice Report Format-77 Standard Tax Invoice Format-18"
+      },
+      {
+        "sno": 361,
+        "code": "INVOICE_REPORT_FORMAT_78",
+        "band": "leftover",
+        "name": "Invoice Report Format-78 Standard Tax Invoice Format-19"
+      },
+      {
+        "sno": 362,
+        "code": "INVOICE_REPORT_FORMAT_79",
+        "band": "leftover",
+        "name": "Invoice Report Format-79 Standard Tax Invoice Format-20"
+      },
+      {
+        "sno": 363,
+        "code": "INVOICE_REPORT_FORMAT_80",
+        "band": "leftover",
+        "name": "Invoice Report Format-80 Standard Tax Invoice Format-21"
+      },
+      {
+        "sno": 364,
+        "code": "INVOICE_REPORT_FORMAT_81",
+        "band": "leftover",
+        "name": "Invoice Report Format-81 Standard Tax Invoice Format-22"
+      },
+      {
+        "sno": 365,
+        "code": "INVOICE_REPORT_FORMAT_82",
+        "band": "leftover",
+        "name": "Invoice Report Format-82 Standard Tax Invoice Format-5"
+      },
+      {
+        "sno": 366,
+        "code": "INVOICE_REPORT_FORMAT_83",
+        "band": "leftover",
+        "name": "Invoice Report Format-83 Standard Tax Invoice Format-6"
+      },
+      {
+        "sno": 367,
+        "code": "INVOICE_REPORT_FORMAT_84",
+        "band": "leftover",
+        "name": "Invoice Report Format-84 Standard Tax Invoice Format-9"
+      },
+      {
+        "sno": 368,
+        "code": "INVOICE_REPORT_FORMAT_85",
+        "band": "leftover",
+        "name": "Invoice Report Format-85 Standard Invoice Format-2"
+      }
+    ]
+  },
+  "uncoveredByLetterheadClass": {
+    "Fmt14_image_letterhead (co@804/w220, addr0)": [
+      {
+        "sno": 35,
+        "code": "FG_INVOICE_FORMAT12_RPM_REF_1199",
+        "textHeader": "TAX DISBURSEMENT INVOICE BOMINV230500382                                                                                            Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                             INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                                         CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878                                                                            DECLARATION BOM/EXP/23/05/B/0709 | VAT No. : 68768978898098 | CLIENT VAT # 68768978898098 | DUE DATE 17-MAY-23 | TERMS CASH | BROKERAGE DETAILS"
+      },
+      {
+        "sno": 36,
+        "code": "FG_INVOICE_FORMAT14_RPM_REF_1325",
+        "textHeader": "INVOICE | Invoice To :     DEMO LOGISTICS INDIA PVT LTD                         Invoice No. :          BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST,                          Date :                 17-May-23    Due Date : 17-May-23 | Job No. : | MANNARGUDI, TAMIL NADU, INDIA, | Shipment No. :         BOM/EXP/23/05/B/0709 / 16-MAY-23 | 676876 | Department :           FCL EXPORT | MBL No. :                                                             HBL No. :              NSAJED85630124277 | Shipper :        DEMO-SHIPPER ENGG COMPANY                            Origin :               NHAVA SHEVA, INDIA"
+      },
+      {
+        "sno": 39,
+        "code": "FG_INVOICE_SINGAPORE_RPM_REF_1069",
+        "textHeader": "TAX INVOICE | Customer             : DEMO LOGISTICS INDIA PVT LTD                          Invoice No.                                : BOMINV230500382 | 21, PORT BLAIR KRISHNA ST MANNARGUDI TAMIL NADU INDIA Invoice Date                               : 17-MAY-23 | 676876 | Reference No.                              : | Terms                   : COD | Job No.                 : | MBL No.                    :                                    DATE:                Inco Terms              : FOB | HBL No.                    : NSAJED85630124277                  DATE:                Shipper                 : DEMO-SHIPPER ENGG COMPANY | Vsl / Voyage               : CAP SAN JUAN / 310W                                     Place of Receipt        : INMAA-CHENNAI"
+      },
+      {
+        "sno": 40,
+        "code": "FG_KSA_INVOICE_ARABIC_RPM_REF_1161",
+        "textHeader": "‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | TAX INVOICE | Invoice Number:           BOMINV230500382                     BOMINV230500382                                                  ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Issue Date:       17/05/2023                          17/05/2023                                           :‫ﺗﺎﺭﻳﺦ ﺇﺻﺪﺍﺭ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Date of Supply:           17/05/2023                          17/05/2023                                                       :‫ﺗﺎﺭﻳﺦ ﺍﻟﺘﻮﺭﻳﺪ‬ | Seller:                                                                                 :‫ ﺗﺎﺟﺮ‬Buyer:                                                                                                  :‫ﻣﺸﺘﺮ‬ | Name:                     FRESA DEMO INDIA PVT LTD                                      :‫ ﺍﺳﻢ‬Name:                                  ENGLISH                                                            :‫ﺍﺳﻢ‬ | Building No.              406, 4TH FLOOR, D-21 CORPORATE                             .‫ ﻻ ﻟﻠﺒﻨﺎﺀ‬Building No.                         21                                                              .‫ﻻ ﻟﻠﺒﻨﺎﺀ‬ | Street Name               MUMBAI                                               ‫ ﺍﺳﻢ ﺍﻟﺸﺎﺭﻉ‬Street Name                               KRISHNA ST                                                 ‫ﺍﺳﻢ ﺍﻟﺸﺎﺭﻉ‬ | District                                                                              ‫ ﻳﺼﺮﻑ‬District                                                                                                  ‫ﻳﺼﺮﻑ‬"
+      },
+      {
+        "sno": 41,
+        "code": "FG_OVERSEAS_DEBIT_NOTE_FORMAT2_RPM_REF_1343",
+        "textHeader": "EXPORT INVOICE | SUPPLY MEANT FOR EXPORT ON PAYMENT OF INTEGRATED TAX/SUPPLY MEANT FOR EXPORT UNDER BOND OR | LETTER OF UNDERTAKING WITHOUT PAYMENT OF INTEGRATED TAX | Client              : DEMO LOGISTICS INDIA PVT LTD                               Invoice No.          : BOMINV230500382 | VAT/TRN No : 888329087642356                               Date                 : 17-MAY-23 (POSTED) | 21, PORT BLAIR KRISHNA ST MANNARGUDI | Job No.              : | TAMIL NADU INDIA 676876 | Phone : 798798798                                          Shipment No.         : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Place of Receipt     : INMAA-CHENNAI"
+      },
+      {
+        "sno": 42,
+        "code": "FG_SIMPLE_INVOICE_INDIA_RPM_REF_862",
+        "textHeader": "TAX INVOICE - BOMINV230500382 | Client             : DEMO LOGISTICS INDIA PVT LTD                             Invoice No.        : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR,                                          Currency           : INR 1.000000 | KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                Reference No. : | Phone : 798798798 | Fax : 9879878 | Email:aaa@fresa.io | VAT No. : 68768978898098 | Credit Term : CASH"
+      },
+      {
+        "sno": 43,
+        "code": "FG_SIMPLE_INVOICE_RPM_REF_861",
+        "textHeader": "TAX INVOICE - BOMINV230500382 | Client             : DEMO LOGISTICS INDIA PVT LTD                                  Invoice No.          : BOMINV230500382 / 17-MAY-23 | 21, PORT BLAIR,                                               Currency             : INR 1.000000 | KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                     Reference No.        : | Phone : 798798798 | Fax : 9879878 | Email:aaa@fresa.io | VAT No. : 68768978898098 | Credit Term : CASH"
+      },
+      {
+        "sno": 44,
+        "code": "FG_SIMPLE_INVOICE_USA_RPM_REF_1274",
+        "textHeader": "INVOICE - BOMINV230500382 | Client             : DEMO LOGISTICS INDIA PVT LTD                              Invoice No.         : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR,                                           Currency            : INR 1.000000 | KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                 Reference No. : | Phone : 798798798 | Fax : 9879878 | Email:aaa@fresa.io | VAT No. : 68768978898098 | Credit Term : CASH"
+      },
+      {
+        "sno": 48,
+        "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT2_RPM_REF_1171",
+        "textHeader": "TAX INVOICE                                                                                ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                  ENGLISH                                                                           ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                       21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                     MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                             676876 | Fax : 9879878                                                 Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                           68768978898098                                                                ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                BOMINV230500382                                                                           ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                               17-MAY-23 (POSTED)                                                                               ‫ﺗﺎﺭﻳﺦ‬"
+      },
+      {
+        "sno": 49,
+        "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT3_RPM_REF_1183",
+        "textHeader": "TAX INVOICE                                                                                  ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                   : DEMO LOGISTICS INDIA PVT LTD                                  ENGLISH                                                                       ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                       21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                     MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                             676876 | Fax : 9879878                                                 Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                            68768978898098                                                               ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                 BOMINV230500382                                                                          ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                17-MAY-2023 (POSTED)                                                                               ‫ﺗﺎﺭﻳﺦ‬"
+      },
+      {
+        "sno": 50,
+        "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT4_RPM_REF_1215",
+        "textHeader": "TAX INVOICE                                                                                   ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                   : DEMO LOGISTICS INDIA PVT LTD                                  ENGLISH                                                                            ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                       21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                     MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                             676876 | Fax : 9879878                                                 Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                               68768978898098                                                                ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                    BOMINV230500382                                                                           ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                   17-MAY-23 (POSTED)                                                                               ‫ﺗﺎﺭﻳﺦ‬"
+      },
+      {
+        "sno": 51,
+        "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT5_RPM_REF_1385",
+        "textHeader": "TAX INVOICE                                                                                    ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                   ENGLISH                                                                          ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                        21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                      MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                              676876 | Fax : 9879878                                                  Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                           68768978898098                                                                ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                BOMINV230500382                                                                           ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                               2023-05-17 (POSTED)                                                                              ‫ﺗﺎﺭﻳﺦ‬"
+      },
+      {
+        "sno": 52,
+        "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT7_RPM_REF_1400",
+        "textHeader": "TAX INVOICE                                                                           ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                    : DEMO LOGISTICS INDIA PVT LTD                            ENGLISH                                                                           ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                 21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                               MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                       676876 | Fax : 9879878                                           Phone : 798798798 | VAT No. : 68768978898098                                Fax : 9879878 | Customer VAT No.            :                                             68768978898098                                                               ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                 :                                             BOMINV230500382                                                                          ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                :                                             17-MAY-23 (POSTED)                                                                              ‫ﺗﺎﺭﻳﺦ‬"
+      },
+      {
+        "sno": 53,
+        "code": "FG_STANDARD_INVOICE_ARABIC_OMAN_RPM_REF_747",
+        "textHeader": "TAX INVOICE OMAN                                                                                             ‫ﻓﺎﺗﻮﺭﺓ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                    ENGLISH                                                                            ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                         21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                       MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                               676876 | Fax : 9879878                                                   Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                             68768978898098                                                                 ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                  BOMINV230500382                                                                            ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                 17-MAY-23 (POSTED)                                                                                ‫ﺗﺎﺭﻳﺦ‬"
+      },
+      {
+        "sno": 54,
+        "code": "FG_STANDARD_INVOICE_ARABIC_RPM_REF_464",
+        "textHeader": "TAX INVOICE                                                                                    ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Customer                : DEMO LOGISTICS INDIA PVT LTD                                    ENGLISH                                                                         ‫ﺍﻟﻌﻤﻴﻞ‬ | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                         21, PORT BLAIR, KRISHNA ST, | TAMIL NADU, INDIA, 676876                                       MANNARGUDI, TAMIL NADU, INDIA, | Phone : 798798798                                               676876 | Fax : 9879878                                                   Phone : 798798798 | VAT No. : 68768978898098 | Customer VAT No.                                                             68768978898098                                                              ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬ | Invoice No.                                                                  BOMINV230500382                                                                         ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬ | Invoice Date                                                                 17-MAY-23 (POSTED)                                                                             ‫ﺗﺎﺭﻳﺦ‬"
+      },
+      {
+        "sno": 55,
+        "code": "FG_STANDARD_INVOICE_FCY_RPM_REF_1029",
+        "textHeader": "INVOICE / DEBIT NOTE | Agent                          : DEMO LOGISTICS INDIA PVT LTD                                           Invoice No.                  : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | IRN No                         : | Shipper                        : DEMO-SHIPPER ENGG COMPANY                                              Credit Term                  : CASH | Consignee                      : DEMO STEEL FACTORY CO. LTD.                                            Due Date                     : 17-MAY-23 | Job No.                        :                                                                        Shipment No.                 : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+      },
+      {
+        "sno": 56,
+        "code": "FG_STANDARD_INVOICE_FORMAT2_RPM_REF_778",
+        "textHeader": "INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                          Date                        : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Job No.                     : | Phone : 798798798 | Fax : 9879878                                                    Shipment No.                : BOM/EXP/23/05/B/0709 | Place of Receipt            : INMAA-CHENNAI | Department            : FCL EXPORT                                                       Port of Loading             : NHAVA SHEVA, INDIA | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Port of Discharge           : JEDDAH, SAUDI ARABIA"
+      },
+      {
+        "sno": 58,
+        "code": "FG_STANDARD_INVOICE_RPM_REF_217",
+        "textHeader": "INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | VAT/TRN No : 888329087642356                                     Date                        : 17-MAY-23 (POSTED) | 21, PORT BLAIR KRISHNA ST MANNARGUDI | Job No.                     : | TAMIL NADU INDIA 676876 | Phone : 798798798                                                Shipment No.                : BOM/EXP/23/05/B/0709 | Place of Receipt            : INMAA-CHENNAI | Department            : FCL EXPORT                                                       Port of Loading             : NHAVA SHEVA, INDIA | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Port of Discharge           : JEDDAH, SAUDI ARABIA"
+      },
+      {
+        "sno": 59,
+        "code": "FG_STANDARD_INVOICE_TANZANIA_RPM_REF_1431",
+        "textHeader": "TAX INVOICE / RECEIPT | Client               : BOORTMALT ASIA PACIFIC PTY LTD                                 Invoice No.               : TZSINV2310071 | 11, 28 FRESHWATER PLACE, MELBOURNE, VIC                        Date                      : 03-MAY-23 (POSTED) | 3006, AUSTRALIA, AUSTRALIA | Remarks                   : | Phone : 4867239856 | Narration                 : MBL NO... / HBL NO. TZSFE230400004 / JOB | Mobile : 4867239856 | NO. | Charge Description                                                                                                 Amount / Qty       Qty                     Amount"
+      },
+      {
+        "sno": 60,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT3_RPM_REF_687",
+        "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | Date                                   : 17-MAY-23 (POSTED) | INDIA, 676876 | Phone : 798798798                                   Job No.                                : | Fax : 9879878                                       Shipment No.                           : BOM/EXP/23/05/B/0709 | TRN No.               : 888329087642356                                                  Department                  : FCL EXPORT | MBL No.               :                                                                  HBL No.                     : NSAJED85630124277 | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Origin                      : NHAVA SHEVA, INDIA"
+      },
+      {
+        "sno": 62,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT6_RPM_REF_751",
+        "textHeader": "INVOICE | Client              : DEMO LOGISTICS INDIA PVT LTD                                       Invoice No.                 : BOMINV230500382 | VAT/TRN No : 888329087642356                                       Date                        : 17-MAY-23 | 21, PORT BLAIR KRISHNA ST MANNARGUDI | Job No.                     : | TAMIL NADU INDIA 676876 | Phone : 798798798                                                  Payment Due Date            : 17-MAY-23 | Place of Receipt            : INMAA-CHENNAI | Department          : FCL EXPORT                                                         Port of Loading             : NHAVA SHEVA, INDIA | Shipper             : DEMO-SHIPPER ENGG COMPANY                                          Port of Discharge           : JEDDAH, SAUDI ARABIA"
+      },
+      {
+        "sno": 63,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT9_RPM_REF_799",
+        "textHeader": "TAX INVOICE | DEMO LOGISTICS INDIA PVT LTD                                                     Invoice No.           : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, | Invoice Date          : 17-MAY-23 (POSTED) | 676876 | Fax : 9879878                                                                    PAN                   : AABCT1557F | GSTIN                  :                                                         TAN                   : TAN123 | MBL / MAWB No.         :                                                         HBL / HAWB No.        : NSAJED85630124277 | Consignee              : DEMO STEEL FACTORY CO. LTD.                             No. of Pkg/WT/CBM     : 3.00 PACKAGES / 22,700.00 KGS / | Cargo Type             : FCL                                                     Vessel/Flight         : CAP SAN JUAN / 310W"
+      },
+      {
+        "sno": 64,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT10_RPM_REF_801",
+        "textHeader": "TAX INVOICE | Client              : DEMO LOGISTICS INDIA PVT LTD                                 Invoice No.                : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | Date                              : 17-MAY-23 (POSTED) | INDIA, 676876 | Phone : 798798798                                   Payment Due date                  : 17-MAY-23 | Fax : 9879878 | Job No.                           : | VAT No. : 68768978898098 | Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+      },
+      {
+        "sno": 67,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT14_RPM_REF_921",
+        "textHeader": "TAX INVOICE | Invoice Receiver              : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.               : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Date                      : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                     Payment Due date          : 17-MAY-23 | Fax : 9879878 | Job No.                   : | TRN No.                       : 68768978898098                                                          Consignee                 : DEMO STEEL FACTORY CO. LTD. | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Port of Discharge         : JEDDAH, SAUDI ARABIA"
+      },
+      {
+        "sno": 71,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT17_RPM_REF_1309",
+        "textHeader": "INVOICE | Invoice To       : DEMO LOGISTICS INDIA PVT LTD                         Invoice No.            : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST,                        Date                   : 17-May-23 | MANNARGUDI, TAMIL NADU, INDIA,                     Job No.                : | 676876                                             Shipment No.           : BOM/EXP/23/05/B/0709 / 16-May-23 | Department             : FCL EXPORT | MBL No.          :                                                      HBL No.                : NSAJED85630124277 | Shipper          : DEMO-SHIPPER ENGG COMPANY                            Origin                 : NHAVA SHEVA, INDIA | Consignee        : DEMO STEEL FACTORY CO. LTD.                          Destination            : JEDDAH, SAUDI ARABIA | ETD              : 01-Mar-23                                            Vessel /Voyage         : CAP SAN JUAN / 310W"
+      },
+      {
+        "sno": 72,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT18_RPM_REF_1319",
+        "textHeader": "TAX INVOICE | Bill To                : DEMO STEEL FACTORY CO. LTD.                                            Invoice No.                   : BOMINV230500382 / (POSTED) | P.O BOX 11700, 8100 UNIT NO 2, JEDDAH, SAUDI                           Date                          : 17-MAY-23 | ARABIA, 21463, SAUDI ARABIA                                            Currency                      : INR 1.000000 | PHONE: +966 | MOBILE:+966                                                            Job No.                       : | Shipment No.                  : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Shipper                : DEMO-SHIPPER ENGG COMPANY                                              Consignee                     : DEMO STEEL FACTORY CO. LTD. | P.O BOX 11700, 8100 UNIT NO 2 JEDDAH | SAUDI ARABIA 21463 SAUDI ARABIA"
+      },
+      {
+        "sno": 75,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT21_RPM_REF_1407",
+        "textHeader": "INVOICE | Invoice To         : DEMO LOGISTICS INDIA PVT LTD                             Invoice No.             : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                  Date                    : 17-May-23 | TAMIL NADU, INDIA, 676876 | Job No.                 : | Tax ID : 68768978898098 | Shipment No.            : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Department              : FCL EXPORT | MBL No.            :                                                          HBL No.                 : NSAJED85630124277 | Shipper            : DEMO-SHIPPER ENGG COMPANY                                Origin                  : NHAVA SHEVA, INDIA"
+      },
+      {
+        "sno": 76,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT22_RPM_REF_1425",
+        "textHeader": "TAX INVOICE | To Account          DEMO LOGISTICS INDIA PVT LTD                              Invoice No.             : BOMINV230500382 | Of,                 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                   Date                    : 17-May-23 | TAMIL NADU, INDIA, 676876 | Job No.                 : | Tax ID : 68768978898098 | Terms                   : 0 Days | Vesel Details | Vessel              : CAP SAN JUAN                      Voyage          : 310W                              ETD/ETA : 01-MAR-23/20-MAR-23 | HBL No.             : NSAJED85630124277                 MBL No.         :"
+      },
+      {
+        "sno": 77,
+        "code": "FG_STANDARD_TAX_INVOICE_RPM_REF_385",
+        "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | INDIA, 676876 | Date                                   : 17-MAY-23 (POSTED) | Phone : 798798798                                   Job No.                                : | Fax : 9879878 | Shipment No.                           : BOM/EXP/23/05/B/0709 / 16-MAY-23 | VAT No. : 68768978898098 | Department                  : FCL EXPORT"
+      },
+      {
+        "sno": 79,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT2_RPM_REF_911",
+        "textHeader": "TAX INVOICE - BOMINV230500382                                                                   (ORIGINAL FOR RECIPIENT) | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | IRN No.                       : | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                       :                                                                         Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+      },
+      {
+        "sno": 80,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT3_RPM_REF_977",
+        "textHeader": "TAX INVOICE - BOMINV230500382                                                                   (ORIGINAL FOR RECIPIENT) | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                       Currency                   : INR | Fax : 9879878 | IRN No.                       : | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                       :                                                                         Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+      },
+      {
+        "sno": 83,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT6_RPM_REF_1059",
+        "textHeader": "TAX INVOICE - BOMINV230500382                                                             (ORIGINAL FOR RECIPIENT) | Bill To                 : DEMO LOGISTICS INDIA PVT LTD                                Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                     Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876                                                              : | Job No. | Phone : 798798798 | Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Fax : 9879878 | Shipper                    : DEMO-SHIPPER ENGG COMPANY | Consignee                  : DEMO STEEL FACTORY CO. LTD."
+      },
+      {
+        "sno": 84,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT7_RPM_REF_1067",
+        "textHeader": "TAX INVOICE - BOMINV230500382                                                             (ORIGINAL FOR RECIPIENT) | Bill To                  : DEMO LOGISTICS INDIA PVT LTD                               Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | IRN No.                  : | Shipper                  : DEMO-SHIPPER ENGG COMPANY                                  Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                  :                                                            Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23"
+      },
+      {
+        "sno": 85,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT8_RPM_REF_1159",
+        "textHeader": "TAX INVOICE - BOMINV230500382                                                                   (ORIGINAL FOR RECIPIENT) | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.                : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Due Date                   : 17-MAY-23 | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                       Shipper                    : DEMO-SHIPPER ENGG COMPANY | Fax : 9879878 | IRN No.                       :                                                                         Consignee                  : DEMO STEEL FACTORY CO. LTD. | Job No.                       :                                                                         Shipment No.               : BOM/EXP/23/05/B/0709 / 16-MAY-23 | MBL No.                       :                                                                         HBL No.                    : NSAJED85630124277"
+      },
+      {
+        "sno": 87,
+        "code": "FG_TAX_INVOICE_MALAYSIA_RPM_REF_736",
+        "textHeader": "TAX INVOICE BOMINV230500382                                                                                                                        Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                                        INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU,                                                 CUSTOMER ID DEMOCLIEJK001 | INDIA, 676876 | SHIPMENT BOM/EXP/23/05/B/0709 | Phone : 798798798 | Fax : 9879878                                                                                           DUE DATE 17-MAY-23 | VAT No. : 68768978898098                                                                                    TERMS COD | PLACE OF SUPPLY                TAMIL NADU                                                           JOB NUMBER | SHIPMENT DETAILS"
+      },
+      {
+        "sno": 88,
+        "code": "FG_TAX_INVOICE_SINGAPORE_RPM_REF_737",
+        "textHeader": "TAX INVOICE BOMINV230500382                                                                                                                        Page 1 of 1 | DEMO LOGISTICS INDIA PVT LTD                                                                        INVOICE DATE 17-MAY-23 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI,                                                             CUSTOMER ID DEMOCLIEJK001 | TAMIL NADU, INDIA, 676876                                                                              SHIPMENT BOM/EXP/23/05/B/0709 | Phone : 798798798                                                                                       DUE DATE 17-MAY-23 | Fax : 9879878 | TERMS COD | PLACE OF SUPPLY                TAMIL NADU                                                           JOB NUMBER | SHIPMENT DETAILS | SHIPPER                                                                                  CONSIGNEE"
+      }
+    ],
+    "Fmt14_image_letterhead (co@820/w220, addr0)": [
+      {
+        "sno": 37,
+        "code": "FG_INVOICE_FORMAT15_RPM_REF_1384",
+        "textHeader": "DEMO LOGISTICS INDIA PVT LTD                                                       INVOICE NO BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876               INVOICE DATE 17-MAY-23 | Phone : 798798798 | CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878 | VAT No. : 68768978898098 | SHIPMENT BOM/EXP/23/05/B/0709 | JOB NUMBER | PLACE OF SUPPLY TAMIL NADU | SHIPMENT DETAILS                                                             DECLARATION NO."
+      },
+      {
+        "sno": 47,
+        "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT1_RPM_REF_941",
+        "textHeader": "TAX INVOICE ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Invoice Receiver ‫ﻓﺎﺗﻮﺭﺓ ﺇﻟﻰ‬                                                           Invoice No ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬         : BOMINV230500382 | DEMO LOGISTICS INDIA PVT LTD                                                          Invoice Date ‫ﺗﺎﺭﻳﺦ‬              : 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, | Job No ‫ﺭﻗﻢ ﺍﻟﻮﻇﻴﻔﺔ‬              : | 676876 | Phone : 798798798                                                                     Attention ‫ﺍﻧﺘﺒﺎﻩ‬                : | Fax : 9879878 | PO/BL No. ‫ﺃﻣﺮ ﺷﺮﺍﺀ‬              : NSAJED85630124277 | VAT No. : 68768978898098"
+      },
+      {
+        "sno": 57,
+        "code": "FG_STANDARD_INVOICE_FORMAT4_RPM_REF_1419",
+        "textHeader": "TAX INVOICE | Bill To                : DEMO LOGISTICS INDIA PVT LTD                        Invoice No.                       : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, Date of Invoice                   : 17-MAY-23 | INDIA, 676876 | Due Date of                       : 17-MAY-23 | Phone : 798798798 | Fax : 9879878 | Consignee              : DEMO STEEL FACTORY CO. LTD.                                 ETD                   : 01-MAR-23 | Shipper                : DEMO-SHIPPER ENGG COMPANY                                   ETA                   : 20-MAR-23 | MBL / MAWB No. :       :                                                             BOE No                :"
+      },
+      {
+        "sno": 65,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT12_LETTERHEAD_RPM_REF_869",
+        "textHeader": "TAX INVOICE | Invoice Receiver              : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.              : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Date                     : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                     Payment Due date         : 17-MAY-23 | Fax : 9879878 | Consignee                : DEMO STEEL FACTORY CO. LTD. | Job No.                  : | GSTIN                         :                                                                         MBL No.                  :"
+      },
+      {
+        "sno": 68,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT15_RPM_REF_997",
+        "textHeader": "TAX INVOICE | Invoice To          Demo Logistics India Pvt Ltd                            Date                    17-MAY-23 | 21, Port Blair, Krishna St, Mannargudi,                 Invoice #               BOMINV230500382 | Tamil Nadu, INDIA, 676876 | Phone : 798798798                                       Customer ID #           DEMOCLIEJK001 | Fax : 9879878                                           Payment Due By          17-MAY-23 | Our Ref                                                                     Your Ref | Origin             Nhava Sheva, India                                       Destination             Jeddah, Saudi Arabia | Volume             1 x 40' FLAT                                             Cargo                   GENERAL CARGO | BL Ref             NSAJED85630124277"
+      }
+    ],
+    "Fmt14_image_letterhead (co@805/w220, addr0)": [
+      {
+        "sno": 38,
+        "code": "FG_INVOICE_FORMAT15_STANDARD_RPM_REF_1394",
+        "textHeader": "DEMO LOGISTICS INDIA PVT LTD                                                       INVOICE NO BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, 676876               INVOICE DATE 17-MAY-23 | Phone : 798798798 | CUSTOMER ID DEMOCLIEJK001 | Fax : 9879878 | VAT No. : 68768978898098 | SHIPMENT BOM/EXP/23/05/B/0709 | JOB NUMBER | PLACE OF SUPPLY TAMIL NADU | SHIPMENT DETAILS                                                             DECLARATION NO."
+      },
+      {
+        "sno": 45,
+        "code": "FG_STANDARD_COURIER_INVOICE_RPM_REF_773",
+        "textHeader": "INVOICE | Acc. Name         : DEMO LOGISTICS INDIA PVT LTD                                Invoice No.       : BOMINV230500382 | Address           : 21, PORT BLAIR KRISHNA ST MANNARGUDI                        Invoice Date      : 17-MAY-23 (POSTED) | TAMIL NADU INDIA 676876                                     Invoice Period    : MAY-23 | Phone : 798798798                                           Job No.           : | Fax : 9879878 | Attention of      : | L.No.   Charges                             AWB No.            Date            Destination              Group                     Weight      Amount (INR) | 1    FREIGHT CHARGE                                                         JEDDAH, SAUDI            PACKAGES                                   1,500.00 | ARABIA"
+      },
+      {
+        "sno": 46,
+        "code": "FG_STANDARD_INVOICE_ARABIC_FORMAT1_RPM_REF_939",
+        "textHeader": "TAX INVOICE ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬ | Invoice Receiver ‫ﻓﺎﺗﻮﺭﺓ ﺇﻟﻰ‬                                                           Invoice No ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬         : BOMINV230500382 | DEMO LOGISTICS INDIA PVT LTD                                                          Invoice Date ‫ﺗﺎﺭﻳﺦ‬              : 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, INDIA, | Job No ‫ﺭﻗﻢ ﺍﻟﻮﻇﻴﻔﺔ‬              : | 676876 | Phone : 798798798                                                                     Attention ‫ﺍﻧﺘﺒﺎﻩ‬                : | Fax : 9879878 | PO/BL No. ‫ﺃﻣﺮ ﺷﺮﺍﺀ‬              : NSAJED85630124277 | VAT No. : 68768978898098"
+      },
+      {
+        "sno": 61,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT5_RPM_REF_699",
+        "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Date                        : 17-MAY-23 (POSTED) | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                              Job No.                     : | Fax : 9879878                                                  Shipment No.                : BOM/EXP/23/05/B/0709 / 16-MAY-23 | VAT No. : 68768978898098 | Department                  : FCL EXPORT | TRN No.               : 888329087642356                                                  HBL No.                     : NSAJED85630124277"
+      },
+      {
+        "sno": 70,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT16_RPM_REF_1170",
+        "textHeader": "TAX INVOICE - BOMINV230500382 | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.             : BOMINV230500382 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | TRN No. : 68768978898098 | Credit Term : CASH                                                    Job No.                 : | Consignee                     : DEMO STEEL FACTORY CO. LTD.                                             Shipper                 : DEMO-SHIPPER ENGG COMPANY | Shipment No.                  : BOM/EXP/23/05/B/0709 / 16-MAY-23                                        Job No.                 :"
+      },
+      {
+        "sno": 73,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT19_RPM_REF_1344",
+        "textHeader": "TAX INVOICE | Client                : DEMO LOGISTICS INDIA PVT LTD                                     Invoice No.                 : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU, | Date                                   : 17-MAY-23 (POSTED) | INDIA, 676876 | Phone : 798798798                                   Job No.                                : | Fax : 9879878                                       Shipment No.                           : BOM/EXP/23/05/B/0709 | TRN No.               : 888329087642356                                                  Department                  : FCL EXPORT | MBL No.               :                                                                  HBL No.                     : NSAJED85630124277 | Shipper               : DEMO-SHIPPER ENGG COMPANY                                        Origin                      : NHAVA SHEVA, INDIA"
+      },
+      {
+        "sno": 74,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT20_RPM_REF_1345",
+        "textHeader": "TAX INVOICE - BOMINV230500382 | Bill To                       : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.             : BOMINV230500382 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | Job No.                 : | TAMIL NADU, INDIA, 676876 | Phone : 798798798                                                     Shipment No.            : BOM/EXP/23/05/B/0709 / 16-MAY-23 | Fax : 9879878 | HBL/AWB No.             : NSAJED85630124277 | TRN No. : 68768978898098 | Credit Term : CASH"
+      },
+      {
+        "sno": 81,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT4_RPM_REF_1007",
+        "textHeader": "TAX INVOICE | Bill To                         : CHENNAI GLOBAL EXPORTS PVT. LTD.                                          Invoice No.                : MUMIN262700005 / 07-SEP-26 (POSTED) | PAN NO : AACCF1219P | Due Date                   : 07-OCT-26 | GSTIN : 27AACCF1219P1ZO | , BUILDING N 25, MIDC INDUSTRIAL AREA, ANDHERI                            Place of Supply            : MAHARASHTRA | EAST, MUMBAI, MAHARASHTRA, INDIA, 400093                                                             : No | GST RCM | Phone : 914545465767 | State Code.                     : MH                                                                        LUT No                     : LUT2024/001"
+      }
+    ],
+    "logo+company+addr0 (co@790/w220)": [
+      {
+        "sno": 66,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT13_RPM_REF_882",
+        "textHeader": "TAX INVOICE | Invoice Receiver              : DEMO LOGISTICS INDIA PVT LTD                                            Invoice No.               : BOMINV230500382 | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876                                             Date                      : 17-MAY-23 (POSTED) | Phone : 798798798                                                     Consignee                 : DEMO STEEL FACTORY CO. LTD. | Fax : 9879878 | Job No.                   : | MBL No.                   : | GSTIN                         :                                                                         Port of Discharge         : JEDDAH, SAUDI ARABIA | Shipper                       : DEMO-SHIPPER ENGG COMPANY                                               Place of Delivery         : JEDDAH SAUDI ARABIA"
+      }
+    ],
+    "Fmt14_image_letterhead (co@801/w220, addr0)": [
+      {
+        "sno": 69,
+        "code": "FG_STANDARD_TAX_INVOICE_FORMAT16_CUM_AN_RPM_REF_1186",
+        "textHeader": "CARGO ARRIVAL NOTICE / HBL NO. - NSAJED85630124277 | Client : DEMO LOGISTICS INDIA PVT LTD                                    Shipper : DEMO-SHIPPER ENGG COMPANY | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, | TAMIL NADU, INDIA, 676876 | Phone : 798798798 | Fax : 9879878 | TRN No. : 68768978898098 | Credit Term : CASH | Consignee : DEMO STEEL FACTORY CO. LTD.                                       Notify1 : | P.O BOX 11700, 8100 UNIT NO 2 JEDDAH SAUDI"
+      }
+    ],
+    "rotate90_wide_company (coY=98, coW=716, addr=3)": [
+      {
+        "sno": 78,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT1_RPM_REF_796",
+        "textHeader": "TAX INVOICE | Client   DEMO LOGISTICS INDIA PVT LTD                                             Invoice No.         : BOMINV230500382 / 17-MAY-23 (POSTED)                   Shipper            : DEMO-SHIPPER ENGG COMPANY | 21, PORT BLAIR, KRISHNA ST, MANNARGUDI, TAMIL NADU,                      Job No.             :                                                        Shipper Ref No.    : | INDIA, 676876                                                            Shipment No.        : BOM/EXP/23/05/B/0709 / 16-MAY-23                       Consignee          : DEMO STEEL FACTORY CO. LTD. | Phone : 798798798                                                        MBL No.             :                                                        Origin             : NHAVA SHEVA, INDIA | Fax : 9879878                                                            HBL No.             : NSAJED85630124277                                      Destination        : JEDDAH, SAUDI ARABIA | State :TN - TAMIL NADU                                                   Vessel /Voyage      : CAP SAN JUAN / 310W                                    Currency           : INR 1.00000 | Due Date             : 17-MAY-23        GST RCM     : No                          Cargo Type          : General                                                Line Name          :/ | Place of Supply      : TN - TAMIL NADU                                            ETA                 : 20-MAR-23                                              Division           : FCL | IRN No.              :                                                                                                                                         Reference No.      :"
+      },
+      {
+        "sno": 86,
+        "code": "FG_TAX_INVOICE_INDIA_RPM_REF_237",
+        "textHeader": "TAX INVOICE | Client : HARSHA LOGISTICS                                                   Invoice No.          : CN/INV/09/25/00052 / 05-SEP-25 (CREATED)                Shipper               : HARSHA LOGISTICS | 58, KAMARAJ STREET, CHENNAI, INDIA                                 Job No.              : CN/FE/IN/25/09/01097 / 04-SEP-25                        Consignee             : OFD LOGISTICS | Phone : 93222365478                                                Shipment No.         : CN/FE/25/09/B01374 / 04-SEP-25                          Origin                : INLINE-CHENNAI | Credit Term : CREDIT                                               MBL No.              : BOMCMR39656                                             Destination           : TUTICORIN | HBL No.              : O TUT799                                                Currency              : INR         1.00000 | Vessel /Voyage       : mcde / 154797                                           Reference No.         : 12345 / 10-SEP-25 | ETD                  : 04-SEP-25                                               IGM No.               : IGM4567 / 10-SEP-25 | ETA                  : 10-SEP-25                                               Line / Subline No.    : INMAA8 / H0031 | INCO Terms           : DDP                                                     PO No.                :"
+      }
+    ],
+    "logo+company+addr5 (co@778/w220)": [
+      {
+        "sno": 82,
+        "code": "FG_TAX_INVOICE_INDIA_FORMAT5_RPM_REF_1009",
+        "textHeader": "ORIGINAL FOR RECIPIENT | JOB NO. | INVOICE NO. BOMINV230500382 | ISSUE DATE 17-MAY-23 | DUE DATE 17-MAY-23 | INVOICE TO                                                NO OF CONTAINER                           OFFICE OF ISSUE                   BILL OF LADING NO. | NSAJED85630124277 | DEMO LOGISTICS INDIA PVT LTD          40' FLAT x 1 | 21, PORT BLAIR, KRISHNA ST,                                                                         PLACE OF RECEIPT                  PORT OF LOADING | MANNARGUDI, TAMIL NADU, INDIA, 676876                                                               INMAA-CHENNAI                     INNSA - NHAVA SHEVA,"
+      }
+    ],
+    "Fmt1_class_stack_noisy (co@811.7/w53.7, addr6)": [
+      {
+        "sno": 89,
+        "code": "LAND_FREIGHT_TRANSPORTATION_INVOICE_RPM_REF_525",
+        "textHeader": "FRESA DEMO INDIA PVT LTD | 473A - SAI SHAHI, 10TH STREET | MUMBAI. | MAHARASTRA- 600 100 | WEB : www.fresatechnologies.com | VAT/ TAX INVOICE | (TRN # 100617975600003) | LAND FREIGHT/ TRANSPORTATION | BILL TO:-                                                                                        REFERENCE | Invoice Number                      : BOMINV230500382"
+      },
+      {
+        "sno": 90,
+        "code": "LAND_FREIGHT_TRANSPORTATION_INVOICEFORMAT1_RPM_REF_1485",
+        "textHeader": "FRESA DEMO INDIA PVT LTD | 473A - SAI SHAHI, 10TH STREET | MUMBAI. | MAHARASTRA- 600 100 | WEB : www.fresatechnologies.com | TRANSPORTATION INVOICE | BILL TO:-                                                            REFERENCE | Invoice Number                 : BOMINV230500382 | TRN No : 888329087642356DEMO LOGISTICS INDIA PVT LTD | Invoice Date                   : 17-MAY-23"
+      }
+    ],
+    "Fmt1_class_stack_noisy (co@811.7/w157.4, addr6)": [
+      {
+        "sno": 91,
+        "code": "OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES",
+        "textHeader": "2/8/2019                                                           <h3>OUTSTANDING LETTER</h3> | FRESA DEMO COMPANY LIMITED | 473A - Sai Shahi, 10th Street | Kamakotti Nagar Pallikaranai | Mumbai- 600 100 | Maharastra, India | WEB : www.fresatechnologies.com | OUTSTANDING LETTER | To | 4G LOGISTICS INDIA PVT LTD"
+      }
+    ],
+    "Fmt1_class_stack_noisy (co@811.7/w202.3, addr5)": [
+      {
+        "sno": 92,
+        "code": "PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT",
+        "textHeader": "2/18/2019                                                                Proforma Invoice-CAE190028 | FRESA DEMO INDIA PVT LTD | Chennai- 600 100 | Tamil Nadu, India | WEB : www.fresatechnologies.com | PROFORMA INVOICE | Bill To : 4G LOGISTICS INDIA PVT LTD                                             Shipper : BABU SECTOR PTLTD | 10 DBS CENTRE NUNGAMBAKKAM HIGH                                                  144/78B GKM TOWERS MUTHUSAMY STR | ROAD NUNGAMBAKKAM CHENNAI TAMIL                                                  EET, NEAR A2B SIGNAL, NEELANKARAI C | NADU 600084 EMAIL: ram@fresatechnologi                                           HENNAI TAMILNADU INDIA"
+      },
+      {
+        "sno": 94,
+        "code": "PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES",
+        "textHeader": "2/8/2019                                                                Proforma Invoice-CSI190007 | FRESA DEMO INDIA PVT LTD | Chennai- 600 100 | Tamil Nadu, India | WEB : www.fresatechnologies.com | PROFORMA INVOICE | Bill To : 4G LOGISTICS INDIA PVT LTD                                              Shipper : AL SHARQI SHIPPING CO LLC | 10 DBS CENTRE NUNGAMBAKKAM HIGH                                                   151 KHALID BIN WALID ROAD OFFICE 10 | ROAD NUNGAMBAKKAM CHENNAI TAMIL                                                   4, AL SAFA C BLDG SAUDI ARABIA | NADU 600084 INDIA EMAIL: ram@fresatech                                            PHONE: +971 4 523 3999"
+      }
+    ],
+    "Fmt1_class_stack_noisy (co@812.9/w53.7, addr6)": [
+      {
+        "sno": 93,
+        "code": "PROFORMA_INVOICE_FORMAT_1_RPM_REF_815",
+        "textHeader": "FRESA DEMO INDIA PVT LTD | 473A - SAI SHAHI, 10TH STREET | MUMBAI. | MAHARASTRA- 600 100 | WEB : www.fresatechnologies.com | PROFORMA INVOICE | Bill To                         : DEMO LOGISTICS INDIA PVT LTD                Invoice No.                    : BOMINV230500382 / 17-MAY-23 (POSTED) | 21, PORT BLAIR, KRISHNA ST, MANNARGU | DI, TAMIL NADU, INDIA, 676876 | Phone : 798798798"
+      }
+    ]
+  }
+}

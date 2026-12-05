@@ -5,34 +5,25 @@ import { mergeHawbCatalogPreviewFixture } from './hawbOfficialCatalogFixture';
 import { mapToHawbOfficialModel } from './mapToHawbOfficialModel';
 import { hawbFirstFlightCode, hawbIsPrepaid, hawbNatureLines } from './hawbOfficialStyles';
 
-/** Word-wrap party lines into ≤maxLines × maxChars for measured shipper/consignee slots. */
-function wrapPartyLines(rows: string[], maxLines = 3, maxChars = 52): string[] {
+/**
+ * Clean party lines for the HAWB face. Keep full address text — measured
+ * stamping word-wraps into the Shipper/Consignee/Notify cell band.
+ * Drop URL/email only (not face content). Cap at maxLines soft rows so a
+ * huge paste cannot flood the cell; prefer name+address over trailing phones.
+ */
+function wrapPartyLines(rows: string[], maxLines = 8): string[] {
   const cleaned = rows
     .map((l) => l.trim())
     .filter(Boolean)
     .filter((l) => !/^https?:/i.test(l))
     .filter((l) => !/@/.test(l)); // emails belong in CRM, not AWB face
-  const out: string[] = [];
+  const phones: string[] = [];
+  const body: string[] = [];
   for (const row of cleaned) {
-    if (out.length >= maxLines) break;
-    // Keep phones on their own line only when space remains.
-    if (/^\+?\d[\d\s\-()]{6,}$/.test(row)) {
-      if (out.length < maxLines) out.push(row);
-      continue;
-    }
-    let left = row;
-    while (left.length && out.length < maxLines) {
-      if (left.length <= maxChars) {
-        out.push(left);
-        break;
-      }
-      let cut = left.lastIndexOf(' ', maxChars);
-      if (cut < Math.floor(maxChars * 0.4)) cut = maxChars;
-      out.push(left.slice(0, cut).trim());
-      left = left.slice(cut).trim();
-    }
+    if (/^\+?\d[\d\s\-()]{6,}$/.test(row)) phones.push(row);
+    else body.push(row);
   }
-  return out.slice(0, maxLines);
+  return [...body, ...phones].slice(0, maxLines);
 }
 
 /**

@@ -13,15 +13,25 @@ function linesOf(...groups: Array<string[] | undefined>): string[] {
     .filter(Boolean);
 }
 
-/** IATA / job port codes — supports bare codes (AEAUH) and "(DXB)" forms. */
+/** IATA / job port codes — supports bare codes (AEAUH→AUH), "(DXB)" forms. */
 function airportCode(text: string): string {
   const t = trim(text);
   if (!t) return '';
-  const paren = t.match(/\(([A-Z0-9]{3,5})\)/i);
+  const paren = t.match(/\(([A-Z]{3})\)/i);
   if (paren?.[1]) return paren[1].toUpperCase();
-  if (/^[A-Z0-9]{3,5}$/i.test(t)) return t.toUpperCase();
+  // UN/LOCODE (AEAUH) or IATA (AUH / DXB).
+  if (/^[A-Z]{2}[A-Z]{3}$/i.test(t)) return t.slice(-3).toUpperCase();
+  if (/^[A-Z]{3}$/i.test(t)) return t.toUpperCase();
+  if (/^[A-Z0-9]{3,5}$/i.test(t)) return t.slice(-3).toUpperCase();
   const bare = t.match(/\b([A-Z]{3})\b/);
   return bare?.[1] ? bare[1].toUpperCase() : '';
+}
+
+/** Strip "(DXB)" style codes so destination slot does not collide with toCode. */
+function destinationLabel(text: string): string {
+  const t = trim(text);
+  if (!t) return '';
+  return t.replace(/\s*\([A-Z]{3}\)\s*$/i, '').replace(/,\s*$/, '').trim();
 }
 
 /**
@@ -83,16 +93,16 @@ export function mapWithLayout(
   // Carrier only from explicit field — faces use flightDate for By first Carrier when needed.
   const carrier = trim(data.carrier);
 
-  const handling = trim(data.handling) || trim(data.incoterm);
+  const handling = trim(data.handling) || trim(data.incoterm) || trim(data.freightTermsNote);
   // Prefer explicit accounting / freight terms. Do not copy JOB NO into Accounting —
   // Draft-1 has a dedicated JOB NO. slot; parking the job there caused overlap.
-  const accounting = trim(data.accounting) || handling;
+  const accounting =
+    trim(data.accounting) || trim(data.freightTermsNote) || handling;
 
   const customs =
     trim(data.declaredCustoms) ||
     (!entityBound ? layout.customsDefaultWhenEmpty : '');
 
-  const toCode = airportCode(destination);
   const chargeableWeight = chargeable || gross;
 
   return {
@@ -117,9 +127,9 @@ export function mapWithLayout(
     mawbNo: trim(data.mawbNo),
     jobNo: trim(data.jobNumber),
     departure,
-    destination,
+    destination: destinationLabel(destination) || destination,
     flightDate,
-    toCode,
+    toCode: airportCode(destination),
     carrier,
     currency: trim(data.currencyCode),
     declaredCarriage: trim(data.declaredCarriage),
@@ -133,9 +143,12 @@ export function mapWithLayout(
     natureOfGoods: nature,
     handling,
     accounting,
-    executedOn: trim(data.invoiceDate),
+    executedOn: trim(data.invoiceDate) || trim(data.executedOn),
     executedAt:
-      trim(data.executedAt) || departure.split('(')[0]?.trim().split(',')[0]?.trim() || '',
+      trim(data.executedAt) ||
+      destinationLabel(departure).split(',')[0]?.trim() ||
+      airportCode(departure) ||
+      '',
     otherCharges: trim(data.otherCharges),
     tableHeaders: data.tableHeaders?.length
       ? data.tableHeaders

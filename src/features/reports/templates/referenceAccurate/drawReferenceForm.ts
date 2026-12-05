@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { resolveCommercialPdfLogoUrl } from '../../constants/reportBranding.constants';
 import { isFresaIdentityText } from '../official/officialBranding';
 import type { OfficialMeasuredFace } from '../official/officialFace.types';
 import type { InvoiceFormatPdfData } from '../../utils/invoiceFormatToInvoicePdfModel';
@@ -12,6 +13,10 @@ export type PlacedText = {
   bold?: boolean;
   /** Numeric columns. Uses Courier so the digits stay monospaced. */
   mono?: boolean;
+  /** `right`/`center` treat `x` as the edge or midpoint (letterhead / title band). */
+  align?: 'left' | 'right' | 'center';
+  /** Footer bar chrome sits on navy/orange/red fills — use white ink. */
+  color?: 'ink' | 'white';
 };
 
 export type ReferenceBarcodeBox = {
@@ -20,6 +25,31 @@ export type ReferenceBarcodeBox = {
   y: number;
   width: number;
   height: number;
+};
+
+/** Solid chrome painted after face fills (repairs split title/footer bars). */
+export type ReferenceChromeRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  r: number;
+  g: number;
+  b: number;
+  /** When set, draws a stroked box instead of a fill. */
+  stroke?: boolean;
+  strokeWidth?: number;
+};
+
+export type ReferenceChromeLine = {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  r?: number;
+  g?: number;
+  b?: number;
+  width?: number;
 };
 
 function ink(r = 20, g = 20, b = 24) {
@@ -50,12 +80,13 @@ export function stackLines(
   size: number,
   step: number,
   max = 4,
+  align: 'left' | 'right' | 'center' = 'left',
 ): PlacedText[] {
   return (lines || [])
     .map((line) => pdfSafe(line || ''))
     .filter(Boolean)
     .slice(0, max)
-    .map((text, index) => ({ text, x, y: y - index * step, size }));
+    .map((text, index) => ({ text, x, y: y - index * step, size, align }));
 }
 
 function drawPlaced(
@@ -67,12 +98,29 @@ function drawPlaced(
 ): void {
   const text = pdfSafe(item.text).slice(0, 180);
   if (!text || isFresaIdentityText(text)) return;
+  const face = item.mono ? fontMono : item.bold ? fontBold : font;
+  let size = item.size;
+  // Shrink long right-aligned letterhead so org name/address never clip past the page.
+  if (item.align === 'right' && item.x > 8) {
+    const maxW = Math.max(40, item.x - 110);
+    while (size > 7 && face.widthOfTextAtSize(text, size) > maxW) size -= 0.4;
+  }
+  if (item.align === 'center') {
+    while (size > 7 && face.widthOfTextAtSize(text, size) > 520) size -= 0.4;
+  }
+  const width = face.widthOfTextAtSize(text, size);
+  const x =
+    item.align === 'right'
+      ? item.x - width
+      : item.align === 'center'
+        ? item.x - width / 2
+        : item.x;
   page.drawText(text, {
-    x: item.x,
+    x,
     y: item.y,
-    size: item.size,
-    font: item.mono ? fontMono : item.bold ? fontBold : font,
-    color: rgb(0.05, 0.05, 0.08),
+    size,
+    font: face,
+    color: item.color === 'white' ? rgb(1, 1, 1) : rgb(0.05, 0.05, 0.08),
   });
 }
 
@@ -94,8 +142,32 @@ export async function drawReferenceFormPdf(options: {
   labelX?: (text: string, x: number) => number;
   /** Live CODE_128. Drawn as black vectors, never from a sample image. */
   barcode?: ReferenceBarcodeBox;
+  /**
+   * Full chrome bands (title / colorful footer). Drawn after face fills so split
+   * pin strips + skipped black middles do not leave gaps.
+   */
+  chromeRects?: ReferenceChromeRect[];
+  chromeLines?: ReferenceChromeLine[];
+  /** Drop face fills that sit inside repaired chrome (title/footer bands). */
+  skipFaceFill?: (x: number, y: number, w: number, h: number) => boolean;
+  /** Drop face lines (e.g. fixed pin charge grids replaced by dynamic tables). */
+  skipFaceLine?: (x1: number, y1: number, x2: number, y2: number) => boolean;
 }): Promise<Uint8Array> {
-  const { face, keepLabel, fields, letterhead, logoUrl, logoBox, headingBold, labelX, barcode } = options;
+  const {
+    face,
+    keepLabel,
+    fields,
+    letterhead,
+    logoUrl,
+    logoBox,
+    headingBold,
+    labelX,
+    barcode,
+    chromeRects,
+    chromeLines,
+    skipFaceFill,
+    skipFaceLine,
+  } = options;
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -110,6 +182,7 @@ export async function drawReferenceFormPdf(options: {
       const [x, y, w, h, r, g, b, kind] = rect;
       if (w < 0.4 || h < 0.4) continue;
       if (w * h > pageArea * 0.9) continue;
+      if (skipFaceFill?.(x, y, w, h)) continue;
       if (kind === 1) {
         // Black face fills stay omitted. On these samples they are fragments of
         // the pinned barcode, not the table. Near-white header bands are RGB 245
@@ -135,6 +208,7 @@ export async function drawReferenceFormPdf(options: {
       const minY = Math.min(y1, y2);
       const maxY = Math.max(y1, y2);
       if (maxX < -4 || minX > face.widthPt + 4 || maxY < -4 || minY > face.heightPt + 4) continue;
+      if (skipFaceLine?.(x1, y1, x2, y2)) continue;
       page.drawLine({
         start: { x: x1, y: y1 },
         end: { x: x2, y: y2 },
@@ -143,7 +217,11 @@ export async function drawReferenceFormPdf(options: {
       });
     }
     for (const run of facePage.texts) {
-      const text = plainLabel(run[0] || '').replace(/[\u2013\u2014]/g, '-');
+      const raw = String(run[0] || '');
+      // Pin HTML leftovers (e.g. FCL `<h3>FCL QUOTATION </h3>`) must never redraw —
+      // plainLabel strips tags and would duplicate the real title banner.
+      if (/[<>]/.test(raw)) continue;
+      const text = plainLabel(raw).replace(/[\u2013\u2014]/g, '-');
       if (!text || isFresaIdentityText(text) || !keepLabel(text)) continue;
       const size = Math.max(6, Math.min(run[3] || 8, 16));
       drawPlaced(
@@ -162,8 +240,37 @@ export async function drawReferenceFormPdf(options: {
     }
   }
 
+  for (const band of chromeRects || []) {
+    if (band.stroke) {
+      page.drawRectangle({
+        x: band.x,
+        y: band.y,
+        width: band.width,
+        height: band.height,
+        borderWidth: band.strokeWidth || 0.7,
+        borderColor: ink(band.r, band.g, band.b),
+      });
+    } else {
+      page.drawRectangle({
+        x: band.x,
+        y: band.y,
+        width: band.width,
+        height: band.height,
+        color: ink(band.r, band.g, band.b),
+      });
+    }
+  }
+  for (const line of chromeLines || []) {
+    page.drawLine({
+      start: { x: line.x1, y: line.y1 },
+      end: { x: line.x2, y: line.y2 },
+      thickness: Math.max(0.4, Math.min(line.width || 0.6, 2)),
+      color: ink(line.r ?? 20, line.g ?? 20, line.b ?? 24),
+    });
+  }
+
   for (const item of letterhead || []) drawPlaced(page, item, font, fontBold, fontMono);
-  await drawLogo(pdf, page, logoUrl, logoBox);
+  await drawLogo(pdf, page, logoUrl, logoBox, resolveCommercialPdfLogoUrl() || undefined);
   drawCode128(page, barcode);
   for (const item of fields) drawPlaced(page, item, font, fontBold, fontMono);
 
@@ -197,46 +304,82 @@ function drawCode128(page: PDFPage, box: ReferenceBarcodeBox | undefined): void 
   }
 }
 
+function absolutizeFetchUrl(logoUrl: string): string {
+  const trimmed = logoUrl.trim();
+  if (!trimmed) return '';
+  if (/^(data:|blob:|https?:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/') && typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}${trimmed}`;
+  }
+  return trimmed;
+}
+
 async function drawLogo(
   pdf: PDFDocument,
   page: PDFPage,
   logoUrl: string | undefined,
   box: { x: number; y: number; maxWidth: number; maxHeight: number } | undefined,
+  fallbackLogoUrl?: string,
 ): Promise<void> {
-  if (!logoUrl || !box || /fresa/i.test(logoUrl)) return;
-  const loaded = await loadLogo(logoUrl);
+  if (!box) return;
+  const candidates = [logoUrl, fallbackLogoUrl].filter(
+    (u): u is string => Boolean(u && String(u).trim() && !/fresa/i.test(String(u))),
+  );
+  let loaded: { bytes: Uint8Array; kind: 'png' | 'jpg' } | null = null;
+  for (const candidate of candidates) {
+    loaded = await loadLogo(candidate);
+    if (loaded) break;
+  }
   if (!loaded) return;
   const image =
     loaded.kind === 'png' ? await pdf.embedPng(loaded.bytes) : await pdf.embedJpg(loaded.bytes);
-  const scale = Math.min(box.maxWidth / image.width, box.maxHeight / image.height);
-  page.drawImage(image, {
-    x: box.x,
-    y: box.y,
-    width: image.width * scale,
-    height: image.height * scale,
-  });
+  const maxWidth = Math.max(18, box.maxWidth);
+  const maxHeight = Math.max(12, box.maxHeight);
+  const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1);
+  const width = Math.max(1, image.width * scale);
+  const height = Math.max(1, image.height * scale);
+  // Center inside the pin logo box (same convention as measured faces).
+  const x = box.x + Math.max(0, (maxWidth - width) / 2);
+  const y = box.y + Math.max(0, (maxHeight - height) / 2);
+  page.drawImage(image, { x, y, width, height });
 }
 
 async function loadLogo(
   logoUrl: string,
 ): Promise<{ bytes: Uint8Array; kind: 'png' | 'jpg' } | null> {
   try {
+    if (/fresa/i.test(logoUrl)) return null;
     if (logoUrl.startsWith('data:image/')) {
-      const kind = logoUrl.startsWith('data:image/png') ? 'png' : 'jpg';
-      if (kind === 'jpg' && !/^data:image\/jpe?g/i.test(logoUrl)) return null;
+      const kind = logoUrl.startsWith('data:image/png')
+        ? 'png'
+        : /^data:image\/jpe?g/i.test(logoUrl)
+          ? 'jpg'
+          : null;
+      if (!kind) return null;
       const payload = logoUrl.split(',')[1] || '';
       const binary = atob(payload);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
       return { bytes, kind };
     }
-    if (!/^https?:/i.test(logoUrl) && !logoUrl.startsWith('/')) return null;
-    const response = await fetch(logoUrl);
+    const absolute = absolutizeFetchUrl(logoUrl);
+    if (!absolute) return null;
+    if (!/^https?:/i.test(absolute) && !absolute.startsWith('/')) return null;
+    const response = await fetch(absolute, { credentials: 'include' });
     if (!response.ok) return null;
     const type = (response.headers.get('content-type') || '').toLowerCase();
-    const kind = type.includes('png') ? 'png' : type.includes('jpeg') || type.includes('jpg') ? 'jpg' : null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const kind = type.includes('png')
+      ? 'png'
+      : type.includes('jpeg') || type.includes('jpg')
+        ? 'jpg'
+        : bytes[0] === 0x89 && bytes[1] === 0x50
+          ? 'png'
+          : bytes[0] === 0xff && bytes[1] === 0xd8
+            ? 'jpg'
+            : null;
     if (!kind) return null;
-    return { bytes: new Uint8Array(await response.arrayBuffer()), kind };
+    return { bytes, kind };
   } catch {
     return null;
   }

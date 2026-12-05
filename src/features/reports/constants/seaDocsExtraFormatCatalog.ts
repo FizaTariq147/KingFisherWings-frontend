@@ -3,6 +3,7 @@
  */
 import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listSeaDocsExtraFormatUiLayouts } from '../data/seaDocsExtraFormatUiLayouts';
+import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
 
 export type SeaDocsExtraFormatSpec = {
   code: string;
@@ -15,6 +16,7 @@ export type SeaDocsExtraFormatSpec = {
 
 export const SEA_DOCS_EXTRA_FORMAT_CATALOG: SeaDocsExtraFormatSpec[] =
   listSeaDocsExtraFormatUiLayouts()
+    .filter((r) => shouldExposeMawbDraftReportFormatInCatalogue(r.code))
     .map((r, i) => ({
       code: r.code,
       name: r.name,

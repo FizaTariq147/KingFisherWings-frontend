@@ -94,7 +94,13 @@ export function mergeHawbCatalogPreviewFixture(
     logoUrl: pick(data.logoUrl, f.logoUrl),
     shipperLines: data.shipperLines?.length ? data.shipperLines : f.shipperLines,
     consigneeLines: data.consigneeLines?.length ? data.consigneeLines : f.consigneeLines,
-    notifyLines: data.notifyLines?.length ? data.notifyLines : f.notifyLines,
+    // When caller supplies consignee but omits notify, leave notify empty so the
+    // mapper can default Notify←Consignee (never a mismatched fixture party).
+    notifyLines: data.notifyLines?.length
+      ? data.notifyLines
+      : data.consigneeLines?.length
+        ? []
+        : f.notifyLines,
     hawbNo: pick(data.hawbNo, f.hawbNo),
     mawbNo: pick(data.mawbNo, f.mawbNo),
     jobNumber: pick(data.jobNumber, f.jobNumber),

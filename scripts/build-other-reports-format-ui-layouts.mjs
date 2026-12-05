@@ -502,11 +502,67 @@ const KINDS = {
       extraGrid: [{ k: 'Layout', v: 'Container VGM Form Report Format' }],
     }),
   fcl_quotation: () =>
-    opsDoc('FCL QUOTATION', {
-      headerColor: 'primary',
-      badge: 'FCL Quotation',
-      extraGrid: [{ k: 'Layout', v: 'FCL Quotation Report Format' }],
-      letterBody: 'FCL quotation — rates and terms as per below.',
+    layout({
+      demo: {
+        invoiceNo: 'QMAASFE190039',
+        invoiceDate: '22-JAN-19',
+        letterBody:
+          'While thanking you for giving us an opportunity to quote for you requirement. Please find below our commercial proposal for your kind perusal.',
+        partyLeft: {
+          title: 'To',
+          lines: [
+            '4G LOGISTICS INDIA PVT LTD',
+            '10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD',
+            'CHENNAI TAMIL NADU 600084 INDIA',
+          ],
+        },
+        partyMid: { title: '', lines: [] },
+        partyNotify: { title: '', lines: [] },
+        fieldGrid: [
+          { k: 'Quotation No', v: 'QMAASFE190039 / 22-JAN-19' },
+          { k: 'Quotation Validity', v: '08-OCT-18 - 21-JAN-20' },
+          { k: 'Origin', v: 'CHENNAI (EX MADRAS)' },
+          { k: 'Port of Loading', v: 'CHENNAI (EX MADRAS), INDIA' },
+          { k: 'Port of Discharge', v: 'JEBEL ALI, UNITED ARAB EMIRATES' },
+          { k: 'Final Destination', v: 'JEBEL ALI' },
+          { k: 'Movement Type', v: 'FCL' },
+          { k: 'Transit Time', v: '10' },
+          { k: 'PP/CC', v: 'PREPAID' },
+          { k: 'Frequency', v: 'WEEKLY' },
+          { k: 'Remarks', v: '20" DV - CONTAINERS' },
+        ],
+        tableHeaders: [
+          'Charge',
+          'Unit',
+          'Qty',
+          'Currency',
+          'Ex.Rate',
+          'Amount/Unit',
+          'Total Amount',
+        ],
+        tableRows: [['FREIGHT CHARGE', "20' DRY", '1', 'USD', '69.02', '100.00', '6,902.00']],
+        termsLines: [
+          '1. Rates Based On Prevailing Market Conditions. Any General Rate Increase Implemented By The Carriers At Time Of Shipment Will Be Applicable.',
+          '2. Quote is Valid Only For Declared Dimensions And May Change If Actual Dimension Differ.',
+          '3. Local Handling Charges Are Based On The Actual / Port / Government / Customs Tariff.',
+          '4. Terms Are Applicable As Per Bill Of Lading / Air Way Bill.',
+        ],
+        remarks: 'FCL Quotation',
+        signatureLabels: ['Thanks & Regards', 'Sales Team'],
+      },
+      // Pin: letterhead + cyan title band + letter + meta + charges + terms + colorful bar.
+      // No formatBadge / partyTriple / containerStrip (those skew the quotation face).
+      blocks: [
+        { type: 'companyHeader', showContact: true },
+        { type: 'docTitle', text: 'FCL QUOTATION', align: 'center', band: true, bandStyle: 'soft' },
+        { type: 'letterBody' },
+        { type: 'fieldGrid', cols: 2 },
+        { type: 'chargeTable', headerColor: 'cyan' },
+        { type: 'wordsAndTotal' },
+        { type: 'termsBank' },
+        { type: 'signatureRow' },
+        { type: 'colorfulFooter', variant: 'bar' },
+      ],
     }),
   fcr_document: () =>
     opsDoc('FCR DOCUMENT', {
@@ -604,11 +660,55 @@ const KINDS = {
       extraGrid: [{ k: 'Layout', v: 'Job Card Report Format' }],
     }),
   air_quotation: () =>
-    opsDoc('AIR QUOTATION', {
-      headerColor: 'primary',
-      badge: 'Air Quotation',
-      letterBody: 'Air freight quotation — rates and terms as per below.',
-      extraGrid: [{ k: 'Layout', v: 'Air Quotation Report Format' }],
+    layout({
+      demo: {
+        invoiceNo: 'QMAAAE190049',
+        invoiceDate: '18-FEB-19',
+        letterBody:
+          'While thanking you for giving us an opportunity to quote for you requirement. Please find below our commercial proposal for your kind perusal.',
+        partyLeft: {
+          title: 'To',
+          lines: [
+            '4G LOGISTICS INDIA PVT LTD',
+            '10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD',
+            'CHENNAI TAMIL NADU 600084 INDIA',
+          ],
+        },
+        partyMid: { title: '', lines: [] },
+        partyNotify: { title: '', lines: [] },
+        fieldGrid: [
+          { k: 'Quotation No', v: 'QMAAAE190049 / 18-FEB-19' },
+          { k: 'Quotation Validity', v: '18-FEB-19 - 31-MAR-19' },
+          { k: 'Origin', v: 'CHENNAI' },
+          { k: 'Final Destination', v: 'DUBAI INTERNATIONAL AIRPORT' },
+          { k: 'Movement Type', v: 'AIR' },
+          { k: 'PP/CC', v: 'PREPAID' },
+          { k: 'Transit Time', v: '4-5 Hours' },
+          { k: 'Frequency', v: 'DAILY' },
+        ],
+        tableHeaders: ['Charge', 'Unit', 'Qty', 'Currency', 'Ex.Rate', 'Amount/Unit', 'Total Amount'],
+        tableRows: [['FREIGHT CHARGE', 'PER KGS', '125', 'USD', '73.00', '2.00', '18,250.00']],
+        termsLines: [
+          '1. Rates Based On Prevailing Market Conditions. Any General Rate Increase Implemented By The Carriers At Time Of Shipment Will Be Applicable.',
+          '2. Quote is Valid Only For Declared Dimensions And May Change If Actual Dimension Differ.',
+          '3. Local Handling Charges Are Based On The Actual / Port / Government / Customs Tariff.',
+          '4. Terms Are Applicable As Per Bill Of Lading / Air Way Bill.',
+          '5. Exchange rate will be confirmed based on Airlines Invoice.',
+        ],
+        remarks: 'Air Quotation',
+        signatureLabels: ['Thanks & Regards', 'Sales Team'],
+      },
+      blocks: [
+        { type: 'companyHeader', showContact: true },
+        { type: 'docTitle', text: 'AIR QUOTATION', align: 'center', band: true, bandStyle: 'soft' },
+        { type: 'letterBody' },
+        { type: 'fieldGrid', cols: 2 },
+        { type: 'chargeTable', headerColor: 'cyan' },
+        { type: 'wordsAndTotal' },
+        { type: 'termsBank' },
+        { type: 'signatureRow' },
+        { type: 'colorfulFooter', variant: 'bar' },
+      ],
     }),
   air_quotation_with_airline: () =>
     opsDoc('AIR QUOTATION WITH AIRLINE', {

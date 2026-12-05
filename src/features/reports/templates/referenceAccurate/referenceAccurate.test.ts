@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, it } from 'vitest';
 import { generateCatalogLayoutPdf } from '../../utils/generateCatalogLayoutPdf';
@@ -37,10 +39,10 @@ const live = {
 };
 
 describe('reference-accurate templates', () => {
-  it('keeps six separate codes and does not mark visual validation accepted', () => {
-    expect(REFERENCE_ACCURATE_STATUS).toHaveLength(6);
+  it('keeps separate codes and does not mark visual validation accepted', () => {
+    expect(REFERENCE_ACCURATE_STATUS).toHaveLength(7);
     const codes = new Set(REFERENCE_ACCURATE_STATUS.map((row) => row.code));
-    expect(codes.size).toBe(6);
+    expect(codes.size).toBe(7);
     for (const row of REFERENCE_ACCURATE_STATUS) {
       expect(row.visualValidation).not.toBe('accepted');
     }
@@ -80,7 +82,12 @@ describe('reference-accurate templates', () => {
     expect(hblText).toContain('quantity, condition,');
     expect(hblText).toContain('delivery order.');
     expect(quoteText).toContain('FCL QUOTATION');
+    expect(quoteText).not.toMatch(/<h3>/i);
     expect(quoteText).toContain('Q-100');
+    expect(quoteText).toMatch(/While thanking you for giving us an opportunity/);
+    expect(quoteText).toMatch(/commercial proposal/);
+    expect(quoteText).toContain('Powered by KingFisher Wings');
+    expect(quoteText).toMatch(/User\s*:/);
     expect(arrivalText).toContain('ARRIVAL NOTICE');
     expect(arrivalText).toContain('MAWB-100');
     expect(hblText + quoteText + arrivalText).not.toMatch(/fresa/i);
@@ -96,6 +103,98 @@ describe('reference-accurate templates', () => {
     const text = await textOf(new Uint8Array(await generated!.blob.arrayBuffer()));
     expect(text).toContain('ACME EXPORTERS');
     expect(text).not.toContain('MAAINV1900717');
+  });
+
+  it('routes catalogue FCL Quotation through reference-accurate (not measured leftovers)', async () => {
+    const generated = await generateCatalogLayoutPdf('FCL_QUOTATION_REPORT_FORMAT', live, {
+      purpose: 'generate',
+      workflow: 'freightnest_generate',
+    });
+    expect(generated).toBeTruthy();
+    const text = await textOf(new Uint8Array(await generated!.blob.arrayBuffer()));
+    expect(text).toContain('FCL QUOTATION');
+    expect(text).toContain('Q-100');
+    expect(text).toContain('KingFisher Wings Logistics');
+    expect(text).toContain('Powered by KingFisher Wings');
+    expect(text).toMatch(/While thanking you for giving us an opportunity/);
+    expect(text).not.toMatch(/<h3>/i);
+    expect(text).not.toMatch(/fresa/i);
+    expect(text).not.toContain('QMAASFE190039');
+  });
+
+  it('embeds a dynamic header logo on Air Quotation', async () => {
+    const logoUrl = `data:image/png;base64,${fs
+      .readFileSync('public/kingfisher-logo.png')
+      .toString('base64')}`;
+    const { blob } = await generateReferenceAccuratePdf('AIR_QUOTATION_REPORT_FORMAT', {
+      ...live,
+      quotationNumber: 'Q-AIR-LOGO',
+      logoUrl,
+    });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const pdf = await PDFDocument.load(bytes);
+    expect(pdf.getPageCount()).toBe(1);
+    const raw = new TextDecoder('latin1').decode(bytes);
+    expect(raw).toMatch(/\/Subtype\s*\/Image/);
+  });
+
+  it('draws Air Quotation with full title, right letterhead, and white footer', async () => {
+    const airLive = {
+      ...live,
+      companyName: 'KingFisher Wings Group International Logistics LLC',
+      companyAddress: 'Office 1204, Business Bay Tower, Dubai, United Arab Emirates',
+      companyWeb: 'www.kingfisherwingsgroup.com',
+      companyEmail: 'inquiry@kingfishertec.com',
+      printedBy: 'inquiry@kingfishertec.com',
+      printedDate: '05-Dec-26 12:00',
+      quotationNumber: 'Q-AIR-100',
+      lines: [
+        { description: 'FREIGHT CHARGE', qty: '125', rate: '2.00', amount: '18250.00' },
+        { description: 'AIR WAY BILL', qty: '1', rate: '1500.00', amount: '1770.00' },
+        { description: 'HANDLING CHARGES', qty: '1', rate: '2500.00', amount: '2950.00' },
+        { description: 'TRANSPORTATION', qty: '1', rate: '5500.00', amount: '6490.00' },
+        { description: 'SECURITY SURCHARGE', qty: '1', rate: '2500.00', amount: '2950.00' },
+      ],
+      total: '32410.00',
+    };
+    const generated = await generateCatalogLayoutPdf('AIR_QUOTATION_REPORT_FORMAT', airLive, {
+      purpose: 'generate',
+      workflow: 'freightnest_generate',
+    });
+    expect(generated).toBeTruthy();
+    const text = await textOf(new Uint8Array(await generated!.blob.arrayBuffer()));
+    expect(text).toContain('AIR QUOTATION - Q-AIR-100');
+    expect(text).toContain('KingFisher Wings Group International Logistics LLC');
+    expect(text).toContain('Business Bay Tower');
+    expect(text).toContain('WEB : www.kingfisherwingsgroup.com');
+    expect(text).toContain('FREIGHT CHARGE');
+    expect(text).toContain('SECURITY SURCHARGE');
+    expect(text).toContain('32410.00');
+    expect(text).toContain('User : inquiry@kingfishertec.com');
+    expect(text).toContain('Powered by KingFisher Wings');
+    expect(text).not.toMatch(/fresa/i);
+    expect(text).not.toContain('QMAAAE190049');
+  });
+
+  it('keeps a long FCL letterhead company name and white footer chrome', async () => {
+    const longOrg = {
+      ...live,
+      companyName: 'KingFisher Wings Group International Logistics LLC',
+      companyAddress: 'Office 1204, Business Bay Tower, Dubai, United Arab Emirates',
+      companyWeb: 'www.kingfisherwingsgroup.com',
+      companyEmail: 'inquiry@kingfishertec.com',
+      printedBy: 'inquiry@kingfishertec.com',
+      printedDate: '05-Dec-26 12:00',
+    };
+    const { blob } = await generateReferenceAccuratePdf('FCL_QUOTATION_REPORT_FORMAT', longOrg);
+    const text = await textOf(new Uint8Array(await blob.arrayBuffer()));
+    expect(text).toContain('KingFisher Wings Group International Logistics LLC');
+    expect(text).toContain('Business Bay Tower');
+    expect(text).toContain('WEB : www.kingfisherwingsgroup.com');
+    expect(text).toContain('FCL QUOTATION');
+    expect(text).toContain('User : inquiry@kingfishertec.com');
+    expect(text).toContain('05-Dec-26 12:00');
+    expect(text).toContain('Powered by KingFisher Wings');
   });
 
   it('builds the activity workbook with the reference header order and caller rows only', () => {

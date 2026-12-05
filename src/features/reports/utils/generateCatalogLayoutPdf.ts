@@ -63,6 +63,10 @@ import {
 import { fetchHawbDraft2PlaywrightPdf } from '../engines/pdf/playwrightHtml/hawbDraft2PrintClient';
 import { tryHtmlCssPilotPdf } from '../engines/pdf/reportRendererAdapter';
 import { renderInvoiceV2InBrowser } from '../engine/invoiceV2Gate';
+import {
+  generateDebitNoteReportFormatPdf,
+  isDebitNoteReportFormatCode,
+} from './generateDebitNoteReportFormatPdf';
 
 /**
  * Client layout PDF for catalogue codes when backend pack is unavailable.
@@ -243,6 +247,28 @@ export async function generateCatalogLayoutPdf(
     });
   const allowSample = allowsFresaSamplePdf(workflow);
 
+  // Debit Note Report Format-1…10: no Fresa pin — classic KingFisher debit-note
+  // face (dynamic logo + company header/footer, no html2canvas collapse).
+  if (isDebitNoteReportFormatCode(code)) {
+    const blob = await generateDebitNoteReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const n = Number(code.match(/(\d+)$/)?.[1] || 0);
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: n,
+          name: `Debit Note Report Format-${n || ''}`.replace(/-$/, '') || code,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // Pinned spec geometry for every code that has reports/specs/<code>.json.
   // Dedicated faces keep their own measured drawers.
   const dedicatedFace =
@@ -282,13 +308,28 @@ export async function generateCatalogLayoutPdf(
     return { blob, preview: enrichmentPreviewMeta(code) };
   }
 
+  // Independent reference-accurate forms (FCL Quotation, Tax Invoice India, HBL /
+  // Arrival Jasper) before the generic measured drawer — FCL still has a measured
+  // face entry, but that path keeps pin HTML title leftovers and empty footer.
+  if (!allowSample && isReferenceAccuratePdfCode(code)) {
+    return generateReferenceAccuratePdf(code, {
+      ...data,
+      logoUrl:
+        options.logoUrl ||
+        data.logoUrl ||
+        resolveCommercialPdfLogoUrl() ||
+        undefined,
+    });
+  }
+
   // Measured Fresa faces first (invoices/HBL/etc.).
   // Official HAWB stays on dense React faces — measured stamp slots still collide
   // with pin labels (routing/currency/destination overlap). See PROGRESS.md.
   if (
     isOfficialMeasuredNativeCode(code) &&
     !isHblJasperPilotCode(code) &&
-    !isHawbOfficialNativeCode(code)
+    !isHawbOfficialNativeCode(code) &&
+    !isReferenceAccuratePdfCode(code)
   ) {
     // Generate panel / catalogue: always merge org chrome for measured faces so
     // letterhead is never blank after pin FRESA wipes (Format-10/11 Generate).
@@ -454,11 +495,6 @@ export async function generateCatalogLayoutPdf(
       }
     }
     return { blob, preview: enrichmentPreviewMeta(code) };
-  }
-
-  // Four independent reference forms (field-mapped) when no measured face exists.
-  if (!allowSample && isReferenceAccuratePdfCode(code)) {
-    return generateReferenceAccuratePdf(code, data);
   }
 
   // HBL Jasper pilot — Freightnest native only (no Fresa sample fallback on generate).

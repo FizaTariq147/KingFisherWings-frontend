@@ -3,6 +3,8 @@
  */
 import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listCommercialExtraFormatUiLayouts } from '../data/commercialExtraFormatUiLayouts';
+import { shouldExposeDebitNoteReportFormatInCatalogue } from '../utils/generateDebitNoteReportFormatPdf';
+import { shouldExposeProformaInvoiceReportFormatInCatalogue } from '../utils/proformaInvoiceReportFormatCatalog';
 
 export type CommercialExtraFormatSpec = {
   code: string;
@@ -15,6 +17,11 @@ export type CommercialExtraFormatSpec = {
 
 export const COMMERCIAL_EXTRA_FORMAT_CATALOG: CommercialExtraFormatSpec[] =
   listCommercialExtraFormatUiLayouts()
+    .filter(
+      (r) =>
+        shouldExposeDebitNoteReportFormatInCatalogue(r.code) &&
+        shouldExposeProformaInvoiceReportFormatInCatalogue(r.code),
+    )
     .map((r, i) => ({
       code: r.code,
       name: r.name,

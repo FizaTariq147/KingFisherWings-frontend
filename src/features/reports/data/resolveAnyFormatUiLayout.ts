@@ -38,6 +38,9 @@ import { getRegistryByCode } from './fresaReportRegistry';
 import { listFlowCatalogEntries } from '../flow/invoiceFlowCode';
 import { reportsCatalogCodeVisible } from '../engine/invoiceV2Gate';
 import { listOfficialMeasuredFaces } from '../templates/official/officialFaceRegistry';
+import { shouldExposeDebitNoteReportFormatInCatalogue } from '../utils/generateDebitNoteReportFormatPdf';
+import { shouldExposeProformaInvoiceReportFormatInCatalogue } from '../utils/proformaInvoiceReportFormatCatalog';
+import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
 import type { OfficialFaceFamily } from '../templates/official/officialFace.types';
 
 function reportFamilyFromMeasured(family: OfficialFaceFamily): ReportFamily {
@@ -126,11 +129,34 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     ...fromLayouts(listDeliveryOrderFormatUiLayouts(), 'sea_docs', ['job'], 'delivery'),
     ...fromLayouts(listHawbFormatUiLayouts(), 'air_docs', ['job'], 'hawb'),
     ...fromLayouts(listHblFormatUiLayouts(), 'sea_docs', ['job'], 'hbl'),
-    ...fromLayouts(listOtherReportsFormatUiLayouts(), 'other', ['job'], 'other'),
+    ...fromLayouts(
+      listOtherReportsFormatUiLayouts().filter((row) =>
+        shouldExposeMawbDraftReportFormatInCatalogue(row.code),
+      ),
+      'other',
+      ['job'],
+      'other',
+    ),
     ...fromLayouts(listQuotationFormatUiLayouts(), 'quotation', ['quotation'], 'quotation'),
     ...fromLayouts(listOpsListFormatUiLayouts(), 'ops_list', ['list', 'job'], 'ops'),
-    ...fromLayouts(listCommercialExtraFormatUiLayouts(), 'commercial', ['invoice'], 'commercial'),
-    ...fromLayouts(listSeaDocsExtraFormatUiLayouts(), 'sea_docs', ['job'], 'sea_air'),
+    ...fromLayouts(
+      listCommercialExtraFormatUiLayouts().filter(
+        (row) =>
+          shouldExposeDebitNoteReportFormatInCatalogue(row.code) &&
+          shouldExposeProformaInvoiceReportFormatInCatalogue(row.code),
+      ),
+      'commercial',
+      ['invoice'],
+      'commercial',
+    ),
+    ...fromLayouts(
+      listSeaDocsExtraFormatUiLayouts().filter((row) =>
+        shouldExposeMawbDraftReportFormatInCatalogue(row.code),
+      ),
+      'sea_docs',
+      ['job'],
+      'sea_air',
+    ),
     ...listLeftoverFormatUiLayouts().map((row) => {
       const isHbl = /^HBL/i.test(row.name) || /HBL/i.test(row.code);
       const family = familyFromCode(row.code, isHbl ? 'sea_docs' : 'commercial');
@@ -153,6 +179,9 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
 
   // Measured Fresa faces that have no JSON shell still belong on the dashboard.
   for (const face of listOfficialMeasuredFaces()) {
+    if (!shouldExposeProformaInvoiceReportFormatInCatalogue(face.code)) continue;
+    if (!shouldExposeDebitNoteReportFormatInCatalogue(face.code)) continue;
+    if (!shouldExposeMawbDraftReportFormatInCatalogue(face.code)) continue;
     const key = face.code.toUpperCase();
     if (byCode.has(key)) continue;
     const family = reportFamilyFromMeasured(face.family);
