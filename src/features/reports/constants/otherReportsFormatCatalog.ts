@@ -4,6 +4,7 @@
 import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listOtherReportsFormatUiLayouts } from '../data/otherReportsFormatUiLayouts';
 import { REMAINING_FORMAT_CATALOG } from './remainingFormatCatalog.generated.ts';
+import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
 
 export const FRESA_OTHER_REPORTS_FORMAT_BASE =
   'https://fresatechnologies.com/wp-content/uploads/report-formats/';
@@ -540,7 +541,9 @@ export const OTHER_REPORTS_FORMAT_CATALOG: OtherReportsFormatSpec[] = [
 ];
 
 const OTHER_EXTRA: OtherReportsFormatSpec[] = REMAINING_FORMAT_CATALOG.filter(
-  (r) => r.bucket === 'other' || r.bucket === 'other_extra',
+  (r) =>
+    (r.bucket === 'other' || r.bucket === 'other_extra') &&
+    shouldExposeMawbDraftReportFormatInCatalogue(r.code),
 ).map((r, i) => ({
   code: r.code,
   name: r.name,
@@ -563,9 +566,11 @@ const OTHER_EXTRA: OtherReportsFormatSpec[] = REMAINING_FORMAT_CATALOG.filter(
 const ALL_OTHER_REPORTS: OtherReportsFormatSpec[] = (() => {
   const by = new Map<string, OtherReportsFormatSpec>();
   for (const row of [...OTHER_REPORTS_FORMAT_CATALOG, ...OTHER_EXTRA]) {
+    if (!shouldExposeMawbDraftReportFormatInCatalogue(row.code)) continue;
     by.set(row.code.toUpperCase(), row);
   }
   listOtherReportsFormatUiLayouts().forEach((layout, i) => {
+    if (!shouldExposeMawbDraftReportFormatInCatalogue(layout.code)) return;
     const key = layout.code.toUpperCase();
     const existing = by.get(key);
     by.set(key, {

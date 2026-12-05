@@ -1,6 +1,6 @@
 import type { InvoiceFormatUiLayout } from '../types/invoiceFormatUiLayout.types';
 
-/** Permanent JSON UI layouts — Fresa sky-blue themes. */
+/** Auto-generated Other Reports — synced from otherReportsFormatUiLayouts.json */
 export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
   {
     "code": "CARGO_MANIFEST_REPORT_FORMAT",
@@ -4050,11 +4050,11 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "B/EXP/19/0254",
-      "invoiceDate": "28-JAN-19",
-      "letterBody": "Thank you for your enquiry. Please find our quotation below.",
+      "invoiceNo": "QMAASFE190039",
+      "invoiceDate": "22-JAN-19",
+      "letterBody": "While thanking you for giving us an opportunity to quote for you requirement. Please find below our commercial proposal for your kind perusal.",
       "partyLeft": {
-        "title": "Shipper",
+        "title": "To",
         "lines": [
           "4G LOGISTICS INDIA PVT LTD",
           "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD",
@@ -4062,37 +4062,25 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         ]
       },
       "partyMid": {
-        "title": "Consignee",
-        "lines": [
-          "AL NASER TRADING COMPANY LLC",
-          "30 AL MAKTHOOM BUILDING",
-          "SHARJAH UAE"
-        ]
+        "title": "",
+        "lines": []
       },
       "partyNotify": {
-        "title": "Notify Party",
-        "lines": [
-          "AL NASER TRADING COMPANY LLC",
-          "30 AL MAKTHOOM BUILDING",
-          "SHARJAH UAE"
-        ]
+        "title": "",
+        "lines": []
       },
       "fieldGrid": [
         {
-          "k": "Job / Shipment",
-          "v": "B/EXP/19/0254"
+          "k": "Quotation No",
+          "v": "QMAASFE190039 / 22-JAN-19"
         },
         {
-          "k": "MBL No.",
-          "v": "MBLCOPY87667888"
+          "k": "Quotation Validity",
+          "v": "08-OCT-18 - 21-JAN-20"
         },
         {
-          "k": "HBL No.",
-          "v": "PLMAAJEA00081"
-        },
-        {
-          "k": "Vessel / Voyage",
-          "v": "EVERGREEN MARINE / 9887"
+          "k": "Origin",
+          "v": "CHENNAI (EX MADRAS)"
         },
         {
           "k": "Port of Loading",
@@ -4103,57 +4091,61 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
-          "k": "ETD",
-          "v": "29-JAN-19"
+          "k": "Final Destination",
+          "v": "JEBEL ALI"
         },
         {
-          "k": "ETA",
-          "v": "07-FEB-19"
+          "k": "Movement Type",
+          "v": "FCL"
         },
         {
-          "k": "Service Type",
-          "v": "FCL / LCL"
+          "k": "Transit Time",
+          "v": "10"
         },
         {
-          "k": "No. of Packages",
-          "v": "125"
+          "k": "PP/CC",
+          "v": "PREPAID"
         },
         {
-          "k": "Gross Weight",
-          "v": "18,000.000 KGS"
+          "k": "Frequency",
+          "v": "WEEKLY"
         },
         {
-          "k": "Measurement",
-          "v": "24.000 CBM"
-        },
-        {
-          "k": "Layout",
-          "v": "FCL Quotation Report Format"
+          "k": "Remarks",
+          "v": "20\" DV - CONTAINERS"
         }
       ],
       "tableHeaders": [
-        "Container No.",
-        "Type",
-        "Seal",
-        "Pkgs",
-        "Weight",
-        "Volume"
+        "Charge",
+        "Unit",
+        "Qty",
+        "Currency",
+        "Ex.Rate",
+        "Amount/Unit",
+        "Total Amount"
       ],
       "tableRows": [
         [
-          "ABCU9877666",
-          "20' DC",
-          "SL988888",
-          "125",
-          "18,000.000",
-          "24.000"
+          "FREIGHT CHARGE",
+          "20' DRY",
+          "1",
+          "USD",
+          "69.02",
+          "100.00",
+          "6,902.00"
         ]
       ],
       "termsLines": [
-        "Sample Other Reports layout — Fresa Gold report format preview.",
-        "STC: VALVE MATERIALS FOR MACHINERY PARTS"
+        "1. Rates Based On Prevailing Market Conditions. Any General Rate Increase Implemented By The Carriers At Time Of Shipment Will Be Applicable.",
+        "2. Quote is Valid Only For Declared Dimensions And May Change If Actual Dimension Differ.",
+        "3. Local Handling Charges Are Based On The Actual / Port / Government / Customs Tariff.",
+        "4. Terms Are Applicable As Per Bill Of Lading / Air Way Bill."
       ],
-      "remarks": "FCL Quotation"
+      "remarks": "FCL Quotation",
+      "signatureLabels": [
+        "Thanks & Regards",
+        "Sales Team"
+      ]
     },
     "blocks": [
       {
@@ -4162,23 +4154,21 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       },
       {
         "type": "docTitle",
-        "text": "QUOTATION",
-        "align": "end",
-        "band": false
+        "text": "FCL QUOTATION",
+        "align": "center",
+        "band": true,
+        "bandStyle": "soft"
       },
       {
         "type": "letterBody"
       },
       {
-        "type": "partyTriple"
-      },
-      {
         "type": "fieldGrid",
-        "cols": 3
+        "cols": 2
       },
       {
         "type": "chargeTable",
-        "headerColor": "orange"
+        "headerColor": "cyan"
       },
       {
         "type": "wordsAndTotal"
@@ -4190,7 +4180,8 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "signatureRow"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -6940,7 +6931,11 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Sample Other Reports layout — Fresa Gold report format preview.",
         "STC: VALVE MATERIALS FOR MACHINERY PARTS"
       ],
-      "remarks": "Air Quotation"
+      "remarks": "Air Quotation",
+      "signatureLabels": [
+        "Thanks & Regards",
+        "Sales Team"
+      ]
     },
     "blocks": [
       {
@@ -6951,21 +6946,19 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "docTitle",
         "text": "AIR QUOTATION",
         "align": "center",
-        "band": false
+        "band": true,
+        "bandStyle": "soft"
       },
       {
         "type": "letterBody"
       },
       {
-        "type": "partyTriple"
-      },
-      {
         "type": "fieldGrid",
-        "cols": 3
+        "cols": 2
       },
       {
         "type": "chargeTable",
-        "headerColor": "orange"
+        "headerColor": "cyan"
       },
       {
         "type": "wordsAndTotal"
@@ -6977,10 +6970,8 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "signatureRow"
       },
       {
-        "type": "agingSummary"
-      },
-      {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },

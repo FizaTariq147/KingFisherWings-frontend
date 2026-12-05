@@ -1,6 +1,6 @@
 import type { InvoiceFormatUiLayout } from '../types/invoiceFormatUiLayout.types';
 
-/** Permanent JSON UI layouts — Fresa sky-blue themes. */
+/** Auto-generated Commercial Extra formats — permanent JSON store. */
 export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
   {
     "code": "PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES",
@@ -2822,10 +2822,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0001",
+      "invoiceNo": "DN-19-0001",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0001",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -2909,7 +2908,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-1"
+      "remarks": "Format-1",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -2919,8 +2919,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       {
         "type": "docTitle",
         "text": "DEBIT NOTE",
-        "align": "center",
-        "band": false
+        "align": "start",
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -2942,7 +2942,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "termsBank"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -2973,10 +2974,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0002",
+      "invoiceNo": "DN-19-0002",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0002",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -3060,7 +3060,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-2"
+      "remarks": "Format-2",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -3071,7 +3072,7 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "docTitle",
         "text": "DEBIT NOTE",
         "align": "start",
-        "band": false
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -3096,7 +3097,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "containerStrip"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3127,10 +3129,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0003",
+      "invoiceNo": "DN-19-0003",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0003",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -3214,7 +3215,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-3"
+      "remarks": "Format-3",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -3224,8 +3226,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       {
         "type": "docTitle",
         "text": "DEBIT NOTE",
-        "align": "end",
-        "band": false
+        "align": "start",
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -3250,7 +3252,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "formatBadge"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3281,10 +3284,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0004",
+      "invoiceNo": "DN-19-0004",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0004",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -3368,7 +3370,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-4"
+      "remarks": "Format-4",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -3378,8 +3381,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       {
         "type": "docTitle",
         "text": "DEBIT NOTE",
-        "align": "center",
-        "band": false
+        "align": "start",
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -3404,7 +3407,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "outstandingTable"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3435,10 +3439,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0005",
+      "invoiceNo": "DN-19-0005",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0005",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -3522,7 +3525,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-5"
+      "remarks": "Format-5",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -3533,7 +3537,7 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "docTitle",
         "text": "DEBIT NOTE",
         "align": "start",
-        "band": false
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -3561,7 +3565,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "agingSummary"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3592,10 +3597,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0006",
+      "invoiceNo": "DN-19-0006",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0006",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -3679,7 +3683,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-6"
+      "remarks": "Format-6",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -3689,8 +3694,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       {
         "type": "docTitle",
         "text": "DEBIT NOTE",
-        "align": "end",
-        "band": false
+        "align": "start",
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -3718,7 +3723,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "letterBody"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3749,10 +3755,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0007",
+      "invoiceNo": "DN-19-0007",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0007",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -3836,7 +3841,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-7"
+      "remarks": "Format-7",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -3846,8 +3852,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       {
         "type": "docTitle",
         "text": "DEBIT NOTE",
-        "align": "center",
-        "band": false
+        "align": "start",
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -3875,7 +3881,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "jobDescription"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3906,10 +3913,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0008",
+      "invoiceNo": "DN-19-0008",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0008",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -3993,7 +3999,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-8"
+      "remarks": "Format-8",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -4004,7 +4011,7 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "docTitle",
         "text": "DEBIT NOTE",
         "align": "start",
-        "band": false
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -4035,7 +4042,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "wireBox"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -4066,10 +4074,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0009",
+      "invoiceNo": "DN-19-0009",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0009",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -4153,7 +4160,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-9"
+      "remarks": "Format-9",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -4163,8 +4171,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       {
         "type": "docTitle",
         "text": "DEBIT NOTE",
-        "align": "end",
-        "band": false
+        "align": "start",
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -4192,10 +4200,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "letterBody"
       },
       {
-        "type": "summaryHero"
-      },
-      {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -4226,10 +4232,9 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "QTN-19-0010",
+      "invoiceNo": "DN-19-0010",
       "invoiceDate": "28-JAN-19",
       "dueDate": "28-FEB-19",
-      "quotationNo": "QTN-19-0010",
       "billToName": "AL NASER TRADING COMPANY LLC",
       "billToAddress": "30 AL MAKTHOOM BUILDING, SHARJAH UAE",
       "currency": "USD",
@@ -4313,7 +4318,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Rates are subject to carrier space and equipment availability.",
         "This quotation is a KingFisher layout preview (FRESA format)."
       ],
-      "remarks": "Format-10"
+      "remarks": "Format-10",
+      "docSubtitle": "DEBIT NOTE / STATEMENT OF CHARGES"
     },
     "blocks": [
       {
@@ -4323,8 +4329,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       {
         "type": "docTitle",
         "text": "DEBIT NOTE",
-        "align": "center",
-        "band": false
+        "align": "start",
+        "band": true
       },
       {
         "type": "twoColumn",
@@ -4355,7 +4361,8 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "stampSignature"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -5983,4 +5990,4 @@ export const COMMERCIAL_EXTRA_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       }
     ]
   }
-] as InvoiceFormatUiLayout[];
+];

@@ -162,7 +162,8 @@ describe('Phase 2 official HAWB layouts', () => {
     });
     expect(model.departure).toBe('AEAUH');
     expect(model.destination).toBe('AUABP');
-    expect(model.toCode).toBe('AUABP');
+    // UN/LOCODE AUABP → IATA-style 3-letter to-code ABP.
+    expect(model.toCode).toBe('ABP');
     expect(model.agentLines[0]).toBe('Zoyan Logistics');
     expect(model.jobNo).toBe('JOB-1');
     expect(model.accounting).toBe('');

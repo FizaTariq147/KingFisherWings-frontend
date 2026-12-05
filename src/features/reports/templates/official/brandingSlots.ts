@@ -204,7 +204,11 @@ export function normalizeHblDraftFormat29BrandingSlots(
 export function normalizeInvoiceFormat2BrandingSlots(
   slots: ReportBrandingSlots,
 ): ReportBrandingSlots {
-  if (!/^INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA$/i.test(slots.code || '')) {
+  if (
+    !/^INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA$|^FG_TAX_INVOICE_INDIA_FORMAT1_RPM_REF_796$|^FG_TAX_INVOICE_INDIA_RPM_REF_237$/i.test(
+      slots.code || '',
+    )
+  ) {
     return slots;
   }
   const band = slots.headerBand;
@@ -722,21 +726,55 @@ export function normalizePurchaseInvoiceFormat1BrandingSlots(
 }
 
 /**
+ * FG Jasper leftovers that share Format-14 image letterhead (logo @28×770 +
+ * blue company @353,804) and `For {org}` @429.6,41.4.
+ */
+export const FG_INVOICE_FORMAT14_WITH_FOR_SIG =
+  /^FG_INVOICE_FORMAT(?:1_RPM_REF_443|2_FCY_RPM_REF_490|3_FCY_RPM_REF_1012|3_RPM_REF_478|4_FCY_RPM_REF_1433|8_RPM_REF_1011)$/i;
+
+/** FG Format-5 / 7 / 7-INR / 9: Format-14 letterhead only (no For-signature chip). */
+export const FG_INVOICE_FORMAT14_LETTERHEAD_ONLY =
+  /^FG_INVOICE_FORMAT(?:5_RPM_REF_672|7_INR_RPM_REF_897|7_RPM_REF_894|9_RPM_REF_1055)$/i;
+
+/** FG Format-6: Format-1 / Simple-India letterhead + FOR signature. */
+export const FG_INVOICE_FORMAT6_CLASS = /^FG_INVOICE_FORMAT6_RPM_REF_691$/i;
+
+/**
+ * Measured FG / Land-Freight / Outstanding RPM invoice codes in Accounts Invoice
+ * Formats (dashboard ~24–94). Used for catch-all letterhead + invoice-face routing.
+ */
+export function isFgRpmMeasuredInvoiceCode(code: string): boolean {
+  return (
+    /^(FG_INVOICE_|FG_STANDARD_|FG_SIMPLE_|FG_TAX_|FG_KSA_|FG_OVERSEAS_|LAND_FREIGHT_TRANSPORTATION_INVOICE)/i.test(
+      code,
+    ) ||
+    /^OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES$/i.test(code) ||
+    /^PROFORMA_INVOICE_FORMAT_1_RPM_/i.test(code)
+  );
+}
+
+/**
  * INVOICE_REPORT_FORMAT_14 / 15 / 17 (Invoice / Invoice FCY / Invoice Jasper):
  * twin pins — letterhead is IMAGE-only (logo top-left + blue company stack
  * top-right above title bar H 739). Measured: logo @28×770, company @353,804
  * size 12 blue right w=220, addressLines empty, companyWipes wrongly include
  * left-party Phone @675.4. Rebuild letterhead-only chrome + `For {org}`
  * signature @429.6,41.4.
+ *
+ * Also covers FG Jasper FORMAT2/3/4/8 (same pin geometry) and FG FORMAT5/7
+ * letterhead-only (signature differs — stamped separately).
  */
 export function normalizeInvoiceFormat14BrandingSlots(
   slots: ReportBrandingSlots,
 ): ReportBrandingSlots {
-  if (
-    !/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
-      slots.code || '',
-    )
-  ) {
+  const code = slots.code || '';
+  const isOfficial14 =
+    /^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
+      code,
+    );
+  const isFgWithFor = FG_INVOICE_FORMAT14_WITH_FOR_SIG.test(code);
+  const isFgLetterheadOnly = FG_INVOICE_FORMAT14_LETTERHEAD_ONLY.test(code);
+  if (!isOfficial14 && !isFgWithFor && !isFgLetterheadOnly) {
     return slots;
   }
   const right = 573;
@@ -761,6 +799,18 @@ export function normalizeInvoiceFormat14BrandingSlots(
     color: '#0F4D96',
     align: 'right' as const,
   }));
+  // FG Format-7 / 7-INR: pin left issuer name (not "For …") beside AUTHORIZED SIGNATURE.
+  const fg7NameOnly = /^FG_INVOICE_FORMAT7_(INR_RPM_REF_897|RPM_REF_894)$/i.test(code)
+    ? {
+        x: /^FG_INVOICE_FORMAT7_INR_RPM_REF_897$/i.test(code) ? 37 : 33,
+        y: /^FG_INVOICE_FORMAT7_INR_RPM_REF_897$/i.test(code) ? 42 : 46.7,
+        width: 200,
+        height: 9,
+        size: 9,
+        color: '#000000',
+        align: 'left' as const,
+      }
+    : null;
   return {
     ...slots,
     logo: {
@@ -772,11 +822,73 @@ export function normalizeInvoiceFormat14BrandingSlots(
     company,
     addressLines,
     companyWipes: [company, ...addressLines],
+    signatureBy: isFgLetterheadOnly
+      ? fg7NameOnly
+      : {
+          x: 429.6,
+          // FG Format1 pin For-line @46.4; Format2/3/4/8 + official 14/15/17 @41.4.
+          y: /^FG_INVOICE_FORMAT1_RPM_REF_443$/i.test(code) ? 46.4 : 41.4,
+          width: 140,
+          height: 9,
+          size: 9,
+          color: '#000000',
+          align: 'left',
+        },
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 742.9,
+      width: 551,
+      height: 77.1,
+    },
+  };
+}
+
+/**
+ * FG_INVOICE_FORMAT6: Format-1-class image/vector letterhead (company @811.7
+ * size 15.8 + crumbs @800.4→782.3) + FOR {org} @383.3,131.7. Measured company
+ * width ~54 clips the name; addressLines overlap company; party wipes leak.
+ */
+export function normalizeFgInvoiceFormat6BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!FG_INVOICE_FORMAT6_CLASS.test(slots.code || '')) return slots;
+  const right = 575;
+  const width = 222;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 811.7,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  const pinYs = [800.4, 791.4, 782.3];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: {
+      x: 27.4,
+      y: 779.5,
+      width: 82,
+      height: 39.6,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
     signatureBy: {
-      x: 429.6,
-      y: 41.4,
-      width: 140,
-      height: 9,
+      x: 383.3,
+      y: 131.7,
+      width: 180,
+      height: 10,
       size: 9,
       color: '#000000',
       align: 'left',
@@ -787,6 +899,192 @@ export function normalizeInvoiceFormat14BrandingSlots(
       width: 551,
       height: 77.1,
     },
+  };
+}
+
+/**
+ * Catch-all for FG RPM / Land-Freight portrait invoices with Format-14 image
+ * letterhead (logo left + company right ~804 w≥180, empty addressLines). Rebuilds
+ * contact crumbs + letterhead-only wipes so live org chrome replaces FRESA image text.
+ * Does not invent For-signature chips (pin-specific).
+ */
+export function normalizeFgRpmInvoiceEmptyLetterheadSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  const code = slots.code || '';
+  if (!isFgRpmMeasuredInvoiceCode(code)) return slots;
+  if (
+    FG_INVOICE_FORMAT14_WITH_FOR_SIG.test(code) ||
+    FG_INVOICE_FORMAT14_LETTERHEAD_ONLY.test(code) ||
+    FG_INVOICE_FORMAT6_CLASS.test(code)
+  ) {
+    return slots;
+  }
+  // Rotate-90 India tax twins — Format-2 normalizer owns those.
+  if (
+    /^FG_TAX_INVOICE_INDIA_FORMAT1_RPM_REF_796$|^FG_TAX_INVOICE_INDIA_RPM_REF_237$/i.test(
+      code,
+    )
+  ) {
+    return slots;
+  }
+  const logo = slots.logo;
+  const company = slots.company;
+  if (!logo || !company) return slots;
+  if ((slots.addressLines || []).length > 0) return slots;
+  if ((company.width || 0) < 180) return slots;
+  if ((company.y || 0) < 760 || (company.y || 0) > 840) return slots;
+
+  const width = Math.max(220, company.width || 220);
+  const right = Math.max(
+    (company.x || 353) + (company.width || 220),
+    (company.x || 353) + width,
+  );
+  const companyY = company.y || 804;
+  const rebuiltCompany: ReportBrandingBox = {
+    ...company,
+    x: right - width,
+    width,
+    height: company.height || 12,
+    size: company.size || 12,
+    color: company.color || '#0F4D96',
+    align: 'right',
+  };
+  // ~10–11pt leading under company; stay above typical title bar (~740).
+  const pinYs = [companyY - 11, companyY - 21, companyY - 31, companyY - 41, companyY - 51].filter(
+    (y) => y >= 742,
+  );
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 8,
+    size: 8,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: {
+      x: logo.x < 120 ? logo.x : 28,
+      y: logo.y >= 760 ? logo.y : 770,
+      width: logo.width || 78,
+      height: logo.height || 40,
+    },
+    company: rebuiltCompany,
+    addressLines,
+    companyWipes: [rebuiltCompany, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: Math.min(742.9, companyY - 61),
+      width: 551,
+      height: Math.max(60, companyY - (Math.min(742.9, companyY - 61)) + 12),
+    },
+  };
+}
+
+/**
+ * Format-1-class stack with clipped company width (~54): Land Freight / Outstanding /
+ * Proforma RPM Format-1. Rebuild full-width right letterhead like Format-6 / Format-1.
+ */
+export function normalizeFgRpmInvoiceFormat1StackSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  const code = slots.code || '';
+  if (
+    !/^(LAND_FREIGHT_TRANSPORTATION_INVOICE|OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES|PROFORMA_INVOICE_FORMAT_1_RPM_)/i.test(
+      code,
+    )
+  ) {
+    return slots;
+  }
+  // Official Proforma All Charges / Format-1 twins already use Format-1 normalizer.
+  if (
+    /^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$|^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$/i.test(
+      code,
+    )
+  ) {
+    return slots;
+  }
+  const right = 575;
+  const width = 222;
+  const companyY = slots.company?.y && slots.company.y >= 800 ? slots.company.y : 811.7;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: companyY,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  const pinYs = [companyY - 11.3, companyY - 20.3, companyY - 29.4].map((y) => round(y));
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y,
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || {
+      x: 27.4,
+      y: 779.5,
+      width: 82,
+      height: 39.6,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
+    headerBand: slots.headerBand || {
+      x: 22,
+      y: 742.9,
+      width: 551,
+      height: 77.1,
+    },
+  };
+}
+
+/**
+ * FG Tax Invoice India Format-5: has addressLines but companyWipes often include
+ * party cells. Rebuild letterhead-only chrome at pin baselines.
+ */
+export function normalizeFgTaxInvoiceIndiaFormat5BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^FG_TAX_INVOICE_INDIA_FORMAT5_RPM_REF_1009$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 573;
+  const width = 220;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 778,
+    width,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  const pinYs = [767, 756, 745, 734, 723].filter((y) => y >= 700);
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 8,
+    size: 8,
+    color: '#0F4D96',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || { x: 28, y: 770, width: 78, height: 40 },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
   };
 }
 
@@ -7883,6 +8181,10 @@ export function ensureReportBrandingChrome(
   base = normalizeInvoiceFormat12BrandingSlots(base);
   base = normalizeInvoiceFormat13BrandingSlots(base);
   base = normalizeInvoiceFormat14BrandingSlots(base);
+  base = normalizeFgInvoiceFormat6BrandingSlots(base);
+  base = normalizeFgRpmInvoiceEmptyLetterheadSlots(base);
+  base = normalizeFgRpmInvoiceFormat1StackSlots(base);
+  base = normalizeFgTaxInvoiceIndiaFormat5BrandingSlots(base);
   base = normalizeInvoiceFormat16BrandingSlots(base);
   base = normalizeInvoiceFormat18BrandingSlots(base);
   base = normalizePurchaseInvoiceFormat1BrandingSlots(base);
@@ -8109,6 +8411,10 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
   normalizePurchaseInvoiceFormat1BrandingSlots(
   normalizeInvoiceFormat18BrandingSlots(
   normalizeInvoiceFormat16BrandingSlots(
+  normalizeFgTaxInvoiceIndiaFormat5BrandingSlots(
+  normalizeFgRpmInvoiceFormat1StackSlots(
+  normalizeFgRpmInvoiceEmptyLetterheadSlots(
+  normalizeFgInvoiceFormat6BrandingSlots(
   normalizeInvoiceFormat14BrandingSlots(
   normalizeInvoiceFormat13BrandingSlots(
   normalizeInvoiceFormat12BrandingSlots(
@@ -8250,6 +8556,10 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
         ),
       ),
     ),
+  ),
+  ),
+  ),
+  ),
   ),
   ),
   ),

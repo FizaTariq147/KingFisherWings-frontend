@@ -19,9 +19,30 @@ type Props = {
   variant?: 'bar' | 'plain';
 };
 
+/** html2canvas-safe type for on-bar white text (no letter-spacing, no ellipsis clip). */
+const BAR_TEXT: CSSProperties = {
+  color: '#FFFFFF',
+  fontSize: 9,
+  lineHeight: 1.35,
+  fontFamily: 'Arial, Helvetica, sans-serif',
+  fontWeight: 400,
+  letterSpacing: '0',
+  whiteSpace: 'nowrap',
+  wordBreak: 'normal',
+  overflow: 'visible',
+};
+
+const BAR_LABEL: CSSProperties = {
+  ...BAR_TEXT,
+  fontWeight: 700,
+};
+
 /**
  * Sample-style invoice footer. Variant follows layout `colorfulFooter.variant`
  * so shared chrome can match Fresa without forcing one footer on every format.
+ *
+ * Bar variant uses a 3-cell table (not flex + ellipsis) — html2canvas 1.x otherwise
+ * shreds small white glyphs into colon-like artifacts on orange/red fills.
  */
 export function InvoiceUserFooter({
   className = '',
@@ -39,6 +60,7 @@ export function InvoiceUserFooter({
   const panel = theme?.panel || FRESA_UI.panel;
   const ink = theme?.ink || FRESA_UI.ink;
   const white = theme?.white || FRESA_UI.white || '#FFFFFF';
+  const powered = (poweredBy || 'KingFisher Wings').trim() || 'KingFisher Wings';
 
   if (variant === 'plain') {
     // Fresa tax/standard invoices: single meta row (not the navy|orange|red bar).
@@ -52,6 +74,8 @@ export function InvoiceUserFooter({
           color: ink,
           fontSize: 8,
           lineHeight: 1.35,
+          fontFamily: 'Arial, Helvetica, sans-serif',
+          letterSpacing: '0',
           backgroundColor: white,
         }}
       >
@@ -77,7 +101,7 @@ export function InvoiceUserFooter({
             <strong style={{ color: navy }}>Printed Date :</strong> {printed}
           </span>
           <span style={{ wordBreak: 'break-word', minWidth: 0 }}>
-            <strong style={{ color: navy }}>Powered By :</strong> {poweredBy}
+            <strong style={{ color: navy }}>Powered By :</strong> {powered}
           </span>
           <span
             style={{
@@ -94,14 +118,9 @@ export function InvoiceUserFooter({
     );
   }
 
-  const cell: CSSProperties = {
-    color: white,
-    fontSize: 8,
-    lineHeight: 1.25,
-    padding: '7px 8px',
-    display: 'flex',
-    alignItems: 'center',
-    minWidth: 0,
+  const cellPad: CSSProperties = {
+    padding: '8px 10px',
+    verticalAlign: 'middle',
     boxSizing: 'border-box',
   };
 
@@ -113,76 +132,84 @@ export function InvoiceUserFooter({
       style={{
         width: '100%',
         flexShrink: 0,
-        overflow: 'hidden',
+        overflow: 'visible',
         color: white,
         backgroundColor: white,
+        fontFamily: 'Arial, Helvetica, sans-serif',
+        letterSpacing: '0',
       }}
     >
-      <div
+      <table
         style={{
-          display: 'flex',
           width: '100%',
-          flexWrap: 'nowrap',
-          alignItems: 'stretch',
+          borderCollapse: 'collapse',
+          tableLayout: 'fixed',
+          borderSpacing: 0,
         }}
       >
-        <div style={{ ...cell, flex: '1 1 42%', backgroundColor: navy, minWidth: 0 }}>
-          <span
-            style={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              maxWidth: '100%',
-            }}
-          >
-            <strong>User :</strong> {email}
-          </span>
-        </div>
-        <div
-          style={{
-            ...cell,
-            flex: '1 1 28%',
-            backgroundColor: orange,
-            justifyContent: 'center',
-            textAlign: 'center',
-            minWidth: 0,
-          }}
-        >
-          <span
-            style={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              maxWidth: '100%',
-            }}
-          >
-            {printed}
-          </span>
-        </div>
-        <div
-          style={{
-            ...cell,
-            flex: '1 1 30%',
-            backgroundColor: red,
-            justifyContent: 'space-between',
-            gap: 8,
-            minWidth: 0,
-          }}
-        >
-          <span
-            style={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              minWidth: 0,
-              flex: '1 1 auto',
-            }}
-          >
-            <strong>Powered by</strong> {poweredBy}
-          </span>
-          <span style={{ flexShrink: 0, fontWeight: 700 }}>{pageLabel}</span>
-        </div>
-      </div>
+        <tbody>
+          <tr>
+            <td
+              style={{
+                ...cellPad,
+                width: '40%',
+                backgroundColor: navy,
+              }}
+            >
+              <span style={BAR_TEXT}>
+                <span style={BAR_LABEL}>User : </span>
+                {email}
+              </span>
+            </td>
+            <td
+              style={{
+                ...cellPad,
+                width: '30%',
+                backgroundColor: orange,
+                textAlign: 'center',
+              }}
+            >
+              <span style={BAR_TEXT}>{printed}</span>
+            </td>
+            <td
+              style={{
+                ...cellPad,
+                width: '30%',
+                backgroundColor: red,
+              }}
+            >
+              <table
+                style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  tableLayout: 'fixed',
+                }}
+              >
+                <tbody>
+                  <tr>
+                    <td style={{ padding: 0, verticalAlign: 'middle' }}>
+                      <span style={BAR_TEXT}>
+                        <span style={BAR_LABEL}>Powered by </span>
+                        {powered}
+                      </span>
+                    </td>
+                    <td
+                      style={{
+                        padding: 0,
+                        verticalAlign: 'middle',
+                        textAlign: 'right',
+                        width: '4.5rem',
+                      }}
+                    >
+                      <span style={{ ...BAR_LABEL }}>{pageLabel}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </footer>
   );
 }

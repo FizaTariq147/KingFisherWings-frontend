@@ -175,6 +175,15 @@ export async function generateInvoiceFormatPreviewPdf(
         clonedElement.style.width = `${geom.cssWidth}px`;
         clonedElement.style.maxWidth = `${geom.cssWidth}px`;
         clonedElement.style.boxSizing = 'border-box';
+        // Kill letter-spacing / exotic fonts that shred small white footer glyphs.
+        const walk = (node: Element) => {
+          if (node instanceof HTMLElement) {
+            node.style.letterSpacing = '0';
+            node.style.fontFamily = 'Arial, Helvetica, sans-serif';
+          }
+          for (let i = 0; i < node.children.length; i += 1) walk(node.children[i]!);
+        };
+        walk(clonedElement);
       },
     };
 
@@ -229,7 +238,9 @@ export async function generateInvoiceFormatPreviewPdf(
       footerIsolate.appendChild(footerEl);
       document.body.appendChild(footerIsolate);
       await wait(16);
-      footerDomCssH = Math.max(footerEl.offsetHeight, footerEl.scrollHeight, 1);
+      // Pad capture height — exact offsetHeight clips anti-aliased 9pt white glyphs.
+      footerDomCssH = Math.max(footerEl.offsetHeight, footerEl.scrollHeight, 1) + 4;
+      footerEl.style.paddingBottom = '2px';
       sanitizeHtml2CanvasClone(document, footerEl);
       footerCanvas = await html2canvas(footerEl, {
         ...h2cOpts,
@@ -239,6 +250,7 @@ export async function generateInvoiceFormatPreviewPdf(
         windowHeight: footerDomCssH,
         x: 0,
         y: 0,
+        backgroundColor: '#ffffff',
       });
     }
 

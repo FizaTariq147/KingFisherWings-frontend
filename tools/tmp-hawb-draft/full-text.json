@@ -1,0 +1,2427 @@
+{
+  "pin": {
+    "label": "PIN",
+    "pages": [
+      {
+        "page": 1,
+        "w": 595,
+        "h": 845,
+        "items": [
+          {
+            "t": "176|MAA|23456882",
+            "x": 13,
+            "y": 828.1,
+            "size": 11
+          },
+          {
+            "t": "176-23456882",
+            "x": 513.1,
+            "y": 828.1,
+            "size": 11
+          },
+          {
+            "t": "Shipper's Account Number",
+            "x": 216.9,
+            "y": 816.6,
+            "size": 6
+          },
+          {
+            "t": "Non Negotiable",
+            "x": 297,
+            "y": 815.5,
+            "size": 8
+          },
+          {
+            "t": "Shipper's Name and Address",
+            "x": 13,
+            "y": 813.8,
+            "size": 8
+          },
+          {
+            "t": "BABU SECTOR PTLTD",
+            "x": 13,
+            "y": 801.5,
+            "size": 8
+          },
+          {
+            "t": "HOUSE AIR WAYBILL",
+            "x": 322,
+            "y": 801.3,
+            "size": 10
+          },
+          {
+            "t": "144/78B GKM TOWERS MUTHUSAMY STREET, NEAR A2B SIGNAL,",
+            "x": 13,
+            "y": 790.7,
+            "size": 8
+          },
+          {
+            "t": "Issued by",
+            "x": 296,
+            "y": 788.5,
+            "size": 8
+          },
+          {
+            "t": "EMIRATES",
+            "x": 345,
+            "y": 786.3,
+            "size": 10
+          },
+          {
+            "t": "NEELANKARAI CHENNAI TAMILNADU INDIA",
+            "x": 13,
+            "y": 780,
+            "size": 8
+          },
+          {
+            "t": "Copies 1,2 and 3 of this Air Waybill are originals and have the same validity",
+            "x": 295,
+            "y": 727.1,
+            "size": 6
+          },
+          {
+            "t": "Consignee's Name and Address",
+            "x": 13,
+            "y": 714.5,
+            "size": 8
+          },
+          {
+            "t": "Consignee's Account Number",
+            "x": 208.9,
+            "y": 713.6,
+            "size": 6
+          },
+          {
+            "t": "It is agreed that the goods described herein are accepted in apparent good order and condition (except as",
+            "x": 295,
+            "y": 705.7,
+            "size": 6
+          },
+          {
+            "t": "AL NASER TRADING COMPANY LLC",
+            "x": 13,
+            "y": 701.5,
+            "size": 8
+          },
+          {
+            "t": "noted) for carriage SUBJECT TO THE CONDITIONS OF CONTRACT ON THE REVERSE HEREOF. ALL",
+            "x": 295,
+            "y": 697.7,
+            "size": 6
+          },
+          {
+            "t": "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT",
+            "x": 13,
+            "y": 690.7,
+            "size": 8
+          },
+          {
+            "t": "GOODS",
+            "x": 295,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "MAY",
+            "x": 321.1,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "BE",
+            "x": 337.8,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "CARRIED",
+            "x": 349.5,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "BY",
+            "x": 380.3,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "ANY",
+            "x": 392,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "OTHER",
+            "x": 408.1,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "MEANS",
+            "x": 432.8,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "INCLUDING",
+            "x": 457.9,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "ROAD",
+            "x": 494.6,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "OR",
+            "x": 515.7,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "ANY",
+            "x": 528.4,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "OTHER",
+            "x": 544.5,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "CARRIER",
+            "x": 569.2,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "UNLESS",
+            "x": 295,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "SPECIFIC",
+            "x": 325.4,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "CONTRARY",
+            "x": 359.4,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "INSTRUCTIONS",
+            "x": 399.4,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "ARE",
+            "x": 450.7,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "GIVEN",
+            "x": 469.5,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "HEREON",
+            "x": 494.5,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "BY",
+            "x": 526.5,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "THE",
+            "x": 540.9,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "SHIPPER,",
+            "x": 559.3,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "A",
+            "x": 593.6,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "AL NABHA SHARJAH UNITED ARAB EMIRATES",
+            "x": 13,
+            "y": 680,
+            "size": 8
+          },
+          {
+            "t": "SHIPPER AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING PLACES",
+            "x": 295,
+            "y": 673.6,
+            "size": 6
+          },
+          {
+            "t": "WHICH",
+            "x": 295,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "THE",
+            "x": 319.8,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "CARRIER",
+            "x": 336.2,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "DEEMS",
+            "x": 367.6,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "APPROPRIATE.",
+            "x": 393.4,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "THE",
+            "x": 446.5,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "SHIPPER’S",
+            "x": 462.9,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "ATTENTION",
+            "x": 499,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "IS",
+            "x": 537.4,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "DRAWN",
+            "x": 547.5,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "TO",
+            "x": 574.6,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "TH",
+            "x": 587.4,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "NOTICE CONCERNING CARRIER’S LIMITATION OF LIABILITY.",
+            "x": 295,
+            "y": 657.5,
+            "size": 6
+          },
+          {
+            "t": "Shipper may increase such limitation of",
+            "x": 479.2,
+            "y": 657.5,
+            "size": 6
+          },
+          {
+            "t": "liability by declaring a higher value for carriage and paying a supplemental charge if required.",
+            "x": 295,
+            "y": 649.5,
+            "size": 6
+          },
+          {
+            "t": "Issuing Carrier' Agent Name and city",
+            "x": 13,
+            "y": 628.5,
+            "size": 8
+          },
+          {
+            "t": "Accounting Information",
+            "x": 295,
+            "y": 627.5,
+            "size": 8
+          },
+          {
+            "t": "FRESA DEMO DUBAI UAE LLC",
+            "x": 13,
+            "y": 617.5,
+            "size": 8
+          },
+          {
+            "t": "Agent's IATA Code",
+            "x": 14,
+            "y": 581.5,
+            "size": 7
+          },
+          {
+            "t": "Account No.",
+            "x": 154,
+            "y": 581.5,
+            "size": 7
+          },
+          {
+            "t": "Airport of Departure(Addr.of first Carrier) and requested Routing",
+            "x": 12,
+            "y": 558.6,
+            "size": 6
+          },
+          {
+            "t": "FREIGHT PREPAID",
+            "x": 440,
+            "y": 555.3,
+            "size": 8
+          },
+          {
+            "t": "CHENNAI, INDIA",
+            "x": 13,
+            "y": 547.5,
+            "size": 8
+          },
+          {
+            "t": "CHGS",
+            "x": 329.2,
+            "y": 536.7,
+            "size": 4
+          },
+          {
+            "t": "Routing and Destination",
+            "x": 113.7,
+            "y": 536.4,
+            "size": 4
+          },
+          {
+            "t": "WT",
+            "x": 359.4,
+            "y": 535.9,
+            "size": 4
+          },
+          {
+            "t": "Other",
+            "x": 393.8,
+            "y": 535.5,
+            "size": 5
+          },
+          {
+            "t": "to",
+            "x": 21,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "to",
+            "x": 186,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "by",
+            "x": 211,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "to",
+            "x": 236,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "by",
+            "x": 261,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "Currency",
+            "x": 295,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "Declared Value for Carriage",
+            "x": 436.5,
+            "y": 534.5,
+            "size": 5
+          },
+          {
+            "t": "Declared Value for Customs",
+            "x": 518.3,
+            "y": 534.5,
+            "size": 5
+          },
+          {
+            "t": "By first Carrier",
+            "x": 40,
+            "y": 533.6,
+            "size": 6
+          },
+          {
+            "t": "Code",
+            "x": 330.2,
+            "y": 531.4,
+            "size": 4
+          },
+          {
+            "t": "PP",
+            "x": 348.8,
+            "y": 524.2,
+            "size": 7
+          },
+          {
+            "t": "PP",
+            "x": 385.8,
+            "y": 524.2,
+            "size": 7
+          },
+          {
+            "t": "EK9876",
+            "x": 40,
+            "y": 523.5,
+            "size": 7
+          },
+          {
+            "t": "N.V.D.",
+            "x": 457.2,
+            "y": 522.7,
+            "size": 7
+          },
+          {
+            "t": "AS PER INV",
+            "x": 529.9,
+            "y": 522.7,
+            "size": 7
+          },
+          {
+            "t": "INR",
+            "x": 303,
+            "y": 522.5,
+            "size": 7
+          },
+          {
+            "t": "DXB",
+            "x": 16.8,
+            "y": 521.9,
+            "size": 7
+          },
+          {
+            "t": "Requested Flight/Date",
+            "x": 205.6,
+            "y": 512.5,
+            "size": 5
+          },
+          {
+            "t": "INSURANCE - If Carrier Offers insurance, and such insurance is requested in accordance",
+            "x": 379,
+            "y": 512.2,
+            "size": 5
+          },
+          {
+            "t": "Airport of Destination",
+            "x": 51.7,
+            "y": 511.5,
+            "size": 8
+          },
+          {
+            "t": "Amount of Insurance",
+            "x": 306.8,
+            "y": 510.6,
+            "size": 6
+          },
+          {
+            "t": "with the conditions hereof, indicate amount to be insured in figures in box marked 'Amount",
+            "x": 379,
+            "y": 505.5,
+            "size": 5
+          },
+          {
+            "t": "DUBAI INTERNATIONAL AIRPORT,",
+            "x": 12,
+            "y": 500.5,
+            "size": 8
+          },
+          {
+            "t": "EK9876EK9876 20-FEB-19",
+            "x": 181.1,
+            "y": 499.2,
+            "size": 8
+          },
+          {
+            "t": "NIL",
+            "x": 328.3,
+            "y": 498.8,
+            "size": 8
+          },
+          {
+            "t": "of Insurance'.",
+            "x": 379,
+            "y": 498.8,
+            "size": 5
+          },
+          {
+            "t": "Handling Information",
+            "x": 13,
+            "y": 486.5,
+            "size": 8
+          },
+          {
+            "t": "CTN 1-20",
+            "x": 12,
+            "y": 474.5,
+            "size": 8
+          },
+          {
+            "t": "TOTAL : (100) PACKAGES ONLY",
+            "x": 12,
+            "y": 453,
+            "size": 8
+          },
+          {
+            "t": "Rate Class",
+            "x": 148,
+            "y": 437.5,
+            "size": 5
+          },
+          {
+            "t": "kg",
+            "x": 123,
+            "y": 432.9,
+            "size": 7
+          },
+          {
+            "t": "Chargeable",
+            "x": 196.5,
+            "y": 432.6,
+            "size": 6
+          },
+          {
+            "t": "Rate",
+            "x": 252.1,
+            "y": 432.5,
+            "size": 7
+          },
+          {
+            "t": "No.of",
+            "x": 28.1,
+            "y": 431.4,
+            "size": 7
+          },
+          {
+            "t": "Gross",
+            "x": 82.2,
+            "y": 431.4,
+            "size": 7
+          },
+          {
+            "t": "Nature and Quality of Goods",
+            "x": 426.7,
+            "y": 430.9,
+            "size": 7
+          },
+          {
+            "t": "Total",
+            "x": 313.7,
+            "y": 427.5,
+            "size": 7
+          },
+          {
+            "t": "Commodity",
+            "x": 151.3,
+            "y": 426.5,
+            "size": 7
+          },
+          {
+            "t": "Weight",
+            "x": 202.7,
+            "y": 424.6,
+            "size": 6
+          },
+          {
+            "t": "lb",
+            "x": 123,
+            "y": 423.5,
+            "size": 7
+          },
+          {
+            "t": "Charge",
+            "x": 248,
+            "y": 422.5,
+            "size": 7
+          },
+          {
+            "t": "Pieces",
+            "x": 26,
+            "y": 422,
+            "size": 7
+          },
+          {
+            "t": "Weight",
+            "x": 80.6,
+            "y": 422,
+            "size": 7
+          },
+          {
+            "t": "(Incl. Dimensions or Volume)",
+            "x": 426.1,
+            "y": 421.5,
+            "size": 7
+          },
+          {
+            "t": "STC: PAPER CUPS",
+            "x": 363,
+            "y": 408.5,
+            "size": 7
+          },
+          {
+            "t": "100",
+            "x": 30.3,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "1,250.00",
+            "x": 89.9,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "K",
+            "x": 124,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "S",
+            "x": 138,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "1,250.00",
+            "x": 198.9,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "0.00",
+            "x": 338.4,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "CTN - 1-20",
+            "x": 16,
+            "y": 373.5,
+            "size": 8
+          },
+          {
+            "t": "100",
+            "x": 30.3,
+            "y": 247.8,
+            "size": 8
+          },
+          {
+            "t": "1,250.00",
+            "x": 88.9,
+            "y": 247.8,
+            "size": 8
+          },
+          {
+            "t": "0.00",
+            "x": 340.4,
+            "y": 246.8,
+            "size": 8
+          },
+          {
+            "t": "Other Charges",
+            "x": 221,
+            "y": 230.5,
+            "size": 7
+          },
+          {
+            "t": "Prepaid",
+            "x": 38.4,
+            "y": 230.2,
+            "size": 7
+          },
+          {
+            "t": "Weight Charge",
+            "x": 93.7,
+            "y": 230.2,
+            "size": 7
+          },
+          {
+            "t": "Collect",
+            "x": 176.3,
+            "y": 230.2,
+            "size": 7
+          },
+          {
+            "t": "0.00",
+            "x": 65.9,
+            "y": 215.9,
+            "size": 7
+          },
+          {
+            "t": "Valuation Charge",
+            "x": 89.5,
+            "y": 205.5,
+            "size": 7
+          },
+          {
+            "t": "Tax",
+            "x": 110.7,
+            "y": 179.5,
+            "size": 7
+          },
+          {
+            "t": "Shipper certifies that the particulars on the face hereof are correct and that insofar as any part of the consignment contains dangerous goods, such part is properly",
+            "x": 220,
+            "y": 158.7,
+            "size": 5
+          },
+          {
+            "t": "Total Other Charges Due Agent",
+            "x": 68.3,
+            "y": 156.5,
+            "size": 7
+          },
+          {
+            "t": "described by name and is in proper condition for carriage by air according to the applicable Dangerous Goods Regulations.",
+            "x": 220,
+            "y": 152,
+            "size": 5
+          },
+          {
+            "t": "Total Other Charges Due Carrier",
+            "x": 66.8,
+            "y": 131.5,
+            "size": 7
+          },
+          {
+            "t": "FRESA DEMO INDIA PVT LTD",
+            "x": 345.8,
+            "y": 122.2,
+            "size": 8
+          },
+          {
+            "t": "Signature of Shipper or his Agent",
+            "x": 349,
+            "y": 109.2,
+            "size": 7
+          },
+          {
+            "t": "Total Prepaid",
+            "x": 42.2,
+            "y": 91.5,
+            "size": 7
+          },
+          {
+            "t": "Total Collect",
+            "x": 148.6,
+            "y": 91.5,
+            "size": 7
+          },
+          {
+            "t": "EMIRATES",
+            "x": 222,
+            "y": 90.5,
+            "size": 8
+          },
+          {
+            "t": "0.00",
+            "x": 65.9,
+            "y": 76.9,
+            "size": 7
+          },
+          {
+            "t": "Currency Conversion Rates",
+            "x": 32.8,
+            "y": 68.5,
+            "size": 5
+          },
+          {
+            "t": "CC Charges in Dest. Currency",
+            "x": 133.3,
+            "y": 68.5,
+            "size": 5
+          },
+          {
+            "t": "18-FEB-19",
+            "x": 272.1,
+            "y": 66.9,
+            "size": 7
+          },
+          {
+            "t": "CHENNAI",
+            "x": 360.8,
+            "y": 66.9,
+            "size": 7
+          },
+          {
+            "t": "RAM",
+            "x": 492.2,
+            "y": 66.9,
+            "size": 7
+          },
+          {
+            "t": "Executed on(Date)",
+            "x": 269.8,
+            "y": 56.6,
+            "size": 6
+          },
+          {
+            "t": "at(Place)",
+            "x": 358.2,
+            "y": 56.6,
+            "size": 6
+          },
+          {
+            "t": "Signature of Issuing Carrier or its Agent",
+            "x": 429,
+            "y": 56.6,
+            "size": 6
+          },
+          {
+            "t": "Charges at Destination",
+            "x": 141.1,
+            "y": 43.5,
+            "size": 5
+          },
+          {
+            "t": "Total Collect Charges",
+            "x": 245,
+            "y": 43.5,
+            "size": 5
+          },
+          {
+            "t": "For Carriers Use only",
+            "x": 39.3,
+            "y": 42.9,
+            "size": 5
+          },
+          {
+            "t": "17623456882",
+            "x": 521.8,
+            "y": 38.3,
+            "size": 10
+          },
+          {
+            "t": "at Destination",
+            "x": 47.7,
+            "y": 36.2,
+            "size": 5
+          }
+        ]
+      }
+    ]
+  },
+  "live": {
+    "label": "LIVE",
+    "pages": [
+      {
+        "page": 1,
+        "w": 595,
+        "h": 845,
+        "items": [
+          {
+            "t": "176|XXX|99998888",
+            "x": 13,
+            "y": 828.1,
+            "size": 11
+          },
+          {
+            "t": "176-99998888",
+            "x": 513.1,
+            "y": 828.1,
+            "size": 11
+          },
+          {
+            "t": "Shipper's Account Number",
+            "x": 216.9,
+            "y": 816.6,
+            "size": 6
+          },
+          {
+            "t": "Non Negotiable",
+            "x": 297,
+            "y": 815.5,
+            "size": 8
+          },
+          {
+            "t": "Shipper's Name and Address",
+            "x": 13,
+            "y": 813.8,
+            "size": 8
+          },
+          {
+            "t": "Hassan Ahmed",
+            "x": 13,
+            "y": 801.5,
+            "size": 8
+          },
+          {
+            "t": "HOUSE AIR WAYBILL",
+            "x": 322,
+            "y": 801.3,
+            "size": 10
+          },
+          {
+            "t": "house no p33, street 06, Peoples colony no 2,",
+            "x": 13,
+            "y": 790.7,
+            "size": 8
+          },
+          {
+            "t": "Issued by",
+            "x": 296,
+            "y": 788.5,
+            "size": 8
+          },
+          {
+            "t": "EMIRATES",
+            "x": 345,
+            "y": 786.3,
+            "size": 10
+          },
+          {
+            "t": "faisalabad, Pakistan",
+            "x": 13,
+            "y": 780,
+            "size": 8
+          },
+          {
+            "t": "Copies 1,2 and 3 of this Air Waybill are originals and have the same validity",
+            "x": 295,
+            "y": 727.1,
+            "size": 6
+          },
+          {
+            "t": "Consignee's Name and Address",
+            "x": 13,
+            "y": 714.5,
+            "size": 8
+          },
+          {
+            "t": "Consignee's Account Number",
+            "x": 208.9,
+            "y": 713.6,
+            "size": 6
+          },
+          {
+            "t": "It is agreed that the goods described herein are accepted in apparent good order and condition (except as",
+            "x": 295,
+            "y": 705.7,
+            "size": 6
+          },
+          {
+            "t": "Hafsa Anwaar",
+            "x": 13,
+            "y": 701.5,
+            "size": 8
+          },
+          {
+            "t": "noted) for carriage SUBJECT TO THE CONDITIONS OF CONTRACT ON THE REVERSE HEREOF. ALL",
+            "x": 295,
+            "y": 697.7,
+            "size": 6
+          },
+          {
+            "t": "Faisalabad, PK",
+            "x": 13,
+            "y": 690.7,
+            "size": 8
+          },
+          {
+            "t": "GOODS MAY BE CARRIED BY ANY OTHER MEANS INCLUDING ROAD OR ANY OTHER CARRIER",
+            "x": 295,
+            "y": 689.7,
+            "size": 6
+          },
+          {
+            "t": "UNLESS SPECIFIC CONTRARY INSTRUCTIONS ARE GIVEN HEREON BY THE SHIPPER, AND",
+            "x": 295,
+            "y": 681.6,
+            "size": 6
+          },
+          {
+            "t": "SHIPPER AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING PLACES",
+            "x": 295,
+            "y": 673.6,
+            "size": 6
+          },
+          {
+            "t": "WHICH THE CARRIER DEEMS APPROPRIATE. THE SHIPPER S ATTENTION IS DRAWN TO THE",
+            "x": 295,
+            "y": 665.6,
+            "size": 6
+          },
+          {
+            "t": "NOTICE CONCERNING CARRIER S LIMITATION OF LIABILITY. Shipper may increase such limitation of",
+            "x": 295,
+            "y": 657.5,
+            "size": 6
+          },
+          {
+            "t": "liability by declaring a higher value for carriage and paying a supplemental charge if required.",
+            "x": 295,
+            "y": 649.5,
+            "size": 6
+          },
+          {
+            "t": "Issuing Carrier' Agent Name and city",
+            "x": 13,
+            "y": 628.5,
+            "size": 8
+          },
+          {
+            "t": "Accounting Information",
+            "x": 295,
+            "y": 627.5,
+            "size": 8
+          },
+          {
+            "t": "Zoyan Logistics",
+            "x": 13,
+            "y": 617.5,
+            "size": 8
+          },
+          {
+            "t": "Agent's IATA Code",
+            "x": 14,
+            "y": 581.5,
+            "size": 7
+          },
+          {
+            "t": "Account No.",
+            "x": 154,
+            "y": 581.5,
+            "size": 7
+          },
+          {
+            "t": "Airport of Departure(Addr.of first Carrier) and requested Routing",
+            "x": 12,
+            "y": 558.6,
+            "size": 6
+          },
+          {
+            "t": "AEAUH",
+            "x": 13,
+            "y": 547.5,
+            "size": 8
+          },
+          {
+            "t": "CHGS",
+            "x": 329.2,
+            "y": 536.7,
+            "size": 4
+          },
+          {
+            "t": "Routing and Destination",
+            "x": 113.7,
+            "y": 536.4,
+            "size": 4
+          },
+          {
+            "t": "WT",
+            "x": 359.4,
+            "y": 535.9,
+            "size": 4
+          },
+          {
+            "t": "Other",
+            "x": 393.8,
+            "y": 535.5,
+            "size": 5
+          },
+          {
+            "t": "to",
+            "x": 21,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "to",
+            "x": 186,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "by",
+            "x": 211,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "to",
+            "x": 236,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "by",
+            "x": 261,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "Currency",
+            "x": 295,
+            "y": 534.6,
+            "size": 6
+          },
+          {
+            "t": "Declared Value for Carriage",
+            "x": 436.5,
+            "y": 534.5,
+            "size": 5
+          },
+          {
+            "t": "Declared Value for Customs",
+            "x": 518.3,
+            "y": 534.5,
+            "size": 5
+          },
+          {
+            "t": "By first Carrier",
+            "x": 40,
+            "y": 533.6,
+            "size": 6
+          },
+          {
+            "t": "Code",
+            "x": 330.2,
+            "y": 531.4,
+            "size": 4
+          },
+          {
+            "t": "N.V.D.",
+            "x": 457.2,
+            "y": 522.7,
+            "size": 7
+          },
+          {
+            "t": "AED",
+            "x": 303,
+            "y": 522.5,
+            "size": 7
+          },
+          {
+            "t": "Requested Flight/Date",
+            "x": 205.6,
+            "y": 512.5,
+            "size": 5
+          },
+          {
+            "t": "INSURANCE - If Carrier Offers insurance, and such insurance is requested in accordance",
+            "x": 379,
+            "y": 512.2,
+            "size": 5
+          },
+          {
+            "t": "Airport of Destination",
+            "x": 51.7,
+            "y": 511.5,
+            "size": 8
+          },
+          {
+            "t": "Amount of Insurance",
+            "x": 306.8,
+            "y": 510.6,
+            "size": 6
+          },
+          {
+            "t": "with the conditions hereof, indicate amount to be insured in figures in box marked 'Amount",
+            "x": 379,
+            "y": 505.5,
+            "size": 5
+          },
+          {
+            "t": "AUABP",
+            "x": 12,
+            "y": 500.5,
+            "size": 8
+          },
+          {
+            "t": "NIL",
+            "x": 328.3,
+            "y": 498.8,
+            "size": 8
+          },
+          {
+            "t": "of Insurance'.",
+            "x": 379,
+            "y": 498.8,
+            "size": 5
+          },
+          {
+            "t": "Handling Information",
+            "x": 13,
+            "y": 486.5,
+            "size": 8
+          },
+          {
+            "t": "TOTAL : (10) PACKAGES ONLY",
+            "x": 12,
+            "y": 453,
+            "size": 8
+          },
+          {
+            "t": "Rate Class",
+            "x": 148,
+            "y": 437.5,
+            "size": 5
+          },
+          {
+            "t": "kg",
+            "x": 123,
+            "y": 432.9,
+            "size": 7
+          },
+          {
+            "t": "Chargeable",
+            "x": 196.5,
+            "y": 432.6,
+            "size": 6
+          },
+          {
+            "t": "Rate",
+            "x": 252.1,
+            "y": 432.5,
+            "size": 7
+          },
+          {
+            "t": "No.of",
+            "x": 28.1,
+            "y": 431.4,
+            "size": 7
+          },
+          {
+            "t": "Gross",
+            "x": 82.2,
+            "y": 431.4,
+            "size": 7
+          },
+          {
+            "t": "Nature and Quality of Goods",
+            "x": 426.7,
+            "y": 430.9,
+            "size": 7
+          },
+          {
+            "t": "Total",
+            "x": 313.7,
+            "y": 427.5,
+            "size": 7
+          },
+          {
+            "t": "Commodity",
+            "x": 151.3,
+            "y": 426.5,
+            "size": 7
+          },
+          {
+            "t": "Weight",
+            "x": 202.7,
+            "y": 424.6,
+            "size": 6
+          },
+          {
+            "t": "lb",
+            "x": 123,
+            "y": 423.5,
+            "size": 7
+          },
+          {
+            "t": "Charge",
+            "x": 248,
+            "y": 422.5,
+            "size": 7
+          },
+          {
+            "t": "Pieces",
+            "x": 26,
+            "y": 422,
+            "size": 7
+          },
+          {
+            "t": "Weight",
+            "x": 80.6,
+            "y": 422,
+            "size": 7
+          },
+          {
+            "t": "(Incl. Dimensions or Volume)",
+            "x": 426.1,
+            "y": 421.5,
+            "size": 7
+          },
+          {
+            "t": "General merchandise",
+            "x": 363,
+            "y": 408.5,
+            "size": 7
+          },
+          {
+            "t": "10",
+            "x": 30.3,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "100",
+            "x": 89.9,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "100",
+            "x": 198.9,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "0.00",
+            "x": 318.5,
+            "y": 403.5,
+            "size": 8
+          },
+          {
+            "t": "K",
+            "x": 124,
+            "y": 403.4,
+            "size": 8
+          },
+          {
+            "t": "S",
+            "x": 138,
+            "y": 403.4,
+            "size": 8
+          },
+          {
+            "t": "Other Charges",
+            "x": 221,
+            "y": 230.5,
+            "size": 7
+          },
+          {
+            "t": "Prepaid",
+            "x": 38.4,
+            "y": 230.2,
+            "size": 7
+          },
+          {
+            "t": "Weight Charge",
+            "x": 93.7,
+            "y": 230.2,
+            "size": 7
+          },
+          {
+            "t": "Collect",
+            "x": 176.3,
+            "y": 230.2,
+            "size": 7
+          },
+          {
+            "t": "0.00",
+            "x": 64.9,
+            "y": 215.9,
+            "size": 7
+          },
+          {
+            "t": "Valuation Charge",
+            "x": 89.5,
+            "y": 205.5,
+            "size": 7
+          },
+          {
+            "t": "Tax",
+            "x": 110.7,
+            "y": 179.5,
+            "size": 7
+          },
+          {
+            "t": "Shipper certifies that the particulars on the face hereof are correct and that insofar as any part of the consignment contains dangerous goods, such part is pro",
+            "x": 220,
+            "y": 158.7,
+            "size": 5
+          },
+          {
+            "t": "Total Other Charges Due Agent",
+            "x": 68.3,
+            "y": 156.5,
+            "size": 7
+          },
+          {
+            "t": "described by name and is in proper condition for carriage by air according to the applicable Dangerous Goods Regulations.",
+            "x": 220,
+            "y": 152,
+            "size": 5
+          },
+          {
+            "t": "Total Other Charges Due Carrier",
+            "x": 66.8,
+            "y": 131.5,
+            "size": 7
+          },
+          {
+            "t": "Zoyan Logistics",
+            "x": 345.8,
+            "y": 122.2,
+            "size": 8
+          },
+          {
+            "t": "Signature of Shipper or his Agent",
+            "x": 349,
+            "y": 109.2,
+            "size": 7
+          },
+          {
+            "t": "Total Prepaid",
+            "x": 42.2,
+            "y": 91.5,
+            "size": 7
+          },
+          {
+            "t": "Total Collect",
+            "x": 148.6,
+            "y": 91.5,
+            "size": 7
+          },
+          {
+            "t": "EMIRATES",
+            "x": 222,
+            "y": 90.5,
+            "size": 8
+          },
+          {
+            "t": "0.00",
+            "x": 64.9,
+            "y": 76.9,
+            "size": 7
+          },
+          {
+            "t": "Currency Conversion Rates",
+            "x": 32.8,
+            "y": 68.5,
+            "size": 5
+          },
+          {
+            "t": "CC Charges in Dest. Currency",
+            "x": 133.3,
+            "y": 68.5,
+            "size": 5
+          },
+          {
+            "t": "ABU DHABI",
+            "x": 360.8,
+            "y": 66.9,
+            "size": 7
+          },
+          {
+            "t": "ABU DHABI",
+            "x": 360.8,
+            "y": 66.9,
+            "size": 7
+          },
+          {
+            "t": "Zoyan Logistics",
+            "x": 492.2,
+            "y": 66.9,
+            "size": 7
+          },
+          {
+            "t": "Executed on(Date)",
+            "x": 269.8,
+            "y": 56.6,
+            "size": 6
+          },
+          {
+            "t": "at(Place)",
+            "x": 358.2,
+            "y": 56.6,
+            "size": 6
+          },
+          {
+            "t": "Signature of Issuing Carrier or its Agent",
+            "x": 429,
+            "y": 56.6,
+            "size": 6
+          },
+          {
+            "t": "Charges at Destination",
+            "x": 141.1,
+            "y": 43.5,
+            "size": 5
+          },
+          {
+            "t": "Total Collect Charges",
+            "x": 245,
+            "y": 43.5,
+            "size": 5
+          },
+          {
+            "t": "For Carriers Use only",
+            "x": 39.3,
+            "y": 42.9,
+            "size": 5
+          },
+          {
+            "t": "176-9999888",
+            "x": 521.8,
+            "y": 38.3,
+            "size": 10
+          },
+          {
+            "t": "at Destination",
+            "x": 47.7,
+            "y": 36.2,
+            "size": 5
+          }
+        ]
+      },
+      {
+        "page": 2,
+        "w": 595,
+        "h": 842,
+        "items": [
+          {
+            "t": "NOTICE CONCERNING CARRIER'S LIMITATION OF LIABILITY",
+            "x": 130.6,
+            "y": 802,
+            "size": 11
+          },
+          {
+            "t": "If the carriage involves an ultimate destination or stop in a country other than the country of departure, the Montreal Convention or the Warsaw",
+            "x": 14,
+            "y": 786,
+            "size": 8
+          },
+          {
+            "t": "Convention may be applicable to the liability of the Carrier in respect of loss of, damage or delay to cargo. Carrier's limitation of liability in accordance",
+            "x": 14,
+            "y": 778,
+            "size": 8
+          },
+          {
+            "t": "with those Conventions shall be as set forth in subparagraph 4 unless a higher value is declared.",
+            "x": 14,
+            "y": 770,
+            "size": 8
+          },
+          {
+            "t": "CONDITIONS OF CONTRACT",
+            "x": 233.9,
+            "y": 735,
+            "size": 11
+          },
+          {
+            "t": "1. In this contract and the Notices appearing hereon:",
+            "x": 14,
+            "y": 715,
+            "size": 8
+          },
+          {
+            "t": "6. 6.1 For cargo accepted for carriage, the Warsaw Convention and the",
+            "x": 325,
+            "y": 715,
+            "size": 8
+          },
+          {
+            "t": "Montreal Convention permit shipper to increase the limitation of",
+            "x": 325,
+            "y": 705,
+            "size": 8
+          },
+          {
+            "t": "CARRIER includes the air carrier issuing this air waybill and all carriers that",
+            "x": 14,
+            "y": 695,
+            "size": 8
+          },
+          {
+            "t": "liability by declaring a higher value for carriage and paying a",
+            "x": 325,
+            "y": 695,
+            "size": 8
+          },
+          {
+            "t": "carry or undertake to carry the cargo or perform any other services related",
+            "x": 14,
+            "y": 685,
+            "size": 8
+          },
+          {
+            "t": "supplemental charge if required.",
+            "x": 325,
+            "y": 685,
+            "size": 8
+          },
+          {
+            "t": "to such carriage",
+            "x": 14,
+            "y": 675,
+            "size": 8
+          },
+          {
+            "t": "6.2 In carriage to which neither the Warsaw Convention nor the",
+            "x": 325,
+            "y": 675,
+            "size": 8
+          },
+          {
+            "t": "Montreal Convention applies Carrier shall, in accordance with the",
+            "x": 325,
+            "y": 665,
+            "size": 8
+          },
+          {
+            "t": "SPECIAL DRAWING RIGHT (SDR) is a Special Drawing Right as defined",
+            "x": 14,
+            "y": 655,
+            "size": 8
+          },
+          {
+            "t": "procedures set forth in its general conditions of carriage and",
+            "x": 325,
+            "y": 655,
+            "size": 8
+          },
+          {
+            "t": "by the International Monetary Fund.",
+            "x": 14,
+            "y": 645,
+            "size": 8
+          },
+          {
+            "t": "applicable tariffs, permit shipper to increase the limitation of liability",
+            "x": 325,
+            "y": 645,
+            "size": 8
+          },
+          {
+            "t": "by declaring a higher value for carriage and paying a supplemental",
+            "x": 325,
+            "y": 635,
+            "size": 8
+          },
+          {
+            "t": "WARSAW CONVENTION means whichever of the following instruments is",
+            "x": 14,
+            "y": 625,
+            "size": 8
+          },
+          {
+            "t": "charge if so required",
+            "x": 325,
+            "y": 625,
+            "size": 8
+          },
+          {
+            "t": "applicable to the contract of carriage:",
+            "x": 14,
+            "y": 615,
+            "size": 8
+          },
+          {
+            "t": "7. 7.1 In cases of loss of, damage or delay to part of the cargo, the weight",
+            "x": 325,
+            "y": 610,
+            "size": 8
+          },
+          {
+            "t": "to be taken into account in determining Carrier's limit of liability shall be",
+            "x": 325,
+            "y": 600,
+            "size": 8
+          },
+          {
+            "t": "the Convention for the Unification of Certain Rules Relating to International",
+            "x": 14,
+            "y": 595,
+            "size": 8
+          },
+          {
+            "t": "only the weight of the package or packages concerned.",
+            "x": 325,
+            "y": 590,
+            "size": 8
+          },
+          {
+            "t": "Carriage by Air, signed at Warsaw, 12 October 1929;",
+            "x": 14,
+            "y": 585,
+            "size": 8
+          },
+          {
+            "t": "7.2 Notwithstanding any other provisions, for foreign air transportation",
+            "x": 325,
+            "y": 580,
+            "size": 8
+          },
+          {
+            "t": "as defined by the U.S. Transportation Code:",
+            "x": 325,
+            "y": 570,
+            "size": 8
+          },
+          {
+            "t": "that Convention as amended at The Hague on 28 September 1955;",
+            "x": 14,
+            "y": 565,
+            "size": 8
+          },
+          {
+            "t": "7.2.1 in the case of loss of, damage or delay to a shipment, the weight to",
+            "x": 325,
+            "y": 560,
+            "size": 8
+          },
+          {
+            "t": "be used in determining Carrier's limit of liability shall be the weight which",
+            "x": 325,
+            "y": 550,
+            "size": 8
+          },
+          {
+            "t": "that Convention as amended at The Hague 1955 and by Montreal Protocol",
+            "x": 14,
+            "y": 545,
+            "size": 8
+          },
+          {
+            "t": "is used to determine the charge for carriage of such shipment; and",
+            "x": 325,
+            "y": 540,
+            "size": 8
+          },
+          {
+            "t": "No. 1, 2, or 4 (1975) as the case may be.",
+            "x": 14,
+            "y": 535,
+            "size": 8
+          },
+          {
+            "t": "7.2.2 in the case of loss of, damage or delay to a part of a shipment, the",
+            "x": 325,
+            "y": 530,
+            "size": 8
+          },
+          {
+            "t": "MONTREAL CONVENTION means the Convention for the Unification of",
+            "x": 14,
+            "y": 520,
+            "size": 8
+          },
+          {
+            "t": "shipment weight in 7.2.1 shall be prorated to the packages covered by the",
+            "x": 325,
+            "y": 520,
+            "size": 8
+          },
+          {
+            "t": "Certain Rules for International Carriage by Air, done at Montreal on 28",
+            "x": 14,
+            "y": 510,
+            "size": 8
+          },
+          {
+            "t": "same air waybill whose values is affected by the loss, damage or delay.",
+            "x": 325,
+            "y": 510,
+            "size": 8
+          },
+          {
+            "t": "May 1999.",
+            "x": 14,
+            "y": 500,
+            "size": 8
+          },
+          {
+            "t": "The weight applicable in the case of loss or damage to one or more",
+            "x": 325,
+            "y": 500,
+            "size": 8
+          },
+          {
+            "t": "articles in a package shall be the weight of the entire package.",
+            "x": 325,
+            "y": 490,
+            "size": 8
+          },
+          {
+            "t": "8. Any exclusion or limitation of liability applicable to Carrier shall apply",
+            "x": 325,
+            "y": 480,
+            "size": 8
+          },
+          {
+            "t": "2. 2.1 Carriage is subject to the rules relating to liability established by the",
+            "x": 14,
+            "y": 470,
+            "size": 8
+          },
+          {
+            "t": "to Carrier's agents, employees, and representatives and to any person",
+            "x": 325,
+            "y": 470,
+            "size": 8
+          },
+          {
+            "t": "Warsaw Convention or the Montreal Convention unless such carriage is",
+            "x": 14,
+            "y": 460,
+            "size": 8
+          },
+          {
+            "t": "whose aircraft or equipment is used by Carrier for carriage and such",
+            "x": 325,
+            "y": 460,
+            "size": 8
+          },
+          {
+            "t": "not \"international carriage\" as defined by the applicable Conventions.",
+            "x": 14,
+            "y": 450,
+            "size": 8
+          },
+          {
+            "t": "person's agents, employees and representatives.",
+            "x": 325,
+            "y": 450,
+            "size": 8
+          },
+          {
+            "t": "2.2 To the extent not in conflict with the foregoing, carriage and other",
+            "x": 14,
+            "y": 440,
+            "size": 8
+          },
+          {
+            "t": "9. Carrier undertakes to complete the carriage with reasonable dispatch.",
+            "x": 325,
+            "y": 440,
+            "size": 8
+          },
+          {
+            "t": "related services performed by each Carrier are subject to:",
+            "x": 14,
+            "y": 430,
+            "size": 8
+          },
+          {
+            "t": "Where permitted by applicable laws, tariffs and government regulations,",
+            "x": 325,
+            "y": 430,
+            "size": 8
+          },
+          {
+            "t": "2.2.1 applicable laws and government regulations;",
+            "x": 14,
+            "y": 420,
+            "size": 8
+          },
+          {
+            "t": "Carrier may use alternative carriers, aircraft or modes of transport without",
+            "x": 325,
+            "y": 420,
+            "size": 8
+          },
+          {
+            "t": "2.2.2 provisions contained in the air waybill, Carrier's conditions of carriage",
+            "x": 14,
+            "y": 410,
+            "size": 8
+          },
+          {
+            "t": "notice but with due regard to interests of the shipper. Carrier is authorised",
+            "x": 325,
+            "y": 410,
+            "size": 8
+          },
+          {
+            "t": "and related rules, regulations, and timetables (but not the times of",
+            "x": 14,
+            "y": 400,
+            "size": 8
+          },
+          {
+            "t": "by the shipper to select the routing and all intermediate stopping",
+            "x": 325,
+            "y": 400,
+            "size": 8
+          },
+          {
+            "t": "departure and arrival stated therein) and applicable tariffs of such Carrier,",
+            "x": 14,
+            "y": 390,
+            "size": 8
+          },
+          {
+            "t": "places that it deems appropriate or to change or deviate from the",
+            "x": 325,
+            "y": 390,
+            "size": 8
+          },
+          {
+            "t": "which are made part hereof, and which may be inspected at any airports or",
+            "x": 14,
+            "y": 380,
+            "size": 8
+          },
+          {
+            "t": "routing shown on the face hereof.",
+            "x": 325,
+            "y": 380,
+            "size": 8
+          },
+          {
+            "t": "other cargo sales offices from which it operates regular services. When",
+            "x": 14,
+            "y": 370,
+            "size": 8
+          },
+          {
+            "t": "10. Receipt by the person entitled to delivery of the cargo without complaint",
+            "x": 325,
+            "y": 370,
+            "size": 8
+          },
+          {
+            "t": "carriage is to/from the USA, the shipper and the consignee are entitled,",
+            "x": 14,
+            "y": 360,
+            "size": 8
+          },
+          {
+            "t": "shall be prima facie evidence that the cargo has been delivered in good",
+            "x": 325,
+            "y": 360,
+            "size": 8
+          },
+          {
+            "t": "upon request, to receive a free copy of the Carrier's conditions of carriage.",
+            "x": 14,
+            "y": 350,
+            "size": 8
+          },
+          {
+            "t": "condition and in accordance with the contract of carriage.",
+            "x": 325,
+            "y": 350,
+            "size": 8
+          },
+          {
+            "t": "The Carrier's conditions of carriage include, but are not limited to:",
+            "x": 14,
+            "y": 340,
+            "size": 8
+          },
+          {
+            "t": "10.1 In the case of loss of, damage or delay to cargo a written complaint",
+            "x": 325,
+            "y": 340,
+            "size": 8
+          },
+          {
+            "t": "2.2.2.1 limits on the Carrier's liability for loss, damage or delay of goods,",
+            "x": 14,
+            "y": 330,
+            "size": 8
+          },
+          {
+            "t": "must be made to Carrier by the person entitled to delivery. Such",
+            "x": 325,
+            "y": 330,
+            "size": 8
+          },
+          {
+            "t": "including fragile or perishable goods;",
+            "x": 14,
+            "y": 320,
+            "size": 8
+          },
+          {
+            "t": "complaint must be made;",
+            "x": 325,
+            "y": 320,
+            "size": 8
+          },
+          {
+            "t": "2.2.2.2 claims restrictions, including time periods within which shippers or",
+            "x": 14,
+            "y": 310,
+            "size": 8
+          },
+          {
+            "t": "10.1.1 in the case of damage to the cargo, immediately after discovery",
+            "x": 325,
+            "y": 310,
+            "size": 8
+          },
+          {
+            "t": "consignees must file a claim or bring an action against the Carrier for its",
+            "x": 14,
+            "y": 300,
+            "size": 8
+          },
+          {
+            "t": "of the damage and at the latest within 14 days from the date of receipt",
+            "x": 325,
+            "y": 300,
+            "size": 8
+          },
+          {
+            "t": "acts or omissions, or those of its agents;",
+            "x": 14,
+            "y": 290,
+            "size": 8
+          },
+          {
+            "t": "of the cargo",
+            "x": 325,
+            "y": 290,
+            "size": 8
+          },
+          {
+            "t": "2.2.2.3 rights, if any, of the Carrier to change the terms of the contract;",
+            "x": 14,
+            "y": 280,
+            "size": 8
+          },
+          {
+            "t": "10.1.2 in the case of delay, within 21 days from the date on which",
+            "x": 325,
+            "y": 280,
+            "size": 8
+          },
+          {
+            "t": "2.2.2.4 rules about Carrier's right to refuse to carry;",
+            "x": 14,
+            "y": 270,
+            "size": 8
+          },
+          {
+            "t": "the cargo was placed at the disposal of the person entitled to delivery.",
+            "x": 325,
+            "y": 270,
+            "size": 8
+          },
+          {
+            "t": "2.2.2.5 rights of the Carrier and limitations concerning delay or failure to",
+            "x": 14,
+            "y": 260,
+            "size": 8
+          },
+          {
+            "t": "10.1.3 in the case of non-delivery of the cargo, within 120 days from",
+            "x": 325,
+            "y": 260,
+            "size": 8
+          },
+          {
+            "t": "perform service, including schedule changes, substitution of alternate",
+            "x": 14,
+            "y": 250,
+            "size": 8
+          },
+          {
+            "t": "the date of issue of the air waybill, or if an air waybill has not been",
+            "x": 325,
+            "y": 250,
+            "size": 8
+          },
+          {
+            "t": "Carrier or aircraft and rerouting.",
+            "x": 14,
+            "y": 240,
+            "size": 8
+          },
+          {
+            "t": "issued, within 120 days from the date of receipt of the cargo for",
+            "x": 325,
+            "y": 240,
+            "size": 8
+          },
+          {
+            "t": "3. The agreed stopping places (which may be altered by Carrier in case of",
+            "x": 14,
+            "y": 230,
+            "size": 8
+          },
+          {
+            "t": "transportation by the Carrier.",
+            "x": 325,
+            "y": 230,
+            "size": 8
+          },
+          {
+            "t": "necessity) are those places, except the place of departure and place of",
+            "x": 14,
+            "y": 220,
+            "size": 8
+          },
+          {
+            "t": "10.2 Such complaint may be made to the Carrier whose air waybill was",
+            "x": 325,
+            "y": 220,
+            "size": 8
+          },
+          {
+            "t": "destination, set forth on the face hereof or shown in Carrier's timetables as",
+            "x": 14,
+            "y": 210,
+            "size": 8
+          },
+          {
+            "t": "used, or to the first Carrier or to the last Carrier or to the Carrier,",
+            "x": 325,
+            "y": 210,
+            "size": 8
+          },
+          {
+            "t": "scheduled stopping places for the route. Carriage to be performed",
+            "x": 14,
+            "y": 200,
+            "size": 8
+          },
+          {
+            "t": "which performed the carriage during which the loss, damage or delay",
+            "x": 325,
+            "y": 200,
+            "size": 8
+          },
+          {
+            "t": "hereunder by several successive Carriers is regarded as a single",
+            "x": 14,
+            "y": 190,
+            "size": 8
+          },
+          {
+            "t": "took place.",
+            "x": 325,
+            "y": 190,
+            "size": 8
+          },
+          {
+            "t": "operation.",
+            "x": 14,
+            "y": 180,
+            "size": 8
+          },
+          {
+            "t": "10.3 Unless a written complaint is made within the time limits specified",
+            "x": 325,
+            "y": 180,
+            "size": 8
+          },
+          {
+            "t": "4. For carriage to which the Montreal Convention does not apply, Carrier's",
+            "x": 14,
+            "y": 170,
+            "size": 8
+          },
+          {
+            "t": "in 10.1 no action may be brought against Carrier.",
+            "x": 325,
+            "y": 170,
+            "size": 8
+          },
+          {
+            "t": "liability limitation for cargo lost, damaged or delayed shall be 19 SDRs per",
+            "x": 14,
+            "y": 160,
+            "size": 8
+          },
+          {
+            "t": "10.4 Any rights to damages against Carrier shall be extinguished unless",
+            "x": 325,
+            "y": 160,
+            "size": 8
+          },
+          {
+            "t": "kilogram unless a greater per kilogram monetary limit is provided in any",
+            "x": 14,
+            "y": 150,
+            "size": 8
+          },
+          {
+            "t": "an action is brought within two years from the date of arrival at the",
+            "x": 325,
+            "y": 150,
+            "size": 8
+          },
+          {
+            "t": "applicable Convention or in Carrier's tariffs or general conditions of",
+            "x": 14,
+            "y": 140,
+            "size": 8
+          },
+          {
+            "t": "destination, or from the date on which the aircraft ought to have",
+            "x": 325,
+            "y": 140,
+            "size": 8
+          },
+          {
+            "t": "carriage.",
+            "x": 14,
+            "y": 130,
+            "size": 8
+          },
+          {
+            "t": "arrived, or from the date on which the carriage stopped.",
+            "x": 325,
+            "y": 130,
+            "size": 8
+          },
+          {
+            "t": "5. 5.1 Except when the Carrier has extended credit to the consignee",
+            "x": 14,
+            "y": 120,
+            "size": 8
+          },
+          {
+            "t": "11. Shipper shall comply with all applicable laws and government",
+            "x": 325,
+            "y": 120,
+            "size": 8
+          },
+          {
+            "t": "without the written consent of the shipper, the shipper guarantees payment",
+            "x": 14,
+            "y": 110,
+            "size": 8
+          },
+          {
+            "t": "regulations of any country to or from which the cargo may be carried,",
+            "x": 325,
+            "y": 110,
+            "size": 8
+          },
+          {
+            "t": "of all charges for the carriage due in accordance with Carrier's tariff,",
+            "x": 14,
+            "y": 100,
+            "size": 8
+          },
+          {
+            "t": "including those relating to the packing, carriage or delivery of the cargo, and",
+            "x": 325,
+            "y": 100,
+            "size": 8
+          },
+          {
+            "t": "conditions of carriage and related regulations, applicable laws (including",
+            "x": 14,
+            "y": 90,
+            "size": 8
+          },
+          {
+            "t": "furnish such information and attach such documents to the air waybill as",
+            "x": 325,
+            "y": 90,
+            "size": 8
+          },
+          {
+            "t": "national laws implementing the Warsaw Convention and the Montreal",
+            "x": 14,
+            "y": 80,
+            "size": 8
+          },
+          {
+            "t": "may be necessary to comply with such laws and regulations.Carrier is not",
+            "x": 325,
+            "y": 80,
+            "size": 8
+          },
+          {
+            "t": "Convention), government regulations, orders and requirements.",
+            "x": 14,
+            "y": 70,
+            "size": 8
+          },
+          {
+            "t": "liable to shipper and shipper shall indemnify Carrier for loss or expense",
+            "x": 325,
+            "y": 70,
+            "size": 8
+          },
+          {
+            "t": "5.2 When no part of the consignment is delivered, a claim with respect to",
+            "x": 14,
+            "y": 60,
+            "size": 8
+          },
+          {
+            "t": "due to shipper's failure to comply with this provision.",
+            "x": 325,
+            "y": 60,
+            "size": 8
+          },
+          {
+            "t": "such consignment will be considered even though transportation charges",
+            "x": 14,
+            "y": 50,
+            "size": 8
+          },
+          {
+            "t": "12. No agent, employee or representative of Carrier has authority to alter,",
+            "x": 325,
+            "y": 50,
+            "size": 8
+          },
+          {
+            "t": "thereon are unpaid.",
+            "x": 14,
+            "y": 40,
+            "size": 8
+          },
+          {
+            "t": "modify or waive any provisions of this contract.",
+            "x": 325,
+            "y": 40,
+            "size": 8
+          }
+        ]
+      }
+    ]
+  }
+}

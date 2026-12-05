@@ -16,8 +16,18 @@ import {
   keepArrivalJasperLabel,
 } from './arrivalNoticeJasperReference';
 import {
+  AIR_QUOTATION_REFERENCE_CODE,
+  airQuotationChrome,
+  airQuotationFields,
+  keepAirQuotationLabel,
+  skipAirQuotationFaceFill,
+  skipAirQuotationFaceLine,
+} from './airQuotationReference';
+import { resolveCommercialPdfLogoUrl } from '../../constants/reportBranding.constants';
+import {
   FCL_QUOTATION_REFERENCE_CODE,
   fclQuotationFields,
+  fclQuotationHeadingBold,
   keepFclQuotationLabel,
 } from './fclQuotationReference';
 import {
@@ -41,6 +51,7 @@ export const REFERENCE_ACCURATE_PDF_CODES = [
   HBL_JASPER_REFERENCE_CODE,
   INVOICE_INDIA_REFERENCE_CODE,
   FCL_QUOTATION_REFERENCE_CODE,
+  AIR_QUOTATION_REFERENCE_CODE,
   ARRIVAL_JASPER_REFERENCE_CODE,
 ] as const;
 
@@ -48,6 +59,7 @@ const BUILDERS = {
   [HBL_JASPER_REFERENCE_CODE]: { keepLabel: keepHblJasperLabel, fields: hblJasperFields },
   [INVOICE_INDIA_REFERENCE_CODE]: { keepLabel: keepInvoiceIndiaLabel, fields: invoiceIndiaFields },
   [FCL_QUOTATION_REFERENCE_CODE]: { keepLabel: keepFclQuotationLabel, fields: fclQuotationFields },
+  [AIR_QUOTATION_REFERENCE_CODE]: { keepLabel: keepAirQuotationLabel, fields: airQuotationFields },
   [ARRIVAL_JASPER_REFERENCE_CODE]: { keepLabel: keepArrivalJasperLabel, fields: arrivalJasperFields },
 } as const;
 
@@ -93,6 +105,14 @@ export const REFERENCE_ACCURATE_STATUS = [
     note: 'Quotation sections kept. Sample quote number, rates and the Fresa footer are omitted.',
   },
   {
+    code: AIR_QUOTATION_REFERENCE_CODE,
+    referenceFile: 'air-quotation-report-format.pdf',
+    page: '594×842 pt portrait',
+    implementation: 'independent_reference_form',
+    visualValidation: 'not_accepted',
+    note: 'Glyph-split pin title/footer repaired with solid chromeRects; letterhead right-aligned.',
+  },
+  {
     code: ARRIVAL_JASPER_REFERENCE_CODE,
     referenceFile: 'arrival-notice-report-format-1-cargo-arrival-notice-jasper.pdf',
     page: '595×842 pt portrait',
@@ -114,6 +134,35 @@ function letterheadFor(code: string, data: InvoiceFormatPdfData): PlacedText[] {
   const name = officialCompanyName(data.companyName);
   if (!name || isFresaIdentityText(name)) return [];
   const slots = getReportBrandingSlots(code);
+  // FCL Quotation: pin letterhead is top-right (company @352.9,811.7 + city/WEB under).
+  // brandingSlots.addressLines also mis-captures the title band — do not use them.
+  // Right-align to the pin margin so long org names/addresses are not clipped.
+  if (code === FCL_QUOTATION_REFERENCE_CODE || code === AIR_QUOTATION_REFERENCE_CODE) {
+    const size = slots?.company?.size || (code === AIR_QUOTATION_REFERENCE_CODE ? 15.5 : 15.8);
+    const right = 575;
+    const companyY =
+      code === AIR_QUOTATION_REFERENCE_CODE
+        ? slots?.company?.y ?? 814.1
+        : slots?.company?.y ?? 811.7;
+    const web = String(data.companyWeb || '').trim();
+    const phone = String(data.companyPhone || '').trim();
+    const contact = [
+      data.companyAddress,
+      web ? (web.startsWith('WEB') ? web : `WEB : ${web}`) : phone || undefined,
+    ].filter(Boolean) as string[];
+    const contactY = code === AIR_QUOTATION_REFERENCE_CODE ? 802.8 : 800.4;
+    return [
+      {
+        text: name,
+        x: right,
+        y: companyY,
+        size,
+        bold: true,
+        align: 'right',
+      },
+      ...stackLines(contact, right, contactY, 7.9, 9, 3, 'right'),
+    ];
+  }
   if (slots?.company) {
     const size = slots.company.size || 12;
     const alignRight = slots.company.align === 'right';
@@ -130,7 +179,7 @@ function letterheadFor(code: string, data: InvoiceFormatPdfData): PlacedText[] {
       ...stackLines(contact, addressX, slots.company.y - 12, 7.5, 9, 4),
     ];
   }
-  if (code === INVOICE_INDIA_REFERENCE_CODE || code === FCL_QUOTATION_REFERENCE_CODE) {
+  if (code === INVOICE_INDIA_REFERENCE_CODE) {
     return [
       { text: name, x: 353, y: 812, size: 14, bold: true },
       ...stackLines(
@@ -152,7 +201,10 @@ function letterheadFor(code: string, data: InvoiceFormatPdfData): PlacedText[] {
 /** Bottom-left origin, same convention as pdf-lib and the pinned sample images. */
 export const REFERENCE_LOGO_BOX = {
   [INVOICE_INDIA_REFERENCE_CODE]: { x: 27.4, y: 784.6, maxWidth: 82, maxHeight: 40 },
-  [FCL_QUOTATION_REFERENCE_CODE]: { x: 500, y: 812, maxWidth: 78, maxHeight: 22 },
+  // Pin logo top-left (same box as Invoice India / brandingSlots).
+  [FCL_QUOTATION_REFERENCE_CODE]: { x: 22, y: 784.6, maxWidth: 82, maxHeight: 40 },
+  // Pin logo box top-left (inside outer frame); org logo fitted dynamically.
+  [AIR_QUOTATION_REFERENCE_CODE]: { x: 22, y: 784.7, maxWidth: 82, maxHeight: 39.5 },
   [HBL_JASPER_REFERENCE_CODE]: { x: 360, y: 627, maxWidth: 155, maxHeight: 75 },
   [ARRIVAL_JASPER_REFERENCE_CODE]: { x: 21, y: 742.7, maxWidth: 552, maxHeight: 77 },
 } as const;
@@ -204,22 +256,30 @@ export async function generateReferenceAccuratePdf(
   if (!builder) throw new Error(`${code} is not one of the reference-accurate PDF templates`);
   const face = getOfficialMeasuredFace(key);
   if (!face) throw new Error(`${code} has no measured reference geometry`);
+  const airChrome =
+    key === AIR_QUOTATION_REFERENCE_CODE ? airQuotationChrome(data) : undefined;
   const bytes = await drawReferenceFormPdf({
     face,
     data,
     keepLabel: builder.keepLabel,
     fields: builder.fields(data),
     letterhead: letterheadFor(key, data),
-    logoUrl: data.logoUrl,
+    logoUrl: data.logoUrl || resolveCommercialPdfLogoUrl() || undefined,
     logoBox: REFERENCE_LOGO_BOX[key],
     headingBold:
       key === INVOICE_INDIA_REFERENCE_CODE
         ? invoiceHeadingBold
         : key === HBL_JASPER_REFERENCE_CODE
           ? hblHeadingBold
-          : undefined,
+          : key === FCL_QUOTATION_REFERENCE_CODE
+            ? fclQuotationHeadingBold
+            : undefined,
     labelX: key === ARRIVAL_JASPER_REFERENCE_CODE ? arrivalLabelX : undefined,
     barcode: barcodeFor(key, data),
+    chromeRects: airChrome?.rects,
+    chromeLines: airChrome?.lines,
+    skipFaceFill: key === AIR_QUOTATION_REFERENCE_CODE ? skipAirQuotationFaceFill : undefined,
+    skipFaceLine: key === AIR_QUOTATION_REFERENCE_CODE ? skipAirQuotationFaceLine : undefined,
   });
   const blob = new Blob([bytes], { type: 'application/pdf' });
   return { blob, preview: previewFor(key) };

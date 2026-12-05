@@ -30,8 +30,8 @@ describe('HAWB Draft-1 vector Generate (replaces html2canvas raster)', () => {
       writeFileSync(join(OUT, 'draft1-vector-generate.pdf'), Buffer.from(await blob.arrayBuffer()));
 
       const doc = await getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
-      // 9 identical copy faces (T&C disabled for this harness).
-      expect(doc.numPages).toBe(9);
+      // Product face only (Fresa pin is a 9-copy set; Generate ships 1 face).
+      expect(doc.numPages).toBe(1);
       const page = await doc.getPage(1);
       const vp = page.getViewport({ scale: 1 });
       expect(Math.round(vp.width)).toBe(595);
@@ -48,7 +48,10 @@ describe('HAWB Draft-1 vector Generate (replaces html2canvas raster)', () => {
       expect(text).toMatch(/Zippo Logistics/i);
       expect(text).toMatch(/Notify Party/i);
       expect(text).toMatch(/Dimensions or Volume/i);
-      expect(text).toMatch(/AS ARRANGED|GLOBAL EXPORT|STC:/i);
+      expect(text).toMatch(/Declared Value for Carriage/i);
+      expect(text).toMatch(/Airport of Destination/i);
+      expect(text).toMatch(/AS ARRANGED/);
+      expect(text).not.toMatch(/AS ARRAN(?!GED)/);
 
       // Pin micro-labels must stay at Fresa sizes (4–5pt), not clamped to 6.
       const items = content.items

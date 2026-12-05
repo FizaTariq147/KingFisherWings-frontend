@@ -1,0 +1,1191 @@
+{
+  "pin": {
+    "label": "PIN",
+    "pageCount": 1,
+    "regions": [
+      {
+        "page": 1,
+        "width": 595,
+        "height": 845,
+        "itemCount": 157,
+        "imageOps": 0,
+        "bands": [
+          {
+            "name": "top_awb_strip",
+            "count": 2,
+            "sample": [
+              "\"176|MAA|23456882\" @13,828.1 s11",
+              "\"176-23456882\" @513.1,828.1 s11"
+            ]
+          },
+          {
+            "name": "letterhead_logo_zone",
+            "count": 8,
+            "sample": [
+              "\"BABU SECTOR PTLTD\" @13,801.5 s8",
+              "\"144/78B GKM TOWERS MUTHUSAMY STREET, NEAR A2B SIGNAL,\" @13,790.7 s8",
+              "\"NEELANKARAI CHENNAI TAMILNADU INDIA\" @13,780 s8",
+              "\"176|MAA|23456882\" @13,828.1 s11",
+              "\"Shipper's Name and Address\" @13,813.8 s8",
+              "\"HOUSE AIR WAYBILL\" @322,801.3 s10",
+              "\"176-23456882\" @513.1,828.1 s11",
+              "\"EMIRATES\" @345,786.3 s10"
+            ]
+          },
+          {
+            "name": "issued_by_carrier",
+            "count": 2,
+            "sample": [
+              "\"EMIRATES\" @345,786.3 s10",
+              "\"Issued by\" @296,788.5 s8"
+            ]
+          },
+          {
+            "name": "shipper_consignee",
+            "count": 10,
+            "sample": [
+              "\"Consignee's Name and Address\" @13,714.5 s8",
+              "\"AL NASER TRADING COMPANY LLC\" @13,701.5 s8",
+              "\"30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT\" @13,690.7 s8",
+              "\"AL NABHA SHARJAH UNITED ARAB EMIRATES\" @13,680 s8",
+              "\"Issuing Carrier' Agent Name and city\" @13,628.5 s8",
+              "\"SHIPPER,\" @559.3,681.6 s6",
+              "\"SHIPPER AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING PLACES\" @295,673.6 s6",
+              "\"SHIPPER’S\" @462.9,665.6 s6",
+              "\"Shipper may increase such limitation of\" @479.2,657.5 s6",
+              "\"Consignee's Account Number\" @208.9,713.6 s6"
+            ]
+          },
+          {
+            "name": "issuing_agent",
+            "count": 3,
+            "sample": [
+              "\"Issuing Carrier' Agent Name and city\" @13,628.5 s8",
+              "\"FRESA DEMO DUBAI UAE LLC\" @13,617.5 s8",
+              "\"Accounting Information\" @295,627.5 s8"
+            ]
+          },
+          {
+            "name": "cargo_nature_pieces",
+            "count": 11,
+            "sample": [
+              "\"100\" @30.3,403.5 s8",
+              "\"1,250.00\" @89.9,403.5 s8",
+              "\"1,250.00\" @198.9,403.5 s8",
+              "\"STC: PAPER CUPS\" @363,408.5 s7",
+              "\"Weight\" @80.6,422 s7",
+              "\"Pieces\" @26,422 s7",
+              "\"K\" @124,403.5 s8",
+              "\"Weight\" @202.7,424.6 s6",
+              "\"CTN - 1-20\" @16,373.5 s8",
+              "\"Commodity\" @151.3,426.5 s7",
+              "\"S\" @138,403.5 s8"
+            ]
+          },
+          {
+            "name": "signature_footer",
+            "count": 16,
+            "sample": [
+              "\"18-FEB-19\" @272.1,66.9 s7",
+              "\"CHENNAI\" @360.8,66.9 s7",
+              "\"17623456882\" @521.8,38.3 s10",
+              "\"0.00\" @65.9,76.9 s7",
+              "\"Executed on(Date)\" @269.8,56.6 s6",
+              "\"at(Place)\" @358.2,56.6 s6",
+              "\"Signature of Issuing Carrier or its Agent\" @429,56.6 s6",
+              "\"Total Prepaid\" @42.2,91.5 s7",
+              "\"Total Collect\" @148.6,91.5 s7",
+              "\"RAM\" @492.2,66.9 s7",
+              "\"Currency Conversion Rates\" @32.8,68.5 s5",
+              "\"CC Charges in Dest. Currency\" @133.3,68.5 s5",
+              "\"For Carriers Use only\" @39.3,42.9 s5",
+              "\"at Destination\" @47.7,36.2 s5",
+              "\"Charges at Destination\" @141.1,43.5 s5",
+              "\"Total Collect Charges\" @245,43.5 s5"
+            ]
+          },
+          {
+            "name": "fresa_leftovers",
+            "count": 4,
+            "sample": [
+              "\"BABU SECTOR PTLTD\" @13,801.5 s8",
+              "\"FRESA DEMO INDIA PVT LTD\" @345.8,122.2 s8",
+              "\"AL NASER TRADING COMPANY LLC\" @13,701.5 s8",
+              "\"FRESA DEMO DUBAI UAE LLC\" @13,617.5 s8"
+            ]
+          },
+          {
+            "name": "cargo_band_tight",
+            "count": 9,
+            "sample": [
+              "\"100\" @30.3,403.5 s8",
+              "\"1,250.00\" @89.9,403.5 s8",
+              "\"1,250.00\" @198.9,403.5 s8",
+              "\"STC: PAPER CUPS\" @363,408.5 s7",
+              "\"0.00\" @338.4,403.5 s8",
+              "\"Pieces\" @26,422 s7",
+              "\"K\" @124,403.5 s8",
+              "\"CTN - 1-20\" @16,373.5 s8",
+              "\"S\" @138,403.5 s8"
+            ]
+          }
+        ],
+        "top20": [
+          {
+            "t": "176|MAA|23456882",
+            "x": 13,
+            "y": 828.1,
+            "w": 96.8,
+            "size": 11
+          },
+          {
+            "t": "176-23456882",
+            "x": 513.1,
+            "y": 828.1,
+            "w": 70.9,
+            "size": 11
+          },
+          {
+            "t": "Shipper's Account Number",
+            "x": 216.9,
+            "y": 816.6,
+            "w": 71.1,
+            "size": 6
+          },
+          {
+            "t": "Non Negotiable",
+            "x": 297,
+            "y": 815.5,
+            "w": 55.1,
+            "size": 8
+          },
+          {
+            "t": "Shipper's Name and Address",
+            "x": 13,
+            "y": 813.8,
+            "w": 103.7,
+            "size": 8
+          },
+          {
+            "t": "BABU SECTOR PTLTD",
+            "x": 13,
+            "y": 801.5,
+            "w": 84.8,
+            "size": 8
+          },
+          {
+            "t": "HOUSE AIR WAYBILL",
+            "x": 322,
+            "y": 801.3,
+            "w": 101,
+            "size": 10
+          }
+        ],
+        "footer40": [
+          {
+            "t": "Total Prepaid",
+            "x": 42.2,
+            "y": 91.5,
+            "w": 41.6,
+            "size": 7
+          },
+          {
+            "t": "Total Collect",
+            "x": 148.6,
+            "y": 91.5,
+            "w": 38.9,
+            "size": 7
+          },
+          {
+            "t": "EMIRATES",
+            "x": 222,
+            "y": 90.5,
+            "w": 40.8,
+            "size": 8
+          },
+          {
+            "t": "0.00",
+            "x": 65.9,
+            "y": 76.9,
+            "w": 13.6,
+            "size": 7
+          },
+          {
+            "t": "Currency Conversion Rates",
+            "x": 32.8,
+            "y": 68.5,
+            "w": 61.4,
+            "size": 5
+          },
+          {
+            "t": "CC Charges in Dest. Currency",
+            "x": 133.3,
+            "y": 68.5,
+            "w": 67.5,
+            "size": 5
+          },
+          {
+            "t": "18-FEB-19",
+            "x": 272.1,
+            "y": 66.9,
+            "w": 33.8,
+            "size": 7
+          },
+          {
+            "t": "CHENNAI",
+            "x": 360.8,
+            "y": 66.9,
+            "w": 31.5,
+            "size": 7
+          },
+          {
+            "t": "RAM",
+            "x": 492.2,
+            "y": 66.9,
+            "w": 15.5,
+            "size": 7
+          },
+          {
+            "t": "Executed on(Date)",
+            "x": 269.8,
+            "y": 56.6,
+            "w": 50,
+            "size": 6
+          },
+          {
+            "t": "at(Place)",
+            "x": 358.2,
+            "y": 56.6,
+            "w": 24,
+            "size": 6
+          },
+          {
+            "t": "Signature of Issuing Carrier or its Agent",
+            "x": 429,
+            "y": 56.6,
+            "w": 105,
+            "size": 6
+          },
+          {
+            "t": "Charges at Destination",
+            "x": 141.1,
+            "y": 43.5,
+            "w": 50.8,
+            "size": 5
+          },
+          {
+            "t": "Total Collect Charges",
+            "x": 245,
+            "y": 43.5,
+            "w": 48,
+            "size": 5
+          },
+          {
+            "t": "For Carriers Use only",
+            "x": 39.3,
+            "y": 42.9,
+            "w": 47.5,
+            "size": 5
+          },
+          {
+            "t": "17623456882",
+            "x": 521.8,
+            "y": 38.3,
+            "w": 61.2,
+            "size": 10
+          },
+          {
+            "t": "at Destination",
+            "x": 47.7,
+            "y": 36.2,
+            "w": 30.6,
+            "size": 5
+          }
+        ],
+        "agentBand": [
+          {
+            "t": "liability by declaring a higher value for carriage and paying a supplemental charge if required.",
+            "x": 295,
+            "y": 649.5,
+            "w": 248.3,
+            "size": 6
+          },
+          {
+            "t": "Issuing Carrier' Agent Name and city",
+            "x": 13,
+            "y": 628.5,
+            "w": 129.9,
+            "size": 8
+          },
+          {
+            "t": "Accounting Information",
+            "x": 295,
+            "y": 627.5,
+            "w": 81.8,
+            "size": 8
+          },
+          {
+            "t": "FRESA DEMO DUBAI UAE LLC",
+            "x": 13,
+            "y": 617.5,
+            "w": 115,
+            "size": 8
+          }
+        ],
+        "partyBand": [
+          {
+            "t": "Copies 1,2 and 3 of this Air Waybill are originals and have the same validity",
+            "x": 295,
+            "y": 727.1,
+            "w": 200,
+            "size": 6
+          },
+          {
+            "t": "Consignee's Name and Address",
+            "x": 13,
+            "y": 714.5,
+            "w": 114.4,
+            "size": 8
+          },
+          {
+            "t": "Consignee's Account Number",
+            "x": 208.9,
+            "y": 713.6,
+            "w": 79.1,
+            "size": 6
+          },
+          {
+            "t": "It is agreed that the goods described herein are accepted in apparent good order and condition (except as",
+            "x": 295,
+            "y": 705.7,
+            "w": 294.7,
+            "size": 6
+          },
+          {
+            "t": "AL NASER TRADING COMPANY LLC",
+            "x": 13,
+            "y": 701.5,
+            "w": 137.2,
+            "size": 8
+          },
+          {
+            "t": "noted) for carriage SUBJECT TO THE CONDITIONS OF CONTRACT ON THE REVERSE HEREOF. ALL",
+            "x": 295,
+            "y": 697.7,
+            "w": 294.2,
+            "size": 6
+          },
+          {
+            "t": "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT",
+            "x": 13,
+            "y": 690.7,
+            "w": 272.7,
+            "size": 8
+          },
+          {
+            "t": "GOODS",
+            "x": 295,
+            "y": 689.7,
+            "w": 22.3,
+            "size": 6
+          },
+          {
+            "t": "UNLESS",
+            "x": 295,
+            "y": 681.6,
+            "w": 24,
+            "size": 6
+          },
+          {
+            "t": "AL NABHA SHARJAH UNITED ARAB EMIRATES",
+            "x": 13,
+            "y": 680,
+            "w": 178.1,
+            "size": 8
+          },
+          {
+            "t": "SHIPPER AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING PLACES",
+            "x": 295,
+            "y": 673.6,
+            "w": 290.3,
+            "size": 6
+          },
+          {
+            "t": "WHICH",
+            "x": 295,
+            "y": 665.6,
+            "w": 20.3,
+            "size": 6
+          },
+          {
+            "t": "NOTICE CONCERNING CARRIER’S LIMITATION OF LIABILITY.",
+            "x": 295,
+            "y": 657.5,
+            "w": 179.2,
+            "size": 6
+          }
+        ]
+      }
+    ]
+  },
+  "live": {
+    "label": "LIVE",
+    "pageCount": 2,
+    "regions": [
+      {
+        "page": 1,
+        "width": 595,
+        "height": 845,
+        "itemCount": 109,
+        "imageOps": 0,
+        "bands": [
+          {
+            "name": "top_awb_strip",
+            "count": 2,
+            "sample": [
+              "\"176|XXX|99998888\" @13,828.1 s11",
+              "\"176-99998888\" @513.1,828.1 s11"
+            ]
+          },
+          {
+            "name": "letterhead_logo_zone",
+            "count": 8,
+            "sample": [
+              "\"Shipper's Name and Address\" @13,813.8 s8",
+              "\"HOUSE AIR WAYBILL\" @322,801.3 s10",
+              "\"Hassan Ahmed\" @13,801.5 s8",
+              "\"house no p33, street 06, Peoples colony no 2,\" @13,790.7 s8",
+              "\"faisalabad, Pakistan\" @13,780 s8",
+              "\"176|XXX|99998888\" @13,828.1 s11",
+              "\"176-99998888\" @513.1,828.1 s11",
+              "\"EMIRATES\" @345,786.3 s10"
+            ]
+          },
+          {
+            "name": "issued_by_carrier",
+            "count": 2,
+            "sample": [
+              "\"Issued by\" @296,788.5 s8",
+              "\"EMIRATES\" @345,786.3 s10"
+            ]
+          },
+          {
+            "name": "shipper_consignee",
+            "count": 9,
+            "sample": [
+              "\"Consignee's Name and Address\" @13,714.5 s8",
+              "\"Issuing Carrier' Agent Name and city\" @13,628.5 s8",
+              "\"UNLESS SPECIFIC CONTRARY INSTRUCTIONS ARE GIVEN HEREON BY THE SHIPPER, AND\" @295,681.6 s6",
+              "\"SHIPPER AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING PLACES\" @295,673.6 s6",
+              "\"WHICH THE CARRIER DEEMS APPROPRIATE. THE SHIPPER S ATTENTION IS DRAWN TO THE\" @295,665.6 s6",
+              "\"NOTICE CONCERNING CARRIER S LIMITATION OF LIABILITY. Shipper may increase such limitation of\" @295,657.5 s6",
+              "\"Consignee's Account Number\" @208.9,713.6 s6",
+              "\"Hafsa Anwaar\" @13,701.5 s8",
+              "\"Faisalabad, PK\" @13,690.7 s8"
+            ]
+          },
+          {
+            "name": "issuing_agent",
+            "count": 3,
+            "sample": [
+              "\"Issuing Carrier' Agent Name and city\" @13,628.5 s8",
+              "\"Accounting Information\" @295,627.5 s8",
+              "\"Zoyan Logistics\" @13,617.5 s8"
+            ]
+          },
+          {
+            "name": "cargo_nature_pieces",
+            "count": 11,
+            "sample": [
+              "\"Weight\" @80.6,422 s7",
+              "\"Pieces\" @26,422 s7",
+              "\"Weight\" @202.7,424.6 s6",
+              "\"Commodity\" @151.3,426.5 s7",
+              "\"General merchandise\" @363,408.5 s7",
+              "\"10\" @30.3,403.5 s8",
+              "\"100\" @89.9,403.5 s8",
+              "\"100\" @198.9,403.5 s8",
+              "\"0.00\" @318.5,403.5 s8",
+              "\"K\" @124,403.4 s8",
+              "\"S\" @138,403.4 s8"
+            ]
+          },
+          {
+            "name": "signature_footer",
+            "count": 16,
+            "sample": [
+              "\"Executed on(Date)\" @269.8,56.6 s6",
+              "\"at(Place)\" @358.2,56.6 s6",
+              "\"Signature of Issuing Carrier or its Agent\" @429,56.6 s6",
+              "\"Total Prepaid\" @42.2,91.5 s7",
+              "\"Total Collect\" @148.6,91.5 s7",
+              "\"Currency Conversion Rates\" @32.8,68.5 s5",
+              "\"CC Charges in Dest. Currency\" @133.3,68.5 s5",
+              "\"For Carriers Use only\" @39.3,42.9 s5",
+              "\"at Destination\" @47.7,36.2 s5",
+              "\"Charges at Destination\" @141.1,43.5 s5",
+              "\"Total Collect Charges\" @245,43.5 s5",
+              "\"ABU DHABI\" @360.8,66.9 s7",
+              "\"176-9999888\" @521.8,38.3 s10",
+              "\"ABU DHABI\" @360.8,66.9 s7",
+              "\"Zoyan Logistics\" @492.2,66.9 s7",
+              "\"0.00\" @64.9,76.9 s7"
+            ]
+          },
+          {
+            "name": "fresa_leftovers",
+            "count": 0,
+            "sample": []
+          },
+          {
+            "name": "cargo_band_tight",
+            "count": 8,
+            "sample": [
+              "\"Pieces\" @26,422 s7",
+              "\"General merchandise\" @363,408.5 s7",
+              "\"10\" @30.3,403.5 s8",
+              "\"100\" @89.9,403.5 s8",
+              "\"100\" @198.9,403.5 s8",
+              "\"0.00\" @318.5,403.5 s8",
+              "\"K\" @124,403.4 s8",
+              "\"S\" @138,403.4 s8"
+            ]
+          }
+        ],
+        "top20": [
+          {
+            "t": "176|XXX|99998888",
+            "x": 13,
+            "y": 828.1,
+            "w": 95.5,
+            "size": 11
+          },
+          {
+            "t": "176-99998888",
+            "x": 513.1,
+            "y": 828.1,
+            "w": 71,
+            "size": 11
+          },
+          {
+            "t": "Shipper's Account Number",
+            "x": 216.9,
+            "y": 816.6,
+            "w": 71.2,
+            "size": 6
+          },
+          {
+            "t": "Non Negotiable",
+            "x": 297,
+            "y": 815.5,
+            "w": 55.1,
+            "size": 8
+          },
+          {
+            "t": "Shipper's Name and Address",
+            "x": 13,
+            "y": 813.8,
+            "w": 103.8,
+            "size": 8
+          },
+          {
+            "t": "Hassan Ahmed",
+            "x": 13,
+            "y": 801.5,
+            "w": 54.7,
+            "size": 8
+          },
+          {
+            "t": "HOUSE AIR WAYBILL",
+            "x": 322,
+            "y": 801.3,
+            "w": 101.1,
+            "size": 10
+          }
+        ],
+        "footer40": [
+          {
+            "t": "Total Prepaid",
+            "x": 42.2,
+            "y": 91.5,
+            "w": 41.6,
+            "size": 7
+          },
+          {
+            "t": "Total Collect",
+            "x": 148.6,
+            "y": 91.5,
+            "w": 38.9,
+            "size": 7
+          },
+          {
+            "t": "EMIRATES",
+            "x": 222,
+            "y": 90.5,
+            "w": 40.9,
+            "size": 8
+          },
+          {
+            "t": "0.00",
+            "x": 64.9,
+            "y": 76.9,
+            "w": 13.6,
+            "size": 7
+          },
+          {
+            "t": "Currency Conversion Rates",
+            "x": 32.8,
+            "y": 68.5,
+            "w": 61.4,
+            "size": 5
+          },
+          {
+            "t": "CC Charges in Dest. Currency",
+            "x": 133.3,
+            "y": 68.5,
+            "w": 67.5,
+            "size": 5
+          },
+          {
+            "t": "ABU DHABI",
+            "x": 360.8,
+            "y": 66.9,
+            "w": 37.7,
+            "size": 7
+          },
+          {
+            "t": "ABU DHABI",
+            "x": 360.8,
+            "y": 66.9,
+            "w": 37.7,
+            "size": 7
+          },
+          {
+            "t": "Zoyan Logistics",
+            "x": 492.2,
+            "y": 66.9,
+            "w": 48.6,
+            "size": 7
+          },
+          {
+            "t": "Executed on(Date)",
+            "x": 269.8,
+            "y": 56.6,
+            "w": 50,
+            "size": 6
+          },
+          {
+            "t": "at(Place)",
+            "x": 358.2,
+            "y": 56.6,
+            "w": 24,
+            "size": 6
+          },
+          {
+            "t": "Signature of Issuing Carrier or its Agent",
+            "x": 429,
+            "y": 56.6,
+            "w": 105,
+            "size": 6
+          },
+          {
+            "t": "Charges at Destination",
+            "x": 141.1,
+            "y": 43.5,
+            "w": 50.9,
+            "size": 5
+          },
+          {
+            "t": "Total Collect Charges",
+            "x": 245,
+            "y": 43.5,
+            "w": 48.1,
+            "size": 5
+          },
+          {
+            "t": "For Carriers Use only",
+            "x": 39.3,
+            "y": 42.9,
+            "w": 47.5,
+            "size": 5
+          },
+          {
+            "t": "176-9999888",
+            "x": 521.8,
+            "y": 38.3,
+            "w": 58.9,
+            "size": 10
+          },
+          {
+            "t": "at Destination",
+            "x": 47.7,
+            "y": 36.2,
+            "w": 30.6,
+            "size": 5
+          }
+        ],
+        "agentBand": [
+          {
+            "t": "liability by declaring a higher value for carriage and paying a supplemental charge if required.",
+            "x": 295,
+            "y": 649.5,
+            "w": 246.8,
+            "size": 6
+          },
+          {
+            "t": "Issuing Carrier' Agent Name and city",
+            "x": 13,
+            "y": 628.5,
+            "w": 130,
+            "size": 8
+          },
+          {
+            "t": "Accounting Information",
+            "x": 295,
+            "y": 627.5,
+            "w": 81.8,
+            "size": 8
+          },
+          {
+            "t": "Zoyan Logistics",
+            "x": 13,
+            "y": 617.5,
+            "w": 55.6,
+            "size": 8
+          }
+        ],
+        "partyBand": [
+          {
+            "t": "Copies 1,2 and 3 of this Air Waybill are originals and have the same validity",
+            "x": 295,
+            "y": 727.1,
+            "w": 200.1,
+            "size": 6
+          },
+          {
+            "t": "Consignee's Name and Address",
+            "x": 13,
+            "y": 714.5,
+            "w": 114.5,
+            "size": 8
+          },
+          {
+            "t": "Consignee's Account Number",
+            "x": 208.9,
+            "y": 713.6,
+            "w": 79.2,
+            "size": 6
+          },
+          {
+            "t": "It is agreed that the goods described herein are accepted in apparent good order and condition (except as",
+            "x": 295,
+            "y": 705.7,
+            "w": 280.9,
+            "size": 6
+          },
+          {
+            "t": "Hafsa Anwaar",
+            "x": 13,
+            "y": 701.5,
+            "w": 50.2,
+            "size": 8
+          },
+          {
+            "t": "noted) for carriage SUBJECT TO THE CONDITIONS OF CONTRACT ON THE REVERSE HEREOF. ALL",
+            "x": 295,
+            "y": 697.7,
+            "w": 281.4,
+            "size": 6
+          },
+          {
+            "t": "Faisalabad, PK",
+            "x": 13,
+            "y": 690.7,
+            "w": 54.3,
+            "size": 8
+          },
+          {
+            "t": "GOODS MAY BE CARRIED BY ANY OTHER MEANS INCLUDING ROAD OR ANY OTHER CARRIER",
+            "x": 295,
+            "y": 689.7,
+            "w": 274.4,
+            "size": 6
+          },
+          {
+            "t": "UNLESS SPECIFIC CONTRARY INSTRUCTIONS ARE GIVEN HEREON BY THE SHIPPER, AND",
+            "x": 295,
+            "y": 681.6,
+            "w": 264.4,
+            "size": 6
+          },
+          {
+            "t": "SHIPPER AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING PLACES",
+            "x": 295,
+            "y": 673.6,
+            "w": 285.4,
+            "size": 6
+          },
+          {
+            "t": "WHICH THE CARRIER DEEMS APPROPRIATE. THE SHIPPER S ATTENTION IS DRAWN TO THE",
+            "x": 295,
+            "y": 665.6,
+            "w": 270,
+            "size": 6
+          },
+          {
+            "t": "NOTICE CONCERNING CARRIER S LIMITATION OF LIABILITY. Shipper may increase such limitation of",
+            "x": 295,
+            "y": 657.5,
+            "w": 281.7,
+            "size": 6
+          }
+        ]
+      },
+      {
+        "page": 2,
+        "width": 595,
+        "height": 842,
+        "itemCount": 133,
+        "imageOps": 0,
+        "bands": [
+          {
+            "name": "top_awb_strip",
+            "count": 0,
+            "sample": []
+          },
+          {
+            "name": "letterhead_logo_zone",
+            "count": 3,
+            "sample": [
+              "\"If the carriage involves an ultimate destination or stop in a country other than the country of departure, the Montreal Convention or the Warsaw\" @14,786 s8",
+              "\"Convention may be applicable to the liability of the Carrier in respect of loss of, damage or delay to cargo. Carrier's limitation of liability in accordance\" @14,778 s8",
+              "\"with those Conventions shall be as set forth in subparagraph 4 unless a higher value is declared.\" @14,770 s8"
+            ]
+          },
+          {
+            "name": "issued_by_carrier",
+            "count": 1,
+            "sample": [
+              "\"Convention may be applicable to the liability of the Carrier in respect of loss of, damage or delay to cargo. Carrier's limitation of liability in accordance\" @14,778 s8"
+            ]
+          },
+          {
+            "name": "shipper_consignee",
+            "count": 10,
+            "sample": [
+              "\"CONDITIONS OF CONTRACT\" @233.9,735 s11",
+              "\"1. In this contract and the Notices appearing hereon:\" @14,715 s8",
+              "\"Montreal Convention permit shipper to increase the limitation of\" @325,705 s8",
+              "\"CARRIER includes the air carrier issuing this air waybill and all carriers that\" @14,695 s8",
+              "\"carry or undertake to carry the cargo or perform any other services related\" @14,685 s8",
+              "\"to such carriage\" @14,675 s8",
+              "\"applicable tariffs, permit shipper to increase the limitation of liability\" @325,645 s8",
+              "\"SPECIAL DRAWING RIGHT (SDR) is a Special Drawing Right as defined\" @14,655 s8",
+              "\"by the International Monetary Fund.\" @14,645 s8",
+              "\"WARSAW CONVENTION means whichever of the following instruments is\" @14,625 s8"
+            ]
+          },
+          {
+            "name": "issuing_agent",
+            "count": 4,
+            "sample": [
+              "\"to be taken into account in determining Carrier's limit of liability shall be\" @325,600 s8",
+              "\"WARSAW CONVENTION means whichever of the following instruments is\" @14,625 s8",
+              "\"applicable to the contract of carriage:\" @14,615 s8",
+              "\"the Convention for the Unification of Certain Rules Relating to International\" @14,595 s8"
+            ]
+          },
+          {
+            "name": "cargo_nature_pieces",
+            "count": 6,
+            "sample": [
+              "\"10. Receipt by the person entitled to delivery of the cargo without complaint\" @325,370 s8",
+              "\"which are made part hereof, and which may be inspected at any airports or\" @14,380 s8",
+              "\"departure and arrival stated therein) and applicable tariffs of such Carrier,\" @14,390 s8",
+              "\"and related rules, regulations, and timetables (but not the times of\" @14,400 s8",
+              "\"2.2.2 provisions contained in the air waybill, Carrier's conditions of carriage\" @14,410 s8",
+              "\"2.2.1 applicable laws and government regulations;\" @14,420 s8"
+            ]
+          },
+          {
+            "name": "signature_footer",
+            "count": 10,
+            "sample": [
+              "\"may be necessary to comply with such laws and regulations.Carrier is not\" @325,80 s8",
+              "\"liable to shipper and shipper shall indemnify Carrier for loss or expense\" @325,70 s8",
+              "\"due to shipper's failure to comply with this provision.\" @325,60 s8",
+              "\"12. No agent, employee or representative of Carrier has authority to alter,\" @325,50 s8",
+              "\"modify or waive any provisions of this contract.\" @325,40 s8",
+              "\"thereon are unpaid.\" @14,40 s8",
+              "\"such consignment will be considered even though transportation charges\" @14,50 s8",
+              "\"5.2 When no part of the consignment is delivered, a claim with respect to\" @14,60 s8",
+              "\"Convention), government regulations, orders and requirements.\" @14,70 s8",
+              "\"conditions of carriage and related regulations, applicable laws (including\" @14,90 s8"
+            ]
+          },
+          {
+            "name": "fresa_leftovers",
+            "count": 0,
+            "sample": []
+          },
+          {
+            "name": "cargo_band_tight",
+            "count": 5,
+            "sample": [
+              "\"10. Receipt by the person entitled to delivery of the cargo without complaint\" @325,370 s8",
+              "\"departure and arrival stated therein) and applicable tariffs of such Carrier,\" @14,390 s8",
+              "\"and related rules, regulations, and timetables (but not the times of\" @14,400 s8",
+              "\"2.2.2 provisions contained in the air waybill, Carrier's conditions of carriage\" @14,410 s8",
+              "\"2.2.1 applicable laws and government regulations;\" @14,420 s8"
+            ]
+          }
+        ],
+        "top20": [
+          {
+            "t": "NOTICE CONCERNING CARRIER'S LIMITATION OF LIABILITY",
+            "x": 130.6,
+            "y": 802,
+            "w": 322.8,
+            "size": 11
+          }
+        ],
+        "footer40": [
+          {
+            "t": "conditions of carriage and related regulations, applicable laws (including",
+            "x": 14,
+            "y": 90,
+            "w": 254.8,
+            "size": 8
+          },
+          {
+            "t": "furnish such information and attach such documents to the air waybill as",
+            "x": 325,
+            "y": 90,
+            "w": 255.2,
+            "size": 8
+          },
+          {
+            "t": "national laws implementing the Warsaw Convention and the Montreal",
+            "x": 14,
+            "y": 80,
+            "w": 245.4,
+            "size": 8
+          },
+          {
+            "t": "may be necessary to comply with such laws and regulations.Carrier is not",
+            "x": 325,
+            "y": 80,
+            "w": 260.1,
+            "size": 8
+          },
+          {
+            "t": "Convention), government regulations, orders and requirements.",
+            "x": 14,
+            "y": 70,
+            "w": 225,
+            "size": 8
+          },
+          {
+            "t": "liable to shipper and shipper shall indemnify Carrier for loss or expense",
+            "x": 325,
+            "y": 70,
+            "w": 251.6,
+            "size": 8
+          },
+          {
+            "t": "5.2 When no part of the consignment is delivered, a claim with respect to",
+            "x": 14,
+            "y": 60,
+            "w": 257.4,
+            "size": 8
+          },
+          {
+            "t": "due to shipper's failure to comply with this provision.",
+            "x": 325,
+            "y": 60,
+            "w": 184.3,
+            "size": 8
+          },
+          {
+            "t": "such consignment will be considered even though transportation charges",
+            "x": 14,
+            "y": 50,
+            "w": 258.3,
+            "size": 8
+          },
+          {
+            "t": "12. No agent, employee or representative of Carrier has authority to alter,",
+            "x": 325,
+            "y": 50,
+            "w": 259.7,
+            "size": 8
+          },
+          {
+            "t": "thereon are unpaid.",
+            "x": 14,
+            "y": 40,
+            "w": 69.4,
+            "size": 8
+          },
+          {
+            "t": "modify or waive any provisions of this contract.",
+            "x": 325,
+            "y": 40,
+            "w": 165.4,
+            "size": 8
+          }
+        ],
+        "agentBand": [
+          {
+            "t": "by the International Monetary Fund.",
+            "x": 14,
+            "y": 645,
+            "w": 126.3,
+            "size": 8
+          },
+          {
+            "t": "applicable tariffs, permit shipper to increase the limitation of liability",
+            "x": 325,
+            "y": 645,
+            "w": 236.5,
+            "size": 8
+          },
+          {
+            "t": "by declaring a higher value for carriage and paying a supplemental",
+            "x": 325,
+            "y": 635,
+            "w": 236.1,
+            "size": 8
+          },
+          {
+            "t": "WARSAW CONVENTION means whichever of the following instruments is",
+            "x": 14,
+            "y": 625,
+            "w": 264.1,
+            "size": 8
+          },
+          {
+            "t": "charge if so required",
+            "x": 325,
+            "y": 625,
+            "w": 72.9,
+            "size": 8
+          },
+          {
+            "t": "applicable to the contract of carriage:",
+            "x": 14,
+            "y": 615,
+            "w": 131.2,
+            "size": 8
+          },
+          {
+            "t": "7. 7.1 In cases of loss of, damage or delay to part of the cargo, the weight",
+            "x": 325,
+            "y": 610,
+            "w": 260.6,
+            "size": 8
+          },
+          {
+            "t": "to be taken into account in determining Carrier's limit of liability shall be",
+            "x": 325,
+            "y": 600,
+            "w": 253.2,
+            "size": 8
+          }
+        ],
+        "partyBand": [
+          {
+            "t": "Convention may be applicable to the liability of the Carrier in respect of loss of, damage or delay to cargo. Carrier's limitation of liability in accordance",
+            "x": 14,
+            "y": 778,
+            "w": 526.2,
+            "size": 8
+          },
+          {
+            "t": "with those Conventions shall be as set forth in subparagraph 4 unless a higher value is declared.",
+            "x": 14,
+            "y": 770,
+            "w": 341.9,
+            "size": 8
+          },
+          {
+            "t": "CONDITIONS OF CONTRACT",
+            "x": 233.9,
+            "y": 735,
+            "w": 152.2,
+            "size": 11
+          },
+          {
+            "t": "1. In this contract and the Notices appearing hereon:",
+            "x": 14,
+            "y": 715,
+            "w": 185.9,
+            "size": 8
+          },
+          {
+            "t": "CARRIER includes the air carrier issuing this air waybill and all carriers that",
+            "x": 14,
+            "y": 695,
+            "w": 266.3,
+            "size": 8
+          },
+          {
+            "t": "carry or undertake to carry the cargo or perform any other services related",
+            "x": 14,
+            "y": 685,
+            "w": 262.3,
+            "size": 8
+          },
+          {
+            "t": "to such carriage",
+            "x": 14,
+            "y": 675,
+            "w": 56.9,
+            "size": 8
+          },
+          {
+            "t": "SPECIAL DRAWING RIGHT (SDR) is a Special Drawing Right as defined",
+            "x": 14,
+            "y": 655,
+            "w": 261,
+            "size": 8
+          }
+        ],
+        "page2_sample": [
+          "\"NOTICE CONCERNING CARRIER'S LIMITATION OF LIABILITY\" @130.6,802",
+          "\"If the carriage involves an ultimate destination or stop in a country other than the country of departure, the Montreal Convention or the Warsaw\" @14,786",
+          "\"Convention may be applicable to the liability of the Carrier in respect of loss of, damage or delay to cargo. Carrier's limitation of liability in accordance\" @14,778",
+          "\"with those Conventions shall be as set forth in subparagraph 4 unless a higher value is declared.\" @14,770",
+          "\"CONDITIONS OF CONTRACT\" @233.9,735",
+          "\"1. In this contract and the Notices appearing hereon:\" @14,715",
+          "\"6. 6.1 For cargo accepted for carriage, the Warsaw Convention and the\" @325,715",
+          "\"Montreal Convention permit shipper to increase the limitation of\" @325,705",
+          "\"CARRIER includes the air carrier issuing this air waybill and all carriers that\" @14,695",
+          "\"liability by declaring a higher value for carriage and paying a\" @325,695",
+          "\"carry or undertake to carry the cargo or perform any other services related\" @14,685",
+          "\"supplemental charge if required.\" @325,685",
+          "\"6.2 In carriage to which neither the Warsaw Convention nor the\" @325,675",
+          "\"to such carriage\" @14,675",
+          "\"Montreal Convention applies Carrier shall, in accordance with the\" @325,665",
+          "\"procedures set forth in its general conditions of carriage and\" @325,655",
+          "\"applicable tariffs, permit shipper to increase the limitation of liability\" @325,645",
+          "\"by declaring a higher value for carriage and paying a supplemental\" @325,635",
+          "\"charge if so required\" @325,625",
+          "\"7. 7.1 In cases of loss of, damage or delay to part of the cargo, the weight\" @325,610",
+          "\"to be taken into account in determining Carrier's limit of liability shall be\" @325,600",
+          "\"only the weight of the package or packages concerned.\" @325,590",
+          "\"7.2 Notwithstanding any other provisions, for foreign air transportation\" @325,580",
+          "\"as defined by the U.S. Transportation Code:\" @325,570",
+          "\"7.2.1 in the case of loss of, damage or delay to a shipment, the weight to\" @325,560",
+          "\"be used in determining Carrier's limit of liability shall be the weight which\" @325,550",
+          "\"is used to determine the charge for carriage of such shipment; and\" @325,540",
+          "\"7.2.2 in the case of loss of, damage or delay to a part of a shipment, the\" @325,530",
+          "\"shipment weight in 7.2.1 shall be prorated to the packages covered by the\" @325,520",
+          "\"same air waybill whose values is affected by the loss, damage or delay.\" @325,510"
+        ],
+        "page2_all_count": 133
+      }
+    ]
+  },
+  "brandingSlice": "{\"code\":\"HAWB_DRAFT_REPORT_FORMAT\",\"logo\":{\"x\":24,\"y\":789,\"width\":82,\"height\":40},\"company\":{\"x\":353,\"y\":823,\"width\":220,\"height\":12,\"size\":12,\"color\":\"#0F4D96\",\"align\":\"right\"},\"addressLines\":[{\"x\":297,\"y\":815.5,\"width\":55.1,\"height\":8,\"size\":8,\"color\":\"#000000\",\"align\":\"right\"},{\"x\":322,\"y\":801.3,\"width\":101,\"height\":10,\"size\":10,\"color\":\"#000000\",\"align\":\"right\"},{\"x\":296,\"y\":788.5,\"width\":34.2,\"height\":8,\"size\":8,\"color\":\"#000000\",\"align\":\"right\"},{\"x\":345,\"y\":786.3,\"width\":51.1,\"height\":10,\"size\":10,\"color\":\"#000000\",\"align\":\"right\"}],\"companyWipes\":[{\"x\":13,\"y\":617.5,\"width\":115,\"height\":8,\"size\":8,\"color\":\"#000000\"},{\"x\":297,\"y\":815.5,\"width\":55.1,\"height\":8,\"size\":8,\"color\":\"#000000\",\"align\":\"right\"},{\"x\":322,\"y\":801.3,\"width\":101,\"height\":10,\"size\":10,\"color\":\"#000000\",\"align\":\"right\"},{\"x\":296,\"y\":788.5,\"width\":34.2,\"height\":8,\"size\":8,\"color\":\"#000000\",\"align\":\"right\"},{\"x\":345,\"y\":786.3,\"width\":51.1,\"height\":10,\"size\":10,\"color\":\"#000000\",\"align\":\"right\"}],\"headerBand\":null,\"issuerCompany\":null,\"issuerAddressLines\":[],\"preparedByValue\":null,\"signatureBy\":null,\"barcode\":null,\"footer\":{\"printedByLabel\":{\"x\":24,\"y\":22,\"width\":48,\"height\":7,\"size\":7,\"color\":\"#000000\"},\"printedByValue\":{\"x\":76,\"y\":22,\"width\":120,\"height\":7,\"size\":7,\"color\":\"#101010\"},\"printedDateLabel\":{\"x\":226.1,\"y\":22,\"width\":55,\"height\":7,\"size\":7,\"color\":\"#000000\"},\"printedDateValue\":{\"x\":284.1,\"y\":22,\"width\":100,\"height\":7,\"size\":7,\"color\":\"#101010\"},\"pageLabel\":{\"x\":505,\"y\":22,\"width\":70,\"height\":7,\"size\":7,\"color\":\"#000000\"},\"poweredByWipe\":null}},{\"code\":\"HAWB_DRAFT_REPORT_FORMAT_1\",\"logo\":{\"x\":432,\"y\":754,\"width\":84.9,\"height\":41},\"company\":{\"x\":282,\"y\":744.8,\"width\":153.4,\"height\":11,\"size\":11,\"color\":\"#0F4D96\",\"align\":\"right\"},\"addressLines\":[{\"x\":282,\"y\":714.9,\"width\":201.4,\"height\":6"
+}

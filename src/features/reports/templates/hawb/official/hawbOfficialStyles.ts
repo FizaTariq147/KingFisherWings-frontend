@@ -161,7 +161,7 @@ export function hawbFirstFlightCode(flightDate: string, carrierFallback = ''): s
 }
 
 export function hawbIsPrepaid(handling: string, accounting: string): boolean {
-  return /prepaid/i.test(`${handling} ${accounting}`);
+  return /\bPP\b|prepaid|pre-?paid/i.test(`${handling} ${accounting}`);
 }
 
 /**

@@ -2,12 +2,11 @@ import { PAGE_HAWB_DRAFT1_A4 } from '../../../../engines/pdf/pageGeometry';
 import type { HawbOfficialLayoutConfig } from '../hawbOfficial.types';
 
 /**
- * HAWB_DRAFT_REPORT_FORMAT_1 — HOUSE AIR WAYBILL with Notify + multi-page copy set.
+ * HAWB_DRAFT_REPORT_FORMAT_1 — HOUSE AIR WAYBILL with Notify.
  *
- * Phase 2.1 visual QA: Fresa reference has **9 identical extractable faces**
- * (same text fingerprint on every page — repeated copy set, not nine unique layouts).
- * Banners are pagination markers only; do not invent role labels absent from the reference OCR.
- * Airway T&C append remains a separate optional page after the face set.
+ * Fresa pin PDF has **9 identical copy faces** (reference-only). Product Generate
+ * emits **1 face** (`maxPages: 1`) + optional airway T&C as page 2.
+ * `copyBanners` / `referencePageCount` document the pin; they do not drive page count.
  */
 export const HAWB_DRAFT1_LAYOUT: HawbOfficialLayoutConfig = {
   code: 'HAWB_DRAFT_REPORT_FORMAT_1',

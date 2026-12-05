@@ -1,0 +1,486 @@
+{
+  "branding": {
+    "code": "HAWB_DRAFT_REPORT_FORMAT",
+    "logo": {
+      "x": 24,
+      "y": 789,
+      "width": 82,
+      "height": 40
+    },
+    "company": {
+      "x": 353,
+      "y": 823,
+      "width": 220,
+      "height": 12,
+      "size": 12,
+      "color": "#0F4D96",
+      "align": "right"
+    },
+    "addressLines": [
+      {
+        "x": 297,
+        "y": 815.5,
+        "width": 55.1,
+        "height": 8,
+        "size": 8,
+        "color": "#000000",
+        "align": "right"
+      },
+      {
+        "x": 322,
+        "y": 801.3,
+        "width": 101,
+        "height": 10,
+        "size": 10,
+        "color": "#000000",
+        "align": "right"
+      },
+      {
+        "x": 296,
+        "y": 788.5,
+        "width": 34.2,
+        "height": 8,
+        "size": 8,
+        "color": "#000000",
+        "align": "right"
+      },
+      {
+        "x": 345,
+        "y": 786.3,
+        "width": 51.1,
+        "height": 10,
+        "size": 10,
+        "color": "#000000",
+        "align": "right"
+      }
+    ],
+    "companyWipes": [
+      {
+        "x": 13,
+        "y": 617.5,
+        "width": 115,
+        "height": 8,
+        "size": 8,
+        "color": "#000000"
+      },
+      {
+        "x": 297,
+        "y": 815.5,
+        "width": 55.1,
+        "height": 8,
+        "size": 8,
+        "color": "#000000",
+        "align": "right"
+      },
+      {
+        "x": 322,
+        "y": 801.3,
+        "width": 101,
+        "height": 10,
+        "size": 10,
+        "color": "#000000",
+        "align": "right"
+      },
+      {
+        "x": 296,
+        "y": 788.5,
+        "width": 34.2,
+        "height": 8,
+        "size": 8,
+        "color": "#000000",
+        "align": "right"
+      },
+      {
+        "x": 345,
+        "y": 786.3,
+        "width": 51.1,
+        "height": 10,
+        "size": 10,
+        "color": "#000000",
+        "align": "right"
+      }
+    ],
+    "headerBand": null,
+    "issuerCompany": null,
+    "issuerAddressLines": [],
+    "preparedByValue": null,
+    "signatureBy": null,
+    "barcode": null,
+    "footer": {
+      "printedByLabel": {
+        "x": 24,
+        "y": 22,
+        "width": 48,
+        "height": 7,
+        "size": 7,
+        "color": "#000000"
+      },
+      "printedByValue": {
+        "x": 76,
+        "y": 22,
+        "width": 120,
+        "height": 7,
+        "size": 7,
+        "color": "#101010"
+      },
+      "printedDateLabel": {
+        "x": 226.1,
+        "y": 22,
+        "width": 55,
+        "height": 7,
+        "size": 7,
+        "color": "#000000"
+      },
+      "printedDateValue": {
+        "x": 284.1,
+        "y": 22,
+        "width": 100,
+        "height": 7,
+        "size": 7,
+        "color": "#101010"
+      },
+      "pageLabel": {
+        "x": 505,
+        "y": 22,
+        "width": 70,
+        "height": 7,
+        "size": 7,
+        "color": "#000000"
+      },
+      "poweredByWipe": null
+    }
+  },
+  "measured": {
+    "code": "HAWB_DRAFT_REPORT_FORMAT",
+    "widthPt": 595,
+    "heightPt": 845,
+    "pageCount": 1,
+    "branding": {
+      "x": 309.4,
+      "y": 789,
+      "size": 10
+    },
+    "fieldSlots": [
+      {
+        "key": "shipper",
+        "x": 13,
+        "y": 801.5,
+        "size": 8
+      },
+      {
+        "key": "shipper",
+        "x": 13,
+        "y": 790.7,
+        "size": 8
+      },
+      {
+        "key": "shipper",
+        "x": 13,
+        "y": 780,
+        "size": 8
+      },
+      {
+        "key": "departure",
+        "x": 13,
+        "y": 547.5,
+        "size": 8
+      },
+      {
+        "key": "handling",
+        "x": 12,
+        "y": 474.5,
+        "size": 8
+      },
+      {
+        "key": "packagesLine",
+        "x": 12,
+        "y": 453,
+        "size": 8
+      },
+      {
+        "key": "pieces",
+        "x": 30.3,
+        "y": 403.5,
+        "size": 8
+      },
+      {
+        "key": "grossWeight",
+        "x": 89.9,
+        "y": 403.5,
+        "size": 8
+      },
+      {
+        "key": "chargeableWeight",
+        "x": 198.9,
+        "y": 403.5,
+        "size": 8
+      },
+      {
+        "key": "nature",
+        "x": 363,
+        "y": 408.5,
+        "size": 7
+      },
+      {
+        "key": "executedOn",
+        "x": 272.1,
+        "y": 66.9,
+        "size": 7
+      },
+      {
+        "key": "executedAt",
+        "x": 360.8,
+        "y": 66.9,
+        "size": 7
+      },
+      {
+        "key": "companyName",
+        "x": 345.8,
+        "y": 122.2,
+        "size": 8
+      },
+      {
+        "key": "mawbNo",
+        "x": 521.8,
+        "y": 38.3,
+        "size": 10
+      },
+      {
+        "key": "total",
+        "x": 318.5,
+        "y": 403.5,
+        "size": 8
+      },
+      {
+        "key": "flightDate",
+        "x": 181.1,
+        "y": 499.2,
+        "size": 8
+      },
+      {
+        "key": "currency",
+        "x": 303,
+        "y": 522.5,
+        "size": 7
+      },
+      {
+        "key": "destination",
+        "x": 12,
+        "y": 500.5,
+        "size": 8
+      },
+      {
+        "key": "consignee",
+        "x": 13,
+        "y": 701.5,
+        "size": 8
+      },
+      {
+        "key": "consignee",
+        "x": 13,
+        "y": 690.7,
+        "size": 8
+      },
+      {
+        "key": "consignee",
+        "x": 13,
+        "y": 680,
+        "size": 8
+      },
+      {
+        "key": "declaredCarriage",
+        "x": 457.2,
+        "y": 522.7,
+        "size": 7
+      },
+      {
+        "key": "declaredCustoms",
+        "x": 529.9,
+        "y": 522.7,
+        "size": 7
+      },
+      {
+        "key": "insurance",
+        "x": 328.3,
+        "y": 498.8,
+        "size": 8
+      },
+      {
+        "key": "cargo",
+        "x": 124,
+        "y": 403.5,
+        "size": 8
+      },
+      {
+        "key": "byCarrier",
+        "x": 40,
+        "y": 523.5,
+        "size": 7
+      },
+      {
+        "key": "prepaidMark",
+        "x": 385.8,
+        "y": 524.2,
+        "size": 7
+      },
+      {
+        "key": "toCode",
+        "x": 16.8,
+        "y": 521.9,
+        "size": 7
+      },
+      {
+        "key": "handling",
+        "x": 16,
+        "y": 373.5,
+        "size": 8
+      },
+      {
+        "key": "carrier",
+        "x": 222,
+        "y": 90.5,
+        "size": 8
+      },
+      {
+        "key": "accounting",
+        "x": 440,
+        "y": 555.3,
+        "size": 8
+      }
+    ],
+    "textSample": [
+      {
+        "t": "176|MAA|23456882",
+        "x": 13,
+        "y": 828.1,
+        "size": 11
+      },
+      {
+        "t": "Shipper's Name and Address",
+        "x": 13,
+        "y": 813.8,
+        "size": 8
+      },
+      {
+        "t": "Consignee's Name and Address",
+        "x": 13,
+        "y": 714.5,
+        "size": 8
+      },
+      {
+        "t": "Issuing Carrier' Agent Name and city",
+        "x": 13,
+        "y": 628.5,
+        "size": 8
+      },
+      {
+        "t": "HOUSE AIR WAYBILL",
+        "x": 322,
+        "y": 801.3,
+        "size": 10
+      },
+      {
+        "t": "It is agreed that the goods described herein are accepted in apparent good order and condition (except as",
+        "x": 295,
+        "y": 705.7,
+        "size": 6
+      },
+      {
+        "t": "UNLESS SPECIFIC CONTRARY INSTRUCTIONS ARE GIVEN HEREON BY THE SHIPPER, AND",
+        "x": 295,
+        "y": 681.6,
+        "size": 6
+      },
+      {
+        "t": "SHIPPER AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING PLACES",
+        "x": 295,
+        "y": 673.6,
+        "size": 6
+      },
+      {
+        "t": "WHICH THE CARRIER DEEMS APPROPRIATE. THE SHIPPER’S ATTENTION IS DRAWN TO THE",
+        "x": 295,
+        "y": 665.6,
+        "size": 6
+      },
+      {
+        "t": "NOTICE CONCERNING CARRIER’S LIMITATION OF LIABILITY. Shipper may increase such limitation of",
+        "x": 295,
+        "y": 657.5,
+        "size": 6
+      },
+      {
+        "t": "liability by declaring a higher value for carriage and paying a supplemental charge if required.",
+        "x": 295,
+        "y": 649.5,
+        "size": 6
+      },
+      {
+        "t": "Shipper certifies that the particulars on the face hereof are correct and that insofar as any part of the consignment contains dangerous goods, such part is pro",
+        "x": 220,
+        "y": 158.7,
+        "size": 5
+      },
+      {
+        "t": "described by name and is in proper condition for carriage by air according to the applicable Dangerous Goods Regulations.",
+        "x": 220,
+        "y": 152,
+        "size": 5
+      },
+      {
+        "t": "Signature of Shipper or his Agent",
+        "x": 349,
+        "y": 109.2,
+        "size": 7
+      },
+      {
+        "t": "Executed on(Date)",
+        "x": 269.8,
+        "y": 56.6,
+        "size": 6
+      },
+      {
+        "t": "Signature of Issuing Carrier or its Agent",
+        "x": 429,
+        "y": 56.6,
+        "size": 6
+      },
+      {
+        "t": "Total Other Charges Due Agent",
+        "x": 68.3,
+        "y": 156.5,
+        "size": 7
+      },
+      {
+        "t": "Issued by",
+        "x": 296,
+        "y": 788.5,
+        "size": 8
+      },
+      {
+        "t": "Agent's IATA Code",
+        "x": 14,
+        "y": 581.5,
+        "size": 7
+      },
+      {
+        "t": "Shipper's Account Number",
+        "x": 216.9,
+        "y": 816.6,
+        "size": 6
+      },
+      {
+        "t": "Consignee's Account Number",
+        "x": 208.9,
+        "y": 713.6,
+        "size": 6
+      }
+    ],
+    "images": null,
+    "imageKeys": [
+      "rects",
+      "lines",
+      "texts"
+    ]
+  }
+}

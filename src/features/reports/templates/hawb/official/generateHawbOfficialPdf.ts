@@ -109,7 +109,16 @@ export async function generateHawbOfficialPdf(
   if (measuredFace) {
     const layout = getHawbOfficialLayout(code)!;
     const faceData = mapHawbToOfficialFaceData(code, data);
-    const { blob: measuredBlob } = await generateOfficialMeasuredPdf(code, faceData);
+    // Product generate: one face page only. Fresa Draft-1 pin is a 9-copy set of
+    // identical faces — we do not ship nine duplicates. Airway T&C is page 2.
+    const measuredOpts = /HAWB_DRAFT_REPORT_FORMAT_1$/i.test(code)
+      ? { maxPages: 1 }
+      : undefined;
+    const { blob: measuredBlob } = await generateOfficialMeasuredPdf(
+      code,
+      faceData,
+      measuredOpts,
+    );
     let layoutBlob = measuredBlob;
     const appendTerms =
       typeof options.appendCustomerTerms === 'boolean' ? options.appendCustomerTerms : true;
