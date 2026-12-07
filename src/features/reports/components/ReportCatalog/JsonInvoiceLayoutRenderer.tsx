@@ -5,7 +5,10 @@ import type {
   InvoiceFormatUiLayout,
   InvoiceFormatUiTheme,
 } from '../../types/invoiceFormatUiLayout.types';
-import { normalizeFresaThemeColors } from '../../constants/fresaInvoiceColors';
+import {
+  KF_TC_NAVY,
+  normalizeFresaThemeColors,
+} from '../../constants/fresaInvoiceColors';
 import { resolveReportPaperGeometry } from '../../utils/reportPaperGeometry';
 import { brandLogoSrc } from './invoiceLayouts/brandLogoSrc';
 import { HawbAwbShell } from './invoiceLayouts/HawbAwbShell';
@@ -19,6 +22,11 @@ type Props = {
   /** Override page label when compositing multi-page PDFs. */
   pageLabel?: string;
 };
+
+/** Arrival Confirmation / Information generate uses KingFisher sidebar navy. */
+function isArrivalConfirmationLayout(code: string): boolean {
+  return /ARRIVAL_CONFIRMATION|ARRIVAL_INFORMATION/i.test(code.trim());
+}
 
 function themeColor(
   theme: InvoiceFormatUiTheme,
@@ -59,7 +67,18 @@ function ThemeBar({
  * Colors follow Fresa sample themes; KF logo + company name stay in the header.
  */
 export function JsonInvoiceLayoutRenderer({ layout, className = '', pageLabel }: Props) {
-  const theme = normalizeFresaThemeColors(layout.theme);
+  const normalized = normalizeFresaThemeColors(layout.theme);
+  // Arrival Confirmation / Information: sidebar navy chrome + white page fills (no blue-grey wash).
+  const theme = isArrivalConfirmationLayout(layout.code)
+    ? {
+        ...normalized,
+        primary: KF_TC_NAVY,
+        accent: KF_TC_NAVY,
+        panel: '#FFFFFF',
+        fill: '#FFFFFF',
+        white: '#FFFFFF',
+      }
+    : normalized;
   const { branding, demo, blocks, paper, rtl, orientation } = layout;
   const geom = resolveReportPaperGeometry(paper, orientation);
 
@@ -88,15 +107,17 @@ export function JsonInvoiceLayoutRenderer({ layout, className = '', pageLabel }:
   const isHawbShell = bodyBlocks[0]?.type === 'hawbAwbShell';
   const isHblShell = bodyBlocks[0]?.type === 'hblBlShell';
   const isDocShell = isHawbShell || isHblShell;
+  const isArrivalConfirmation = isArrivalConfirmationLayout(layout.code);
 
   // Fresa sample PDFs: dark outer frame + inner content inset so text never hugs the edge.
   // HAWB/HBL shells draw their own black form border — keep a light page pad only.
   const frameInk =
     theme.primary === '#000000' || theme.primary === '#101010' || isDocShell
       ? '#101010'
-      : theme.primary || '#0E4D95';
-  const contentPadX = isDocShell ? 8 : 14;
-  const contentPadY = isDocShell ? 8 : 12;
+      : theme.primary || KF_TC_NAVY;
+  // Arrival Confirmation: tight L/R inset so content meets the page border box.
+  const contentPadX = isDocShell ? 8 : isArrivalConfirmation ? 6 : 22;
+  const contentPadY = isDocShell ? 8 : isArrivalConfirmation ? 12 : 18;
 
   return (
     <div
@@ -113,7 +134,8 @@ export function JsonInvoiceLayoutRenderer({ layout, className = '', pageLabel }:
         minHeight: geom.cssHeight,
         marginLeft: 'auto',
         marginRight: 'auto',
-        overflow: 'hidden',
+        // Visible overflow — hidden clipped long port names in Arrival Confirmation meta.
+        overflow: 'visible',
         backgroundColor: theme.white || '#FFFFFF',
         // Outer page frame (Fresa tax / commercial samples).
         // Double-frame via border + inset box-shadow (html2canvas-safe; outline often drops).
@@ -265,6 +287,15 @@ function Block({
                         src={logoSrc}
                         alt={branding.company || 'Company logo'}
                         crossOrigin="anonymous"
+                        data-report-logo="true"
+                        onError={(ev) => {
+                          // Org URL may 404 / CORS-fail in capture — fall back to bundled mark.
+                          const img = ev.currentTarget;
+                          const fallback = brandLogoSrc({ ...branding, logoUrl: undefined });
+                          if (fallback && img.src !== fallback) {
+                            img.src = fallback;
+                          }
+                        }}
                         style={{
                           height: 48,
                           width: 'auto',
@@ -274,7 +305,7 @@ function Block({
                         }}
                       />
                     ) : (
-                      // Reserve Fresa logo box so the header never collapses left.
+                      // Reserve logo box so the header never collapses left.
                       <div
                         style={{
                           height: 48,
@@ -390,45 +421,66 @@ function Block({
       const fillBand = !!block.band && block.bandStyle === 'fill';
       const rulesBand = !!block.band && block.bandStyle === 'rules';
       const inkBand = softBand || fillBand || rulesBand;
+      // Prefer live BL / invoice no when the title still carries a demo BL token.
+      const titleText =
+        demo.invoiceNo && /BL\s*NO/i.test(block.text || '')
+          ? String(block.text).replace(
+              /(BL\s*NO\s*-\s*)([^\s|/]+)/i,
+              `$1${demo.invoiceNo}`,
+            )
+          : block.text;
+      // html2canvas + letter-spacing often shreds glyphs into spaced fragments — keep 0.
+      const titleStyleBase: CSSProperties = {
+        fontSize: 12,
+        fontWeight: 700,
+        letterSpacing: '0',
+        lineHeight: 1.35,
+        margin: 0,
+        padding: '8px 12px',
+        wordBreak: 'break-word',
+        overflowWrap: 'anywhere',
+        whiteSpace: 'normal',
+      };
       if (rulesBand) {
         return (
           <p
-            className="px-3 py-1.5 text-center text-[12px] font-bold tracking-wide"
             style={{
+              ...titleStyleBase,
+              textAlign: 'center',
               color: theme.ink,
               borderTop: `3px double ${theme.ink}`,
               borderBottom: `3px double ${theme.ink}`,
               backgroundColor: undefined,
             }}
           >
-            {block.text}
+            {titleText}
           </p>
         );
       }
+      const align =
+        block.align === 'start' ? 'left' : block.align === 'end' ? 'right' : 'center';
       return (
         <p
-          className={`border px-3 py-2 text-[12px] font-bold tracking-wide ${
-            block.align === 'start' ? 'text-start' : block.align === 'end' ? 'text-end' : 'text-center'
-          }`}
           style={{
+            ...titleStyleBase,
+            textAlign: align,
             borderColor: theme.primary,
             borderWidth: 1,
             borderStyle: 'solid',
             marginTop: 4,
             marginBottom: 4,
-            lineHeight: 1.35,
             color: block.band ? (inkBand ? theme.ink : theme.white) : theme.primary,
-            // soft=cyan (Format-1); fill=grey (Format-2); solid=accent (ASN/Format-3).
+            // soft=cyan; fill=grey; solid=primary navy (Arrival Confirmation / ASN samples).
             backgroundColor: block.band
               ? softBand
                 ? theme.cyan
                 : fillBand
                   ? theme.fill
-                  : theme.accent
+                  : theme.primary
               : undefined,
           }}
         >
-          {block.text}
+          {titleText}
         </p>
       );
     }
@@ -662,24 +714,93 @@ function Block({
           ))}
         </div>
       );
-    case 'letterBody':
+    case 'letterBody': {
+      const body = String(demo.letterBody || '').trim();
+      const bodyStartsDear = /^dear\s+/i.test(body);
+      const toLines = demo.partyLeft?.lines?.filter((l) => String(l || '').trim()) ?? [];
+      const showToBlock = toLines.length > 0 && !bodyStartsDear;
       return (
-        <div className="space-y-2 border-b px-4 py-3 leading-normal" style={{ borderColor: theme.primary }}>
-          <p className="font-bold" style={{ color: theme.primary }}>
-            To
-          </p>
-          {(demo.partyLeft?.lines ?? []).map((line) => (
-            <p key={line} className="leading-normal">
-              {line}
+        <div
+          style={{
+            borderBottom: `1px solid ${theme.primary}`,
+            padding: '10px 14px',
+            boxSizing: 'border-box',
+            width: '100%',
+          }}
+        >
+          {showToBlock ? (
+            <>
+              <p
+                style={{
+                  margin: 0,
+                  fontWeight: 700,
+                  color: theme.primary,
+                  fontSize: 10,
+                  letterSpacing: '0',
+                }}
+              >
+                To
+              </p>
+              {toLines.map((line) => (
+                <p
+                  key={line}
+                  style={{
+                    margin: '2px 0 0',
+                    fontSize: 10,
+                    lineHeight: 1.45,
+                    letterSpacing: '0',
+                    color: theme.ink,
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {line}
+                </p>
+              ))}
+              {demo.billToPhone ? (
+                <p style={{ margin: '2px 0 0', fontSize: 10, color: theme.ink, letterSpacing: '0' }}>
+                  Phone : {demo.billToPhone}
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          {!bodyStartsDear ? (
+            <p
+              style={{
+                margin: showToBlock ? '10px 0 0' : 0,
+                fontWeight: 600,
+                fontSize: 10,
+                lineHeight: 1.45,
+                letterSpacing: '0',
+                color: theme.ink,
+              }}
+            >
+              Dear Sir/Madam,
             </p>
-          ))}
-          {demo.billToPhone ? <p className="leading-normal">Phone : {demo.billToPhone}</p> : null}
-          <p className="pt-2 font-semibold leading-normal">Dear Sir/Madam,</p>
-          <p className="leading-normal" style={{ color: theme.ink }}>
-            {demo.letterBody}
-          </p>
+          ) : null}
+          {body
+            .split(/\n+/)
+            .map((para) => para.trim())
+            .filter(Boolean)
+            .map((para, i) => (
+              <p
+                key={`${i}-${para.slice(0, 24)}`}
+                style={{
+                  margin: i === 0 && bodyStartsDear && !showToBlock ? 0 : '6px 0 0',
+                  fontSize: 10,
+                  lineHeight: 1.5,
+                  letterSpacing: '0',
+                  color: theme.ink,
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
+                  whiteSpace: 'normal',
+                }}
+              >
+                {para}
+              </p>
+            ))}
         </div>
       );
+    }
     case 'signatureRow':
       return (
         <div
@@ -860,31 +981,112 @@ function FieldGrid({
   const fields = demo.fieldGrid ?? [];
   const n = cols === 1 ? 1 : cols === 3 ? 3 : 2;
   const labelColor = labelTone === 'ink' ? theme.ink : theme.primary;
-  // ASN (labelTone=ink + 2-col) matches Fresa meta spacing; other formats keep prior gaps.
+  // ASN / Arrival Confirmation (labelTone=ink + 2-col) matches Fresa meta spacing.
   const asnMeta = labelTone === 'ink' && n === 2;
-  // Inline grid template — html2canvas 1.x often drops Tailwind utility grid classes.
+  // 4-col table (L-label|L-value|R-label|R-value) — html2canvas-safe, no mid-value clip.
+  if (asnMeta) {
+    const pairs: Array<{ left?: { k: string; v: string }; right?: { k: string; v: string } }> = [];
+    for (let i = 0; i < fields.length; i += 2) {
+      pairs.push({ left: fields[i], right: fields[i + 1] });
+    }
+    const labelCell: CSSProperties = {
+      fontWeight: 700,
+      color: labelColor,
+      fontSize: 8.5,
+      lineHeight: 1.4,
+      letterSpacing: '0',
+      textAlign: 'right',
+      verticalAlign: 'top',
+      padding: '2px 4px 2px 0',
+      whiteSpace: 'normal',
+      wordBreak: 'break-word',
+      overflowWrap: 'anywhere',
+      overflow: 'visible',
+    };
+    const valueCell: CSSProperties = {
+      color: theme.ink,
+      fontSize: 8.5,
+      lineHeight: 1.4,
+      letterSpacing: '0',
+      textAlign: 'left',
+      verticalAlign: 'top',
+      padding: '2px 8px 2px 4px',
+      whiteSpace: 'normal',
+      wordBreak: 'break-word',
+      overflowWrap: 'anywhere',
+      overflow: 'visible',
+    };
+    return (
+      <div
+        style={{
+          borderBottom: `1px solid ${theme.primary}`,
+          padding: '8px 10px',
+          backgroundColor: theme.panel,
+          boxSizing: 'border-box',
+          width: '100%',
+          overflow: 'visible',
+        }}
+      >
+        <table
+          style={{
+            width: '100%',
+            borderCollapse: 'collapse',
+            tableLayout: 'fixed',
+            fontFamily: 'Arial, Helvetica, sans-serif',
+          }}
+        >
+          <colgroup>
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+          </colgroup>
+          <tbody>
+            {pairs.map((row, ri) => (
+              <tr key={`meta-${ri}`}>
+                <td style={labelCell}>{row.left ? `${row.left.k} :` : ''}</td>
+                <td style={valueCell}>{row.left?.v ?? ''}</td>
+                <td style={labelCell}>{row.right ? `${row.right.k} :` : ''}</td>
+                <td style={valueCell}>{row.right?.v ?? ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   return (
     <div
-      className="border-b p-3"
       style={{
-        borderColor: theme.primary,
+        borderBottom: `1px solid ${theme.primary}`,
+        padding: '10px 12px',
         display: 'grid',
         gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`,
-        columnGap: asnMeta ? 28 : 12,
-        rowGap: asnMeta ? 4 : 6,
+        columnGap: 12,
+        rowGap: 6,
         backgroundColor: theme.panel,
+        boxSizing: 'border-box',
+        width: '100%',
       }}
     >
       {fields.map((f) => (
         <p
           key={`${f.k}-${f.v}`}
-          className="leading-normal"
-          style={{ color: theme.ink, fontSize: asnMeta ? 9 : undefined }}
+          style={{
+            margin: 0,
+            color: theme.ink,
+            fontSize: 10,
+            lineHeight: 1.45,
+            letterSpacing: '0',
+            wordBreak: 'break-word',
+            overflowWrap: 'anywhere',
+            minWidth: 0,
+          }}
         >
-          <span className="font-bold" style={{ color: labelColor }}>
+          <span style={{ fontWeight: 700, color: labelColor }}>
             {f.k} :
           </span>{' '}
-          {f.v}
+          <span style={{ color: theme.ink }}>{f.v}</span>
         </p>
       ))}
     </div>
@@ -987,82 +1189,146 @@ function MetaTriple({
 }
 
 function PartyTriple({ theme, demo }: { theme: InvoiceFormatUiTheme; demo: InvoiceFormatUiDemo }) {
-  const cols = demo.partyNotify ? 4 : 3;
+  const hasThird =
+    Boolean(demo.partyThird) || (Array.isArray(demo.partyRight) && demo.partyRight.length > 0);
+  const hasNotify = Boolean(demo.partyNotify);
+  // Arrival Confirmation Format-1 is Shipper | Consignee only — avoid an empty 3rd column.
+  // Arrival Information pin: 2×2 Shipper|Consignee / Notify|Agent (not a cramped 4-col row).
+  const useTwoByTwo = hasNotify && Boolean(demo.partyThird);
+  const cols = useTwoByTwo ? 2 : hasNotify ? (hasThird ? 4 : 3) : hasThird ? 3 : 2;
+  const line = theme.primary;
+  const cellPad: CSSProperties = {
+    padding: '8px 10px',
+    minWidth: 0,
+    wordBreak: 'break-word',
+    overflowWrap: 'anywhere',
+    verticalAlign: 'top',
+    boxSizing: 'border-box',
+  };
+  const partyCol = (
+    title: string,
+    lines: string[],
+    opts: { right?: boolean; bottom?: boolean } = {},
+  ) => (
+    <div
+      style={{
+        ...cellPad,
+        borderRight: opts.right ? `1px solid ${line}` : undefined,
+        borderBottom: opts.bottom ? `1px solid ${line}` : undefined,
+        backgroundColor: theme.white,
+      }}
+    >
+      <p
+        style={{
+          margin: '0 0 4px',
+          fontWeight: 700,
+          fontSize: 9.5,
+          lineHeight: 1.35,
+          letterSpacing: '0',
+          color: theme.ink,
+          backgroundColor: theme.fill || '#F3F3F3',
+          padding: '3px 6px',
+        }}
+      >
+        {title}
+      </p>
+      {lines.map((text) => (
+        <p
+          key={text}
+          style={{
+            margin: '2px 0 0',
+            fontSize: 9.5,
+            lineHeight: 1.4,
+            letterSpacing: '0',
+            color: theme.ink,
+            wordBreak: 'break-word',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {text}
+        </p>
+      ))}
+    </div>
+  );
+  if (useTwoByTwo && demo.partyNotify && demo.partyThird) {
+    return (
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+          width: '100%',
+          borderColor: line,
+          borderWidth: 1,
+          borderStyle: 'solid',
+          marginTop: 4,
+          marginBottom: 4,
+          boxSizing: 'border-box',
+          fontSize: 9.5,
+          lineHeight: 1.35,
+        }}
+      >
+        {partyCol(demo.partyLeft?.title || 'Shipper', demo.partyLeft?.lines ?? [], {
+          right: true,
+          bottom: true,
+        })}
+        {partyCol(demo.partyMid?.title || 'Consignee', demo.partyMid?.lines ?? [], {
+          bottom: true,
+        })}
+        {partyCol(demo.partyNotify.title, demo.partyNotify.lines, { right: true })}
+        {partyCol(demo.partyThird.title, demo.partyThird.lines, {})}
+      </div>
+    );
+  }
   return (
     <div
-      className={`grid text-[9.5px] leading-normal ${cols === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}
       style={{
-        borderColor: theme.primary,
+        display: 'grid',
+        gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+        width: '100%',
+        borderColor: line,
         borderWidth: 1,
         borderStyle: 'solid',
         marginTop: 4,
         marginBottom: 4,
         boxSizing: 'border-box',
+        fontSize: 9.5,
+        lineHeight: 1.35,
       }}
     >
-      <div
-        className="border-r p-3"
-        style={{ borderColor: theme.primary, minWidth: 0, wordBreak: 'break-word' }}
-      >
-        <p className="mb-1 font-bold" style={{ color: theme.primary }}>
-          {demo.partyLeft?.title || 'Shipper'}
-        </p>
-        {(demo.partyLeft?.lines ?? []).map((line) => (
-          <p key={line} className="mt-0.5" style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>
-            {line}
-          </p>
-        ))}
-      </div>
-      <div
-        className="border-r p-3"
-        style={{ borderColor: theme.primary, minWidth: 0, wordBreak: 'break-word' }}
-      >
-        <p className="mb-1 font-bold" style={{ color: theme.primary }}>
-          {demo.partyMid?.title || 'Consignee'}
-        </p>
-        {(demo.partyMid?.lines ?? []).map((line) => (
-          <p key={line} className="mt-0.5" style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>
-            {line}
-          </p>
-        ))}
-      </div>
-      <div
-        className={`${demo.partyNotify ? 'border-r' : ''} p-3`}
-        style={{ borderColor: theme.primary, minWidth: 0, wordBreak: 'break-word' }}
-      >
-        {demo.partyThird ? (
-          <>
-            <p className="mb-1 font-bold" style={{ color: theme.primary }}>
-              {demo.partyThird.title}
-            </p>
-            {demo.partyThird.lines.map((line) => (
-              <p key={line} className="mt-0.5" style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>
-                {line}
-              </p>
-            ))}
-          </>
+      {partyCol(demo.partyLeft?.title || 'Shipper', demo.partyLeft?.lines ?? [], { right: true })}
+      {partyCol(demo.partyMid?.title || 'Consignee', demo.partyMid?.lines ?? [], {
+        right: hasThird || hasNotify,
+      })}
+      {hasThird ? (
+        demo.partyThird ? (
+          partyCol(demo.partyThird.title, demo.partyThird.lines, { right: hasNotify })
         ) : (
-          <div className="space-y-1">
+          <div
+            style={{
+              ...cellPad,
+              borderRight: hasNotify ? `1px solid ${line}` : undefined,
+            }}
+          >
             {(demo.partyRight ?? []).map((r) => (
-              <p key={r.k} style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>
-                <span className="font-bold">{r.k} :</span> {r.v}
+              <p
+                key={r.k}
+                style={{
+                  margin: '2px 0 0',
+                  lineHeight: 1.4,
+                  letterSpacing: '0',
+                  wordBreak: 'break-word',
+                  color: theme.ink,
+                }}
+              >
+                <span style={{ fontWeight: 700 }}>{r.k} :</span> {r.v}
               </p>
             ))}
           </div>
-        )}
-      </div>
-      {demo.partyNotify ? (
-        <div className="p-3" style={{ minWidth: 0, wordBreak: 'break-word' }}>
-          <p className="mb-1 font-bold" style={{ color: theme.primary }}>
-            {demo.partyNotify.title}
-          </p>
-          {demo.partyNotify.lines.map((line) => (
-            <p key={line} className="mt-0.5" style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>
-              {line}
-            </p>
-          ))}
-        </div>
+        )
       ) : null}
+      {hasNotify && demo.partyNotify
+        ? partyCol(demo.partyNotify.title, demo.partyNotify.lines, {})
+        : null}
     </div>
   );
 }
@@ -1215,12 +1481,14 @@ function ChargeTable({
   // Light fills / Fresa cyan (#9AD7FF) need dark ink; navy/orange/red get white.
   const fg =
     resolved === 'fill' || resolved === 'cyan' ? theme.ink : theme.white;
-  // Only force fixed layout for very wide tables (ASN-style 9+ cols).
-  // Narrower invoice/HBL charge grids keep auto layout to avoid Batch-1 regressions.
+  // Wide cargo grids (Arrival Information 7–8 cols) need fixed layout + wrap room.
   const manyCols = headers.length >= 9;
+  const cargoWide = headers.length >= 7 && headers.length <= 8;
+  const useFixed = manyCols || cargoWide;
   const useGrid = chrome === 'grid';
   const line = gridBorder === 'ink' ? theme.ink || '#101010' : theme.primary;
-  const cellPad = manyCols ? '3px 3px' : '6px 6px';
+  const cellPad = manyCols ? '4px 3px' : cargoWide ? '7px 5px' : '6px 6px';
+  const fontSize = manyCols ? 7 : cargoWide ? 8 : 9;
   // Fresa samples always draw cell borders on charge grids (plain + grid chrome).
   const cellBorder: CSSProperties = {
     borderWidth: 1,
@@ -1228,21 +1496,41 @@ function ChargeTable({
     borderColor: useGrid ? line : theme.primary || line,
   };
   const cellClass = 'text-start';
+  const descColIdx = headers.findIndex((h) =>
+    /description|goods/i.test(String(h || '')),
+  );
 
   return (
-    <div className="w-full px-0" style={{ marginTop: 4, marginBottom: 4, minWidth: 0 }}>
+    <div
+      className="w-full px-0"
+      style={{ marginTop: 4, marginBottom: 4, minWidth: 0, overflow: 'visible' }}
+    >
       <table
         className="w-full border-collapse leading-normal"
         style={{
-          tableLayout: manyCols ? 'fixed' : 'auto',
+          tableLayout: useFixed ? 'fixed' : 'auto',
           width: '100%',
-          fontSize: manyCols ? 7 : 9,
-          lineHeight: 1.35,
+          fontSize,
+          lineHeight: 1.4,
           borderCollapse: 'collapse',
           // Always draw a clear table frame like Fresa samples.
           border: `1px solid ${line}`,
         }}
       >
+        {cargoWide ? (
+          <colgroup>
+            {headers.map((h, i) => {
+              const isDesc = i === descColIdx || /description|goods/i.test(h);
+              const isNarrow = /container|size|type|pcs|pkgs|volume|unit/i.test(h);
+              return (
+                <col
+                  key={`${h}-${i}`}
+                  style={{ width: isDesc ? '28%' : isNarrow ? '9%' : '11%' }}
+                />
+              );
+            })}
+          </colgroup>
+        ) : null}
         <thead>
           <tr style={{ backgroundColor: bg, color: fg }}>
             {headers.map((h) => (
@@ -1251,12 +1539,14 @@ function ChargeTable({
                 className={`${cellClass} font-bold`}
                 style={{
                   ...cellBorder,
-                  padding: manyCols ? '5px 3px' : '7px 6px',
+                  padding: manyCols ? '5px 3px' : '7px 5px',
                   wordBreak: 'break-word',
                   overflowWrap: 'anywhere',
                   whiteSpace: 'normal',
                   verticalAlign: 'middle',
                   lineHeight: 1.3,
+                  letterSpacing: '0',
+                  overflow: 'visible',
                 }}
               >
                 {h}
@@ -1291,6 +1581,8 @@ function ChargeTable({
                 color: theme.ink,
                 verticalAlign: 'middle',
                 backgroundColor: rowBg,
+                overflow: 'visible',
+                letterSpacing: '0',
               };
               return (
                 <tr key={ri}>
@@ -1327,7 +1619,9 @@ function ChargeTable({
                       overflowWrap: 'anywhere',
                       whiteSpace: 'normal',
                       verticalAlign: 'top',
-                      lineHeight: 1.35,
+                      lineHeight: 1.4,
+                      letterSpacing: '0',
+                      overflow: 'visible',
                       backgroundColor: rowBg,
                     }}
                   >
@@ -1339,6 +1633,23 @@ function ChargeTable({
           })}
         </tbody>
       </table>
+      {demo.remarks ? (
+        <p
+          style={{
+            margin: '6px 0 0',
+            padding: '4px 2px',
+            fontSize: 9,
+            lineHeight: 1.4,
+            color: theme.ink,
+            letterSpacing: '0',
+            wordBreak: 'break-word',
+          }}
+        >
+          {/^remarks\b/i.test(demo.remarks.trim())
+            ? demo.remarks
+            : `Remarks : ${demo.remarks}`}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -1386,24 +1697,103 @@ function TotalsOnly({ theme, demo }: { theme: InvoiceFormatUiTheme; demo: Invoic
 }
 
 function TermsBank({ theme, demo }: { theme: InvoiceFormatUiTheme; demo: InvoiceFormatUiDemo }) {
+  const terms = demo.termsLines ?? [];
+  const bank = demo.bankLines ?? [];
+  // Arrival Information pin: full-width Terms & Conditions (not a cramped 2-col grid).
+  const fullWidthTerms = terms.length >= 6;
+  const lineStyle: CSSProperties = {
+    margin: '4px 0 0',
+    fontSize: 8.5,
+    lineHeight: 1.45,
+    letterSpacing: '0',
+    color: theme.ink,
+    wordBreak: 'break-word',
+    overflowWrap: 'anywhere',
+    whiteSpace: 'normal',
+  };
+  if (fullWidthTerms) {
+    return (
+      <div
+        style={{
+          borderBottom: `1px solid ${theme.primary}`,
+          padding: '8px 10px',
+          boxSizing: 'border-box',
+          width: '100%',
+        }}
+      >
+        <p
+          style={{
+            margin: 0,
+            fontWeight: 700,
+            fontSize: 10,
+            letterSpacing: '0',
+            color: theme.primary,
+          }}
+        >
+          Terms &amp; Conditions
+        </p>
+        {terms.map((line) => (
+          <p key={line} style={lineStyle}>
+            {line}
+          </p>
+        ))}
+        {bank.length ? (
+          <>
+            <p
+              style={{
+                margin: '10px 0 0',
+                fontWeight: 700,
+                fontSize: 10,
+                letterSpacing: '0',
+                color: theme.primary,
+              }}
+            >
+              Bank Details
+            </p>
+            {bank.map((line) => (
+              <p key={line} style={lineStyle}>
+                {line}
+              </p>
+            ))}
+          </>
+        ) : null}
+      </div>
+    );
+  }
   return (
-    <div className="grid grid-cols-2 border-b text-[9.5px] leading-normal" style={{ borderColor: theme.primary }}>
-      <div className="border-r p-3" style={{ borderColor: theme.primary }}>
-        <p className="mb-1.5 font-bold" style={{ color: theme.primary }}>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+        width: '100%',
+        borderBottom: `1px solid ${theme.primary}`,
+        fontSize: 9.5,
+        lineHeight: 1.35,
+        boxSizing: 'border-box',
+      }}
+    >
+      <div
+        style={{
+          borderRight: `1px solid ${theme.primary}`,
+          padding: 10,
+          minWidth: 0,
+        }}
+      >
+        <p style={{ margin: '0 0 6px', fontWeight: 700, color: theme.primary, letterSpacing: '0' }}>
           Terms
         </p>
-        {(demo.termsLines ?? []).map((line) => (
-          <p key={line} className="mt-1">
+        {terms.map((line) => (
+          <p key={line} style={lineStyle}>
             {line}
           </p>
         ))}
       </div>
-      <div className="p-3">
-        <p className="mb-1.5 font-bold" style={{ color: theme.primary }}>
+      <div style={{ padding: 10, minWidth: 0 }}>
+        <p style={{ margin: '0 0 6px', fontWeight: 700, color: theme.primary, letterSpacing: '0' }}>
           Bank Details
         </p>
-        {(demo.bankLines ?? []).map((line) => (
-          <p key={line} className="mt-0.5">
+        {bank.map((line) => (
+          <p key={line} style={lineStyle}>
             {line}
           </p>
         ))}
@@ -1979,13 +2369,28 @@ function JobDescription({ theme, demo }: { theme: InvoiceFormatUiTheme; demo: In
 }
 
 function ContainerNote({ theme, demo }: { theme: InvoiceFormatUiTheme; demo: InvoiceFormatUiDemo }) {
-  if (!demo.containerNote && !(demo.containerRow ?? []).length) return null;
+  const note = demo.containerNote || (demo.containerRow ?? []).join(', ');
+  if (!note && !demo.remarks) return null;
   return (
-    <div className="border-b px-4 py-2 text-[9px] leading-normal" style={{ borderColor: theme.primary }}>
-      <p className="font-bold" style={{ color: theme.primary }}>
-        Container Details
-      </p>
-      <p className="mt-1">{demo.containerNote || (demo.containerRow ?? []).join(', ')}</p>
+    <div
+      style={{
+        borderBottom: `1px solid ${theme.primary}`,
+        padding: '6px 10px',
+        fontSize: 9,
+        lineHeight: 1.4,
+        letterSpacing: '0',
+        boxSizing: 'border-box',
+        width: '100%',
+      }}
+    >
+      {note ? (
+        <p style={{ margin: 0, color: theme.ink, wordBreak: 'break-word' }}>{note}</p>
+      ) : null}
+      {demo.remarks ? (
+        <p style={{ margin: note ? '4px 0 0' : 0, color: theme.ink, wordBreak: 'break-word' }}>
+          {/^remarks\b/i.test(demo.remarks.trim()) ? demo.remarks : `Remarks : ${demo.remarks}`}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -9,11 +9,22 @@ import { stackLines } from './drawReferenceForm';
 /** Air quotation. Reference: air-quotation-report-format.pdf, 594×842 pt, 1 page. */
 export const AIR_QUOTATION_REFERENCE_CODE = 'AIR_QUOTATION_REPORT_FORMAT';
 export const AIR_QUOTATION_REFERENCE_FILE = 'air-quotation-report-format.pdf';
+export const AIR_QUOTATION_WITH_AIRLINE_REFERENCE_CODE =
+  'AIR_QUOTATION_WITH_AIRLINE_REPORT_FORMAT';
 
-/** Inner padding from the pin outer rule (~13.7) so content is not flush to the border. */
-const PAD = 22;
-const RIGHT = 572;
+/** Inner padding from the pin outer rule (~13.1) so content is not flush to the border. */
+const PAD = 28;
+const RIGHT = 568;
 const FOOTER_TOP = 55;
+
+/** Catalogue browse (no bound quotation) — pin-like charge rows so the table is not empty. */
+const CATALOGUE_DEMO_LINES: NonNullable<InvoiceFormatPdfData['lines']> = [
+  { description: 'FREIGHT CHARGE', qty: '125', rate: '2.00', amount: '18,250.00' },
+  { description: 'AIR WAY BILL', qty: '1', rate: '1,500.00', amount: '1,770.00' },
+  { description: 'HANDLING CHARGES', qty: '1', rate: '2,500.00', amount: '2,950.00' },
+  { description: 'TRANSPORTATION CHARGES', qty: '1', rate: '5,500.00', amount: '6,490.00' },
+  { description: 'SECURITY SURCHARGE', qty: '1', rate: '2,500.00', amount: '2,950.00' },
+];
 
 /**
  * Pin texts are glyph-split (AIR/QUO/TA/TION, User/:, Powered/by/…). Face labels are
@@ -24,7 +35,6 @@ export function keepAirQuotationLabel(_text: string): boolean {
 }
 
 export function skipAirQuotationFaceFill(_x: number, y: number, _w: number, h: number): boolean {
-  // Title / footer chrome + pin charge grid (replaced by dynamic table).
   if (y >= 730 && y <= 780 && h < 45) return true;
   if (y < 55 && h < 25) return true;
   if (y >= 280 && y <= 470) return true;
@@ -53,9 +63,22 @@ export function skipAirQuotationFaceLine(
   const nearBottom = Math.abs(minY - OUTER_BOTTOM) < 2.5 && Math.abs(maxY - OUTER_BOTTOM) < 2.5;
   if (nearLeft || nearRight || nearTop || nearBottom) return true;
   if (minY >= 730 && maxY <= 780) return true;
-  // Pin charge / terms grid — rebuilt from live line count.
   if (minY >= 160 && maxY <= 470) return true;
   return false;
+}
+
+export function isAirQuotationReferenceCode(code: string): boolean {
+  const key = code.trim().toUpperCase();
+  return (
+    key === AIR_QUOTATION_REFERENCE_CODE || key === AIR_QUOTATION_WITH_AIRLINE_REFERENCE_CODE
+  );
+}
+
+function resolveChargeLines(data: InvoiceFormatPdfData) {
+  if (data.lines?.length) return data.lines;
+  // Bound generate with no charges stays empty; catalogue browse uses pin-like demo rows.
+  if (data.entityBound) return [];
+  return CATALOGUE_DEMO_LINES;
 }
 
 type ChargeLayout = {
@@ -73,7 +96,6 @@ type ChargeLayout = {
 function chargeLayout(lineCount: number): ChargeLayout {
   const titleY = 465;
   const headerH = 16;
-  // Bottom edge of the cyan header fill (pdf y grows up).
   const headerY = titleY - 22;
   const termsBlock = 155;
   const avail = headerY - termsBlock - FOOTER_TOP;
@@ -100,20 +122,21 @@ function chargeLayout(lineCount: number): ChargeLayout {
   };
 }
 
-/** Title band + footer + dynamic charges table chrome sized to live lines. */
+/** Title band + footer + dynamic charges table chrome sized to live/demo lines. */
 export function airQuotationChrome(data: InvoiceFormatPdfData): {
   rects: ReferenceChromeRect[];
   lines: ReferenceChromeLine[];
 } {
-  const lines = data.lines || [];
+  const lines = resolveChargeLines(data);
   const layout = chargeLayout(lines.length);
   const tableLeft = PAD;
   const tableWidth = RIGHT - PAD;
   const tableTop = layout.headerY + layout.headerH;
   const tableHeight = tableTop - layout.tableBottom;
+  const bandLeft = PAD;
+  const bandWidth = RIGHT - PAD;
 
   const rects: ReferenceChromeRect[] = [
-    // Complete page frame (pin outer Vs are gapped mid-page).
     {
       x: OUTER_LEFT,
       y: OUTER_BOTTOM,
@@ -125,13 +148,20 @@ export function airQuotationChrome(data: InvoiceFormatPdfData): {
       stroke: true,
       strokeWidth: 1.2,
     },
-    // Inset title band (padding inside outer border).
-    { x: PAD - 6, y: 739.8, width: RIGHT - (PAD - 6), height: 38.5, r: 153, g: 214, b: 255 },
-    // Colorful footer.
-    { x: PAD - 6, y: 31.4, width: 197.9, height: 17.2, r: 14, g: 77, b: 149 },
-    { x: 210.9, y: 31.4, width: 184.3, height: 17.2, r: 246, g: 162, b: 27 },
-    { x: 395.2, y: 31.4, width: RIGHT - 395.2 + 6, height: 17.2, r: 222, g: 31, b: 37 },
-    // Charges header fill (bottom at headerY).
+    // Title band inset inside the outer border.
+    { x: bandLeft, y: 739.8, width: bandWidth, height: 38.5, r: 153, g: 214, b: 255 },
+    // Colorful footer (below content frame, inset from page edges).
+    { x: bandLeft, y: 31.4, width: 188, height: 17.2, r: 14, g: 77, b: 149 },
+    { x: bandLeft + 188, y: 31.4, width: 176, height: 17.2, r: 246, g: 162, b: 27 },
+    {
+      x: bandLeft + 188 + 176,
+      y: 31.4,
+      width: Math.max(40, RIGHT - (bandLeft + 188 + 176)),
+      height: 17.2,
+      r: 222,
+      g: 31,
+      b: 37,
+    },
     {
       x: tableLeft,
       y: layout.headerY,
@@ -141,7 +171,6 @@ export function airQuotationChrome(data: InvoiceFormatPdfData): {
       g: 214,
       b: 255,
     },
-    // Charges outer box.
     {
       x: tableLeft,
       y: layout.tableBottom,
@@ -155,23 +184,21 @@ export function airQuotationChrome(data: InvoiceFormatPdfData): {
     },
   ];
 
-  const colXs = [tableLeft, 150, 200, 245, 300, 370, 450, RIGHT];
-  const chromeLines: ReferenceChromeLine[] = [];
-  // Header / body separator.
-  chromeLines.push({
-    x1: tableLeft,
-    y1: layout.headerY,
-    x2: RIGHT,
-    y2: layout.headerY,
-    width: 0.6,
-  });
-  // Row rules under the header.
+  const colXs = [tableLeft, 155, 205, 250, 305, 375, 455, RIGHT];
+  const chromeLines: ReferenceChromeLine[] = [
+    {
+      x1: tableLeft,
+      y1: layout.headerY,
+      x2: RIGHT,
+      y2: layout.headerY,
+      width: 0.6,
+    },
+  ];
   const rows = Math.max(layout.rowCount, 1);
   for (let i = 1; i <= rows; i += 1) {
     const y = layout.headerY - i * layout.rowH;
     chromeLines.push({ x1: tableLeft, y1: y, x2: RIGHT, y2: y, width: 0.4 });
   }
-  // Column rules.
   for (const x of colXs.slice(1, -1)) {
     chromeLines.push({
       x1: x,
@@ -185,25 +212,39 @@ export function airQuotationChrome(data: InvoiceFormatPdfData): {
   return { rects, lines: chromeLines };
 }
 
-export function airQuotationFields(data: InvoiceFormatPdfData): PlacedText[] {
+export function airQuotationFields(
+  data: InvoiceFormatPdfData,
+  options?: { withAirline?: boolean },
+): PlacedText[] {
   const quoteNo = String(data.quotationNumber || data.invoiceNumber || '').trim();
-  const title = quoteNo ? `AIR QUOTATION - ${quoteNo}` : 'AIR QUOTATION';
-  const party = data.billToName
-    ? [data.billToName, ...(data.consigneeLines || [])]
-    : data.consigneeLines;
-  const quoteMeta = [quoteNo, data.invoiceDate].filter(Boolean).join(' / ');
-  const lines = data.lines || [];
+  const titleBase = options?.withAirline ? 'AIR QUOTATION WITH AIRLINE' : 'AIR QUOTATION';
+  const title = quoteNo ? `${titleBase} - ${quoteNo}` : titleBase;
+  const party =
+    data.billToName || data.consigneeLines?.length
+      ? data.billToName
+        ? [data.billToName, ...(data.consigneeLines || [])]
+        : data.consigneeLines
+      : data.entityBound
+        ? []
+        : ['4G LOGISTICS INDIA PVT LTD', '10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD', 'CHENNAI'];
+  const quoteMeta = [quoteNo || (data.entityBound ? '' : 'QMAAAE190049'), data.invoiceDate || (data.entityBound ? '' : '18-FEB-19')]
+    .filter(Boolean)
+    .join(' / ');
+  const lines = resolveChargeLines(data);
   const layout = chargeLayout(lines.length);
+  const total =
+    String(data.total || '').trim() ||
+    (data.entityBound || data.lines?.length ? '' : '32,410.00');
 
   const chargeFields: PlacedText[] = [];
   const headers = [
     { text: 'Charge', x: PAD + 6 },
-    { text: 'Unit', x: 155 },
-    { text: 'Qty', x: 205 },
-    { text: 'Curr', x: 250 },
-    { text: 'Ex.Rate', x: 305 },
-    { text: 'Amount/Unit', x: 375 },
-    { text: 'Total Amount', x: 455 },
+    { text: 'Unit', x: 158 },
+    { text: 'Qty', x: 208 },
+    { text: 'Curr', x: 253 },
+    { text: 'Ex.Rate', x: 308 },
+    { text: 'Amount/Unit', x: 378 },
+    { text: 'Total Amount', x: 458 },
   ];
   for (const h of headers) {
     chargeFields.push({
@@ -219,9 +260,9 @@ export function airQuotationFields(data: InvoiceFormatPdfData): PlacedText[] {
     const y = layout.firstRowY - index * layout.rowH;
     chargeFields.push(
       { text: line.description || '', x: PAD + 6, y, size: 7.5 },
-      { text: line.qty || '', x: 205, y, size: 7.5 },
-      { text: data.currencyCode || '', x: 250, y, size: 7.5 },
-      { text: line.rate || '', x: 305, y, size: 7.5 },
+      { text: line.qty || '', x: 208, y, size: 7.5 },
+      { text: data.currencyCode || (data.entityBound ? '' : 'USD'), x: 253, y, size: 7.5 },
+      { text: line.rate || '', x: 308, y, size: 7.5 },
       { text: line.amount || '', x: RIGHT - 8, y, size: 7.5, align: 'right' },
     );
   });
@@ -241,18 +282,18 @@ export function airQuotationFields(data: InvoiceFormatPdfData): PlacedText[] {
   const footer: PlacedText[] = [
     {
       text: (user && !/fresa/i.test(user) ? `User : ${user}` : 'User :').slice(0, 48),
-      x: PAD,
+      x: PAD + 4,
       y: 37.2,
       size: 6.5,
       color: 'white',
     },
   ];
   if (printed && !/fresa/i.test(printed)) {
-    footer.push({ text: printed.slice(0, 40), x: 220, y: 37.2, size: 6.5, color: 'white' });
+    footer.push({ text: printed.slice(0, 40), x: PAD + 200, y: 37.2, size: 6.5, color: 'white' });
   }
   footer.push({
     text: 'Powered by KingFisher Wings',
-    x: 410,
+    x: PAD + 370,
     y: 37.2,
     size: 6.5,
     color: 'white',
@@ -297,17 +338,29 @@ export function airQuotationFields(data: InvoiceFormatPdfData): PlacedText[] {
     { text: 'Quotation No', x: PAD + 50, y: 624.7, size: 8 },
     { text: quoteMeta, x: PAD + 120, y: 624.7, size: 8 },
     { text: 'Quotation Validity', x: 336.2, y: 624.7, size: 8 },
-    { text: data.validUntil || '', x: 430, y: 624.7, size: 8 },
+    { text: data.validUntil || (data.entityBound ? '' : '18-FEB-19 - 31-MAR-19'), x: 430, y: 624.7, size: 8 },
     { text: 'Origin', x: PAD + 70, y: 614.5, size: 8 },
-    { text: data.pol || '', x: PAD + 120, y: 614.5, size: 8 },
+    { text: data.pol || (data.entityBound ? '' : 'CHENNAI'), x: PAD + 120, y: 614.5, size: 8 },
     { text: 'Final Destination', x: 340.2, y: 614.5, size: 8 },
-    { text: data.pod || '', x: 430, y: 614.5, size: 8 },
+    {
+      text: data.pod || (data.entityBound ? '' : 'DUBAI INTERNATIONAL AIRPORT'),
+      x: 430,
+      y: 614.5,
+      size: 8,
+    },
     { text: 'Movement Type', x: PAD + 40, y: 604.4, size: 8 },
-    { text: data.loadType || 'AIR', x: PAD + 120, y: 604.4, size: 8 },
+    {
+      text: data.loadType || (options?.withAirline ? 'CLEARANCE' : 'AIR'),
+      x: PAD + 120,
+      y: 604.4,
+      size: 8,
+    },
     { text: 'PP/CC', x: 378.7, y: 604.4, size: 8 },
-    { text: data.incoterm || '', x: 430, y: 604.4, size: 8 },
+    { text: data.incoterm || (data.entityBound ? '' : 'PREPAID'), x: 430, y: 604.4, size: 8 },
     { text: 'Transit Time', x: PAD + 50, y: 594.2, size: 8 },
+    { text: data.entityBound ? '' : '4-5 Hours', x: PAD + 120, y: 594.2, size: 8 },
     { text: 'Frequency', x: 363.6, y: 594.2, size: 8 },
+    { text: data.entityBound ? '' : 'DAILY', x: 430, y: 594.2, size: 8 },
     { text: 'Consignment Details', x: PAD, y: 571.5, size: 11.5, bold: true },
     { text: 'Description', x: PAD + 30, y: 548.2, size: 8 },
     { text: 'Pkgs', x: 200, y: 548.2, size: 8 },
@@ -316,20 +369,24 @@ export function airQuotationFields(data: InvoiceFormatPdfData): PlacedText[] {
     { text: 'Gross Weight', x: 401.5, y: 548.2, size: 8 },
     { text: 'Volume Weight', x: 498.8, y: 548.2, size: 8 },
     {
-      text: data.commodity ? `STC: ${data.commodity}` : '',
+      text: data.commodity
+        ? `STC: ${data.commodity}`
+        : data.entityBound
+          ? ''
+          : 'STC: PAPER CUPS',
       x: PAD,
       y: 537.2,
       size: 8,
     },
-    { text: data.pieces || '', x: 190, y: 537.2, size: 8 },
+    { text: data.pieces || (data.entityBound ? '' : '100'), x: 190, y: 537.2, size: 8 },
     { text: data.measurement || '', x: 256, y: 537.2, size: 8 },
     { text: data.netWeight || '', x: 315, y: 537.2, size: 8 },
-    { text: data.grossWeight || '', x: 401, y: 537.2, size: 8 },
+    { text: data.grossWeight || (data.entityBound ? '' : '1,250.000 K'), x: 401, y: 537.2, size: 8 },
     { text: 'Dimension Details', x: PAD, y: 512.2, size: 11.5, bold: true },
     { text: 'Charges', x: PAD, y: layout.titleY, size: 11.5, bold: true },
     ...chargeFields,
     { text: 'Total :', x: 400, y: layout.totalY, size: 8.5, bold: true },
-    { text: data.total || '', x: RIGHT, y: layout.totalY, size: 8.5, align: 'right' },
+    { text: total, x: RIGHT, y: layout.totalY, size: 8.5, align: 'right' },
     { text: 'Terms & Conditions', x: PAD, y: layout.termsTitleY, size: 11.5, bold: true },
     ...termFields,
     { text: 'Thanks & Regards', x: PAD, y: thanksY, size: 8 },
@@ -337,4 +394,8 @@ export function airQuotationFields(data: InvoiceFormatPdfData): PlacedText[] {
     { text: '1/1', x: RIGHT, y: 17.2, size: 8, align: 'right' },
     ...footer,
   ];
+}
+
+export function airQuotationWithAirlineFields(data: InvoiceFormatPdfData): PlacedText[] {
+  return airQuotationFields(data, { withAirline: true });
 }

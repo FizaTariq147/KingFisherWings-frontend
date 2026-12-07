@@ -89,6 +89,50 @@ export function stackLines(
     .map((text, index) => ({ text, x, y: y - index * step, size, align }));
 }
 
+/** Word-wrap then stack — keeps long party / cargo lines inside a column. */
+export function wrapStackLines(
+  lines: Array<string | undefined> | undefined,
+  x: number,
+  y: number,
+  size: number,
+  step: number,
+  maxWidth: number,
+  max = 6,
+  align: 'left' | 'right' | 'center' = 'left',
+): PlacedText[] {
+  const approxCharW = Math.max(3.2, size * 0.52);
+  const maxChars = Math.max(12, Math.floor(maxWidth / approxCharW));
+  const wrapped: string[] = [];
+  for (const raw of lines || []) {
+    const line = pdfSafe(raw || '');
+    if (!line) continue;
+    if (line.length <= maxChars) {
+      wrapped.push(line);
+      continue;
+    }
+    const words = line.split(/\s+/).filter(Boolean);
+    let current = '';
+    for (const word of words) {
+      const next = current ? `${current} ${word}` : word;
+      if (next.length <= maxChars) {
+        current = next;
+        continue;
+      }
+      if (current) wrapped.push(current);
+      if (word.length <= maxChars) {
+        current = word;
+      } else {
+        for (let i = 0; i < word.length; i += maxChars) {
+          wrapped.push(word.slice(i, i + maxChars));
+        }
+        current = '';
+      }
+    }
+    if (current) wrapped.push(current);
+  }
+  return stackLines(wrapped, x, y, size, step, max, align);
+}
+
 function drawPlaced(
   page: PDFPage,
   item: PlacedText,
@@ -96,7 +140,8 @@ function drawPlaced(
   fontBold: PDFFont,
   fontMono: PDFFont,
 ): void {
-  const text = pdfSafe(item.text).slice(0, 180);
+  // Hard cap only for runaway strings; wrapStackLines keeps party/cargo in-column.
+  const text = pdfSafe(item.text).slice(0, 320);
   if (!text || isFresaIdentityText(text)) return;
   const face = item.mono ? fontMono : item.bold ? fontBold : font;
   let size = item.size;

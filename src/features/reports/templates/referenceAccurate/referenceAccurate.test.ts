@@ -34,15 +34,17 @@ const live = {
   pod: 'JEBEL ALI',
   currencyCode: 'INR',
   commodity: 'PAPER CUPS',
+  loadType: 'FCL/FCL',
+  placeOfReceipt: 'DUBAI',
   lines: [{ description: 'FREIGHT', qty: '1', rate: '100', amount: '100' }],
   total: '100',
 };
 
 describe('reference-accurate templates', () => {
   it('keeps separate codes and does not mark visual validation accepted', () => {
-    expect(REFERENCE_ACCURATE_STATUS).toHaveLength(7);
+    expect(REFERENCE_ACCURATE_STATUS).toHaveLength(12);
     const codes = new Set(REFERENCE_ACCURATE_STATUS.map((row) => row.code));
-    expect(codes.size).toBe(7);
+    expect(codes.size).toBe(12);
     for (const row of REFERENCE_ACCURATE_STATUS) {
       expect(row.visualValidation).not.toBe('accepted');
     }
@@ -90,7 +92,77 @@ describe('reference-accurate templates', () => {
     expect(quoteText).toMatch(/User\s*:/);
     expect(arrivalText).toContain('ARRIVAL NOTICE');
     expect(arrivalText).toContain('MAWB-100');
+    expect(arrivalText).toContain('Shipper');
+    expect(arrivalText).toContain('ACME EXPORTERS');
+    expect(arrivalText).toContain('FREIGHT');
     expect(hblText + quoteText + arrivalText).not.toMatch(/fresa/i);
+
+    const arrival2 = await generateReferenceAccuratePdf(
+      'ARRIVAL_NOTICE_REPORT_FORMAT_2_CARGO_ARRIVAL_NOTICE_JASPER',
+      live,
+    );
+    const arrival2Text = await textOf(new Uint8Array(await arrival2.blob.arrayBuffer()));
+    expect(arrival2Text).toContain('CARGO ARRIVAL NOTICE');
+    expect(arrival2Text).toContain('Shipper');
+    expect(arrival2Text).toContain('ACME EXPORTERS');
+    expect(arrival2Text).toContain('Service Type');
+    expect(arrival2Text).toContain('CFS');
+    expect(arrival2Text).not.toMatch(/fresa/i);
+
+    const arrival3 = await generateReferenceAccuratePdf(
+      'ARRIVAL_NOTICE_REPORT_FORMAT_3_ARRIVAL_NOTICE_USA',
+      live,
+    );
+    const arrival3Text = await textOf(new Uint8Array(await arrival3.blob.arrayBuffer()));
+    expect(arrival3Text).toContain('ARRIVAL NOTICE / FREIGHT BILL');
+    expect(arrival3Text).toContain('BROKER');
+    expect(arrival3Text).toContain('HOUSE B/L NO.');
+    expect(arrival3Text).toContain('ACME EXPORTERS');
+    expect(arrival3Text).toContain('FCL/FCL');
+    expect(arrival3Text).toContain('1. Kindly contact our Imports Department');
+    expect(arrival3Text).toContain('4. Partial Payments are not acceptable.');
+    expect(arrival3Text).toContain('6. After Free days storage charges applicable');
+    expect(arrival3Text).toContain('Printed Date :');
+    expect(arrival3Text).toContain('Powered By : KingFisher Wings');
+    expect(arrival3Text).not.toMatch(/fresa/i);
+
+    const arrival4 = await generateReferenceAccuratePdf(
+      'ARRIVAL_NOTICE_REPORT_FORMAT_4_ARRIVAL_NOTICE_USA',
+      live,
+    );
+    const arrival4Text = await textOf(new Uint8Array(await arrival4.blob.arrayBuffer()));
+    expect(arrival4Text).toContain('ARRIVAL NOTICE & INVOICE');
+    expect(arrival4Text).toContain('To (or Consignee)');
+    expect(arrival4Text).toContain('Shipper (s)');
+    expect(arrival4Text).toContain('ACME EXPORTERS');
+    expect(arrival4Text).toContain('Particulars/Charges');
+    expect(arrival4Text).toContain('1. Kindly contact our Imports Department');
+    expect(arrival4Text).toContain('Printed Date :');
+    expect(arrival4Text).toContain('Powered By : KingFisher Wings');
+    expect(arrival4Text).not.toMatch(/fresa/i);
+
+    const arrival5 = await generateReferenceAccuratePdf(
+      'ARRIVAL_NOTICE_REPORT_FORMAT_5_CARGO_ARRIVAL_NOTICE_SEA',
+      live,
+    );
+    const arrival5Text = await textOf(new Uint8Array(await arrival5.blob.arrayBuffer()));
+    expect(arrival5Text).toContain('CARGO ARRIVAL NOTICE');
+    expect(arrival5Text).toContain('HBL-100');
+    expect(arrival5Text).toContain('Client');
+    expect(arrival5Text).toContain('Shipper');
+    expect(arrival5Text).toContain('Forwarder');
+    expect(arrival5Text).toContain('ACME EXPORTERS');
+    expect(arrival5Text).toContain('BETA IMPORTS LLC');
+    expect(arrival5Text).toContain('KingFisher Wings Logistics');
+    expect(arrival5Text).toContain('1. Kindly contact our Imports Department');
+    expect(arrival5Text).toContain('Cheque in favor of');
+    expect(arrival5Text).toContain('4. Partial Payments are not acceptable.');
+    expect(arrival5Text).toContain('6. After Free days storage charges applicable');
+    expect(arrival5Text).toContain('Powered by KingFisher Wings');
+    expect(arrival5Text).toMatch(/User\s*:/);
+    expect(arrival5Text).not.toMatch(/fresa/i);
+    expect(arrival5Text).not.toContain('PLJEAMAA00001');
+    expect(arrival5Text).not.toContain('4G LOGISTICS');
   });
 
   it('routes catalogue generate for the invoice code to the independent template', async () => {
@@ -174,6 +246,25 @@ describe('reference-accurate templates', () => {
     expect(text).toContain('Powered by KingFisher Wings');
     expect(text).not.toMatch(/fresa/i);
     expect(text).not.toContain('QMAAAE190049');
+  });
+
+  it('catalogue Air Quotation browse seeds dynamic demo charges when unbound', async () => {
+    const browse = await generateCatalogLayoutPdf(
+      'AIR_QUOTATION_REPORT_FORMAT',
+      {
+        companyName: 'KingFisher Wings Logistics',
+        companyAddress: 'Dubai, United Arab Emirates',
+        companyWeb: 'www.kingfisherwingsgroup.com',
+      },
+      { purpose: 'generate', workflow: 'freightnest_generate' },
+    );
+    expect(browse).toBeTruthy();
+    const text = await textOf(new Uint8Array(await browse!.blob.arrayBuffer()));
+    expect(text).toContain('AIR QUOTATION');
+    expect(text).toContain('FREIGHT CHARGE');
+    expect(text).toContain('SECURITY SURCHARGE');
+    expect(text).toContain('32,410.00');
+    expect(text).toContain('Powered by KingFisher Wings');
   });
 
   it('keeps a long FCL letterhead company name and white footer chrome', async () => {

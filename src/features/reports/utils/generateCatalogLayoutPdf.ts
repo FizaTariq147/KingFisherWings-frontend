@@ -69,6 +69,53 @@ import {
 } from './generateDebitNoteReportFormatPdf';
 
 /**
+ * Arrival Confirmation / Information measured faces shred title + meta.
+ * Prefer html2canvas JSON shells (pins 152 / 732 / 839).
+ */
+function prefersArrivalHtmlShell(code: string): boolean {
+  const c = code.trim().toUpperCase();
+  return (
+    c === 'ARRIVAL_CONFIRMATION' ||
+    c === 'ARRIVAL_CONFIRMATION_FORMAT_1' ||
+    c === 'ARRIVAL_CONFIRMATION_FORMAT1_RPM_REF_732' ||
+    c === 'ARRIVAL_CONFIRMATION_RPM_REF_152' ||
+    c === 'ARRIVAL_INFORMATION' ||
+    c === 'ARRIVAL_INFORMATION_RPM_REF_839' ||
+    c === 'FG_ARRIVAL_INFORMATION' ||
+    c === 'FG_ARRIVAL_INFORMATION_RPM_REF_871'
+  );
+}
+
+/** @deprecated Use prefersArrivalHtmlShell */
+const prefersArrivalConfirmationHtmlShell = prefersArrivalHtmlShell;
+
+async function generateArrivalConfirmationHtmlShellPdf(
+  code: string,
+  data: InvoiceFormatPdfData,
+  options: GenerateCatalogLayoutPdfOptions,
+): Promise<{ blob: Blob; preview: InvoiceFormatPreview } | null> {
+  const layout = resolveAnyFormatUiLayout(code);
+  if (!layout) return null;
+  const preview: InvoiceFormatPreview = {
+    code: layout.code,
+    formatNumber: layout.formatNumber || 0,
+    name: layout.name || layout.code,
+    samplePdfUrl: null,
+    layoutKind: 'generic',
+    paper: layout.paper,
+    orientation: layout.orientation,
+    appendCustomerTerms: layout.appendCustomerTerms,
+    rtl: layout.rtl,
+    sections: [],
+  };
+  const blob = await generateInvoiceFormatLayoutPdf(preview, data, {
+    appendCustomerTerms: options.appendCustomerTerms,
+    logoUrl: options.logoUrl || data.logoUrl,
+  });
+  return { blob, preview };
+}
+
+/**
  * Client layout PDF for catalogue codes when backend pack is unavailable.
  * Never replaces POST /invoices|quotations/:id/pdf.
  *
@@ -269,6 +316,12 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Arrival Confirmation Format-1 / RPM REF 732 → pin 152 HTML shell (skip shredded measured).
+  if (!allowSample && prefersArrivalConfirmationHtmlShell(code)) {
+    const htmlShell = await generateArrivalConfirmationHtmlShellPdf(code, data, options);
+    if (htmlShell) return htmlShell;
+  }
+
   // Pinned spec geometry for every code that has reports/specs/<code>.json.
   // Dedicated faces keep their own measured drawers.
   const dedicatedFace =
@@ -276,7 +329,7 @@ export async function generateCatalogLayoutPdf(
     isOfficialMeasuredNativeCode(code) ||
     isHblJasperPilotCode(code) ||
     isHawbOfficialNativeCode(code);
-  if (!allowSample && !dedicatedFace) {
+  if (!allowSample && !dedicatedFace && !prefersArrivalConfirmationHtmlShell(code)) {
     const measured = await tryMeasuredSpecPdf(code, data);
     if (measured) return { blob: measured, preview: enrichmentPreviewMeta(code) };
   }
@@ -327,6 +380,7 @@ export async function generateCatalogLayoutPdf(
   // with pin labels (routing/currency/destination overlap). See PROGRESS.md.
   if (
     isOfficialMeasuredNativeCode(code) &&
+    !prefersArrivalConfirmationHtmlShell(code) &&
     !isHblJasperPilotCode(code) &&
     !isHawbOfficialNativeCode(code) &&
     !isReferenceAccuratePdfCode(code)

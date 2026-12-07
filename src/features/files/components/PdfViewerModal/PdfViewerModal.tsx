@@ -65,8 +65,15 @@ export function PdfViewerModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={title} size="xl" layer="nested">
-      <div className="space-y-3">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      size="xl"
+      layer="nested"
+      contentClassName="bg-white"
+    >
+      <div className="space-y-3 bg-white">
         {loading ? (
           <p className="text-sm text-[var(--color-neutral-500)] py-8 text-center">Loading PDF…</p>
         ) : null}
@@ -78,12 +85,14 @@ export function PdfViewerModal({
         ) : null}
 
         {!loading && !error && src ? (
-          <iframe
-            src={src}
-            title={fileName}
-            className="w-full rounded-md border border-[var(--color-neutral-200)] bg-white"
-            style={{ height: 'min(75vh, 900px)' }}
-          />
+          <div className="overflow-hidden rounded-md border border-[var(--color-neutral-200)] bg-white">
+            <iframe
+              src={src}
+              title={fileName}
+              className="w-full border-0 bg-white"
+              style={{ height: 'min(75vh, 900px)', backgroundColor: '#ffffff' }}
+            />
+          </div>
         ) : null}
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-1">

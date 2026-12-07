@@ -114,7 +114,7 @@ export function Modal({
         </div>
         <div
           className={cn(
-            'min-h-0 flex-1 overflow-y-auto px-6 py-4',
+            'min-h-0 flex-1 overflow-y-auto bg-white px-6 py-4',
             contentClassName,
           )}
         >
