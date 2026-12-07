@@ -82,6 +82,20 @@ describe('HBL_DRAFT_REPORT_FORMAT_29 job BL / Job No', () => {
       const text = items.map((i) => i.str).join(' ');
       expect(text).not.toMatch(/PLMAAJEA00081/i);
       expect(text).not.toMatch(/CEXP190150/i);
+      expect(text).toMatch(/MULTIMODAL\s+TRANSPORT/i);
+      expect(text).toMatch(/Consignor/i);
+      expect(text).toMatch(/LIVE SHIPPER/i);
+      expect(text).toMatch(/LIVE CONSIGNEE/i);
+
+      // Party values must stay under Consignor top rule (y=787) — never title-band.
+      for (const run of items.filter((i) => /LIVE (SHIPPER|CONSIGNEE)/i.test(i.str))) {
+        expect(run.transform[5], `"${run.str}" spilled above Consignor top`).toBeLessThan(787);
+        expect(run.transform[4], `"${run.str}" must stay in left party column`).toBeLessThan(300);
+      }
+      const consignLabel = items.find((i) => /^Consignor/i.test(i.str));
+      expect(consignLabel).toBeTruthy();
+      expect(consignLabel!.transform[5]).toBeGreaterThan(774);
+      expect(consignLabel!.transform[5]).toBeLessThan(786);
 
       // Logo-cell floor + Job-row rules must be restroked after branding wipes.
       const ops = await page.getOperatorList();
@@ -97,6 +111,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_29 job BL / Job No', () => {
           (c) =>
             c.includes(y) && c.includes(x1) && c.includes(x2),
         );
+      expect(hasRule(787, 15.5, 299.3), 'missing Consignor top border').toBe(true);
       expect(hasRule(671.8, 299.3, 583), 'missing logo-cell floor').toBe(true);
       expect(hasRule(649.6, 299.3, 583), 'missing Job-row floor').toBe(true);
       // Place and Date / Pages boxes (signature wipe must not erase these).

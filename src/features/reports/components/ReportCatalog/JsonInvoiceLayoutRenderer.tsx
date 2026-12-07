@@ -233,7 +233,7 @@ export function JsonInvoiceLayoutRenderer({ layout, className = '', pageLabel }:
         </p>
         <InvoiceUserFooter
           theme={theme}
-          poweredBy={branding.company || 'KingFisher Wings'}
+          poweredBy={branding.company || ''}
           pageLabel={pageLabel || 'Page 1 of 1'}
           variant={footerVariant}
         />
@@ -385,9 +385,6 @@ function Block({
                       ) : (
                         ''
                       )}
-                      {!branding.phone && !branding.email && demo.billToPhone
-                        ? `Phone : ${demo.billToPhone}`
-                        : ''}
                       {demo.vatNo ? (
                         <span style={{ display: 'block' }}>{`VAT No. : ${demo.vatNo}`}</span>
                       ) : null}
@@ -2455,12 +2452,16 @@ function KsaBilingualHeader({ theme, demo }: { theme: InvoiceFormatUiTheme; demo
 }
 
 function KsaTotals({ theme, demo }: { theme: InvoiceFormatUiTheme; demo: InvoiceFormatUiDemo }) {
+  const currency = demo.currency || '';
   const rows = [
-    { k: 'Total Taxable Amount (Excluding VAT)', v: demo.subtotal || '4,200.00 INR' },
-    { k: 'Discount', v: '0.00 INR' },
-    { k: 'Total VAT', v: demo.tax || '0.00 INR' },
-    { k: 'Total (Excluding VAT)', v: demo.subtotal || '4,200.00 INR' },
-    { k: 'Total Amount Due', v: `${demo.total || '4,776.00'} ${demo.currency || 'INR'}` },
+    { k: 'Total Taxable Amount (Excluding VAT)', v: demo.subtotal || '' },
+    { k: 'Discount', v: demo.subtotal || demo.total ? `0.00${currency ? ` ${currency}` : ''}` : '' },
+    { k: 'Total VAT', v: demo.tax || '' },
+    { k: 'Total (Excluding VAT)', v: demo.subtotal || '' },
+    {
+      k: 'Total Amount Due',
+      v: demo.total ? `${demo.total}${currency ? ` ${currency}` : ''}` : '',
+    },
   ];
   return (
     <div className="border-b px-4 py-3 text-[9px] leading-normal" style={{ borderColor: theme.primary }}>

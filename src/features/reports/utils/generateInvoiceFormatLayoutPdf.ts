@@ -30,20 +30,26 @@ export function invoiceRecordToFormatPdfData(invoice: {
   invoice_date?: string | null;
   due_date?: string | null;
   job_id?: string | null;
+  job_number?: string | null;
   lpo_number?: string | null;
   party_name?: string | null;
   currency_code?: string | null;
+  remarks?: string | null;
+  internal_notes?: string | null;
   subtotal?: number | null;
   tax_total?: number | null;
   total_amount?: number | null;
   lines?: Array<{
     description?: string | null;
     charge_code?: string | null;
+    charge_code_id?: string | null;
     quantity?: number | null;
     unit_price?: number | null;
     amount?: number | null;
     line_total?: number | null;
     tax_amount?: number | null;
+    sac?: string | null;
+    sac_code?: string | null;
   }>;
 }): InvoiceFormatPdfData {
   const money = (n: number | null | undefined) =>
@@ -52,14 +58,18 @@ export function invoiceRecordToFormatPdfData(invoice: {
       : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const partyName = invoice.party_name?.trim() || undefined;
+  const remarks =
+    invoice.remarks?.trim() || invoice.internal_notes?.trim() || undefined;
   return {
     invoiceNumber: invoice.invoice_number || invoice.number || undefined,
+    jobNumber: invoice.job_number?.trim() || undefined,
     invoiceDate: formatReportLayoutDate(invoice.invoice_date),
     dueDate: formatReportLayoutDate(invoice.due_date),
     referenceNo: invoice.lpo_number || undefined,
     billToName: partyName,
     consigneeLines: partyName ? [partyName] : undefined,
     currencyCode: invoice.currency_code || undefined,
+    remarks,
     subtotal: money(invoice.subtotal),
     tax: money(invoice.tax_total),
     total: money(invoice.total_amount),
@@ -69,6 +79,7 @@ export function invoiceRecordToFormatPdfData(invoice: {
       rate: money(line.unit_price),
       amount: money(line.amount ?? line.line_total),
       taxAmount: money(line.tax_amount),
+      sac: line.sac?.trim() || line.sac_code?.trim() || undefined,
     })),
   };
 }

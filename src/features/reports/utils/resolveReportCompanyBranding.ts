@@ -66,6 +66,8 @@ export function applyReportCompanyBrandingToPdfData(
     companyWeb: data.companyWeb || branding.companyWeb,
     companyPhone: data.companyPhone || branding.companyPhone,
     companyEmail: data.companyEmail || branding.companyEmail,
-    logoUrl: data.logoUrl || branding.logoUrl,
+    // Only use a real profile logo URL — never invent a placeholder mark.
+    logoUrl: data.logoUrl || branding.logoUrl || undefined,
+    vatNo: data.vatNo || branding.vatNumber || undefined,
   };
 }

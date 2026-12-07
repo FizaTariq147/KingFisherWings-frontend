@@ -68,7 +68,7 @@ type JobInvoicePresence = {
   purchaseStatus?: string;
 };
 
-type ViewKey = 'all' | 'mine' | 'customs' | 'docs' | 'air';
+type ViewKey = 'all' | 'mine' | 'customs' | 'docs' | 'air' | 'sea';
 
 /** "All jobs" = every open job in staff's granted departments (any creator). "My jobs" = own only. */
 const SAVED_VIEWS: { id: ViewKey; label: string; icon: LucideIcon }[] = [
@@ -77,6 +77,7 @@ const SAVED_VIEWS: { id: ViewKey; label: string; icon: LucideIcon }[] = [
   { id: 'customs', label: 'Customs holds', icon: ShieldAlert },
   { id: 'docs', label: 'Docs missing', icon: FileClock },
   { id: 'air', label: 'Air freight', icon: Plane },
+  { id: 'sea', label: 'Sea freight', icon: Ship },
 ];
 
 const STATUS_CHIPS: { id: ShipmentStatusChip; label: string }[] = [
@@ -110,6 +111,8 @@ function matchesView(job: Job, view: ViewKey, userId?: string): boolean {
       return isDocsPending(job);
     case 'air':
       return jobMode(job.job_type) === 'Air';
+    case 'sea':
+      return jobMode(job.job_type) === 'Sea';
     default:
       // All jobs: every in-scope department job (any creator).
       return true;
@@ -185,6 +188,7 @@ export function ActiveShipmentsPanel({
       customs: catalog.filter((job) => matchesView(job, 'customs')).length,
       docs: catalog.filter((job) => matchesView(job, 'docs')).length,
       air: catalog.filter((job) => matchesView(job, 'air')).length,
+      sea: catalog.filter((job) => matchesView(job, 'sea')).length,
     }),
     [catalog, userId],
   );
@@ -781,7 +785,10 @@ export function ActiveShipmentsPanel({
                 return (
                   <tr
                     key={job.id}
-                    className="border-t border-[var(--color-neutral-100)] hover:bg-[var(--color-neutral-50)]/70"
+                    className={cn(
+                      'border-t border-[var(--color-neutral-100)] hover:bg-[var(--color-neutral-50)]/70',
+                      job.status === 'CLOSED' && 'bg-[#E7F6EC] hover:bg-[#DCEFE3]',
+                    )}
                   >
                     <td className="px-4 py-3 align-top">
                       <input

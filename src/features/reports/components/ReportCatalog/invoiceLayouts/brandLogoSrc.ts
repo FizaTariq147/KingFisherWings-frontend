@@ -1,19 +1,13 @@
 import type { InvoiceFormatUiBranding } from '../../../types/invoiceFormatUiLayout.types';
-import {
-  resolveCommercialPdfLogoUrl,
-  resolveReportLogoUrl,
-} from '../../../constants/reportBranding.constants';
+import { resolveReportLogoUrl } from '../../../constants/reportBranding.constants';
 
 /**
  * Logo URL for report headers.
- * Prefer registered org logo; fall back to bundled commercial logo so every
- * JSON/html2canvas report still paints a Fresa-left header mark.
+ * Org profile logo only — empty when the profile has none (never invent a mark).
  */
 export function brandLogoSrc(branding: InvoiceFormatUiBranding): string {
   const fromOrg = resolveReportLogoUrl(branding.logoUrl) || branding.logoUrl?.trim() || '';
-  if (fromOrg) return absolutizeLogoUrl(fromOrg);
-  const fallback = resolveCommercialPdfLogoUrl() || '';
-  return fallback ? absolutizeLogoUrl(fallback) : '';
+  return fromOrg ? absolutizeLogoUrl(fromOrg) : '';
 }
 
 /** html2canvas / <img> need an absolute URL for same-origin assets and /files/*. */

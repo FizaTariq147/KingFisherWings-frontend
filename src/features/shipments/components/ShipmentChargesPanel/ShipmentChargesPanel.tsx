@@ -19,6 +19,8 @@ import {
   derivePartiesIncludedFromCharges,
   normalizePartiesIncluded,
 } from '@/features/jobs/utils/normalizeCostingParties';
+import { resolveJobCostingAudience } from '@/features/jobs/utils/jobCostingVisibility';
+import { useAuth } from '@/hooks/useAuth';
 import {
   normalizeShipmentCharges,
   type ShipmentChargeRow,
@@ -51,6 +53,10 @@ export function ShipmentChargesPanel({
   tabKey = 'costing',
   onChanged,
 }: ShipmentChargesPanelProps) {
+  const { user } = useAuth();
+  const costingAudience = resolveJobCostingAudience(null, user);
+  const showSaleSide = costingAudience === 'sale' || costingAudience === 'both';
+  const showCostSide = costingAudience === 'cost' || costingAudience === 'both';
   const chargesQuery = useShipmentCharges(shipment.id);
   /** Fallback when GET /charges is empty — detail/{tab} payload. */
   const costingTabQuery = useShipmentDetailTab(shipment.id, tabKey);
@@ -352,7 +358,11 @@ export function ShipmentChargesPanel({
         </div>
       </Card>
 
-      <PartiesIncludedSummary parties={partiesIncluded} />
+      <PartiesIncludedSummary
+        parties={partiesIncluded}
+        showSale={showSaleSide}
+        showCost={showCostSide}
+      />
 
       <Modal
         open={dialog === 'add'}

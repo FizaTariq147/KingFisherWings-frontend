@@ -92,10 +92,36 @@ function stamp(
   });
 }
 
-/** Restore logo-cell / Job-row / BL-cell rules after org chrome wipes nick them. */
+/** Pin top of Consignor / MTD row (title band floor). */
+const CONSIGNOR_TOP_Y = 787;
+const PAGE_LEFT = 15.5;
+/** Pin Consignee top / Consignor floor (left column). */
+const CONSIGNEE_TOP_Y = 718.3;
+
+/** Restore logo-cell / Job-row / BL-cell / Consignor-top rules after org + party wipes. */
 export function strokeHblDraftFormat29IssuerGrid(page: PDFPage): void {
   const color = INK;
   const th = 0.55;
+  // Consignor cell top — party wipe from mis-anchored title-band slot nicks this.
+  page.drawLine({
+    start: { x: PAGE_LEFT, y: CONSIGNOR_TOP_Y },
+    end: { x: COL_DIVIDER_X, y: CONSIGNOR_TOP_Y },
+    thickness: th,
+    color,
+  });
+  page.drawLine({
+    start: { x: COL_DIVIDER_X, y: CONSIGNOR_TOP_Y },
+    end: { x: PAGE_RIGHT, y: CONSIGNOR_TOP_Y },
+    thickness: th,
+    color,
+  });
+  // Consignee top / Consignor floor (left).
+  page.drawLine({
+    start: { x: PAGE_LEFT, y: CONSIGNEE_TOP_Y },
+    end: { x: COL_DIVIDER_X, y: CONSIGNEE_TOP_Y },
+    thickness: th,
+    color,
+  });
   page.drawLine({
     start: { x: COL_DIVIDER_X, y: BL_CELL_FLOOR_Y },
     end: { x: PAGE_RIGHT, y: BL_CELL_FLOOR_Y },
@@ -116,7 +142,7 @@ export function strokeHblDraftFormat29IssuerGrid(page: PDFPage): void {
   });
   page.drawLine({
     start: { x: COL_DIVIDER_X, y: JOB_ROW_FLOOR_Y },
-    end: { x: COL_DIVIDER_X, y: 786.7 },
+    end: { x: COL_DIVIDER_X, y: CONSIGNOR_TOP_Y },
     thickness: th,
     color,
   });

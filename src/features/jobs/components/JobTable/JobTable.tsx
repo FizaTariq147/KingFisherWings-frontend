@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { canEditJob } from '../../utils/canDeleteJob';
 import { JobActionMenu } from '../JobActionMenu';
 import { JobStatusBadge } from '../JobStatusBadge';
+import { JobInvoiceCell } from './JobInvoiceCell';
 
 interface JobTableProps {
   jobs: Job[];
@@ -73,6 +74,7 @@ export function JobTable({
               <th className={erpTable.th}>POL / POD</th>
               <th className={erpTable.th}>Commodity</th>
               <th className={erpTable.th}>ETD / ETA</th>
+              <th className={erpTable.th}>Invoice</th>
               <th className={erpTable.th}>Status</th>
               <th className={`${erpTable.th} w-10`}>{''}</th>
             </tr>
@@ -80,7 +82,7 @@ export function JobTable({
           <tbody>
             {jobs.length === 0 ? (
               <tr>
-                <td colSpan={10} className={`${erpTable.td} ${listShell.empty}`}>
+                <td colSpan={11} className={`${erpTable.td} ${listShell.empty}`}>
                   {emptyMessage}
                 </td>
               </tr>
@@ -118,6 +120,9 @@ export function JobTable({
                         : '—'}
                     </td>
                     <td className={erpTable.td}>{jobScheduleLabel(j)}</td>
+                    <td className={erpTable.td} onClick={(e) => e.stopPropagation()}>
+                      <JobInvoiceCell job={j} />
+                    </td>
                     <td className={erpTable.td} onClick={(e) => e.stopPropagation()}>
                       <JobStatusBadge job={j} />
                     </td>

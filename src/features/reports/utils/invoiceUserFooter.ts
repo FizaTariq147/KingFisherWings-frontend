@@ -18,15 +18,14 @@ function hexToRgb(hex: string) {
   );
 }
 
-/** Logged-in user for invoice PDF/preview footers. */
+/** Logged-in user for invoice PDF/preview footers — blank when session has no email. */
 export function getInvoiceFooterUserEmail(): string {
-  const email = useAuthStore.getState().user?.email?.trim();
-  return email || 'inquiry@kingfishertec.com';
+  return useAuthStore.getState().user?.email?.trim() || '';
 }
 
 export function getInvoiceFooterUserName(): string {
   const user = useAuthStore.getState().user;
-  return user?.name?.trim() || user?.email?.trim() || 'KingFisher User';
+  return user?.name?.trim() || user?.email?.trim() || '';
 }
 
 /** e.g. 15-Sep-26 09:22:PM Asia/Karachi */

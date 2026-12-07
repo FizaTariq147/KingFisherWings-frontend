@@ -61,6 +61,14 @@ export type InvoiceFormatPdfData = {
   billToAddress?: string;
   billToPhone?: string;
   billToEmail?: string;
+  /** Party VAT / GSTIN for bill-to block (never invent). */
+  billToGstin?: string;
+  /** Org VAT for header (from organization profile). */
+  vatNo?: string;
+  /** Org TIN when present on profile. */
+  tinNo?: string;
+  /** Invoice remarks / narration. */
+  remarks?: string;
   /** Dynamic Shipper / From block lines from party or job. */
   shipperLines?: string[];
   /** Dynamic Consignee / To / Customer block lines. */

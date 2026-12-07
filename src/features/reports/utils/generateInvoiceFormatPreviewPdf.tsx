@@ -16,9 +16,6 @@ import { sanitizeHtml2CanvasClone } from './html2canvasSafeColors';
 import { resolveReportPaperGeometry } from './reportPaperGeometry';
 import { resolveAnyFormatUiLayout } from '../data/resolveAnyFormatUiLayout';
 import { fetchOrganizationLogoBytes } from '@/features/organization/utils/embedOrganizationPdfLogo';
-import {
-  resolveCommercialPdfLogoUrl,
-} from '../constants/reportBranding.constants';
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -61,17 +58,8 @@ async function resolveCaptureLogoDataUrl(preferred?: string | null): Promise<str
     if (dataUrl) return dataUrl;
   }
 
-  const bundled = resolveCommercialPdfLogoUrl();
-  if (!bundled) return preferredTrim || undefined;
-  if (/^data:image\//i.test(bundled)) return bundled;
-  try {
-    const res = await fetch(bundled, { credentials: 'same-origin', mode: 'same-origin' });
-    if (!res.ok) return bundled;
-    const bytes = await res.arrayBuffer();
-    return bytesToImageDataUrl(bytes) || bundled;
-  } catch {
-    return bundled;
-  }
+  // No bundled commercial logo fallback — empty profile logo stays empty.
+  return preferredTrim || undefined;
 }
 
 async function waitForImages(root: HTMLElement): Promise<void> {

@@ -7225,9 +7225,10 @@ function drawFacePage(
     // FORMAT_149: parties stamped in bound chrome (generic stamp mis-anchors on the label row).
     !/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code)
   ) {
-    // FORMAT_26 / 36 / 53 / 55 / 56 / 59 pins use "Consignor" / "Consignor / Shipper" (not bare Shipper).
+    // FORMAT_26 / 29 / 36 / 53 / 55 / 56 / 59 pins use "Consignor" / "Consignor / Shipper" (not bare Shipper).
     if (
       /^HBL_DRAFT_REPORT_FORMAT_26$/i.test(face.code) ||
+      /^HBL_DRAFT_REPORT_FORMAT_29$/i.test(face.code) ||
       /^HBL_DRAFT_REPORT_FORMAT_36$/i.test(face.code) ||
       /^HBL_DRAFT_REPORT_FORMAT_53$/i.test(face.code) ||
       /^HBL_DRAFT_REPORT_FORMAT_55$/i.test(face.code) ||
@@ -8983,7 +8984,13 @@ const HBL_PARTY_KEYS = ['shipper', 'consignee', 'notify'] as const;
  * through routing + Place/Date of Issue on FORMAT_20 (rpm_ref_613).
  */
 function isHblPartySectionLabel(text: string): boolean {
-  const t = String(text || '').trim();
+  // Format-29 (and peers) pin "Consignor:" / "Consignee:" with a trailing colon.
+  // Without stripping, the section-label regex fails, stampHblPartyBlock falls
+  // through to the mis-extracted consignee fieldSlot @791.8 (title band) and the
+  // live wipe erases the Consignor top rule at y=787.
+  const t = String(text || '')
+    .trim()
+    .replace(/:\s*$/, '');
   if (!t || /^Shipper'?s?\s+Load/i.test(t)) return false;
   // FORMAT_26 uses "Consignor" for the shipper cell.
   // FORMAT_40 uses "Consignee Address" / "Notify address".
@@ -8996,8 +9003,11 @@ function isHblPartySectionLabel(text: string): boolean {
   // FORMAT_66 uses numbered "1. Exporter (…)" / "2. CONSIGNEE" / "3. NOTIFY PARTY/…".
   // FORMAT_72 uses "SHIPPER/EXPORTER (…)" / "CONSIGNEE (…)" / "NOTIFY PARTY (…)".
   // FORMAT_75 uses "SHIPPER:" / "CONSIGNEE OR ORDER:" / "NOTIFY ADDRESS/PARTY:".
+  // FORMAT_29 uses "Consignor:" / "Consignee:" / "Notify Party:" (trailing colon).
   // FORMAT_85 uses "(1) SHIPPER / EXPORTER" / "(2) CONSIGNEE or ORDER" / "(3) NOTIFY PARTY".
-  return /^(?:\(\d+\)\s*|\d+\.\s*)?(Exporter\b.*|SHIPPER\s*\/\s*EXPORTER\b.*|SHIPPER\/EXPORTER\b.*|SHIPPER:?|Shipper(?:\s*\/\s*Consignor)?|Consignor(?:\s*\/\s*Shipper)?|CONSIGNED\s+TO\b.*|Consignee(?:\s*\([^)]*\))?|Consignee(?:\s+(?:Address|or\s+ORDER|OR\s+ORDER))?|CONSIGNEE(?:\s+or\s+ORDER|\s+OR\s+ORDER):?|NOTIFY\s+PARTY(?:\s*\/.*)?|NOTIFY ADDRESS\/PARTY:?|Notify Address(?:\s*&\s*PARTY)?(?:\s*[:\(].*)?|Notify Party|Notify)\s*$/i.test(
+  // Trailing ":" must be allowed — without it FORMAT_29 falls through to a mis-extracted
+  // consignee fieldSlot on the title band (y≈791.8) and wipes the Consignor top rule @787.
+  return /^(?:\(\d+\)\s*|\d+\.\s*)?(Exporter\b.*|SHIPPER\s*\/\s*EXPORTER\b.*|SHIPPER\/EXPORTER\b.*|SHIPPER:?|Shipper(?:\s*\/\s*Consignor)?:?|Consignor(?:\s*\/\s*Shipper)?:?|CONSIGNED\s+TO\b.*|Consignee(?:\s*\([^)]*\))?:?|Consignee(?:\s+(?:Address|or\s+ORDER|OR\s+ORDER))?:?|CONSIGNEE(?:\s+or\s+ORDER|\s+OR\s+ORDER)?:?|NOTIFY\s+PARTY(?:\s*\/.*)?:?|NOTIFY ADDRESS\/PARTY:?|Notify Address(?:\s*&\s*PARTY)?(?:\s*[:\(].*)?|Notify Party:?|Notify:?)\s*$/i.test(
     t,
   );
 }
@@ -9185,9 +9195,18 @@ function stampHblPartyBlock(
     });
   }
   const slotKey = hblPartyFieldKey(labelWord);
-  const slot = slotKey
+  let slot = slotKey
     ? face.fieldSlots.find((f) => f.key === slotKey)
     : undefined;
+  // FORMAT_29: measured consignee fieldSlot sits on "NOT NEGOTIABLE…" @791.8 (title band).
+  // Never use that as a party value anchor — it wipes the Consignor top rule @787.
+  if (
+    slot &&
+    /^HBL_DRAFT_REPORT_FORMAT_29$/i.test(face.code) &&
+    (slot.y > 750 || (label && slot.y > (label[2] || 0) + 20))
+  ) {
+    slot = undefined;
+  }
   // MAGIC has no "Shipper" label — fall back to the measured fieldSlot / DEMO sample.
   const labelY = label?.[2] ?? (slot ? slot.y + 12 : 0);
   if (!labelY && !slot) return;
@@ -9378,6 +9397,28 @@ function stampHblPartyBlock(
     if (/^Notify$/i.test(labelWord)) bandFloor = Math.max(bandFloor, 608);
     else if (/^Consignee$/i.test(labelWord)) bandFloor = Math.max(bandFloor, 672);
     else bandFloor = Math.max(bandFloor, 738);
+  }
+  // FORMAT_29: Consignor above H 718.3; Consignee above H 649.6; Notify above H 581.
+  if (/^HBL_DRAFT_REPORT_FORMAT_29$/i.test(face.code)) {
+    if (/^Notify/i.test(labelWord)) bandFloor = Math.max(bandFloor, 584);
+    else if (/^Consignee/i.test(labelWord)) bandFloor = Math.max(bandFloor, 652);
+    else bandFloor = Math.max(bandFloor, 721);
+  }
+  // FORMAT_29: Consignor above H 718.3; Consignee above H 649.6; Notify above H 581.
+  // Values must stay under section labels (never climb into the title band above H 787).
+  if (/^HBL_DRAFT_REPORT_FORMAT_29$/i.test(face.code)) {
+    if (/^Notify$/i.test(labelWord)) {
+      bandFloor = Math.max(bandFloor, 584);
+      y0 = Math.min(y0, 630);
+    } else if (/^Consignee$/i.test(labelWord)) {
+      bandFloor = Math.max(bandFloor, 652);
+      y0 = Math.min(y0, 702);
+      if (y0 < 655) y0 = 702;
+    } else {
+      bandFloor = Math.max(bandFloor, 721);
+      y0 = Math.min(y0, 771);
+      if (y0 < 725) y0 = 771;
+    }
   }
   // FORMAT_67: Consignor above H 730.5; Consignee above H 653.5; Notify above H 576.5.
   if (/^HBL_DRAFT_REPORT_FORMAT_67$/i.test(face.code)) {

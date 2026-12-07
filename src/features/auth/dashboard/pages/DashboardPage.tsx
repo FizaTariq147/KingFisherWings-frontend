@@ -22,6 +22,7 @@ import {
   useDashboardPendingQuoteStats,
 } from '../hooks/useDashboardJobCounts';
 import { isoDate } from '../utils/dashboardFormat';
+import { jobCountsFromJobs } from '../utils/jobCountsFromJobs';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -54,7 +55,23 @@ export function DashboardPage() {
 
   // job_count === GET /jobs meta.total for this user (includes delivered/completed).
   const jobCounts = useDashboardJobCounts(period);
-  const jobCountsData = jobCounts.data;
+  // Prefer COMPLETED/CLOSED derived from the same rows as Active shipments when loaded,
+  // so the Completed pill never shows a BE bucket that mixes CLOSED in.
+  const derivedStatusCounts = useMemo(
+    () => jobCountsFromJobs(shipmentJobs),
+    [shipmentJobs],
+  );
+  const jobCountsData = useMemo(() => {
+    const base = jobCounts.data;
+    if (!base) return base;
+    if (!shipmentJobs.length) return base;
+    return {
+      ...base,
+      completed: derivedStatusCounts.completed,
+      closed: derivedStatusCounts.closed,
+      cancelled: derivedStatusCounts.cancelled,
+    };
+  }, [jobCounts.data, shipmentJobs.length, derivedStatusCounts]);
   const jobCountsLoading = jobCounts.isLoading || activeJobsQuery.isLoading;
   const quoteStats = useDashboardPendingQuoteStats(period);
   const invoicesQuery = useInvoices({ page: 1, limit: 8 });
