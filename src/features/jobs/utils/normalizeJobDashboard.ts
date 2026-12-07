@@ -76,10 +76,16 @@ export function normalizeJobDashboardCounts(raw: unknown): JobDashboardCounts {
     pickNumber(inner, ['cancelled', 'canceled', 'cancelled_count']) ??
     byStatus.CANCELLED ??
     0;
+  // Prefer status map COMPLETED/CLOSED so category buckets never inflate the pill
+  // (BE `completed` has sometimes included CLOSED alongside COMPLETED).
   const completed =
-    pickNumber(inner, ['completed', 'completed_count']) ?? byStatus.COMPLETED ?? 0;
+    byStatus.COMPLETED ??
+    pickNumber(inner, ['completed', 'completed_count']) ??
+    0;
   const closed =
-    pickNumber(inner, ['closed', 'closed_count', 'closedCount']) ?? byStatus.CLOSED ?? 0;
+    byStatus.CLOSED ??
+    pickNumber(inner, ['closed', 'closed_count', 'closedCount']) ??
+    0;
   const inProgress =
     pickNumber(inner, ['in_progress', 'inProgress']) ?? byStatus.IN_PROGRESS ?? 0;
 

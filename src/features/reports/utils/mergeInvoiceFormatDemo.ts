@@ -21,17 +21,51 @@ function overlayKvRows(
   });
 }
 
-/** Labels we map from live entity data — when bound and unmatched, force N/A. */
+/** Labels we map from live entity data — when bound and unmatched, force blank (never keep Fresa sample). */
 const KNOWN_FIELD_LABEL =
-  /invoice\s*no|invoice\s*number|quote\s*no|quotation\s*no|job\s*no|job\s*number|shipment\s*no|^shipment$|invoice\s*date|date\s*of\s*invoice|^date$|due\s*date|payment\s*due|valid|validity|etd|eta|origin\s*etd|destination\s*eta|departure|arrival|reference\s*no|^currency$|^pol$|^pod$|origin|destination|loading|discharge|bill of lading|hbl\s*no|mbl\s*no|place of receipt|place of delivery|vessel|voyage|freight|payable|onboard|place and date of issue/i;
+  /invoice\s*no|invoice\s*number|quote\s*no|quotation\s*no|job\s*no|job\s*number|shipment\s*no|^shipment$|invoice\s*date|date\s*of\s*invoice|^date$|due\s*date|payment\s*due|valid|validity|etd|eta|origin\s*etd|destination\s*eta|departure|arrival|reference\s*no|^currency$|^pol$|^pod$|origin|destination|loading|discharge|bill of lading|hbl|hawb|mbl|mawb|shipper|consignee|place of receipt|place of delivery|vessel|voyage|freight|payable|onboard|place and date of issue/i;
 
-function applyNaToKnownRows(rows: Kv[] | undefined, entityBound: boolean): Kv[] | undefined {
+/** Blank known slots when entity-bound and still empty — prefer empty over sample / N/A. */
+function applyBlankToKnownRows(rows: Kv[] | undefined, entityBound: boolean): Kv[] | undefined {
   if (!entityBound || !rows?.length) return rows;
   return rows.map((row) =>
     KNOWN_FIELD_LABEL.test(row.k) && (!row.v || !String(row.v).trim())
-      ? { ...row, v: REPORT_FIELD_NA }
+      ? { ...row, v: '' }
       : row,
   );
+}
+
+function blank(raw: string | undefined): string {
+  return raw?.trim() || '';
+}
+
+function buildBankLines(data: InvoiceFormatPdfData): string[] {
+  const lines: string[] = [];
+  if (data.bankAccountName?.trim()) lines.push(`Beneficiary Name: ${data.bankAccountName.trim()}`);
+  if (data.bankName?.trim()) lines.push(`Bank : ${data.bankName.trim()}`);
+  if (data.bankAccountNumber?.trim()) lines.push(`A/c No : ${data.bankAccountNumber.trim()}`);
+  if (data.bankIban?.trim()) lines.push(`IBAN Code : ${data.bankIban.trim()}`);
+  if (data.bankSwift?.trim()) lines.push(`Swift Code : ${data.bankSwift.trim()}`);
+  return lines;
+}
+
+function buildContainerRow(
+  headers: string[] | undefined,
+  data: InvoiceFormatPdfData,
+): string[] | undefined {
+  if (!headers?.length) {
+    return data.containerNo?.trim() ? [data.containerNo.trim()] : [];
+  }
+  return headers.map((h) => {
+    const key = h.toLowerCase();
+    if (/container/.test(key)) return blank(data.containerNo);
+    if (/seal/.test(key)) return blank(data.sealNo);
+    if (/type|size/.test(key)) return blank(data.containerType);
+    if (/pcs|pieces|pkg|pkgs|no of/.test(key)) return blank(data.pieces);
+    if (/gross|weight|kgs/.test(key) && !/volume|vol/.test(key)) return blank(data.grossWeight);
+    if (/volume|cbm|measurement/.test(key)) return blank(data.measurement);
+    return '';
+  });
 }
 
 function buildMetaRules(
@@ -53,13 +87,37 @@ function buildMetaRules(
   const ref = pick(data.referenceNo);
   const currency = pick(data.currencyCode);
 
+  // Prefer blank over N/A for party / BL-style slots so Fresa samples clear cleanly.
+  const hbl = blank(data.hblNo);
+  const hawb = blank(data.hawbNo);
+  const mawb = blank(data.mawbNo);
+  const shipper = blank(data.shipperLines?.[0]);
+  const consignee = blank(data.consigneeLines?.[0] || data.billToName);
+
   if (docNo) {
     rules.push(
       { test: /^invoice\s*no\.?$/i, value: docNo },
       { test: /^invoice\s*number$/i, value: docNo },
-      { test: /bill of lading\s*no/i, value: docNo },
-      { test: /^hbl\s*no\.?$/i, value: docNo },
+      { test: /bill of lading\s*no/i, value: hbl || docNo },
     );
+  }
+  if (docNo || invDate) {
+    const combined =
+      docNo && invDate && docNo !== REPORT_FIELD_NA && invDate !== REPORT_FIELD_NA
+        ? `${docNo} / ${invDate}`
+        : docNo && docNo !== REPORT_FIELD_NA
+          ? docNo
+          : invDate && invDate !== REPORT_FIELD_NA
+            ? invDate
+            : entityBound
+              ? ''
+              : '';
+    if (combined || entityBound) {
+      rules.push(
+        { test: /invoice\s*no\.?\s*\/\s*date/i, value: combined },
+        { test: /invoice\s*number\s*\/\s*date/i, value: combined },
+      );
+    }
   }
   if (quoteNo) {
     rules.push(
@@ -111,7 +169,27 @@ function buildMetaRules(
       { test: /^reference\s*no\.?$/i, value: ref },
       { test: /^booking\s*ref/i, value: ref },
       { test: /^mbl\s*no\.?$/i, value: ref },
+      { test: /mbl\s*\/?\s*mawb/i, value: ref },
     );
+  }
+  if (hbl || entityBound) {
+    rules.push(
+      { test: /^hbl\s*no\.?$/i, value: hbl || '' },
+      { test: /hbl\s*\/?\s*hawb/i, value: hbl || hawb || '' },
+      { test: /^hawb\s*no\.?$/i, value: hawb || '' },
+    );
+  }
+  if (mawb || entityBound) {
+    rules.push(
+      { test: /^mawb\s*no\.?$/i, value: mawb || '' },
+      { test: /mbl\s*\/?\s*mawb/i, value: ref || mawb || '' },
+    );
+  }
+  if (shipper || entityBound) {
+    rules.push({ test: /^shipper$/i, value: shipper || '' });
+  }
+  if (consignee || entityBound) {
+    rules.push({ test: /^consignee$/i, value: consignee || '' });
   }
   if (currency) {
     rules.push({ test: /^currency$/i, value: currency });
@@ -222,17 +300,19 @@ export function mergeInvoiceFormatDemo(
     fieldExtras.push({ test: /onboard\s*date/i, value: onboard });
   }
 
-  demo.metaRows = applyNaToKnownRows(overlayKvRows(demo.metaRows, metaRules), entityBound);
-  demo.referenceRows = applyNaToKnownRows(
+  demo.metaRows = applyBlankToKnownRows(overlayKvRows(demo.metaRows, metaRules), entityBound);
+  demo.referenceRows = applyBlankToKnownRows(
     overlayKvRows(demo.referenceRows, metaRules),
     entityBound,
   );
-  demo.ksaMetaRows = applyNaToKnownRows(overlayKvRows(demo.ksaMetaRows, metaRules), entityBound);
-  demo.fieldGrid = applyNaToKnownRows(
+  demo.ksaMetaRows = applyBlankToKnownRows(overlayKvRows(demo.ksaMetaRows, metaRules), entityBound);
+  demo.fieldGrid = applyBlankToKnownRows(
     overlayKvRows(overlayKvRows(demo.fieldGrid, metaRules), fieldExtras),
     entityBound,
   );
-  demo.partyRight = applyNaToKnownRows(overlayKvRows(demo.partyRight, metaRules), entityBound);
+  demo.partyRight = applyBlankToKnownRows(overlayKvRows(demo.partyRight, metaRules), entityBound);
+  demo.metaMid = applyBlankToKnownRows(overlayKvRows(demo.metaMid, metaRules), entityBound);
+  demo.metaRight = applyBlankToKnownRows(overlayKvRows(demo.metaRight, metaRules), entityBound);
 
   const naLines = [REPORT_FIELD_NA];
   const shipperLines =
@@ -309,29 +389,44 @@ export function mergeInvoiceFormatDemo(
   }
 
   if (data.billToPhone?.trim()) demo.billToPhone = data.billToPhone.trim();
-  else if (entityBound && demo.billToPhone) demo.billToPhone = REPORT_FIELD_NA;
+  else if (entityBound) demo.billToPhone = '';
 
   if (billToAddress && billToAddress !== REPORT_FIELD_NA) {
     demo.billToAddress = billToAddress;
   } else if (entityBound) {
-    demo.billToAddress = REPORT_FIELD_NA;
+    demo.billToAddress = '';
   }
+
+  // Bill-to GSTIN / credit term — live or blank; never keep Fresa GSTNO sample.
+  if (data.billToGstin?.trim()) demo.billToGstin = data.billToGstin.trim();
+  else if (entityBound) demo.billToGstin = '';
+
+  if (entityBound) demo.creditTerm = '';
+
+  // Org VAT/TIN for header — never invent from demo.
+  if (data.vatNo?.trim()) demo.vatNo = data.vatNo.trim();
+  else if (entityBound) demo.vatNo = '';
+  if (data.tinNo?.trim()) demo.tinNo = data.tinNo.trim();
+  else if (entityBound) demo.tinNo = '';
+
+  if (data.remarks?.trim()) demo.remarks = data.remarks.trim();
+  else if (entityBound) demo.remarks = '';
 
   if (incoterm && demo.termsOfShipment !== undefined) demo.termsOfShipment = incoterm;
   if (commodity && demo.goodsDescription !== undefined) demo.goodsDescription = commodity;
 
   if (currency) demo.currency = currency;
-  else if (entityBound) demo.currency = REPORT_FIELD_NA;
+  else if (entityBound) demo.currency = '';
 
   if (subtotal) demo.subtotal = subtotal;
-  else if (entityBound) demo.subtotal = REPORT_FIELD_NA;
+  else if (entityBound) demo.subtotal = '';
 
   if (tax) {
     demo.tax = tax;
     demo.taxTotal = tax;
   } else if (entityBound) {
-    demo.tax = REPORT_FIELD_NA;
-    demo.taxTotal = REPORT_FIELD_NA;
+    demo.tax = '';
+    demo.taxTotal = '';
   }
 
   if (total && total !== REPORT_FIELD_NA) {
@@ -341,10 +436,43 @@ export function mergeInvoiceFormatDemo(
     demo.netPayable = demo.total;
     demo.grandTotalDue = demo.total;
   } else if (entityBound) {
-    demo.total = REPORT_FIELD_NA;
-    demo.invoiceTotal = REPORT_FIELD_NA;
-    demo.netPayable = REPORT_FIELD_NA;
-    demo.grandTotalDue = REPORT_FIELD_NA;
+    demo.total = '';
+    demo.invoiceTotal = '';
+    demo.netPayable = '';
+    demo.grandTotalDue = '';
+  }
+
+  // Amount in words — blank unless we already have a derived value; never keep Rupee sample.
+  if (entityBound) {
+    demo.words = '';
+    demo.frenchTotalWords = '';
+    demo.thankYou = demo.thankYou?.replace(/Fresa/gi, '') || '';
+  }
+
+  // Tax amount side lines — invoice tax_total only; no SGST/CGST/IGST invention.
+  if (entityBound) {
+    demo.taxAmountLines = tax && tax !== REPORT_FIELD_NA ? [`Tax ${tax}`] : [];
+    // Drop fabricated GST summary / subtotalParts samples.
+    if (demo.gstSummary?.length) {
+      demo.gstSummary = tax
+        ? [{ k: 'Tax', v: tax }]
+        : [];
+    }
+    if (demo.subtotalParts?.length) {
+      demo.subtotalParts = [subtotal || '', tax || '', total && total !== REPORT_FIELD_NA ? total : '']
+        .filter((p) => p !== undefined) as string[];
+    }
+  }
+
+  // Bank block from org accounts (or empty).
+  if (entityBound) {
+    demo.bankLines = buildBankLines(data);
+  }
+
+  // Container row from job containers (or empty cells).
+  if (entityBound && (demo.containerRow?.length || demo.containerHeaders?.length || data.containerNo)) {
+    demo.containerRow = buildContainerRow(demo.containerHeaders, data);
+    if (!data.containerNo?.trim()) demo.containerNote = '';
   }
 
   if (data.tableHeaders?.length) {
@@ -361,20 +489,24 @@ export function mergeInvoiceFormatDemo(
       const cells = headers.map((h) => {
         const key = h.toLowerCase();
         if (/desc|charge|particular|service|item|goods/i.test(key))
-          return line.description || (entityBound ? REPORT_FIELD_NA : '');
+          return line.description || '';
         if (/container|seal|mark/i.test(key))
-          return line.description || (entityBound ? REPORT_FIELD_NA : '');
+          return blank(data.containerNo) || line.description || '';
+        if (/sac/i.test(key)) return line.sac || '';
+        if (/sgst|cgst|igst|tax\s*%|tax\s*rate/i.test(key))
+          return line.sgstAmount || line.cgstAmount || line.igstAmount || line.taxAmount || '';
         if (/pkg|pkgs|pieces|qty|quantity|unit$/i.test(key) && !/amount|rate|price/i.test(key))
-          return line.qty ?? (entityBound ? REPORT_FIELD_NA : '1');
-        if (/weight|kgs|measurement|cbm|volume|type/i.test(key))
-          return line.rate ?? (entityBound ? REPORT_FIELD_NA : '');
+          return line.qty ?? '';
+        if (/weight|kgs|measurement|cbm|volume|type/i.test(key) && !/rate|price|amount/i.test(key))
+          return blank(data.grossWeight) || blank(data.measurement) || '';
         if (/rate|price|amount\s*\/\s*qty/i.test(key))
-          return line.rate ?? (entityBound ? REPORT_FIELD_NA : '');
-        if (/amount|total|fcy/i.test(key))
-          return line.amount ?? line.rate ?? (entityBound ? REPORT_FIELD_NA : '');
+          return line.rate ?? '';
+        if (/amount|total|fcy|taxable/i.test(key))
+          return line.amount ?? line.taxable ?? line.rate ?? '';
         if (/curr/i.test(key))
-          return data.currencyCode || (entityBound ? REPORT_FIELD_NA : demo.currency || '');
-        return entityBound ? REPORT_FIELD_NA : '';
+          return data.currencyCode || demo.currency || '';
+        // Unmapped India tax-split columns stay empty when invoice has no split.
+        return '';
       });
       return cells;
     });
@@ -384,7 +516,7 @@ export function mergeInvoiceFormatDemo(
       ? demo.tableHeaders
       : ['Description', 'Qty', 'Rate', 'Amount'];
     demo.tableHeaders = headers;
-    demo.tableRows = [headers.map(() => REPORT_FIELD_NA)];
+    demo.tableRows = [headers.map(() => '')];
   }
 
   const scrub = (s?: string) =>
@@ -407,6 +539,9 @@ export function mergeInvoiceFormatDemo(
   if (data.companyWeb?.trim()) branding.web = data.companyWeb.trim();
   if (data.companyPhone?.trim()) branding.phone = data.companyPhone.trim();
   if (data.companyEmail?.trim()) branding.email = data.companyEmail.trim();
+  // Never keep fabricated demo email on chrome when entity-bound.
+  if (entityBound && !data.companyEmail?.trim()) branding.email = data.companyEmail || '';
+  if (entityBound && !data.companyPhone?.trim()) branding.phone = data.companyPhone || '';
 
   return { ...layout, demo, branding, name: scrub(layout.name) || layout.name };
 }

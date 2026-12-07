@@ -12,6 +12,10 @@ interface PartiesIncludedSummaryProps {
   parties: CostingPartyIncluded[];
   /** When true, table is derived client-side (API omitted parties_included). */
   derived?: boolean;
+  /** Hide Sale totals when the user cannot see job costing sale side. */
+  showSale?: boolean;
+  /** Hide Cost totals when the user cannot see job costing cost side. */
+  showCost?: boolean;
 }
 
 /**
@@ -20,8 +24,19 @@ interface PartiesIncludedSummaryProps {
 export function PartiesIncludedSummary({
   parties,
   derived = false,
+  showSale = true,
+  showCost = true,
 }: PartiesIncludedSummaryProps) {
   if (!parties.length) return null;
+
+  const sideLabel =
+    showSale && showCost
+      ? 'Sale and cost parties on this costing'
+      : showSale
+        ? 'Sale parties on this costing'
+        : showCost
+          ? 'Cost parties on this costing'
+          : 'Parties on this costing';
 
   return (
     <Card
@@ -34,7 +49,7 @@ export function PartiesIncludedSummary({
           Parties included
         </CardTitle>
         <p className="mt-0.5 text-xs text-[var(--color-neutral-500)]">
-          Sale and cost parties on this costing
+          {sideLabel}
           {derived ? ' (from charge lines)' : ''}.
         </p>
       </CardHeader>
@@ -45,8 +60,12 @@ export function PartiesIncludedSummary({
               <th className={erpTable.th}>Party</th>
               <th className={erpTable.th}>Role</th>
               <th className={erpTable.th}>Type</th>
-              <th className={`${erpTable.th} text-right`}>Sale</th>
-              <th className={`${erpTable.th} text-right`}>Cost</th>
+              {showSale ? (
+                <th className={`${erpTable.th} text-right`}>Sale</th>
+              ) : null}
+              {showCost ? (
+                <th className={`${erpTable.th} text-right`}>Cost</th>
+              ) : null}
               <th className={`${erpTable.th} text-right`}>Lines</th>
               <th className={erpTable.th}>Currencies</th>
             </tr>
@@ -57,8 +76,8 @@ export function PartiesIncludedSummary({
                 p.currency_breakdown
                   ?.map((b) => {
                     const bits = [b.currency];
-                    if (b.sale_total != null) bits.push(`S ${money(b.sale_total)}`);
-                    if (b.cost_total != null) bits.push(`C ${money(b.cost_total)}`);
+                    if (showSale && b.sale_total != null) bits.push(`S ${money(b.sale_total)}`);
+                    if (showCost && b.cost_total != null) bits.push(`C ${money(b.cost_total)}`);
                     return bits.join(' ');
                   })
                   .join(' · ') || '—';
@@ -69,12 +88,16 @@ export function PartiesIncludedSummary({
                   </td>
                   <td className={erpTable.td}>{p.role || '—'}</td>
                   <td className={erpTable.td}>{p.party_type || '—'}</td>
-                  <td className={`${erpTable.td} text-right tabular-nums`}>
-                    {money(p.sale_total)}
-                  </td>
-                  <td className={`${erpTable.td} text-right tabular-nums`}>
-                    {money(p.cost_total)}
-                  </td>
+                  {showSale ? (
+                    <td className={`${erpTable.td} text-right tabular-nums`}>
+                      {money(p.sale_total)}
+                    </td>
+                  ) : null}
+                  {showCost ? (
+                    <td className={`${erpTable.td} text-right tabular-nums`}>
+                      {money(p.cost_total)}
+                    </td>
+                  ) : null}
                   <td className={`${erpTable.td} text-right tabular-nums`}>
                     {p.line_count}
                   </td>

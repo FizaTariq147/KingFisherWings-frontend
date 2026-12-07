@@ -297,13 +297,24 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
   });
   const categoryQuery = useQuery({
     queryKey: ['tenant', 'jobs', 'by-category', categoryFilter, page, applied.rows, applied.order],
-    queryFn: () =>
-      jobService.listByCategory(categoryFilter, {
+    queryFn: () => {
+      // Completed must be status COMPLETED only — by-category/completed has mixed CLOSED in.
+      if (categoryFilter === 'completed') {
+        return jobService.list({
+          page,
+          limit: applied.rows,
+          order: applied.order,
+          search: applied.search.trim() || undefined,
+          status: 'COMPLETED',
+        });
+      }
+      return jobService.listByCategory(categoryFilter, {
         page,
         limit: applied.rows,
         order: applied.order,
         search: applied.search.trim() || undefined,
-      }),
+      });
+    },
     enabled: Boolean(accessToken) && useCategoryList,
   });
   const documentationQuery = useQuery({
@@ -346,12 +357,14 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
       ? new Set(hardClientTypes.map((t) => canonicalizeJobType(String(t))))
       : null;
     return rawJobs.filter((job) => {
+      // Completed category must be COMPLETED only (never CLOSED / CANCELLED).
+      if (applied.category === 'completed' && job.status !== 'COMPLETED') return false;
       const type = effectiveJobListType(job);
       if (selectedType) return type === canonicalizeJobType(selectedType);
       if (scopeSet) return scopeSet.has(type);
       return true;
     });
-  }, [rawJobs, applied.jobType, hardClientTypes]);
+  }, [rawJobs, applied.jobType, applied.category, hardClientTypes]);
 
   const pageSize = applied.rows || DEFAULT_JOB_PAGE_SIZE;
   const jobs = useMemo(() => {
@@ -361,7 +374,19 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
   }, [filteredJobs, page, pageSize, useCategoryList]);
 
   const meta = useMemo(() => {
-    if (useCategoryList) return categoryQuery.data?.meta;
+    if (useCategoryList) {
+      const base = categoryQuery.data?.meta;
+      // Completed list is client-filtered to status === COMPLETED — keep total in sync.
+      if (applied.category === 'completed') {
+        return {
+          page: base?.page ?? page,
+          limit: base?.limit ?? pageSize,
+          total: filteredJobs.length,
+          totalPages: Math.max(1, Math.ceil(filteredJobs.length / pageSize) || 1),
+        };
+      }
+      return base;
+    }
     if (variant === 'documentation') {
       return {
         page,
@@ -379,6 +404,7 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
   }, [
     useCategoryList,
     categoryQuery.data?.meta,
+    applied.category,
     variant,
     filteredJobs.length,
     page,

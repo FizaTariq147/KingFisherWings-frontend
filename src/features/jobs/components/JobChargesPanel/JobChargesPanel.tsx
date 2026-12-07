@@ -2303,7 +2303,11 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
         </div>
       </Card>
 
-      <PartiesIncludedSummary parties={partiesIncluded} />
+      <PartiesIncludedSummary
+        parties={partiesIncluded}
+        showSale={showSaleSide}
+        showCost={showCostSide}
+      />
 
       {showHistory ? (
         <Card className="kf-section-enter">

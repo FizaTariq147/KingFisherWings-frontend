@@ -121,7 +121,7 @@ describe('report company branding', () => {
     );
   });
 
-  it('falls back to bundled commercial logo when org has no logo_url', () => {
+  it('leaves logo empty when org has no logo_url (never invent a bundled mark)', () => {
     expect(resolveReportLogoUrl(null)).toBeUndefined();
     expect(resolveReportLogoUrl('')).toBeUndefined();
     const chrome = chromeFromOrganizationProfile({
@@ -146,11 +146,8 @@ describe('report company branding', () => {
       customs_code: '',
       customs_license_no: '',
     });
-    // Every report must still paint a header mark; prefer org, else bundled asset.
-    expect(chrome.logoUrl.length).toBeGreaterThan(0);
-    expect(brandLogoSrc(applySharedLayoutChrome(baseLayout, chrome).branding).length).toBeGreaterThan(
-      0,
-    );
+    expect(chrome.logoUrl).toBe('');
+    expect(brandLogoSrc(applySharedLayoutChrome(baseLayout, chrome).branding)).toBeFalsy();
   });
 
   it('handles missing company profile without fabricating contact details', () => {
@@ -160,8 +157,9 @@ describe('report company branding', () => {
     expect(chrome.address).toBe('');
     expect(chrome.phone).toBe('');
     expect(chrome.email).toBe('');
-    expect(chrome.logoUrl.length).toBeGreaterThan(0);
+    expect(chrome.logoUrl).toBe('');
     expect(SHARED_LAYOUT_CHROME.company).toBe('');
+    expect(SHARED_LAYOUT_CHROME.logoUrl).toBeFalsy();
   });
 
   it('keeps HBL Jasper pilot functional with registered branding', () => {

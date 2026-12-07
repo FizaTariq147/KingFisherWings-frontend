@@ -48,11 +48,11 @@ export function InvoiceUserFooter({
   className = '',
   theme,
   pageLabel = 'Page 1 of 1',
-  poweredBy = 'KingFisher Wings',
+  poweredBy = '',
   variant = 'bar',
 }: Props) {
   const email =
-    useAuthStore((s) => s.user?.email?.trim()) || getInvoiceFooterUserEmail();
+    useAuthStore((s) => s.user?.email?.trim()) || getInvoiceFooterUserEmail() || '';
   const printed = formatInvoicePrintedAt();
   const navy = theme?.primary || FRESA_UI.navy;
   const orange = theme?.orange || FRESA_UI.orange;
@@ -60,7 +60,8 @@ export function InvoiceUserFooter({
   const panel = theme?.panel || FRESA_UI.panel;
   const ink = theme?.ink || FRESA_UI.ink;
   const white = theme?.white || FRESA_UI.white || '#FFFFFF';
-  const powered = (poweredBy || 'KingFisher Wings').trim() || 'KingFisher Wings';
+  // Powered By = org name when provided; never invent a contact address.
+  const powered = (poweredBy || '').trim();
 
   if (variant === 'plain') {
     // Fresa tax/standard invoices: single meta row (not the navy|orange|red bar).
@@ -95,14 +96,16 @@ export function InvoiceUserFooter({
           }}
         >
           <span style={{ wordBreak: 'break-word', minWidth: 0 }}>
-            <strong style={{ color: navy }}>Printed By :</strong> {email}
+            <strong style={{ color: navy }}>Printed By :</strong> {email || ''}
           </span>
           <span style={{ wordBreak: 'break-word' }}>
             <strong style={{ color: navy }}>Printed Date :</strong> {printed}
           </span>
-          <span style={{ wordBreak: 'break-word', minWidth: 0 }}>
-            <strong style={{ color: navy }}>Powered By :</strong> {powered}
-          </span>
+          {powered ? (
+            <span style={{ wordBreak: 'break-word', minWidth: 0 }}>
+              <strong style={{ color: navy }}>Powered By :</strong> {powered}
+            </span>
+          ) : null}
           <span
             style={{
               marginLeft: 'auto',
@@ -158,7 +161,7 @@ export function InvoiceUserFooter({
             >
               <span style={BAR_TEXT}>
                 <span style={BAR_LABEL}>User : </span>
-                {email}
+                {email || ''}
               </span>
             </td>
             <td
@@ -189,8 +192,12 @@ export function InvoiceUserFooter({
                   <tr>
                     <td style={{ padding: 0, verticalAlign: 'middle' }}>
                       <span style={BAR_TEXT}>
-                        <span style={BAR_LABEL}>Powered by </span>
-                        {powered}
+                        {powered ? (
+                          <>
+                            <span style={BAR_LABEL}>Powered by </span>
+                            {powered}
+                          </>
+                        ) : null}
                       </span>
                     </td>
                     <td

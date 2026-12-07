@@ -1,11 +1,13 @@
 import { invoiceService } from '@/features/invoices/services/invoice.service';
+import { loadInvoiceJobForPdf } from '@/features/invoices/utils/loadInvoiceJobForPdf';
 import { jobService } from '@/features/jobs/services/job.service';
-import type { JobCharge } from '@/features/jobs/types/job.types';
+import type { Job, JobCharge, JobContainer } from '@/features/jobs/types/job.types';
 import { organizationService } from '@/features/organization/services/organization.service';
 import { partyService } from '@/features/parties/services/party.service';
 import { quotationService } from '@/features/quotations/services/quotation.service';
 import { shipmentService } from '@/features/shipments/services/shipment.service';
 import type { Shipment } from '@/features/shipments/types/shipment.types';
+import { useAuthStore } from '@/store/authStore';
 import { fetchTenantCompanyOptions } from '@/features/users/hooks/useTenantCompanies';
 import type { ReportContextIds } from './reportParameterUtils';
 import {
@@ -15,6 +17,7 @@ import {
   type InvoiceFormatPdfLine,
 } from './generateInvoiceFormatLayoutPdf';
 import { formatReportLayoutDate } from './formatReportLayoutDate';
+import { formatInvoicePrintedAt } from './invoiceUserFooter';
 import { partyToFormatPdfLines } from './partyToFormatPdfLines';
 import {
   applyReportCompanyBrandingToPdfData,
@@ -90,6 +93,71 @@ function storedNumber(value: unknown): string | undefined {
   return undefined;
 }
 
+function containersFromJob(job: {
+  containers?: JobContainer[] | null;
+  primary_container_number?: string | null;
+}): Pick<InvoiceFormatPdfData, 'containerNo' | 'sealNo' | 'pieces' | 'grossWeight' | 'measurement'> {
+  const rows = job.containers ?? [];
+  const numbers = rows
+    .map((c) => c.container_number?.trim())
+    .filter((n): n is string => Boolean(n));
+  const seals = rows
+    .map((c) => c.seal_number?.trim())
+    .filter((n): n is string => Boolean(n));
+  const weightSum = rows.reduce(
+    (sum, c) => sum + (typeof c.gross_weight === 'number' && Number.isFinite(c.gross_weight) ? c.gross_weight : 0),
+    0,
+  );
+  const cbmSum = rows.reduce(
+    (sum, c) => sum + (typeof c.cbm === 'number' && Number.isFinite(c.cbm) ? c.cbm : 0),
+    0,
+  );
+  return {
+    containerNo:
+      numbers.length
+        ? numbers.join(', ')
+        : job.primary_container_number?.trim() || undefined,
+    sealNo: seals.length ? seals.join(', ') : undefined,
+    pieces: numbers.length ? String(numbers.length) : undefined,
+    grossWeight: weightSum > 0 ? String(weightSum) : undefined,
+    measurement: cbmSum > 0 ? String(cbmSum) : undefined,
+  };
+}
+
+/**
+ * Merge job overlay onto existing PDF data without clobbering invoice identity
+ * (number, dates, bill-to, lines, totals) when an invoice is already bound.
+ */
+function mergeJobPdfData(
+  base: InvoiceFormatPdfData,
+  jobOverlay: InvoiceFormatPdfData,
+): InvoiceFormatPdfData {
+  const overlay: InvoiceFormatPdfData = { ...jobOverlay };
+  const invoiceBound = Boolean(base.invoiceNumber) || Boolean(base.entityBound && base.total);
+  if (base.invoiceNumber || invoiceBound) {
+    delete overlay.invoiceNumber;
+    delete overlay.invoiceDate;
+  }
+  if (base.dueDate) delete overlay.dueDate;
+  if (base.billToName) {
+    delete overlay.billToName;
+    delete overlay.billToAddress;
+    delete overlay.billToPhone;
+    delete overlay.billToEmail;
+  }
+  if (base.lines?.length) delete overlay.lines;
+  if (base.total) {
+    delete overlay.subtotal;
+    delete overlay.tax;
+    delete overlay.total;
+  }
+  if (base.referenceNo) delete overlay.referenceNo;
+  if (base.jobNumber) {
+    // Keep existing job number unless overlay has one.
+  }
+  return mergePdfData(base, overlay);
+}
+
 /** Map a staff job into layout PDF fields (best-effort). */
 export function jobRecordToFormatPdfData(job: {
   job_number?: string | null;
@@ -113,11 +181,14 @@ export function jobRecordToFormatPdfData(job: {
   mawb_no?: string | null;
   hbl_number?: string | null;
   bl_number?: string | null;
+  air_details?: { hawb_number?: string | null; mawb_number?: string | null } | null;
   sea_fcl_details?: { hbl_number?: string | null; mbl_number?: string | null } | null;
   sea_lcl_details?: { hbl_number?: string | null; mbl_number?: string | null } | null;
   pieces?: number | null;
   gross_weight?: number | null;
   volume_cbm?: number | null;
+  containers?: JobContainer[] | null;
+  primary_container_number?: string | null;
 }): InvoiceFormatPdfData {
   const origin = job.origin_port_code || undefined;
   const dest = job.dest_port_code || undefined;
@@ -129,16 +200,19 @@ export function jobRecordToFormatPdfData(job: {
     : undefined;
   const pieces = job.pieces != null ? String(job.pieces) : undefined;
   const grossWeight = job.gross_weight != null ? String(job.gross_weight) : undefined;
-  // Job detail stores HBL on sea FCL/LCL (and sometimes bl_number) — not only job.hbl_number.
   const hblNo =
-    job.hbl_number ||
     job.sea_fcl_details?.hbl_number ||
     job.sea_lcl_details?.hbl_number ||
-    job.bl_number ||
+    job.hbl_number ||
+    undefined;
+  const mblNo =
     job.sea_fcl_details?.mbl_number ||
     job.sea_lcl_details?.mbl_number ||
+    job.bl_number ||
     undefined;
+  const fromContainers = containersFromJob(job);
   return {
+    // Job-only catalogue: document no. may equal job no. Invoice merge strips this.
     invoiceNumber: jobNo,
     jobNumber: jobNo,
     shipmentNumber: job.barcode || job.barcode_value || undefined,
@@ -149,7 +223,6 @@ export function jobRecordToFormatPdfData(job: {
     billToAddress: [route, job.commodity].filter(Boolean).join(' · ') || undefined,
     shipperLines,
     consigneeLines,
-    // HAWB Notify often mirrors consignee when the job has no separate notify party.
     notifyLines: consigneeLines,
     pol: origin,
     pod: dest,
@@ -157,13 +230,18 @@ export function jobRecordToFormatPdfData(job: {
     vesselFlight: job.carrier_name || undefined,
     carrier: job.carrier_name || undefined,
     currencyCode: job.currency_code || undefined,
-    hawbNo: job.hawb_number || job.hawb_no || undefined,
-    mawbNo: job.mawb_number || job.mawb_no || undefined,
+    hawbNo: job.air_details?.hawb_number || job.hawb_number || job.hawb_no || undefined,
+    mawbNo: job.air_details?.mawb_number || job.mawb_number || job.mawb_no || undefined,
     hblNo: hblNo || undefined,
-    pieces,
-    grossWeight,
-    // Air chargeable weight often equals gross when volume is the only extra metric.
-    measurement: grossWeight || (job.volume_cbm != null ? String(job.volume_cbm) : undefined),
+    referenceNo: mblNo || undefined,
+    pieces: fromContainers.pieces || pieces,
+    grossWeight: fromContainers.grossWeight || grossWeight,
+    measurement:
+      fromContainers.measurement ||
+      grossWeight ||
+      (job.volume_cbm != null ? String(job.volume_cbm) : undefined),
+    containerNo: fromContainers.containerNo,
+    sealNo: fromContainers.sealNo,
     accounting: jobNo ? `JOB NO.: ${jobNo}` : undefined,
     executedAt: origin || undefined,
   };
@@ -226,8 +304,20 @@ async function enrichPdfDataFromJobId(
 ): Promise<InvoiceFormatPdfData> {
   if (!isEntityId(jobId?.trim())) return data;
   try {
-    const job = await jobService.getById(jobId.trim());
-    let next = mergePdfData(data, jobRecordToFormatPdfData(job));
+    // Prefer the classic invoice enricher (containers + display names) when UUID-shaped.
+    let job: Job | null = await loadInvoiceJobForPdf(jobId.trim());
+    if (!job) {
+      job = await jobService.getById(jobId.trim());
+      try {
+        const rawContainers = await jobService.listContainers(jobId.trim());
+        if (rawContainers?.length) {
+          job = { ...job, containers: rawContainers as JobContainer[] };
+        }
+      } catch {
+        /* containers optional */
+      }
+    }
+    let next = mergeJobPdfData(data, jobRecordToFormatPdfData(job));
     if (isEntityId(job.shipper_id)) {
       try {
         const shipper = await partyService.getById(job.shipper_id);
@@ -241,13 +331,20 @@ async function enrichPdfDataFromJobId(
       try {
         const consignee = await partyService.getById(job.consignee_id);
         const lines = partyToFormatPdfLines(consignee);
+        const gstin = consignee.vat_number?.trim() || undefined;
         if (lines.length) {
           next = mergePdfData(next, {
             consigneeLines: lines,
-            billToName: consignee.name || next.billToName,
-            billToAddress: lines.slice(1).join(', ') || next.billToAddress,
-            billToPhone: consignee.phone || next.billToPhone,
-            billToEmail: consignee.email || next.billToEmail,
+            // Only fill bill-to from consignee when invoice has not set it.
+            ...(next.billToName
+              ? {}
+              : {
+                  billToName: consignee.name || next.billToName,
+                  billToAddress: lines.slice(1).join(', ') || next.billToAddress,
+                  billToPhone: consignee.phone || next.billToPhone,
+                  billToEmail: consignee.email || next.billToEmail,
+                  billToGstin: gstin || next.billToGstin,
+                }),
           });
         }
       } catch {
@@ -272,19 +369,23 @@ async function enrichFromPartyId(
     if (!lines.length) return data;
     if (role === 'shipper') return mergePdfData(data, { shipperLines: lines });
     if (role === 'consignee') {
+      const gstin = party.vat_number?.trim() || undefined;
       return mergePdfData(data, {
         consigneeLines: lines,
         billToName: party.name || data.billToName,
         billToAddress: lines.slice(1).join(', ') || data.billToAddress,
         billToPhone: party.phone || data.billToPhone,
         billToEmail: party.email || data.billToEmail,
+        billToGstin: gstin || data.billToGstin,
       });
     }
+    const gstin = party.vat_number?.trim() || undefined;
     return mergePdfData(data, {
       billToName: party.name || data.billToName,
       billToAddress: lines.slice(1).join(', ') || data.billToAddress,
       billToPhone: party.phone || data.billToPhone,
       billToEmail: party.email || data.billToEmail,
+      billToGstin: gstin || data.billToGstin,
       consigneeLines: data.consigneeLines?.length ? data.consigneeLines : lines,
     });
   } catch {
@@ -497,24 +598,7 @@ export async function resolveCatalogContextPdfData(
     }
   }
 
-  const jobId = context.job_id?.trim();
-  if (isEntityId(jobId)) {
-    const before = data.jobNumber || data.invoiceNumber;
-    data = await enrichPdfDataFromJobId(jobId, data);
-    if (!before && !data.jobNumber && !data.invoiceNumber && !data.shipperLines?.length) {
-      errors.push('job');
-    }
-    if (!data.lines?.length) {
-      try {
-        const charges = await jobService.listJobCharges(jobId);
-        const saleLines = chargeLinesFromJobCharges(charges ?? []);
-        if (saleLines.length) data = mergePdfData(data, { lines: saleLines });
-      } catch {
-        /* optional */
-      }
-    }
-  }
-
+  // Quotation / invoice before job so job overlay never clobbers document identity.
   const quotationId = context.quotation_id?.trim() || linkedQuotationId;
   if (isEntityId(quotationId)) {
     try {
@@ -561,11 +645,19 @@ export async function resolveCatalogContextPdfData(
     data = await enrichFromPartyId(linkedCustomerId, 'consignee', data);
   }
 
-  if (linkedJobId && linkedJobId !== jobId) {
-    data = await enrichPdfDataFromJobId(linkedJobId, data);
+  const jobId = context.job_id?.trim();
+  const jobIdsToLoad = [jobId, linkedJobId].filter(
+    (id, index, all): id is string => Boolean(id) && isEntityId(id) && all.indexOf(id) === index,
+  );
+  for (const id of jobIdsToLoad) {
+    const before = data.jobNumber || data.invoiceNumber;
+    data = await enrichPdfDataFromJobId(id, data);
+    if (!before && !data.jobNumber && !data.invoiceNumber && !data.shipperLines?.length) {
+      errors.push('job');
+    }
     if (!data.lines?.length) {
       try {
-        const charges = await jobService.listJobCharges(linkedJobId);
+        const charges = await jobService.listJobCharges(id);
         const saleLines = chargeLinesFromJobCharges(charges ?? []);
         if (saleLines.length) data = mergePdfData(data, { lines: saleLines });
       } catch {
@@ -632,6 +724,15 @@ export async function resolveCatalogContextPdfData(
     data = applyReportCompanyBrandingToPdfData(data, branding);
   } catch {
     /* leave company fields as-is when profile is unavailable */
+  }
+
+  // Footer printed-by from session only — never invent a contact address.
+  if (!data.printedBy?.trim()) {
+    const email = useAuthStore.getState().user?.email?.trim();
+    if (email) data.printedBy = email;
+  }
+  if (!data.printedDate?.trim()) {
+    data.printedDate = formatInvoicePrintedAt();
   }
 
   return data;

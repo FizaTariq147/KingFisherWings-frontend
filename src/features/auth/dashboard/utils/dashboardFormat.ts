@@ -555,7 +555,9 @@ export function shipmentStatusClass(status: JobStatus): string {
     case 'BOOKING_CONFIRMED':
       return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-700)]';
     case 'DELIVERED':
-      return 'bg-[#E7F6EC] text-[#3BA066]';
+    case 'COMPLETED':
+    case 'CLOSED':
+      return 'bg-[#E7F6EC] text-[#3BA066] ring-1 ring-[#B7E0C2]';
     default:
       return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-700)]';
   }

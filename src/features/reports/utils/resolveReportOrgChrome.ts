@@ -2,7 +2,6 @@ import { organizationService } from '@/features/organization/services/organizati
 import type { OrganizationProfile } from '@/features/organization/types/organization.types';
 import {
   REPORT_BRANDING,
-  resolveCommercialPdfLogoUrl,
   resolveReportLogoUrl,
 } from '../constants/reportBranding.constants';
 import {
@@ -32,10 +31,8 @@ function buildAddress(profile: OrganizationProfile): string {
 
 function profileToChrome(profile: OrganizationProfile): ReportOrgChrome {
   const company = profile.display_name?.trim() || profile.name?.trim() || '';
-  // Prefer registered org logo; fall back to bundled commercial logo so every
-  // report still paints a header mark when the profile has no logo_url.
-  const logoUrl =
-    resolveReportLogoUrl(profile.logo_url) || resolveCommercialPdfLogoUrl() || '';
+  // Profile logo only — never invent a bundled commercial mark when logo_url is empty.
+  const logoUrl = resolveReportLogoUrl(profile.logo_url) || '';
   const website = profile.website?.trim() || '';
   const web = website ? website.replace(/^https?:\/\//i, '').replace(/\/$/, '') : '';
 
@@ -68,7 +65,7 @@ export function chromeFromOrganizationProfile(
   if (!profile) {
     return {
       ...SHARED_LAYOUT_CHROME,
-      logoUrl: resolveCommercialPdfLogoUrl() || '',
+      logoUrl: '',
       profileLoaded: false,
       packFields: {},
     };
