@@ -128,10 +128,11 @@ describe('production PDF corrections', () => {
       const logo = REFERENCE_LOGO_BOX[code];
       const image = drawn.pageReads[0].images[0];
       expect(image).toBeTruthy();
-      expect(near(image.x, logo.x, 0.6)).toBe(true);
-      expect(near(image.y, logo.y, 0.6)).toBe(true);
-      expect(image.width).toBeLessThanOrEqual(logo.maxWidth + 0.6);
-      expect(image.height).toBeLessThanOrEqual(logo.maxHeight + 0.6);
+      // Logo is centered inside the pin slot (aspect may leave inset on one axis).
+      expect(image.x).toBeGreaterThanOrEqual(logo.x - 0.6);
+      expect(image.y).toBeGreaterThanOrEqual(logo.y - 0.6);
+      expect(image.x + image.width).toBeLessThanOrEqual(logo.x + logo.maxWidth + 0.6);
+      expect(image.y + image.height).toBeLessThanOrEqual(logo.y + logo.maxHeight + 0.6);
       expect(image.width >= logo.maxWidth - 0.6 || image.height >= logo.maxHeight - 0.6).toBe(true);
 
       const text = drawn.pageReads[0].spans.map((span) => span.text).join('\n');
@@ -176,6 +177,15 @@ describe('production PDF corrections', () => {
     expect(arrivalText.some((span) => span.text.startsWith('6. After Free days') && near(span.x, 23))).toBe(true);
     expect(arrivalText.some((span) => span.text === 'of 1' && near(span.x, 538))).toBe(true);
     expect(arrivalText.some((span) => span.text.includes('Cheque in favor of "Northwind Freight LLC"'))).toBe(true);
+    // Pin labels are Helvetica-Bold (measured face stores bold=0).
+    expect(arrivalText.some((span) => span.text === 'Shipper' && span.font === 'Helvetica-Bold')).toBe(true);
+    expect(arrivalText.some((span) => span.text === 'MBL No.' && span.font === 'Helvetica-Bold')).toBe(true);
+    expect(arrivalText.some((span) => span.text === 'Charge Description' && span.font === 'Helvetica-Bold')).toBe(true);
+    expect(arrivalText.some((span) => span.text === 'ARRIVAL NOTICE' && span.font === 'Helvetica-Bold')).toBe(true);
+    expect(arrivalText.some((span) => span.text === 'Harbor Steel Co')).toBe(true);
+    expect(arrivalText.some((span) => span.text === 'Houston TX 77002')).toBe(true);
+    expect(arrivalText.some((span) => span.text === 'MSCU1234567')).toBe(true);
+    expect(arrivalText.some((span) => span.text === 'Ocean freight')).toBe(true);
     const headerFill = arrivalRead.pageReads[0].rects.find(
       (rect) => near(rect.x, 20, 0.6) && near(rect.y, 442, 0.6) && near(rect.width, 80, 0.6),
     );

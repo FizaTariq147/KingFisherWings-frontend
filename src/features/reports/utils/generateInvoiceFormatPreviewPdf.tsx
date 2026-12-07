@@ -15,9 +15,63 @@ import { resolveReportOrgChrome } from './resolveReportOrgChrome';
 import { sanitizeHtml2CanvasClone } from './html2canvasSafeColors';
 import { resolveReportPaperGeometry } from './reportPaperGeometry';
 import { resolveAnyFormatUiLayout } from '../data/resolveAnyFormatUiLayout';
+import { fetchOrganizationLogoBytes } from '@/features/organization/utils/embedOrganizationPdfLogo';
+import {
+  resolveCommercialPdfLogoUrl,
+} from '../constants/reportBranding.constants';
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Convert image bytes to a data URL so html2canvas never drops cross-origin logos. */
+function bytesToImageDataUrl(bytes: ArrayBuffer): string | null {
+  try {
+    const u8 = new Uint8Array(bytes);
+    let mime = 'image/png';
+    if (u8.length >= 3 && u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff) {
+      mime = 'image/jpeg';
+    } else if (
+      u8.length >= 12 &&
+      u8[0] === 0x52 &&
+      u8[1] === 0x49 &&
+      u8[2] === 0x46 &&
+      u8[3] === 0x46
+    ) {
+      mime = 'image/webp';
+    }
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < u8.length; i += chunk) {
+      binary += String.fromCharCode(...u8.subarray(i, i + chunk));
+    }
+    return `data:${mime};base64,${btoa(binary)}`;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveCaptureLogoDataUrl(preferred?: string | null): Promise<string | undefined> {
+  const preferredTrim = String(preferred ?? '').trim();
+  if (/^data:image\//i.test(preferredTrim)) return preferredTrim;
+
+  const orgBytes = await fetchOrganizationLogoBytes(preferredTrim || null);
+  if (orgBytes) {
+    const dataUrl = bytesToImageDataUrl(orgBytes);
+    if (dataUrl) return dataUrl;
+  }
+
+  const bundled = resolveCommercialPdfLogoUrl();
+  if (!bundled) return preferredTrim || undefined;
+  if (/^data:image\//i.test(bundled)) return bundled;
+  try {
+    const res = await fetch(bundled, { credentials: 'same-origin', mode: 'same-origin' });
+    if (!res.ok) return bundled;
+    const bytes = await res.arrayBuffer();
+    return bytesToImageDataUrl(bytes) || bundled;
+  } catch {
+    return bundled;
+  }
 }
 
 async function waitForImages(root: HTMLElement): Promise<void> {
@@ -108,6 +162,13 @@ export async function generateInvoiceFormatPreviewPdf(
     if (options.logoUrl?.trim()) {
       chrome = { ...chrome, logoUrl: options.logoUrl.trim() };
     }
+    // Embed logo as data URL before capture — remote /files URLs often paint blank in html2canvas.
+    const logoDataUrl = await resolveCaptureLogoDataUrl(
+      options.logoUrl || data.logoUrl || chrome.logoUrl,
+    );
+    if (logoDataUrl) {
+      chrome = { ...chrome, logoUrl: logoDataUrl };
+    }
     const liveData = {
       ...data,
       companyName: data.companyName || chrome.company,
@@ -115,6 +176,7 @@ export async function generateInvoiceFormatPreviewPdf(
       companyWeb: data.companyWeb || chrome.web,
       companyPhone: data.companyPhone || chrome.phone,
       companyEmail: data.companyEmail || chrome.email,
+      logoUrl: logoDataUrl || data.logoUrl || chrome.logoUrl,
     };
 
     // Ensure layout orientation/paper reach the renderer even when preview omits them.
@@ -284,14 +346,25 @@ export async function generateInvoiceFormatPreviewPdf(
       throw new Error(`PDF capture produced an empty body canvas for ${preview.code}.`);
     }
 
-    // One shared scale: paper CSS width → page points (ignore canvas width drift).
-    const canvasPxToPt = pageW / (geom.cssWidth * CAPTURE_SCALE);
+    // Outer frame. Arrival Confirmation: no extra L/R inner pad (content meets border).
+    // Other formats keep a small content inset so ink clears the stroked rule.
+    const isArrivalConfirmation = /ARRIVAL_CONFIRMATION|ARRIVAL_INFORMATION/i.test(
+      preview.code,
+    );
+    const FRAME_INSET = 10;
+    const INNER_PAD_X = isArrivalConfirmation ? 0 : 14;
+    const INNER_PAD_Y = isArrivalConfirmation ? 8 : 14;
+    const contentInsetX = FRAME_INSET + INNER_PAD_X;
+    const contentInsetY = FRAME_INSET + INNER_PAD_Y;
+    const drawW = Math.max(8, pageW - contentInsetX * 2);
+    const drawX = contentInsetX;
+    // One shared scale: content width → page points (ignore canvas width drift).
+    const canvasPxToPt = drawW / (geom.cssWidth * CAPTURE_SCALE);
     if (!Number.isFinite(canvasPxToPt) || canvasPxToPt <= 0) {
       throw new Error(`Invalid PDF scale for ${preview.code}.`);
     }
-    const drawW = pageW;
     const jpegQuality = 0.93;
-    const ptPerCssPx = pageW / geom.cssWidth;
+    const ptPerCssPx = drawW / geom.cssWidth;
     const footerImgH = footerCanvas?.height ?? 0;
     const footerImageDrawH = footerImgH > 0 ? footerImgH * canvasPxToPt : 0;
     const footerDomDrawH = footerDomCssH > 0 ? footerDomCssH * ptPerCssPx : 0;
@@ -301,9 +374,9 @@ export async function generateInvoiceFormatPreviewPdf(
         ? Math.max(footerImageDrawH, footerDomDrawH, 30)
         : 0;
     // Clearance between last body ink and the footer band (pt).
-    const gapPt = footerDrawH > 0 ? 18 : 0;
-    const footerBandPt = footerDrawH + gapPt;
-    const contentPageH = Math.max(8, pageH - footerBandPt);
+    const gapPt = footerDrawH > 0 ? 14 : 0;
+    const footerBandPt = footerDrawH + gapPt + contentInsetY;
+    const contentPageH = Math.max(8, pageH - footerBandPt - contentInsetY);
     const contentPageSrcH = Math.max(1, Math.floor(contentPageH / canvasPxToPt));
     // Search up to ~1.5 lines for a clean (near-white) break so we don't bisect
     // text flush against the footer — that reads as "footer overlap".
@@ -366,12 +439,12 @@ export async function generateInvoiceFormatPreviewPdf(
         srcH,
       );
       if (format === 'PNG') {
-        pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, destY, drawW, destH);
+        pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', drawX, destY, drawW, destH);
       } else {
         pdf.addImage(
           sliceCanvas.toDataURL('image/jpeg', jpegQuality),
           'JPEG',
-          0,
+          drawX,
           destY,
           drawW,
           destH,
@@ -385,9 +458,26 @@ export async function generateInvoiceFormatPreviewPdf(
       const bandTop = Math.max(0, pageH - footerBandPt);
       pdf.setFillColor(255, 255, 255);
       pdf.rect(0, bandTop, pageW, footerBandPt + 1, 'F');
-      // Bottom-align the captured footer; PNG keeps navy/orange/red crisp.
-      const destY = Math.max(0, pageH - footerImageDrawH);
+      // Bottom-align inside the frame pad; PNG keeps navy/orange/red crisp.
+      const destY = Math.max(contentInsetY, pageH - contentInsetY - footerImageDrawH);
       drawCanvas(footerCanvas, 0, footerImgH, destY, footerImageDrawH, 'PNG');
+    };
+
+    // Outer page rule. Body/footer capture strips sheet CSS border — stroke here.
+    // Arrival Confirmation uses KingFisher sidebar navy (#0A2942).
+    const stampPageBorder = () => {
+      const frameW = Math.max(1, pageW - FRAME_INSET * 2);
+      const frameH = Math.max(1, pageH - FRAME_INSET * 2);
+      if (isArrivalConfirmation) {
+        pdf.setDrawColor(10, 41, 66); // #0A2942
+      } else {
+        pdf.setDrawColor(16, 16, 16);
+      }
+      pdf.setLineWidth(1.15);
+      pdf.rect(FRAME_INSET, FRAME_INSET, frameW, frameH, 'S');
+      // Inner hairline — matches the double-frame CSS (border + inset shadow).
+      pdf.setLineWidth(0.6);
+      pdf.rect(FRAME_INSET + 1.5, FRAME_INSET + 1.5, frameW - 3, frameH - 3, 'S');
     };
 
     // Always clip body to the content band — never paint into the footer zone.
@@ -398,8 +488,10 @@ export async function generateInvoiceFormatPreviewPdf(
       const sliceH = findCleanSliceHeight(srcY, maxSlice);
       if (pageIndex > 0) pdf.addPage();
       const destH = Math.min(sliceH * canvasPxToPt, contentPageH);
-      drawCanvas(bodyCanvas, srcY, sliceH, 0, destH, 'JPEG');
+      const destY = pageIndex === 0 ? contentInsetY : FRAME_INSET + 2;
+      drawCanvas(bodyCanvas, srcY, sliceH, destY, destH, 'JPEG');
       stampFooter();
+      stampPageBorder();
       srcY += sliceH;
       pageIndex += 1;
       if (sliceH < 1) break;

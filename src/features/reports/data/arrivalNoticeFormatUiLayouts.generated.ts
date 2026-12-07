@@ -2629,128 +2629,227 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       "logo": "kingfisher"
     },
     "demo": {
-      "invoiceNo": "AWB91384768",
-      "jobNo": "CAI190005",
-      "shipmentNo": "B/AI/19/0041",
-      "letterBody": "Dear Sir,\nWe are pleased to announce the arrival of your shipment in CHENNAI, INDIA on transit clearance formalities, surrender progress and we will revert with dispatch details soon.",
+      "invoiceNo": "PLMAAJEA00081",
+      "partyLeft": {
+        "title": "Shipper",
+        "lines": [
+          "4G LOGISTICS INDIA PVT LTD",
+          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD",
+          "NUNGAMBAKKAM CHENNAI TAMIL NADU 600084 INDIA",
+          "EMAIL: ram@fresatechnologies.com"
+        ]
+      },
+      "partyMid": {
+        "title": "Consignee",
+        "lines": [
+          "AL NASER TRADING COMPANY LLC",
+          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT",
+          "AL NABHA SHARJAH SHARJAH UAE"
+        ]
+      },
       "metaRows": [
         {
           "k": "MBL No",
-          "v": "MAWB98777777 / 18-FEB-19"
+          "v": "MBLCOPY87667888 / 28-JAN-19"
         },
         {
           "k": "HBL No",
-          "v": "AWB91384768 / 18-FEB-19"
+          "v": "PLMAAJEA00081 / 28-JAN-19"
         },
         {
           "k": "ETD",
-          "v": "18-FEB-19"
+          "v": "29-JAN-19"
         },
         {
           "k": "ETA",
-          "v": "19-FEB-19"
+          "v": "07-FEB-19"
         },
         {
-          "k": "Container",
-          "v": "—"
+          "k": "ATD",
+          "v": ""
+        },
+        {
+          "k": "ATA",
+          "v": ""
+        },
+        {
+          "k": "No. & Size of Containers",
+          "v": "1 x 20' DC"
         },
         {
           "k": "Vessel / Voyage",
-          "v": "EK / 176"
+          "v": "CMA CGM / 9887"
         },
         {
           "k": "Shipment No",
-          "v": "B/AI/19/0041 / 18-FEB-19"
+          "v": "B/EXP/19/0254 / 23-JAN-19"
         },
         {
           "k": "Job No",
-          "v": "CAI190005 / 19-FEB-19"
+          "v": "CEXP190150 / 29-JAN-19"
         },
         {
           "k": "Place of Receipt",
-          "v": "DUBAI"
+          "v": ""
+        },
+        {
+          "k": "Port of Receipt",
+          "v": "CHENNAI (EX MADRAS), INDIA"
         },
         {
           "k": "Port of Loading",
-          "v": "DUBAI INTERNATIONAL AIRPORT, UNITED ARAB EMIRATES"
+          "v": "CHENNAI (EX MADRAS), INDIA"
         },
         {
           "k": "Port of Discharge",
-          "v": "CHENNAI, INDIA"
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
+        },
+        {
+          "k": "Port of Final Destination",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
           "k": "Place of Delivery",
-          "v": "CHENNAI AIRPORT"
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
           "k": "Carrier",
-          "v": "EMIRATES"
+          "v": "CMA CGM"
         },
         {
           "k": "Movement Type",
-          "v": "PORT TO PORT"
+          "v": "FCL"
         },
         {
           "k": "PP/CC",
           "v": "PREPAID"
+        },
+        {
+          "k": "INCO Terms",
+          "v": "CFR"
+        },
+        {
+          "k": "Item No.",
+          "v": ""
+        },
+        {
+          "k": "IGM NO. / DATE",
+          "v": "/"
         }
       ],
       "fieldGrid": [
         {
           "k": "MBL No",
-          "v": "MAWB98777777 / 18-FEB-19"
+          "v": "MBLCOPY87667888 / 28-JAN-19"
         },
         {
           "k": "HBL No",
-          "v": "AWB91384768 / 18-FEB-19"
+          "v": "PLMAAJEA00081 / 28-JAN-19"
         },
         {
           "k": "ETD",
-          "v": "18-FEB-19"
+          "v": "29-JAN-19"
         },
         {
           "k": "ETA",
-          "v": "19-FEB-19"
+          "v": "07-FEB-19"
+        },
+        {
+          "k": "ATD",
+          "v": ""
+        },
+        {
+          "k": "ATA",
+          "v": ""
+        },
+        {
+          "k": "No. & Size of Containers",
+          "v": "1 x 20' DC"
         },
         {
           "k": "Vessel / Voyage",
-          "v": "EK / 176"
+          "v": "CMA CGM / 9887"
         },
         {
           "k": "Shipment No",
-          "v": "B/AI/19/0041 / 18-FEB-19"
+          "v": "B/EXP/19/0254 / 23-JAN-19"
         },
         {
           "k": "Job No",
-          "v": "CAI190005 / 19-FEB-19"
+          "v": "CEXP190150 / 29-JAN-19"
+        },
+        {
+          "k": "Place of Receipt",
+          "v": ""
+        },
+        {
+          "k": "Port of Receipt",
+          "v": "CHENNAI (EX MADRAS), INDIA"
         },
         {
           "k": "Port of Loading",
-          "v": "DUBAI INTERNATIONAL AIRPORT, UAE"
+          "v": "CHENNAI (EX MADRAS), INDIA"
         },
         {
           "k": "Port of Discharge",
-          "v": "CHENNAI, INDIA"
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
+        },
+        {
+          "k": "Port of Final Destination",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
           "k": "Place of Delivery",
-          "v": "CHENNAI AIRPORT"
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
           "k": "Carrier",
-          "v": "EMIRATES"
+          "v": "CMA CGM"
+        },
+        {
+          "k": "Movement Type",
+          "v": "FCL"
         },
         {
           "k": "PP/CC",
           "v": "PREPAID"
+        },
+        {
+          "k": "INCO Terms",
+          "v": "CFR"
+        },
+        {
+          "k": "Item No.",
+          "v": ""
+        },
+        {
+          "k": "IGM NO. / DATE",
+          "v": "/"
         }
       ],
-      "partyLeft": {
-        "title": "Attention",
-        "lines": [
-          "Air Import / Consignee"
+      "tableHeaders": [
+        "Container",
+        "Type",
+        "CFS Point",
+        "Description",
+        "No of Pcs",
+        "Gross Weight",
+        "Volume",
+        "Remarks"
+      ],
+      "tableRows": [
+        [
+          "ABCU9877666",
+          "20' DC",
+          "",
+          "STC: VALVE MATERIALS FOR MACHINERY PARTS FREIGHT PREPAID ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+          "125",
+          "18,000.00",
+          "24.00",
+          ""
         ]
-      }
+      ],
+      "remarks": "Remarks :"
     },
     "blocks": [
       {
@@ -2758,20 +2857,28 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "showContact": true
       },
       {
+        "type": "partyTriple"
+      },
+      {
         "type": "docTitle",
-        "text": "ARRIVAL CONFIRMATION / BL NO - AWB91384768",
+        "text": "ARRIVAL CONFIRMATION / BL NO - PLMAAJEA00081",
         "align": "center",
         "band": true
       },
       {
         "type": "fieldGrid",
-        "cols": 2
+        "cols": 2,
+        "labelTone": "ink"
       },
       {
-        "type": "letterBody"
+        "type": "chargeTable",
+        "headerColor": "fill",
+        "chrome": "grid",
+        "gridBorder": "primary"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3024,22 +3131,7 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
     },
     "demo": {
       "invoiceNo": "PLMAAJEA00081",
-      "partyLeft": {
-        "title": "Shipper",
-        "lines": [
-          "4G LOGISTICS INDIA PVT LTD",
-          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD",
-          "NUNGAMBAKKAM CHENNAI TAMIL NADU 600084 INDIA"
-        ]
-      },
-      "partyMid": {
-        "title": "Consignee",
-        "lines": [
-          "AL NASER TRADING COMPANY LLC",
-          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
-          "AL NABHA SHARJAH UAE"
-        ]
-      },
+      "letterBody": "Dear Sir,\nWe are pleased to announce the arrival of your shipment in JEBEL ALI, UNITED ARAB EMIRATES on transit clearance formalities, surrender progress and we will revert with dispatch details soon.",
       "metaRows": [
         {
           "k": "MBL No",
@@ -3058,6 +3150,10 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "07-FEB-19"
         },
         {
+          "k": "Container",
+          "v": "ABCU9877666 20' DC"
+        },
+        {
           "k": "Vessel / Voyage",
           "v": "CMA CGM / 9887"
         },
@@ -3070,11 +3166,23 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "CEXP190150 / 29-JAN-19"
         },
         {
+          "k": "Place of Receipt",
+          "v": ""
+        },
+        {
+          "k": "Port of Receipt",
+          "v": "CHENNAI (EX MADRAS), INDIA"
+        },
+        {
           "k": "Port of Loading",
           "v": "CHENNAI (EX MADRAS), INDIA"
         },
         {
           "k": "Port of Discharge",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
+        },
+        {
+          "k": "Port of Final Destination",
           "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
@@ -3112,6 +3220,10 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "07-FEB-19"
         },
         {
+          "k": "Container",
+          "v": "ABCU9877666 20' DC"
+        },
+        {
           "k": "Vessel / Voyage",
           "v": "CMA CGM / 9887"
         },
@@ -3124,11 +3236,23 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "CEXP190150 / 29-JAN-19"
         },
         {
+          "k": "Place of Receipt",
+          "v": ""
+        },
+        {
+          "k": "Port of Receipt",
+          "v": "CHENNAI (EX MADRAS), INDIA"
+        },
+        {
           "k": "Port of Loading",
           "v": "CHENNAI (EX MADRAS), INDIA"
         },
         {
           "k": "Port of Discharge",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
+        },
+        {
+          "k": "Port of Final Destination",
           "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
@@ -3147,36 +3271,12 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "k": "PP/CC",
           "v": "PREPAID"
         }
-      ],
-      "tableHeaders": [
-        "Container",
-        "Type",
-        "CFS Point",
-        "Description",
-        "No of Pcs",
-        "Gross Weight",
-        "Volume"
-      ],
-      "tableRows": [
-        [
-          "ABCU9877666",
-          "20' DC",
-          "—",
-          "STC: VALVE MATERIALS FOR MACHINERY PARTS FREIGHT PREPAID",
-          "125",
-          "18,000.00",
-          "24.00"
-        ]
-      ],
-      "remarks": "Remarks :"
+      ]
     },
     "blocks": [
       {
         "type": "companyHeader",
         "showContact": true
-      },
-      {
-        "type": "partyTriple"
       },
       {
         "type": "docTitle",
@@ -3186,14 +3286,15 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       },
       {
         "type": "fieldGrid",
-        "cols": 2
+        "cols": 2,
+        "labelTone": "ink"
       },
       {
-        "type": "chargeTable",
-        "headerColor": "fill"
+        "type": "letterBody"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3204,10 +3305,10 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
     "paper": "A4",
     "rtl": false,
     "theme": {
-      "primary": "#0F4D96",
-      "accent": "#2286C8",
-      "fill": "#F3F3F3",
-      "panel": "#EBF0F4",
+      "primary": "#0A2942",
+      "accent": "#0A2942",
+      "fill": "#FFFFFF",
+      "panel": "#FFFFFF",
       "orange": "#F7A21C",
       "red": "#DE1F26",
       "cyan": "#9AD7FF",
@@ -3230,41 +3331,67 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "lines": [
           "4G LOGISTICS INDIA PVT LTD",
           "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD",
-          "NUNGAMBAKKAM CHENNAI TAMIL NADU 600084 INDIA"
+          "NUNGAMBAKKAM CHENNAI TAMIL NADU 600084 INDIA",
+          "EMAIL: ram@fresatechnologies.com"
         ]
       },
       "partyMid": {
         "title": "Consignee",
         "lines": [
           "AL NASER TRADING COMPANY LLC",
-          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
-          "AL NABHA SHARJAH UAE"
-        ]
-      },
-      "partyThird": {
-        "title": "Agent",
-        "lines": [
-          "KingFisher Logistic",
-          "Dubai, United Arab Emirates",
-          "PHONE: +971 55 5355 286"
+          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT",
+          "AL NABHA SHARJAH SHARJAH UAE"
         ]
       },
       "partyNotify": {
         "title": "Notify Party",
         "lines": [
           "AL NASER TRADING COMPANY LLC",
-          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
-          "AL NABHA SHARJAH UAE"
+          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND ABOUT",
+          "AL NABHA SHARJAH SHARJAH UAE"
+        ]
+      },
+      "partyThird": {
+        "title": "Agent",
+        "lines": [
+          "KingFisher Logistic",
+          "DUBAI UAE",
+          "PHONE: +971 55 5355 286",
+          "EMAIL: inquiry@kingfishertec.com"
         ]
       },
       "fieldGrid": [
         {
-          "k": "MBL No",
+          "k": "Job No.",
+          "v": "CEXP190150 / 29-JAN-19"
+        },
+        {
+          "k": "Shipment No.",
+          "v": "B/EXP/19/0254 / 23-JAN-19"
+        },
+        {
+          "k": "MBL No.",
           "v": "MBLCOPY87667888 / 28-JAN-19"
         },
         {
-          "k": "HBL No",
+          "k": "HBL No.",
           "v": "PLMAAJEA00081 / 28-JAN-19"
+        },
+        {
+          "k": "Place of Receipt",
+          "v": ""
+        },
+        {
+          "k": "Place of Delivery",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
+        },
+        {
+          "k": "Port of Loading",
+          "v": "CHENNAI (EX MADRAS), INDIA"
+        },
+        {
+          "k": "Port of Discharge",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
           "k": "ETD",
@@ -3277,30 +3404,6 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         {
           "k": "Vessel / Voyage",
           "v": "CMA CGM / 9887"
-        },
-        {
-          "k": "Shipment No",
-          "v": "B/EXP/19/0254 / 23-JAN-19"
-        },
-        {
-          "k": "Job No",
-          "v": "CEXP190150 / 29-JAN-19"
-        },
-        {
-          "k": "Port of Loading",
-          "v": "CHENNAI (EX MADRAS), INDIA"
-        },
-        {
-          "k": "Port of Discharge",
-          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
-        },
-        {
-          "k": "Place of Delivery",
-          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
-        },
-        {
-          "k": "Carrier",
-          "v": "CMA CGM"
         },
         {
           "k": "Movement Type",
@@ -3313,12 +3416,36 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       ],
       "metaRows": [
         {
-          "k": "MBL No",
+          "k": "Job No.",
+          "v": "CEXP190150 / 29-JAN-19"
+        },
+        {
+          "k": "Shipment No.",
+          "v": "B/EXP/19/0254 / 23-JAN-19"
+        },
+        {
+          "k": "MBL No.",
           "v": "MBLCOPY87667888 / 28-JAN-19"
         },
         {
-          "k": "HBL No",
+          "k": "HBL No.",
           "v": "PLMAAJEA00081 / 28-JAN-19"
+        },
+        {
+          "k": "Place of Receipt",
+          "v": ""
+        },
+        {
+          "k": "Place of Delivery",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
+        },
+        {
+          "k": "Port of Loading",
+          "v": "CHENNAI (EX MADRAS), INDIA"
+        },
+        {
+          "k": "Port of Discharge",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
           "k": "ETD",
@@ -3331,30 +3458,6 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         {
           "k": "Vessel / Voyage",
           "v": "CMA CGM / 9887"
-        },
-        {
-          "k": "Shipment No",
-          "v": "B/EXP/19/0254 / 23-JAN-19"
-        },
-        {
-          "k": "Job No",
-          "v": "CEXP190150 / 29-JAN-19"
-        },
-        {
-          "k": "Port of Loading",
-          "v": "CHENNAI (EX MADRAS), INDIA"
-        },
-        {
-          "k": "Port of Discharge",
-          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
-        },
-        {
-          "k": "Place of Delivery",
-          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
-        },
-        {
-          "k": "Carrier",
-          "v": "CMA CGM"
         },
         {
           "k": "Movement Type",
@@ -3370,6 +3473,8 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Type",
         "No. of Pkgs",
         "Goods Description",
+        "Chargeable Unit",
+        "Net Weight",
         "Gross Weight",
         "Volume"
       ],
@@ -3379,17 +3484,25 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "20' DC",
           "125 PACKAGES",
           "STC: VALVE MATERIALS FOR MACHINERY PARTS FREIGHT PREPAID ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+          "24.000",
+          "17,000.000 KGS",
           "18,000.000 KGS",
           "24.000"
         ]
       ],
+      "containerNote": "No. of Container : 1      Type : 20' DC",
+      "remarks": "Remarks :",
       "termsLines": [
         "********* AMOUNT WILL BE ACCEPTED IN CASH ONLY *********",
         "PLEASE CHECK WITH US FOR THE READINESS OF DELIVERY ORDER PRIOR TO COLLECTION OF SAME.",
-        "Please present your original B/L duly endorsed (Except for Express Release) and collect the Line B/L - Delivery Order on payment of the following charges at the earliest to avoid Demurrage / Storage.",
+        "Please present your original B/L duly endorsed (Except for Express Release) and collect the Line B/L - Delivery Order on payment of the following charges at the earliest to avoid Demurrage / Storage, between 8 AM to 1 PM and 2 PM to 4 PM (SUN TO THU) 8 AM to 1PM ON (SATURDAY).",
+        "RAMADAN TIMING 8 AM TO 2.00 PM.",
+        "WAREHOUSE DELIVERY TIMING FROM 6 AM TILL 12.00 PM ONLY during RAMADAN.",
         "FOR GENERAL CARGO, 5 DAYS FREE TIME FOR STORAGE FROM THE DATE OF VESSEL ARRIVAL.",
-        "NO FREE STORAGE PERIOD FOR IMCO/HAZ CARGO, CHEMICAL, MEDICINE, FOOD STUFF.",
-        "We thank you for giving us an opportunity to serve you and look forward for your continued support."
+        "********** IF THE SHIPMENT IS NOT TAKEN WITHIN FIRST 5 FREE DAYS, STORAGE WILL BE CHARGED FROM VESSEL ARRIVAL DATE**********.",
+        "NO FREE STORAGE PERIOD FOR IMCO/HAZ CARGO, CHEMICAL, MEDICINE, FOOD STUFF. (STORAGE WILL BE APPLICABLE FROM THE DAY OF VESSEL ARRIVAL).",
+        "We thank you for giving us an opportunity to serve you and look forward for your continued support.",
+        "PERSON COLLECTING D/O MUST GIVE COPY OF I.D."
       ],
       "bankLines": [
         "ACCOUNT NAME: KingFisher Logistic",
@@ -3408,24 +3521,32 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "docTitle",
         "text": "ARRIVAL INFORMATION",
         "align": "center",
-        "band": true
+        "band": true,
+        "bandStyle": "solid"
       },
       {
         "type": "partyTriple"
       },
       {
         "type": "fieldGrid",
-        "cols": 2
+        "cols": 2,
+        "labelTone": "ink"
       },
       {
         "type": "chargeTable",
-        "headerColor": "primary"
+        "headerColor": "primary",
+        "chrome": "grid",
+        "gridBorder": "primary"
+      },
+      {
+        "type": "containerNote"
       },
       {
         "type": "termsBank"
       },
       {
-        "type": "colorfulFooter"
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -3436,10 +3557,10 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
     "paper": "A4",
     "rtl": false,
     "theme": {
-      "primary": "#0F4D96",
-      "accent": "#2286C8",
-      "fill": "#F3F3F3",
-      "panel": "#EBF0F4",
+      "primary": "#0A2942",
+      "accent": "#0A2942",
+      "fill": "#FFFFFF",
+      "panel": "#FFFFFF",
       "orange": "#F7A21C",
       "red": "#DE1F26",
       "cyan": "#9AD7FF",
@@ -3461,24 +3582,25 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "title": "Shipper",
         "lines": [
           "4G LOGISTICS INDIA PVT LTD",
-          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD",
-          "NUNGAMBAKKAM CHENNAI TAMIL NADU 600084 INDIA"
+          "10 DBS CENTRE NUNGAMBAKKAM HIGH ROAD NUNGAMBAKKAM",
+          "CHENNAI TAMILNADU 600084 INDIA",
+          "EMAIL: ram@fresatechnologies.com"
         ]
       },
       "partyMid": {
         "title": "Consignee",
         "lines": [
           "AL NASER TRADING COMPANY LLC",
-          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
-          "AL NABHA SHARJAH UAE"
+          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND",
+          "ABOUT AL NABHA SHARJAH SHARJAH UAE"
         ]
       },
       "partyNotify": {
         "title": "Notify Party",
         "lines": [
           "AL NASER TRADING COMPANY LLC",
-          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE",
-          "AL NABHA SHARJAH UAE"
+          "30 AL MAKTHOOM BUILDING NEAR MUBARAK CENTRE ROUND",
+          "ABOUT AL NABHA SHARJAH SHARJAH UAE"
         ]
       },
       "partyThird": {
@@ -3495,16 +3617,24 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "CEXP190150 / 29-JAN-19"
         },
         {
-          "k": "MBL No.",
-          "v": "MBLCOPY87667888 / 28-JAN-19"
+          "k": "Booking No.",
+          "v": "B/EXP/19/0254"
         },
         {
           "k": "HBL No.",
           "v": "PLMAAJEA00081 / 28-JAN-19"
         },
         {
-          "k": "Booking No.",
-          "v": "B/EXP/19/0254"
+          "k": "MBL No.",
+          "v": "MBLCOPY87667888 / 28-JAN-19"
+        },
+        {
+          "k": "Place of Receipt",
+          "v": ""
+        },
+        {
+          "k": "Place of Delivery",
+          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
           "k": "Port of Loading",
@@ -3515,14 +3645,6 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "JEBEL ALI, UNITED ARAB EMIRATES"
         },
         {
-          "k": "Place of Delivery",
-          "v": "JEBEL ALI, UNITED ARAB EMIRATES"
-        },
-        {
-          "k": "Vessel / Voyage",
-          "v": "EVERGREEN MARINE / 9887"
-        },
-        {
           "k": "ETD",
           "v": "29-JAN-19"
         },
@@ -3531,12 +3653,16 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "v": "07-FEB-19"
         },
         {
-          "k": "PP / CC",
-          "v": "PREPAID"
+          "k": "Vessel / Voyage",
+          "v": "EVERGREEN MARINE / 9887"
         },
         {
           "k": "Movement Type",
           "v": "FCL"
+        },
+        {
+          "k": "PP / CC",
+          "v": "PREPAID"
         }
       ],
       "tableHeaders": [
@@ -3544,6 +3670,7 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "Size",
         "No. of Pkgs",
         "Description of Goods",
+        "Chargeable Unit",
         "Net Weight",
         "Gross Weight",
         "Volume"
@@ -3553,7 +3680,8 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
           "ABCU9877666",
           "20' DC",
           "125 PACKAGES",
-          "STC: VALVE MATERIALS FOR MACHINERY PARTS",
+          "STC: VALVE MATERIALS FOR MACHINERY PARTS FREIGHT PREPAID ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT",
+          "24.000",
           "17000 KGS",
           "18000 KGS",
           "24.000"
@@ -3569,21 +3697,26 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         "type": "docTitle",
         "text": "ARRIVAL INFORMATION",
         "align": "center",
-        "band": true
-      },
-      {
-        "type": "fieldGrid",
-        "cols": 2
+        "band": true,
+        "bandStyle": "solid"
       },
       {
         "type": "partyTriple"
       },
       {
-        "type": "chargeTable",
-        "headerColor": "fill"
+        "type": "fieldGrid",
+        "cols": 2,
+        "labelTone": "ink"
       },
       {
-        "type": "colorfulFooter"
+        "type": "chargeTable",
+        "headerColor": "primary",
+        "chrome": "grid",
+        "gridBorder": "primary"
+      },
+      {
+        "type": "colorfulFooter",
+        "variant": "bar"
       }
     ]
   },
@@ -6125,4 +6258,4 @@ export const ARRIVAL_NOTICE_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
       }
     ]
   }
-] as InvoiceFormatUiLayout[];
+];

@@ -32,10 +32,21 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Arrival Notice Format-5 Sea vs Fresa pin (2026-12-07):** Generate used generic measured overlay (demo parties/charges, glyph-split title, missing cheque term, Fresa footer). Fix: `arrivalNoticeFormat5SeaReference` + `referenceAccurate` route; bold labels; wrap Client/Shipper/Consignee/Notify/Forwarder; meta/cargo/charges restamp; full 6 terms (org cheque); white User/date/Powered by KingFisher Wings on colorful footer. Vitest referenceAccurate. Not `accepted`.
+- **Arrival Notice Format-4 USA vs Fresa pin (2026-12-07):** Same class as Format-3 — dense USA grid with broken measured overlays. Fix: `arrivalNoticeFormat4UsaReference` + `referenceAccurate` route for `ARRIVAL_NOTICE_REPORT_FORMAT_4_ARRIVAL_NOTICE_USA`; bold pin labels; goods/packages + Particulars/Charges; full terms + Printed Date / Powered By. Vitest referenceAccurate. Not `accepted`.
+- **Arrival Notice Format-3 USA vs Fresa pin (2026-12-07):** Measured face existed but Generate used the generic measured drawer, which broke dense inner boxes and misplaced field overlays. Fix: route `ARRIVAL_NOTICE_REPORT_FORMAT_3_ARRIVAL_NOTICE_USA` through `generateReferenceAccuratePdf`; preserve pin geometry; add USA field mapper for TO/BROKER/right-side meta, cargo totals, amount-only charges, and terms; bold labels from pin. Vitest `referenceAccurate.test.ts`. Not `accepted`.
+- **Arrival Notice Format-2 Jasper vs Fresa pin (2026-12-07):** Was template-v2 / DEV invoice-v2 (no measured face). Fix: promote Format-2 pin into `measuredFaces`; `arrivalNoticeFormat2JasperReference` + `referenceAccurate` route; bold labels; wrap parties; ETD/ETA split; Service Type / Item / CFS; Seal cargo cols; 7 charge cols; barcode @354×167. Vitest referenceAccurate. Not `accepted`.
+- **Arrival Notice Format-1 Jasper vs Fresa pin (2026-12-07):** Generate uses `generateReferenceAccuratePdf` (not JSON shell). Gaps vs pin: labels Helvetica regular (face bold=0), party/charge truncation, logo box 552×77, incomplete charge columns, black barcode hole. Fix: `arrivalHeadingBold`; `wrapStackLines` parties/ports; 7 charge cols; pin logo 78×40 + right letterhead; barcode white wipe; fields for destination/freight/marks/cargo totals/signature. Vitest layout + referenceAccurate. Not `accepted`.
+- **Arrival Information PDF ready modal white bg (2026-12-07):** PdfReadyModal content showed blue-grey wash (soft cyan title + `#EBF0F4` panel). Fix: Modal/PdfViewerModal `bg-white`; Arrival Information themes `panel`/`fill` white; solid navy title + primary table header; renderer force white fills for arrival shells. Not `accepted`.
+- **FG ARRIVAL INFORMATION RPM REF 871 truncation (2026-12-07):** Measured/HTML face clipped description row, Gross Weight `18000 K`, cramped labels. Fix: HTML shell for `FG_ARRIVAL_INFORMATION` + `…_RPM_REF_871`; pin-871 field/table demo; ink meta; cargo table fixed cols + wrap/`overflow:visible`; full `18000 KGS`. Not `accepted`.
+- **ARRIVAL_INFORMATION / RPM REF 839 + CONFIRMATION RPM REF 152 (2026-12-07):** Measured faces shredded titles. Fix: HTML shells for 152/839; 2×2 parties; ink meta; skip measured; KF navy. Not `accepted`.
+- **ARRIVAL_CONFIRMATION → pin format1_rpm_ref_732 (2026-12-07):** Catalogue "Arrival Confirmation Report Format" matched to `arrival_confirmation_format1_rpm_ref_732.pdf`. Fix: HTML shell; 732 blocks/demo; ink meta table; page border. Format-1 / RPM 152 on pin 152 letter shell. Not `accepted`.
+- **ARRIVAL_CONFIRMATION_FORMAT_1 / RPM REF 732 → pin 152 (2026-12-07):** User compared generated Format1 RPM REF 732 (shredded measured face) to `arrival_confirmation_rpm_ref_152.pdf` (no Shipper/Consignee). Fix: skip measured; HTML shell matching 152; alias RPM REF → Format-1; logo data-URL; page border + inner pad in preview PDF. Not `accepted`.
 - **FCL_QUOTATION_REPORT_FORMAT header/footer/title (2026-12-05):** Catalogue `OtherReportsFormatAutoPdf` was hitting `generateOfficialMeasuredPdf` because FCL sits in `measuredFaces`, so pin `<h3>FCL QUOTATION</h3>` leaked as a duplicate title, logo sat wrong, and the colorful footer User/date/Powered slots stayed empty/Fresa. Fix: route `isReferenceAccuratePdfCode` **before** the measured drawer in `generateCatalogLayoutPdf`; FCL letterhead uses pin top-right company (ignore mis-captured title in `addressLines`); skip raw HTML face texts; stamp footer User/printed/Powered by KingFisher Wings; UI JSON/factory → cyan soft `docTitle` + `colorfulFooter` bar + Thanks/Sales signatures. Vitest `referenceAccurate.test.ts` (catalogue FCL route). Not `accepted`.
 - **FCL Quotation Generate truncation (2026-12-05):** PdfReadyModal showed clipped org letterhead, incomplete intro/`FCL QUOTATION` context, and unreadable footer. Cause: left-aligned address past page edge; LABELS Set missed full thanking/terms pin lines; footer chrome drawn black on navy/orange/red. Fix: right-align + shrink letterhead (`align:'right'` in `drawPlaced`); prefix-match long labels + complete intro; white footer `User :` / date / Powered by. Vitest long-org letterhead case. Not `accepted`.
 - **AIR_QUOTATION_REPORT_FORMAT header/footer (2026-12-05):** Generate panel truncated org letterhead (broken brandingSlots width 52.7 + glyph crumbs) and footer looked broken — pin title/footer fills are split cyan/color strips with **black middles skipped** by `drawReferenceForm`. Fix: reference-accurate Air Quotation path (route before measured); solid `chromeRects` for title band + navy|orange|red footer; restamp centered `AIR QUOTATION - {no}` + white footer; right-aligned letterhead. UI JSON soft title + footer bar. Vitest catalogue Air case. Not `accepted`.
 - **Air Quotation padding / logo / dynamic charges (2026-12-05):** Catalogue modal content sat flush to the outer rule, logo often missing, charges grid fixed to pin rows. Fix: ~22pt inner pad; logo box top-left + `resolveCommercialPdfLogoUrl` fallback on reference-accurate generate; charges table chrome/rows sized from `data.lines` (row height shrinks as count grows); terms/thanks flow below. Vitest multi-line Air charges. Not `accepted`.
+- **Air Quotation catalogue browse polish (2026-12-07):** Unbound Other Reports open showed empty charges + weak inset. Fix: PAD 28 inside outer frame; left logo @28×784.7; catalogue demo charge rows when `!entityBound && !lines`; `AIR_QUOTATION_WITH_AIRLINE` on same reference-accurate chrome. Vitest browse seed case. Not `accepted`.
 - **Air Quotation outer border + dynamic logo (2026-12-05):** Generate PDF frame looked broken — pin outer Vs are gapped mid-page and skip logic dropped fragments. Fix: stroke a full outer box (13.1×49.2→572.9×829.1); skip pin edge fragments; logo loader absolutizes URLs, sniffs PNG/JPEG magic, tries org then commercial fallback, centers in header box. Vitest embeds `/Subtype /Image`. Not `accepted`.
 - **AR_JOB_NOT_INVOICE_REPORT_FORMAT header/footer (2026-12-04):** PdfViewerModal showed tiny Phone/Email strip, empty blue `summaryHero` left panel, duplicate title, and disclaimer separated from the colorful footer by a large white spacer. Fix: drop `summaryHero`/`agingSummary`; letterhead `companyHeader` + `docTitle` + `fieldGrid` + letter/table/signatures; `colorfulFooter` variant `bar`; move disclaimer into the footer stack (above User/Date/Powered bar); harden `companyHeader`/`summaryHero` html2canvas-safe layout. JSON + generated synced. Not `accepted`.
 - **AR Job Not Invoice footer text garbled (2026-12-04):** Colorful bar showed colon-shredded glyphs (`K:n:F:e:r`, `03:D:c:2:2:6…`) — html2canvas 1.x + flex/ellipsis + 8pt white-on-orange/red. Fix: `InvoiceUserFooter` bar → 3-cell table, Arial 9pt, `letterSpacing:0`, no overflow ellipsis; preview PDF `onclone` forces Arial/zero tracking; footer capture height padded. Not `accepted`.
@@ -312,11 +323,20 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 
 ## Verification log
 
-`npx vitest run src/features/reports/templates/referenceAccurate/referenceAccurate.test.ts` (2026-12-05 FCL + Air Quotation padding/logo/dynamic charges)
+`npx vitest run src/features/reports/templates/referenceAccurate/referenceAccurate.test.ts` (2026-12-07 Arrival Notice Format-5 Sea referenceAccurate)
 
 ```
 Test Files  1 passed (1)
-     Tests  8 passed (8)
+     Tests  10 passed (10)
+```
+
+Status remains `reference_only` — not accepted.
+
+`npx vitest run src/features/reports/templates/referenceAccurate/referenceAccurate.test.ts` (2026-12-07 Air Quotation browse pad/logo/dynamic charges)
+
+```
+Test Files  1 passed (1)
+     Tests  10 passed (10)
 ```
 
 Status remains `reference_only` — not accepted.
