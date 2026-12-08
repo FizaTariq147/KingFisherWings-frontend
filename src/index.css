@@ -683,6 +683,29 @@ html.dark .track-overlay-expand {
   border-color: var(--track-panel-border) !important;
 }
 
+/* Protect Track & Trace map from dark-theme bg overrides (tiles/canvas must stay visible). */
+.kf-track-map,
+.kf-track-map .leaflet-container {
+  background-color: #0B1220 !important;
+}
+.kf-track-map .leaflet-tile-pane,
+.kf-track-map .leaflet-map-pane,
+.kf-track-map .leaflet-tile-pane img {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+/* MapLibre starts hidden in JS until style load; do not force opacity:1 here. */
+.kf-track-map .maplibregl-map.maplibre-ready,
+.kf-track-map .maplibregl-canvas.maplibre-ready {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+/* Glass overlay panels — keep translucent so the map shows through. */
+html.dark .kf-track-map .bg-white,
+html.dark .kf-track-map .bg-\[\#FFFFFF\] {
+  background-color: color-mix(in srgb, var(--track-panel-bg, #143A5C) 88%, transparent) !important;
+}
+
 /* ── Global base styles ─────────────────────────────────────────── */
 *,
 *::before,

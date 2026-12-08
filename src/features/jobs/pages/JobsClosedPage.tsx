@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { PageBackLink } from '@/components/ui/PageBackLink';
 import { EmptyState, ErrorState, OperationTypeBadge } from '@/components/erp';
 import { useAuthStore } from '@/store/authStore';
+import { JobInvoiceCell } from '../components/JobTable/JobInvoiceCell';
 import { jobService } from '../services/job.service';
 import { jobStatusDisplayLabel } from '../constants/job.constants';
 import { jobDetailPath, jobDisplayNumber } from '../utils/jobRoute';
@@ -75,6 +76,7 @@ export default function JobsClosedPage() {
                 <tr>
                   <th className={erpTable.th}>Job</th>
                   <th className={erpTable.th}>Type</th>
+                  <th className={erpTable.th}>Invoice</th>
                   <th className={erpTable.th}>Status</th>
                   <th className={erpTable.th}>Updated</th>
                 </tr>
@@ -92,6 +94,9 @@ export default function JobsClosedPage() {
                     </td>
                     <td className={erpTable.td}>
                       <OperationTypeBadge code={job.job_type} />
+                    </td>
+                    <td className={erpTable.td}>
+                      <JobInvoiceCell job={job} />
                     </td>
                     <td className={erpTable.td}>{jobStatusDisplayLabel(job)}</td>
                     <td className={erpTable.td}>{formatWhen(job.updated_at)}</td>

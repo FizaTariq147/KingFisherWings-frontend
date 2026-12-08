@@ -20,6 +20,7 @@ import type {
   PublicTrackRouteLegRow,
 } from '../types/publicTrack.types';
 import { extractLiveTrackingFromPayload } from './normalizeLiveTracking';
+import { resolvePortCoordinates } from './portCoordinates';
 
 function pickNumber(...values: unknown[]): number | undefined {
   for (const v of values) {
@@ -1216,10 +1217,36 @@ export function normalizePublicTrack(
 
   if (!progressLegs.length && (origin || destination)) {
     progressLegs = [];
-    if (origin) progressLegs.push({ id: 'pol', code: 'POL', name: origin, completed: true });
-    if (destination) {
-      progressLegs.push({ id: 'pod', code: 'POD', name: destination, current: true });
+    if (origin) {
+      const coords = resolvePortCoordinates(origin);
+      progressLegs.push({
+        id: 'pol',
+        code: 'POL',
+        name: origin,
+        completed: true,
+        lat: coords?.lat,
+        lng: coords?.lng,
+      });
     }
+    if (destination) {
+      const coords = resolvePortCoordinates(destination);
+      progressLegs.push({
+        id: 'pod',
+        code: 'POD',
+        name: destination,
+        current: true,
+        lat: coords?.lat,
+        lng: coords?.lng,
+      });
+    }
+  } else if (progressLegs.length) {
+    // Fill missing endpoint coords from the static port atlas so the map can draw.
+    progressLegs = progressLegs.map((leg) => {
+      if (leg.lat != null && leg.lng != null) return leg;
+      const coords = resolvePortCoordinates(leg.name || leg.code);
+      if (!coords) return leg;
+      return { ...leg, lat: coords.lat, lng: coords.lng };
+    });
   }
 
   if (progressLegs.length && !progressLegs.some((l) => l.current)) {

@@ -613,7 +613,7 @@ export default function PortalShipmentDetailPage() {
               {getErrorMessage(trackingQuery.error, 'Could not load tracking.')}
             </p>
           ) : (
-            <div className="relative h-[min(70vh,640px)] min-h-[560px] overflow-hidden rounded-b-sm bg-[#0B1220]">
+            <div className="kf-track-map relative h-[min(70vh,640px)] min-h-[560px] overflow-hidden rounded-b-sm bg-[#0B1220]">
               <TrackMapBackground
                 result={toTrackResult(
                   trackingQuery.data,
@@ -623,7 +623,7 @@ export default function PortalShipmentDetailPage() {
               <TrackOverlayFrame>
                 <PublicTrackTimeline
                   variant="overlay"
-                  className="h-full min-h-0 shadow-2xl"
+                  className="h-full min-h-0"
                   result={toTrackResult(
                     trackingQuery.data,
                     data?.reference || data?.jobNumber || id,

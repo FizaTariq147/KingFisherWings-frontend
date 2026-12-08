@@ -651,11 +651,11 @@ export function PublicTrackTimeline({
   return (
     <div
       className={cn(
-        'flex w-full flex-col bg-[var(--track-panel-bg,#FFFFFF)] text-[var(--track-panel-text,#1E293B)]',
-        // Overlay card: one continuous top→bottom scroll (header + tabs + body).
-        isOverlay &&
-          'track-overlay-scrollbar h-full min-h-0 max-h-full overflow-y-auto overscroll-contain rounded-2xl shadow-2xl',
-        !isOverlay && 'overflow-hidden',
+        'flex w-full flex-col text-[var(--track-panel-text,#1E293B)]',
+        // Overlay card: translucent so the live map stays visible behind tracking.
+        isOverlay
+          ? 'track-overlay-scrollbar h-full min-h-0 max-h-full overflow-y-auto overscroll-contain rounded-2xl border border-[var(--track-panel-border,#D8DEE6)] bg-[color-mix(in_srgb,var(--track-panel-bg,#FFFFFF)_88%,transparent)] shadow-2xl backdrop-blur-md'
+          : 'overflow-hidden bg-[var(--track-panel-bg,#FFFFFF)]',
         className,
       )}
     >
