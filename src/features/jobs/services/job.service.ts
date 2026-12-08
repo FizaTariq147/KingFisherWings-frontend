@@ -1189,9 +1189,32 @@ async function fetchJobsFilteredByTypes(
  * Permanent fix: BE scopes findAll/getOne/dashboard by visible_job_types only
  * (converted-customer gate is for quotes, not jobs).
  */
+/** Keep status-filtered lists (e.g. CLOSED) from picking up unrelated recent creates. */
+function jobMatchesListStatus(job: Job, status?: string | null): boolean {
+  const want = String(status ?? '')
+    .trim()
+    .toUpperCase();
+  if (!want) return true;
+  return String(job.status ?? '')
+    .trim()
+    .toUpperCase() === want;
+}
+
+function filterJobsByListStatus(jobs: Job[], status?: string | null): Job[] {
+  const want = String(status ?? '')
+    .trim()
+    .toUpperCase();
+  if (!want) return jobs;
+  return jobs.filter((j) => jobMatchesListStatus(j, want));
+}
+
 async function mergeRecentCreatedJobs(
   jobs: Job[],
-  opts?: { jobTypes?: Array<NonNullable<JobListParams['job_type']>> | null },
+  opts?: {
+    jobTypes?: Array<NonNullable<JobListParams['job_type']>> | null;
+    /** When set, only merge recent jobs that match this status (e.g. CLOSED). */
+    status?: string | null;
+  },
 ): Promise<Job[]> {
   // Explicit empty allow-list → locked scope; do not leak recent creates.
   if (opts && Array.isArray(opts.jobTypes) && opts.jobTypes.length === 0) {
@@ -1202,12 +1225,13 @@ async function mergeRecentCreatedJobs(
   const byId = new Map(jobs.map((j) => [j.id, j]));
 
   for (const snap of listRecentCreatedJobSnapshots({ jobTypes: typeFilter })) {
+    if (!jobMatchesListStatus(snap, opts?.status)) continue;
     if (!byId.has(snap.id)) byId.set(snap.id, snap);
   }
 
   const recentIds = listRecentCreatedJobIds({ jobTypes: typeFilter });
   const missing = recentIds.filter((id) => !byId.has(id)).slice(0, 15);
-  if (!missing.length) return [...byId.values()];
+  if (!missing.length) return filterJobsByListStatus([...byId.values()], opts?.status);
 
   const allowed = opts?.jobTypes?.length
     ? new Set(opts.jobTypes.map((t) => canonicalizeJobType(String(t))))
@@ -1221,6 +1245,7 @@ async function mergeRecentCreatedJobs(
         if (allowed && !allowed.has(canonicalizeJobType(String(job.job_type ?? '')))) {
           return;
         }
+        if (!jobMatchesListStatus(job, opts?.status)) return;
         byId.set(job.id, job);
       } catch {
         /* detail may also be gated — snapshot above is enough */
@@ -1228,7 +1253,7 @@ async function mergeRecentCreatedJobs(
     }),
   );
 
-  return [...byId.values()];
+  return filterJobsByListStatus([...byId.values()], opts?.status);
 }
 
 /** SALE → customer visibility; COST → vendor (OpenAPI defaults). */
@@ -2014,15 +2039,18 @@ export const jobService = {
         const seeded = [...byId.values()];
         const hydrated = await hydrateJobsFromConvertedQuotes(seeded, types);
         const withRecent = await mergeRecentCreatedJobs(
-          hydrated.map(stamp),
-          { jobTypes: types },
+          filterJobsByListStatus(hydrated.map(stamp), deptListBase.status),
+          { jobTypes: types, status: deptListBase.status },
         );
         return paginate(withRecent, Math.max(unfilteredTotal, withRecent.length));
       }
 
       const base = await fetchJobListPage(safeParams, { skipErrorToast: wantsRoadFreight });
       if (skipHydrate) {
-        return base;
+        return {
+          ...base,
+          jobs: filterJobsByListStatus(base.jobs, safeParams.status),
+        };
       }
       if (wantsRoadFreight || !safeParams.job_type) {
         const hydrated = await hydrateJobsFromConvertedQuotes(base.jobs, ['ROAD_FREIGHT']);
@@ -2033,6 +2061,7 @@ export const jobService = {
           return paginate(
             await mergeRecentCreatedJobs(roadOnly, {
               jobTypes: ['ROAD_FREIGHT', 'LAND', 'COURIER'],
+              status: safeParams.status,
             }),
             base.meta.total,
           );
@@ -2040,15 +2069,21 @@ export const jobService = {
         if (!safeParams.job_type && hydrated.length !== base.jobs.length) {
           const byId = new Map(base.jobs.map((j) => [j.id, j]));
           for (const j of hydrated) {
+            if (!jobMatchesListStatus(j, safeParams.status)) continue;
             if (!byId.has(j.id)) byId.set(j.id, j);
           }
-          return paginate(await mergeRecentCreatedJobs([...byId.values()]), base.meta.total);
+          return paginate(
+            await mergeRecentCreatedJobs([...byId.values()], {
+              status: safeParams.status,
+            }),
+            base.meta.total,
+          );
         }
       }
 
       return {
         ...base,
-        jobs: await mergeRecentCreatedJobs(base.jobs),
+        jobs: await mergeRecentCreatedJobs(base.jobs, { status: safeParams.status }),
         meta: {
           ...base.meta,
           // Do not inflate total above BE — recent merge is display-only for missing rows.

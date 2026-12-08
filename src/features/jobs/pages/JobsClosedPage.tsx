@@ -28,14 +28,28 @@ export default function JobsClosedPage() {
   const query = useQuery({
     queryKey: ['jobs', 'closed', page] as const,
     queryFn: () =>
-      jobService.list({ page, limit: 25, order: 'desc', status: 'CLOSED' }),
+      jobService.list({
+        page,
+        limit: 25,
+        order: 'desc',
+        status: 'CLOSED',
+        // Avoid quote/recent-create hydrate injecting non-CLOSED rows into this list.
+        skip_client_hydrate: true,
+      }),
     enabled: Boolean(accessToken),
   });
 
   const jobs = query.data?.jobs ?? [];
   const meta = query.data?.meta;
   const totalPages = meta?.totalPages ?? 1;
-  const rows = useMemo(() => jobs, [jobs]);
+  // Hard client guard — BE / recent-merge have mixed non-CLOSED into this view before.
+  const rows = useMemo(
+    () =>
+      jobs.filter(
+        (job) => String(job.status ?? '').trim().toUpperCase() === 'CLOSED',
+      ),
+    [jobs],
+  );
 
   return (
     <div className={listShell.page}>
