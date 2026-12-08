@@ -101,7 +101,9 @@ function FormFieldRow({ label, value }: { label: string; value: string }) {
       <span className="shrink-0 font-semibold text-[var(--fresa-header-text,#0A2942)]">
         {label}:
       </span>
-      <span className="min-w-0 whitespace-pre-wrap break-words text-[#0f172a]">{value}</span>
+      <span className="min-w-0 whitespace-pre-wrap break-words text-[var(--color-neutral-900)]">
+        {value}
+      </span>
     </div>
   );
 }
@@ -260,7 +262,7 @@ function FormFieldsFromPayload({
           {labeled.map((row) => (
             <li
               key={row.index}
-              className="rounded-sm border border-[var(--fresa-border,#C9D3DF)] bg-[var(--fresa-page-bg,#F4F6F9)] px-3 py-2 text-[13px] font-medium text-[#0f172a]"
+              className="rounded-sm border border-[var(--fresa-border,#C9D3DF)] bg-[var(--fresa-page-bg,#F4F6F9)] px-3 py-2 text-[13px] font-medium text-[var(--color-neutral-900)]"
             >
               {row.label}
             </li>

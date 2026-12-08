@@ -33,7 +33,7 @@ export function RecentInvoicesPanel({
       <DashCardHeader
         title="Recent invoices"
         action={
-          <Link to="/invoices" className="text-[11px] font-semibold text-[var(--color-primary-600)] hover:underline">
+          <Link to="/invoices" className="text-[11px] font-semibold text-[var(--color-neutral-900)] hover:underline">
             View all
           </Link>
         }
@@ -267,7 +267,7 @@ export function ReceivablesAgingPanel({
             ) : null}
             <Link
               to="/gl/ar/aging"
-              className="text-[11px] font-semibold text-[var(--color-primary-600)] hover:underline"
+              className="text-[11px] font-semibold text-[var(--color-neutral-900)] hover:underline"
             >
               Full report
             </Link>
@@ -283,7 +283,7 @@ export function ReceivablesAgingPanel({
             <button
               type="button"
               onClick={onRefresh}
-              className="mt-2 block text-[11px] font-semibold text-[var(--color-primary-600)] hover:underline"
+              className="mt-2 block text-[11px] font-semibold text-[var(--color-neutral-900)] hover:underline"
             >
               Retry
             </button>

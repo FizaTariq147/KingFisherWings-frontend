@@ -241,13 +241,9 @@ function AlertPill({
 }) {
 
   const tones = {
-
-    orange: 'bg-[#FFF1E6] text-[#C7590F]',
-
-    rose: 'bg-[#FCEBEC] text-[#C6303E]',
-
-    peach: 'bg-[#FFF6ED] text-[#B7791F]',
-
+    orange: 'bg-[var(--dash-tone-orange-bg)] text-[var(--dash-tone-orange-text)]',
+    rose: 'bg-[var(--dash-tone-danger-bg)] text-[var(--dash-tone-danger-text)]',
+    peach: 'bg-[var(--dash-tone-warning-bg)] text-[var(--dash-tone-warning-text)]',
   };
 
 

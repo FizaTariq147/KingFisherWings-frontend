@@ -583,19 +583,25 @@ export function ShowAllEditModal({
                     key={fieldKey}
                     className={
                       incomplete
-                        ? 'rounded-md bg-amber-50/80 p-2 ring-1 ring-amber-200'
+                        ? 'show-all-incomplete rounded-md bg-[var(--fresa-warning-soft)] p-2 ring-1 ring-[var(--fresa-warning)]'
                         : undefined
                     }
                   >
                     {field.kind === 'select' ||
                     field.kind === 'boolean' ||
                     (isContainerStatus && (statusOptions?.length ?? 0) > 0) ? (
-                      <label className="block space-y-1 text-xs font-medium text-[var(--color-neutral-500)]">
+                      <label
+                        className={
+                          incomplete
+                            ? 'block space-y-1 text-xs font-medium text-[var(--fresa-warning-text)]'
+                            : 'block space-y-1 text-xs font-medium text-[var(--color-neutral-600)]'
+                        }
+                      >
                         <span>
                           {incomplete ? `${field.label} (incomplete)` : field.label}
                         </span>
                         <select
-                          className="h-9 w-full rounded-md border border-[var(--color-neutral-200)] bg-white px-3 text-sm text-[var(--color-neutral-800)] focus:outline-none focus:border-[var(--color-primary-500)] disabled:opacity-60"
+                          className="h-9 w-full rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-neutral-800)] focus:outline-none focus:border-[var(--color-primary-500)] disabled:opacity-60"
                           value={display}
                           disabled={pending || statusLocked}
                           onChange={(e) => {

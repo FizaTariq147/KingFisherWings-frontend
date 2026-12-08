@@ -138,7 +138,7 @@ export function JobActionPanelContent({
             <li key={h.id}>
               <button
                 type="button"
-                className="underline text-[var(--color-primary-600)]"
+                className="underline text-[var(--color-neutral-900)]"
                 onClick={() => onOpenHouse(h.id)}
               >
                 {jobDisplayNumber(h)}

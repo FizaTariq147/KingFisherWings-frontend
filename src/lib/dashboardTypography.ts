@@ -5,14 +5,15 @@ export const dashType = {
     title: 'mt-1 text-[17px] font-medium text-[var(--color-neutral-900)]',
     subtitle: 'mt-1 text-sm text-[var(--color-neutral-500)]',
     periodWrap:
-      'inline-flex shrink-0 rounded-full border border-[var(--color-neutral-200)] bg-[var(--color-surface)] p-1 shadow-sm',
+      'inline-flex shrink-0 rounded-full border border-[var(--color-neutral-200)] bg-[var(--color-neutral-100)] p-1 shadow-sm',
     periodBtn: 'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
     periodBtnActive: 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]',
     periodBtnIdle: 'text-[var(--color-neutral-600)] hover:bg-[var(--color-neutral-50)]',
   },
   alertPill: {
-    base: 'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium',
-    count: 'rounded-full bg-[var(--color-surface)]/80 px-1.5 py-0.5 text-[11px] font-semibold',
+    base: 'inline-flex items-center gap-2 rounded-full border border-[var(--color-neutral-200)] px-3 py-1.5 text-xs font-medium',
+    count:
+      'rounded-full bg-[var(--color-neutral-100)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-neutral-800)]',
   },
   kpi: {
     card:

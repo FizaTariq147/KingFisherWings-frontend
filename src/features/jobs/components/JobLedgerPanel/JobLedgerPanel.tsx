@@ -218,7 +218,7 @@ export function JobLedgerPanel({ jobId, partyId }: JobLedgerPanelProps) {
                   {row.href ? (
                     <Link
                       to={row.href}
-                      className="font-medium text-[var(--color-primary-600)] underline"
+                      className="font-medium text-[var(--color-neutral-900)] underline"
                     >
                       {row.label}
                     </Link>

@@ -114,7 +114,7 @@ export function DashboardAlertPills({
       label: 'On hold',
       to: '/jobs/on-hold',
       icon: PauseCircle,
-      tone: 'bg-[#FFF1E6] text-[#C7590F]',
+      tone: 'bg-[var(--dash-tone-orange-bg)] text-[var(--dash-tone-orange-text)]',
       count: onHoldCount,
     },
     {
@@ -122,7 +122,7 @@ export function DashboardAlertPills({
       label: 'Delayed',
       to: jobsPath('?category=delayed'),
       icon: Clock3,
-      tone: 'bg-[#FCEBEC] text-[#C6303E]',
+      tone: 'bg-[var(--dash-tone-danger-bg)] text-[var(--dash-tone-danger-text)]',
       count: n('delayed'),
     },
     {
@@ -130,7 +130,7 @@ export function DashboardAlertPills({
       label: 'In progress',
       to: jobsPath('?category=in_progress'),
       icon: PlayCircle,
-      tone: 'bg-[#FFF4ED] text-[#FF751F]',
+      tone: 'bg-[var(--dash-tone-warning-bg)] text-[var(--dash-tone-warning-text)]',
       count: n('inProgress'),
     },
     {
@@ -139,7 +139,7 @@ export function DashboardAlertPills({
       // Open-status bucket only — not job_count / total jobs.
       to: jobsPath(),
       icon: CircleDot,
-      tone: 'bg-[#E8EEF4] text-[#2C557A]',
+      tone: 'bg-[var(--dash-tone-navy-bg)] text-[var(--dash-tone-navy-text)]',
       count: n('open'),
     },
     {
@@ -147,7 +147,7 @@ export function DashboardAlertPills({
       label: 'Completed',
       to: jobsPath('?category=completed'),
       icon: CheckCircle2,
-      tone: 'bg-[#E7F6EC] text-[#1B8A4A]',
+      tone: 'bg-[var(--dash-tone-success-bg)] text-[var(--dash-tone-success-text)]',
       count: n('completed'),
     },
     {
@@ -155,7 +155,7 @@ export function DashboardAlertPills({
       label: 'Closed',
       to: '/jobs/closed',
       icon: Lock,
-      tone: 'bg-[#EEF2FF] text-[#3730A3]',
+      tone: 'bg-[var(--dash-tone-info-bg)] text-[var(--dash-tone-info-text)]',
       count: n('closed'),
     },
     {
@@ -163,7 +163,7 @@ export function DashboardAlertPills({
       label: 'Cancelled',
       to: jobsPath('?category=cancelled'),
       icon: Ban,
-      tone: 'bg-[#F1F5F9] text-[#475569]',
+      tone: 'bg-[var(--dash-tone-muted-bg)] text-[var(--dash-tone-muted-text)]',
       count: n('cancelled'),
     },
     {
@@ -171,7 +171,7 @@ export function DashboardAlertPills({
       label: 'Docs pending',
       to: jobsPath('?status=DOCS_PENDING'),
       icon: FileClock,
-      tone: 'bg-[#FDF2F8] text-[#9D174D]',
+      tone: 'bg-[var(--dash-tone-pink-bg)] text-[var(--dash-tone-pink-text)]',
       count: n('docsPending'),
     },
     {
@@ -179,7 +179,7 @@ export function DashboardAlertPills({
       label: 'Invoices overdue',
       to: '/invoices/overdue',
       icon: Receipt,
-      tone: 'bg-[#FFF6ED] text-[#B7791F]',
+      tone: 'bg-[var(--dash-tone-warning-bg)] text-[var(--dash-tone-warning-text)]',
       count: loading ? '…' : invoicesOverdue,
     },
   ];
