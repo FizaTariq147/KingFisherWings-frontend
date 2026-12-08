@@ -87,7 +87,7 @@ export function CountrySelect({
         aria-haspopup="listbox"
         onClick={() => !disabled && setOpen((v) => !v)}
         className={cn(
-          'h-9 w-full rounded-md border border-[var(--fresa-border,#C9D3DF)] bg-white px-3 text-left text-sm text-[var(--color-neutral-800)] transition-colors',
+          'h-9 w-full rounded-md border border-[var(--fresa-border,#C9D3DF)] bg-[var(--color-bg,#FFFFFF)] px-3 text-left text-sm text-[var(--color-neutral-800)] transition-colors',
 
           'focus:outline-none focus:border-[var(--color-primary-500)] focus:ring-1 focus:ring-[var(--color-primary-500)]',
           error && 'border-[var(--color-danger-500)] focus:ring-[var(--color-danger-500)]',
@@ -107,14 +107,14 @@ export function CountrySelect({
           role="listbox"
           id={listId}
         >
-          <div className="absolute left-0 right-0 top-1 overflow-hidden rounded-md border border-[var(--color-neutral-200)] bg-white shadow-lg">
+          <div className="kf-search-menu absolute left-0 right-0 top-1 overflow-hidden rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-bg,#FFFFFF)] text-[var(--color-neutral-800)] shadow-lg">
             <div className="border-b border-[var(--color-neutral-100)] p-2">
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search country or dial code…"
-                className="h-8 w-full rounded border border-[var(--color-neutral-200)] px-2 text-sm focus:outline-none focus:border-[var(--color-primary-500)]"
+                className="h-8 w-full rounded border border-[var(--color-neutral-200)] bg-[var(--color-bg,#FFFFFF)] px-2 text-sm text-[var(--color-neutral-800)] placeholder:text-[var(--color-neutral-400)] focus:outline-none focus:border-[var(--color-primary-500)]"
               />
             </div>
             <ul className="max-h-56 overflow-y-auto py-1">

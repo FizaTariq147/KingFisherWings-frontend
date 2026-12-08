@@ -12,7 +12,7 @@ import {
 import { AddChargeCodeModal } from './AddChargeCodeModal';
 
 const DEFAULT_SELECT_CLASS =
-  'h-9 w-full rounded-md border border-[var(--color-neutral-200)] bg-white px-3 text-sm focus:outline-none focus:border-[var(--color-primary-500)]';
+  'h-9 w-full rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-bg,#FFFFFF)] px-3 text-sm text-[var(--color-neutral-800)] placeholder:text-[var(--color-neutral-400)] focus:outline-none focus:border-[var(--color-primary-500)]';
 
 export type ChargeCodeChangeMeta = {
   description: string;

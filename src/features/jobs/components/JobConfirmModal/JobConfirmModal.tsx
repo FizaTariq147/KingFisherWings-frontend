@@ -75,9 +75,9 @@ export function JobConfirmModal({
   return (
     <Modal open={open} onClose={onClose} title={cfg.title}>
       <div className="space-y-4">
-        <div className="flex gap-3 rounded-lg border border-[var(--color-warning-200)] bg-[var(--color-warning-50)] px-3 py-2">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-warning-600)]" />
-          <p className="text-sm text-[var(--color-neutral-700)]">
+        <div className="flex gap-3 rounded-lg border border-[var(--color-warning-200,#FDE68A)] bg-[var(--color-warning-50,#FFFBEB)] px-3 py-2">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-warning-600,#D97706)]" />
+          <p className="text-sm text-[var(--color-neutral-800)]">
             {cfg.description(label)}
           </p>
         </div>
@@ -85,14 +85,14 @@ export function JobConfirmModal({
         {action === 'close' ? (
           <div className="space-y-2 text-[13px]">
             {checklistQuery.isLoading ? (
-              <p className="text-[#64748B]">Checking close checklist…</p>
+              <p className="text-[var(--color-neutral-500)]">Checking close checklist…</p>
             ) : checklistQuery.isError ? (
               <p className="text-[var(--color-danger-600)]">
                 Could not load close checklist. You can still try to close; the
                 server will reject if blockers remain.
               </p>
             ) : blocked ? (
-              <div className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-rose-900">
+              <div className="rounded-sm border border-[var(--color-danger-100,#FEE2E2)] bg-[var(--color-danger-50,#FEF2F2)] px-3 py-2 text-[var(--color-neutral-800)]">
                 <p className="font-medium">
                   Job cannot be closed until checklist blockers are cleared
                 </p>
@@ -105,7 +105,7 @@ export function JobConfirmModal({
                           {' '}
                           <button
                             type="button"
-                            className="font-medium text-[var(--color-primary-700)] underline-offset-2 hover:underline"
+                            className="font-medium text-[var(--color-neutral-900)] underline-offset-2 hover:underline"
                             onClick={() => onResolveBlocker(b.resolveHint!)}
                           >
                             {b.resolveHint === 'costing'
@@ -119,7 +119,7 @@ export function JobConfirmModal({
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[12px] text-rose-800/90">
+                <p className="mt-2 text-[12px] text-[var(--color-neutral-600)]">
                   Clear these on the job (invoice sale charges, post vouchers,
                   finish open shipments), then close again.
                 </p>

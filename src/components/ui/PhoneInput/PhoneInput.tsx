@@ -136,7 +136,7 @@ export function PhoneInput({
 
       <div
         className={cn(
-          'flex h-9 w-full overflow-hidden rounded-md border border-[var(--fresa-border,#C9D3DF)] bg-white transition-colors',
+          'flex h-9 w-full overflow-hidden rounded-md border border-[var(--fresa-border,#C9D3DF)] bg-[var(--color-bg,#FFFFFF)] transition-colors',
 
           'focus-within:border-[var(--color-primary-500)] focus-within:ring-1 focus-within:ring-[var(--color-primary-500)]',
           error &&
@@ -179,7 +179,7 @@ export function PhoneInput({
           <div
             id={listId}
             role="listbox"
-            className="absolute left-0 right-0 top-1 overflow-hidden rounded-md border border-[var(--color-neutral-200)] bg-white shadow-lg"
+            className="kf-search-menu absolute left-0 right-0 top-1 overflow-hidden rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-bg,#FFFFFF)] text-[var(--color-neutral-800)] shadow-lg"
           >
             <div className="border-b border-[var(--color-neutral-100)] p-2">
               <input
@@ -187,7 +187,7 @@ export function PhoneInput({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search country or dial code…"
-                className="h-8 w-full rounded border border-[var(--color-neutral-200)] px-2 text-sm focus:outline-none focus:border-[var(--color-primary-500)]"
+                className="h-8 w-full rounded border border-[var(--color-neutral-200)] bg-[var(--color-bg,#FFFFFF)] px-2 text-sm text-[var(--color-neutral-800)] placeholder:text-[var(--color-neutral-400)] focus:outline-none focus:border-[var(--color-primary-500)]"
               />
             </div>
             <ul className="max-h-56 overflow-y-auto py-1">

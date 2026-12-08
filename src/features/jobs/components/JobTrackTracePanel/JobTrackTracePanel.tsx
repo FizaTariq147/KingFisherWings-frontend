@@ -96,7 +96,7 @@ export function JobTrackTracePanel({
   }, [jobQuery.data]);
 
   return (
-    <div className="rounded-sm bg-white">
+    <div className="rounded-sm bg-[var(--color-bg,#FFFFFF)] text-[var(--color-neutral-800)]">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--fresa-border,#C9D3DF)] bg-[var(--fresa-page-bg,#F4F6F9)] px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--fresa-header-text,#0A2942)]">
           Track &amp; Trace

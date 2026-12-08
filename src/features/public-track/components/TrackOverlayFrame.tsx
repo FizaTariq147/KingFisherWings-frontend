@@ -26,7 +26,7 @@ export function TrackOverlayFrame({ children, className }: Props) {
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="absolute -right-2 top-1/2 z-[2] flex h-9 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--fresa-border,#C9D3DF)] bg-white text-[#0A2942] shadow-md hover:bg-[var(--color-neutral-50)]"
+          className="track-overlay-expand absolute -right-2 top-1/2 z-[2] flex h-9 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--track-panel-border,var(--fresa-border,#C9D3DF))] bg-[var(--track-panel-bg,#FFFFFF)] text-[var(--track-panel-navy,#0A2942)] shadow-md hover:bg-[var(--color-neutral-50)]"
           aria-label={expanded ? 'Collapse panel' : 'Expand panel'}
           title={expanded ? 'Collapse' : 'Expand'}
         >
