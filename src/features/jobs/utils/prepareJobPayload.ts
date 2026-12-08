@@ -1,4 +1,5 @@
 import { isUuid } from '@/lib/isUuid';
+import { apiJobTypeForCreate } from '../constants/job.constants';
 import type { CreateJobDto, Job, UpdateJobDto } from '../types/job.types';
 
 export const JOB_FORM_DEFAULTS: CreateJobDto = {
@@ -132,6 +133,11 @@ export function prepareJobPayload(
   // DG class only meaningful when flagged
   if (payload.is_dg !== true) {
     delete payload.dg_class;
+  }
+
+  // SEA_CONSOLIDATION is FE-only until OpenAPI enum includes it.
+  if (typeof payload.job_type === 'string') {
+    payload.job_type = apiJobTypeForCreate(payload.job_type);
   }
 
   const jobType = String(payload.job_type ?? '').toUpperCase();

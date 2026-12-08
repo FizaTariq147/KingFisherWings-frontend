@@ -30,6 +30,13 @@ type UseCatalogFormatLayoutPdfArgs = {
   formatCode?: string;
 };
 
+/** Invoice or job deep-link → always entity-bound (no pin demo restore). */
+export function forceCatalogFormatEntityBound(
+  context?: ReportContextIds | null,
+): boolean {
+  return Boolean(context?.invoice_id?.trim() || context?.job_id?.trim());
+}
+
 /**
  * Shared auto-open layout PDF preview with optional live entity hydration
  * from report catalogue deep-link context (invoice / quotation / job / party).
@@ -68,13 +75,14 @@ export function useCatalogFormatLayoutPdf({
             }),
             resolveReportOrgChrome(),
           ]);
-          // Finance → invoice → format: always treat as entity-bound so pin demo
-          // never fills empty cells (even if a fetch partially fails).
-          const fromInvoice = Boolean(context?.invoice_id?.trim());
-          if (fromInvoice) data.entityBound = true;
+          // Finance → invoice|job → format: always entity-bound so pin demo never
+          // fills empty cells (even if a fetch partially fails).
+          const forceBound = forceCatalogFormatEntityBound(context);
+          if (forceBound) data.entityBound = true;
           if (!cancelled) {
             const label =
               data.invoiceNumber ||
+              data.jobNumber ||
               data.billToName ||
               (contextKey ? 'live record' : null);
             setBoundLabel(
@@ -87,7 +95,7 @@ export function useCatalogFormatLayoutPdf({
           }
           const merged = {
             ...data,
-            entityBound: fromInvoice || data.entityBound,
+            entityBound: forceBound || data.entityBound,
             companyName: coalesceCompanyName(data.companyName, orgChrome.company),
             companyAddress: data.companyAddress || orgChrome.address,
             companyWeb: data.companyWeb || orgChrome.web,

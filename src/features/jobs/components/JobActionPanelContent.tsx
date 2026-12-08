@@ -26,7 +26,7 @@ import {
   isAirwayBillJobType,
   type JobActionPanelKey,
 } from '../utils/jobDetailTabs';
-import { jobDisplayNumber } from '../utils/jobRoute';
+import { JobConsolidationChildrenPanel } from './JobConsolidationChildrenPanel';
 
 /** Distinct solid colors for every Actions toolbar button (no sky/blue fills). */
 export const JOB_ACTION_BUTTON_STYLE: Record<JobActionPanelKey, CSSProperties> = {
@@ -133,19 +133,12 @@ export function JobActionPanelContent({
       return <JobPortTokenPanel jobId={jobId} />;
     case 'house':
       return (
-        <ul className="space-y-2 text-sm">
-          {houseJobs.map((h) => (
-            <li key={h.id}>
-              <button
-                type="button"
-                className="underline text-[var(--color-neutral-900)]"
-                onClick={() => onOpenHouse(h.id)}
-              >
-                {jobDisplayNumber(h)}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <JobConsolidationChildrenPanel
+          master={job}
+          houseJobs={houseJobs}
+          onOpenHouse={onOpenHouse}
+          compact
+        />
       );
     case 'cc-details':
       return <CcDetailsPanel jobId={jobId} />;

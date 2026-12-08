@@ -10,6 +10,7 @@ export type DepartmentNavKey =
   | 'air-import'
   | 'sea-export'
   | 'sea-import'
+  | 'consolidation'
   | 'road-freight'
   | 'customs-clearance'
   | 'nvocc';
@@ -60,6 +61,15 @@ export const DEPARTMENT_NAV: DepartmentNavDef[] = [
     jobsPath: '/jobs/sea-import',
     jobTypes: ['SEA_FCL_IMPORT', 'SEA_LCL_IMPORT'],
     primaryType: 'SEA_FCL_IMPORT',
+  },
+  {
+    key: 'consolidation',
+    label: 'Consolidation',
+    hubPath: '/departments/consolidation',
+    jobsPath: '/jobs/consolidation',
+    /** Master consol jobs — houses sit under these via parent_job_id. */
+    jobTypes: ['SEA_CONSOLIDATION', 'SEA_LCL_EXPORT', 'SEA_LCL_IMPORT'],
+    primaryType: 'SEA_CONSOLIDATION',
   },
   {
     key: 'road-freight',

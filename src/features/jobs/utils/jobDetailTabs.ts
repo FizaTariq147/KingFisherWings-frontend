@@ -223,7 +223,7 @@ export function jobActionPanelLabel(
     case 'port-token':
       return 'Port token';
     case 'house':
-      return 'House jobs';
+      return 'Child shipments';
     case 'cc-details':
       return 'CC Details';
     case 'cc-lines':
@@ -306,6 +306,7 @@ function heuristicJobActionPanels(
     jobType === 'SEA_FCL_IMPORT' ||
     jobType === 'SEA_LCL_EXPORT' ||
     jobType === 'SEA_LCL_IMPORT' ||
+    jobType === 'SEA_CONSOLIDATION' ||
     jobType.includes('NVOCC')
   ) {
     out.push('cargo', 'bl');
@@ -322,7 +323,16 @@ function heuristicJobActionPanels(
   }
   // Token request — always available in Actions so admin can review / send to customer.
   out.push('port-token');
-  if (houseCount > 0) out.push('house');
+  // Consolidation / LCL masters: always expose child shipments (even when empty).
+  if (
+    houseCount > 0 ||
+    ((jobType === 'SEA_CONSOLIDATION' ||
+      jobType === 'SEA_LCL_EXPORT' ||
+      jobType === 'SEA_LCL_IMPORT') &&
+      !job.parent_job_id)
+  ) {
+    out.push('house');
+  }
   if (isCcJobType(jobType)) {
     out.push(
       'cc-details',
@@ -369,6 +379,10 @@ export function resolveJobActionPanels(
   }
 
   const houseCount = opts.houseJobsCount ?? 0;
+  const jt = String(job.job_type || '');
+  const isLclMaster =
+    !job.parent_job_id &&
+    (jt === 'SEA_CONSOLIDATION' || jt === 'SEA_LCL_EXPORT' || jt === 'SEA_LCL_IMPORT');
   const heuristic = heuristicJobActionPanels(job, houseCount);
   const heuristicSet = new Set(heuristic);
 
@@ -376,7 +390,7 @@ export function resolveJobActionPanels(
   for (const key of JOB_ACTION_PANEL_KEYS) {
     // Continuum lives on the fixed right-side icon rail, not the Actions toolbar.
     if (key === 'ops-continuum') continue;
-    if (key === 'house' && houseCount <= 0) continue;
+    if (key === 'house' && houseCount <= 0 && !isLclMaster) continue;
     const flag = actionFlagTrue(actions, JOB_ACTION_PANEL_FLAGS[key]);
     if (flag === false) continue;
     if (flag === true || heuristicSet.has(key)) out.push(key);

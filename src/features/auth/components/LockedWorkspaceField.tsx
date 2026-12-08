@@ -11,10 +11,10 @@ export function LockedWorkspaceField({
 }) {
   return (
     <div>
-      <p className={`${popupLabelClass} text-slate-500`}>{label}</p>
+      <p className={`${popupLabelClass} text-[var(--color-neutral-500)]`}>{label}</p>
       <div className="relative mt-1">
         <div
-          className="flex h-10 w-full items-center truncate rounded-md border border-slate-200 bg-slate-100 px-3 pr-10 text-sm text-slate-400"
+          className="flex h-10 w-full items-center truncate rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-neutral-100)] px-3 pr-10 text-sm text-[var(--color-neutral-400)]"
           aria-label={`${label} ${slug} (locked)`}
         >
           {slug}
@@ -22,7 +22,7 @@ export function LockedWorkspaceField({
         <Lock
           size={15}
           strokeWidth={2}
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-neutral-400)]"
           aria-hidden
         />
       </div>

@@ -24,13 +24,12 @@ import {
   readTenantSlugFromSearch,
   withTenantSlugQuery,
 } from '@/features/auth/utils/tenantSlugFromQuery'
+import { useApplyTheme } from '@/hooks/useApplyTheme'
+import { cn } from '@/lib/utils'
 
 function erpHomeFromAuthStore(): string {
   return erpPostAuthPath(useAuthStore.getState().user)
 }
-
-// ── Brand tokens ───────────────────────────────────────────────────────────
-const NAVY     = '#0A2942'
 
 // ── Zod schemas — match Swagger LoginDto / TenantLoginDto ─────────────────
 const tenantAdminSchema = z.object({
@@ -267,26 +266,28 @@ function LoginModal({
     <>
       <LoginPopupFrame title="Admin Sign In" onClose={onClose} compact logoUrl={brandLogoUrl}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-2.5">
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-0.5">
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--color-neutral-100)] p-0.5">
             <button
               type="button"
               onClick={() => onLoginModeChange('tenant_admin')}
-              className="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors"
-              style={{
-                background: loginMode === 'tenant_admin' ? NAVY : 'transparent',
-                color: loginMode === 'tenant_admin' ? '#fff' : '#64748b',
-              }}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors',
+                loginMode === 'tenant_admin'
+                  ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                  : 'bg-transparent text-[var(--color-neutral-500)]',
+              )}
             >
               Company Admin
             </button>
             <button
               type="button"
               onClick={() => onLoginModeChange('staff')}
-              className="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors"
-              style={{
-                background: loginMode === 'staff' ? NAVY : 'transparent',
-                color: loginMode === 'staff' ? '#fff' : '#64748b',
-              }}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors',
+                loginMode === 'staff'
+                  ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                  : 'bg-transparent text-[var(--color-neutral-500)]',
+              )}
             >
               Staff / User
             </button>
@@ -356,7 +357,7 @@ function LoginModal({
                 type="button"
                 onClick={() => setShowPw((v) => !v)}
                 aria-label={showPw ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-[calc(50%+2px)] -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-[calc(50%+2px)] -translate-y-1/2 text-[var(--color-neutral-400)] hover:text-[var(--color-neutral-600)]"
               >
                 {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
@@ -369,7 +370,7 @@ function LoginModal({
             <button
               type="button"
               onClick={() => setForgotOpen(true)}
-              className="mt-1 ml-auto block text-[12px] font-medium text-blue-600 hover:underline"
+              className="mt-1 ml-auto block text-[12px] font-medium text-[var(--color-info-500)] hover:underline"
             >
               Forgot password?
             </button>
@@ -379,11 +380,10 @@ function LoginModal({
             <input
               type="checkbox"
               disabled={isLoading}
-              className="h-4 w-4 rounded border-slate-300"
-              style={{ accentColor: NAVY }}
+              className="h-4 w-4 rounded border-[var(--color-neutral-300)] accent-[var(--btn-primary-bg)]"
               {...register('remember_me')}
             />
-            <span className="text-[12.5px] text-slate-600">Remember me on this device</span>
+            <span className="text-[12.5px] text-[var(--color-neutral-600)]">Remember me on this device</span>
           </label>
 
           <label className="flex items-start gap-2 cursor-pointer select-none">
@@ -391,16 +391,23 @@ function LoginModal({
               type="checkbox"
               checked={agreed}
               onChange={(e) => { setAgreed(e.target.checked); setAgreedTouched(true) }}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300"
-              style={{ accentColor: NAVY }}
+              className="mt-0.5 h-4 w-4 rounded border-[var(--color-neutral-300)] accent-[var(--btn-primary-bg)]"
             />
-            <span className="text-[12px] leading-snug text-slate-600">
+            <span className="text-[12px] leading-snug text-[var(--color-neutral-600)]">
               I agree to the{' '}
-              <Link to="/usage-policy" className="font-semibold hover:underline" style={{ color: NAVY }} onClick={(e) => e.stopPropagation()}>
+              <Link
+                to="/usage-policy"
+                className="font-semibold text-[var(--color-neutral-900)] hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
                 usage policy
               </Link>
               {' '}and{' '}
-              <Link to="/privacy-policy" className="font-semibold hover:underline" style={{ color: NAVY }} onClick={(e) => e.stopPropagation()}>
+              <Link
+                to="/privacy-policy"
+                className="font-semibold text-[var(--color-neutral-900)] hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
                 privacy policy
               </Link>
             </span>
@@ -412,12 +419,15 @@ function LoginModal({
           )}
 
           {statusMsg && (
-            <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-[12px] text-slate-600">
+            <div className="flex items-start gap-2 rounded-lg border border-[var(--color-neutral-200)] bg-[var(--color-neutral-100)] px-3 py-2.5 text-[12px] text-[var(--color-neutral-600)]">
               <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin" /><span>{statusMsg}</span>
             </div>
           )}
           {apiErr && (
-            <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[12px] text-red-600">
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-[var(--color-danger-100)] bg-[var(--color-danger-50)] px-3 py-2.5 text-[12px] text-[var(--color-danger-700)]"
+            >
               <AlertCircle size={14} className="mt-0.5 shrink-0" /><span>{apiErr}</span>
             </div>
           )}
@@ -427,7 +437,6 @@ function LoginModal({
             disabled={isLoading}
             aria-busy={isLoading}
             className={popupSubmitClass}
-            style={{ background: NAVY }}
           >
             {isLoading ? 'Signing in…' : 'Sign In'}
           </button>
@@ -437,13 +446,13 @@ function LoginModal({
       {forgotOpen && (
         <LoginPopupFrame title="Forgot Password" onClose={() => setForgotOpen(false)} logoUrl={brandLogoUrl}>
           {forgotSent ? (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-[12.5px] text-emerald-700">
+            <div className="rounded-lg border border-[var(--dash-tone-success-ring)] bg-[var(--dash-tone-success-bg)] px-3.5 py-3 text-[12.5px] text-[var(--dash-tone-success-text)]">
               If an account exists for that email, a reset link has been sent. Open the link to set a
               new password, then sign in.
             </div>
           ) : (
             <>
-              <p className="mb-2 text-[12px] text-slate-500">
+              <p className="mb-2 text-[12px] text-[var(--color-neutral-500)]">
                 Staff password reset emails a link. Company Admin passwords are managed separately —
                 contact platform support if you need that reset.
               </p>
@@ -482,7 +491,6 @@ function LoginModal({
                 onClick={() => void handleForgotSend()}
                 disabled={forgotSending}
                 className={`${popupSubmitClass} mt-4`}
-                style={{ background: NAVY }}
               >
                 {forgotSending ? 'Sending…' : 'Send reset link'}
               </button>
@@ -495,6 +503,7 @@ function LoginModal({
 }
 
 export default function LoginPage() {
+  useApplyTheme()
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()

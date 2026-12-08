@@ -5,6 +5,8 @@ export const JOB_TYPES = [
   'SEA_FCL_IMPORT',
   'SEA_LCL_EXPORT',
   'SEA_LCL_IMPORT',
+  /** Sea consolidation master (UI type; API maps to SEA_LCL_EXPORT until BE enum lands). */
+  'SEA_CONSOLIDATION',
   'LAND',
   'ROAD_FREIGHT',
   'COURIER',
@@ -29,6 +31,22 @@ export function isRoadOrLandJobType(jobType?: string | null): boolean {
   return t === 'ROAD_FREIGHT' || t === 'LAND';
 }
 
+/** Consolidation master job type (and aliases). */
+export function isConsolidationJobType(jobType?: string | null): boolean {
+  const t = (jobType || '').toUpperCase().replace(/[\s-]+/g, '_');
+  return t === 'SEA_CONSOLIDATION' || t === 'CONSOLIDATION';
+}
+
+/**
+ * OpenAPI CreateJobDto enum does not yet include SEA_CONSOLIDATION —
+ * persist as LCL export master so create succeeds.
+ */
+export function apiJobTypeForCreate(jobType?: string | null): JobType {
+  if (isConsolidationJobType(jobType)) return 'SEA_LCL_EXPORT';
+  const t = (jobType || '').toUpperCase();
+  return (JOB_TYPES as readonly string[]).includes(t) ? (t as JobType) : 'AIR_EXPORT';
+}
+
 /**
  * Primary create-job types shown in the UI (matches legacy Create Job wizard).
  * API still accepts LAND / COURIER; those are not in the wizard radio grid.
@@ -41,6 +59,7 @@ export const JOB_TYPE_WIZARD_OPTIONS: JobType[] = [
   'SEA_FCL_IMPORT',
   'SEA_LCL_EXPORT',
   'SEA_LCL_IMPORT',
+  'SEA_CONSOLIDATION',
   'ROAD_FREIGHT',
   'LAND',
   'COURIER',
@@ -154,6 +173,7 @@ export type JobSegmentKey =
   | 'air-import'
   | 'sea-export'
   | 'sea-import'
+  | 'consolidation'
   | 'customs-clearance'
   | 'road-freight';
 
@@ -165,6 +185,8 @@ export const JOB_SEGMENTS: Record<
     permission: 'menu_jobs_air_export' | 'menu_jobs_sea_export' | 'menu_jobs_sea_import';
     jobTypes: JobType[];
     defaultCreateType: JobType;
+    /** When true, list API always sends masters_only (consolidation masters). */
+    mastersOnly?: boolean;
   }
 > = {
   'air-export': {
@@ -197,6 +219,14 @@ export const JOB_SEGMENTS: Record<
     jobTypes: ['SEA_FCL_IMPORT', 'SEA_LCL_IMPORT'],
     defaultCreateType: 'SEA_FCL_IMPORT',
   },
+  consolidation: {
+    label: 'Consolidation',
+    routePrefix: '/jobs/consolidation',
+    permission: 'menu_jobs_sea_export',
+    jobTypes: ['SEA_CONSOLIDATION', 'SEA_LCL_EXPORT', 'SEA_LCL_IMPORT'],
+    defaultCreateType: 'SEA_CONSOLIDATION',
+    mastersOnly: true,
+  },
   'customs-clearance': {
     label: 'Customs Clearance',
     routePrefix: '/jobs/customs-clearance',
@@ -221,6 +251,7 @@ export const JOB_TYPE_LABELS: Record<JobType, string> = {
   SEA_FCL_IMPORT: 'FCL IMPORT',
   SEA_LCL_EXPORT: 'LCL EXPORT',
   SEA_LCL_IMPORT: 'LCL IMPORT',
+  SEA_CONSOLIDATION: 'CONSOLIDATION',
   LAND: 'LAND',
   ROAD_FREIGHT: 'ROAD FREIGHT',
   COURIER: 'COURIER',

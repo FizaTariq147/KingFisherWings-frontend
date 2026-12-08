@@ -234,7 +234,6 @@ export default function VendorLoginPage() {
               <button
                 type="button"
                 className={popupSubmitClass}
-                style={{ background: '#0A2942' }}
                 onClick={() => setForgotOpen(false)}
               >
                 Back to sign in
@@ -283,7 +282,6 @@ export default function VendorLoginPage() {
                 type="button"
                 disabled={forgotSending}
                 className={popupSubmitClass}
-                style={{ background: '#0A2942' }}
                 onClick={() => void handleForgotSend()}
               >
                 {forgotSending ? 'Sending…' : 'Email temporary password'}
@@ -354,7 +352,6 @@ export default function VendorLoginPage() {
               type="submit"
               disabled={inviteMutation.isPending}
               className={popupSubmitClass}
-              style={{ background: '#0A2942' }}
             >
               {inviteMutation.isPending ? 'Activating…' : 'Activate account'}
             </button>
@@ -449,7 +446,6 @@ export default function VendorLoginPage() {
               type="submit"
               disabled={loginMutation.isPending}
               className={popupSubmitClass}
-              style={{ background: '#0A2942' }}
             >
               {loginMutation.isPending ? 'Signing in…' : 'Sign In'}
             </button>

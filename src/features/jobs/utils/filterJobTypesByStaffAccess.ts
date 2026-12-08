@@ -57,6 +57,14 @@ const DEPT_JOB_TYPE_RULES: DeptAccessRule[] = [
     jobTypes: ['SEA_FCL_IMPORT', 'SEA_LCL_IMPORT'],
   },
   {
+    deptKey: 'consolidation',
+    matrixModule: 'operations',
+    matrixSubmodule: 'sea_export',
+    permission: 'menu_jobs_sea_export',
+    permissionAny: ['menu_jobs_sea_export', 'menu_jobs_sea_import'],
+    jobTypes: ['SEA_CONSOLIDATION', 'SEA_LCL_EXPORT', 'SEA_LCL_IMPORT'],
+  },
+  {
     deptKey: 'road-freight',
     matrixModule: 'operations',
     matrixSubmodule: 'road_freight',

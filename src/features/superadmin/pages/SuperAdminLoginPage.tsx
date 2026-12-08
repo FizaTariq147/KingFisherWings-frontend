@@ -20,6 +20,7 @@ import { AppMotionStyles } from '@/components/motion';
 import { BackgroundBeams } from '@/components/aceternity/background-beams';
 import { Spotlight } from '@/components/aceternity/spotlight';
 import { BrandLogo } from '@/features/branding/components/BrandLogo';
+import { useApplyTheme } from '@/hooks/useApplyTheme';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Invalid email'),
@@ -71,6 +72,7 @@ function authErrorMessage(error: unknown, fallback: string): string {
 }
 
 export default function SuperAdminLoginPage(): JSX.Element {
+  useApplyTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const setSession = useSuperAdminAuthStore((s) => s.setSession);
@@ -192,7 +194,7 @@ export default function SuperAdminLoginPage(): JSX.Element {
       <AppMotionStyles />
       <BackgroundBeams className="pointer-events-none absolute inset-0 z-0 opacity-40" />
       <Spotlight className="-top-40 left-0 md:-top-20 md:left-60" fill="#FF751F" />
-      <div className="relative z-10 w-full max-w-md rounded-xl bg-white/95 p-8 shadow-lg backdrop-blur-sm app-login-form">
+      <div className="relative z-10 w-full max-w-md rounded-xl border border-[var(--color-neutral-200)] bg-[var(--color-surface)]/95 p-8 shadow-lg backdrop-blur-sm app-login-form">
         <div className="mb-8 text-center">
           <div className="mb-4 flex justify-center">
             <BrandLogo

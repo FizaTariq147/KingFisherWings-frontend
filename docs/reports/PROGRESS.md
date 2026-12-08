@@ -32,6 +32,7 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Invoice Formats responsive stamp (no truncate/overlap) (2026-12-08):** From invoice/job Formats, meta values hard-cut at 55 chars and could spill; job deep-links did not force `entityBound`. Fix: `stampInvoiceLabeledValue` wraps meta (2–3 lines) to column `wipeW` with floor above next label/footer; force `entityBound` for `job_id` as well as `invoice_id`; clamp wipes out of letterhead/footer. Scope: Invoice Formats 1–21 + FG/proforma/purchase. Vitest Format-5 long meta + entityBound helper. Not `accepted`.
 - **Finance → invoice → all formats: live data only, no pin dummy (2026-12-07):** From-invoice Formats still left pin meta (NHAVA SHEVA / NORTHERN GENERAL / INV1800564 title / TEMU cargo / THC charges) on measured faces when live fields were empty or not in the sample-skip set. Fix: expand `collectInvoiceSampleValueRuns` to full meta grid; charge wipe+restamp for all `INVOICE_/PURCHASE_/PROFORMA_/FG_INVOICE_` codes; skip+restamp bound title; wipe cargo demo band; force `entityBound` in `useCatalogFormatLayoutPdf` when `invoice_id` present. Vitest Format-3. Not `accepted`.
 - **Invoice Formats-from-invoice prefer measured chrome over invoice-v2 (2026-12-07):** Selecting Format-3 (and other measured invoice codes) from an open invoice opened approximate pdfmake `InvoiceV2Preview` (no logo, stripped rules, empty AED charge rows) instead of the pin-styled measured face. Fix: skip `InvoiceV2Preview` when `measuredNative` / `referenceAccurate`; keep `CatalogFormatAutoOpen` / `InvoiceFormatAutoPdf` measured path; extend charge restamp to Format-3/21. Vitest Format-3 logo+charges. Not `accepted`.
 - **Invoice formats live data + charges + responsive stamp (2026-12-07):** From-invoice Generate left meta (Due/Shipment/POR/POD/Vessel/ETD/ETA/Currency/…) blank on measured faces and never restamped Charges — pin FREIGHT/TERMINAL leftovers stayed; resolve under-filled vessel/ports from job display names. Fix: enrich `jobRecordToFormatPdfData` (vessel/voyage/port names); protect invoice lines/currency in merge + format-payload; map invoice meta/`lines` into measured `faceData`; expand `stampInvoiceLabeledValue` meta set; shared `stampInvoiceMeasuredCharges` (skip pin charge band when entityBound + wipe + wrapped desc). Format-1 stays `referenceAccurate`. Vitest resolve merge + Format-5 charges. Not `accepted`.
@@ -326,6 +327,15 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 - `defaultPdfStyle` is not a field on `OrganizationProfile` or `Company`, and `reports.engine` is not a stored setting. The four Generate PDF screens call `generateInvoicePdf` (quotation and credit/debit notes through their mappers). Treating a missing value as classic matches current behavior. A stored per-company style needs a backend column that this repo cannot name. Do not invent the column.
 
 ## Verification log
+
+`npx vitest run src/features/reports/templates/official/invoiceFormat5Generate.test.ts src/features/reports/hooks/catalogFormatEntityBound.test.ts` (2026-12-08 invoice responsive meta wrap)
+
+```
+Test Files  2 passed (2)
+     Tests  7 passed (7)
+```
+
+Status remains `reference_only` — not accepted.
 
 `npx vitest run src/features/reports/templates/official/invoiceFormat3Generate.test.ts` (2026-12-07 finance→invoice formats live-only + Format-3)
 

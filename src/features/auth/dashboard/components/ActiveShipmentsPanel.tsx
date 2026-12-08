@@ -9,6 +9,7 @@ import {
   Filter,
   Gavel,
   Landmark,
+  Layers,
   Percent,
   Plane,
   RefreshCw,
@@ -68,7 +69,7 @@ type JobInvoicePresence = {
   purchaseStatus?: string;
 };
 
-type ViewKey = 'all' | 'mine' | 'customs' | 'docs' | 'air' | 'sea';
+type ViewKey = 'all' | 'mine' | 'customs' | 'docs' | 'air' | 'sea' | 'consol';
 
 /** "All jobs" = every open job in staff's granted departments (any creator). "My jobs" = own only. */
 const SAVED_VIEWS: { id: ViewKey; label: string; icon: LucideIcon }[] = [
@@ -78,6 +79,7 @@ const SAVED_VIEWS: { id: ViewKey; label: string; icon: LucideIcon }[] = [
   { id: 'docs', label: 'Docs missing', icon: FileClock },
   { id: 'air', label: 'Air freight', icon: Plane },
   { id: 'sea', label: 'Sea freight', icon: Ship },
+  { id: 'consol', label: 'Consolidation', icon: Layers },
 ];
 
 const STATUS_CHIPS: { id: ShipmentStatusChip; label: string }[] = [
@@ -100,6 +102,18 @@ function isOwnJob(job: Job, userId?: string): boolean {
   );
 }
 
+/** Master consol jobs (not house children) — consol type, LCL masters, consol #, houses, or air Consol AWB. */
+function isConsolidationMaster(job: Job): boolean {
+  if (job.parent_job_id) return false;
+  const jt = String(job.job_type || '').toUpperCase();
+  if (jt === 'SEA_CONSOLIDATION' || jt === 'CONSOLIDATION') return true;
+  if (jt === 'SEA_LCL_EXPORT' || jt === 'SEA_LCL_IMPORT') return true;
+  if (job.sea_lcl_details?.consolidation_number?.trim()) return true;
+  if ((job.house_jobs?.length ?? 0) > 0) return true;
+  if (String(job.air_details?.awb_type || '').toLowerCase() === 'consol') return true;
+  return false;
+}
+
 function matchesView(job: Job, view: ViewKey, userId?: string): boolean {
   switch (view) {
     case 'mine':
@@ -113,6 +127,8 @@ function matchesView(job: Job, view: ViewKey, userId?: string): boolean {
       return jobMode(job.job_type) === 'Air';
     case 'sea':
       return jobMode(job.job_type) === 'Sea';
+    case 'consol':
+      return isConsolidationMaster(job);
     default:
       // All jobs: every in-scope department job (any creator).
       return true;
@@ -189,6 +205,7 @@ export function ActiveShipmentsPanel({
       docs: catalog.filter((job) => matchesView(job, 'docs')).length,
       air: catalog.filter((job) => matchesView(job, 'air')).length,
       sea: catalog.filter((job) => matchesView(job, 'sea')).length,
+      consol: catalog.filter((job) => matchesView(job, 'consol')).length,
     }),
     [catalog, userId],
   );

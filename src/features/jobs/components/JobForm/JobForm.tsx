@@ -269,12 +269,18 @@ export function JobForm({
       </option>
     ));
 
+  const parentJobId = String(defaultValues?.parent_job_id ?? '').trim();
+
   const submitForm = handleValidatedSubmit(async (values) => {
     setApiError(null);
     try {
       const costing =
         isWizard && draftCharges.length > 0 ? toJobCostingPayload(draftCharges) : undefined;
-      await onSubmit(values, costing ? { costing } : undefined);
+      const withParent =
+        parentJobId && isUuid(parentJobId)
+          ? { ...values, parent_job_id: parentJobId }
+          : values;
+      await onSubmit(withParent, costing ? { costing } : undefined);
     } catch (err) {
       const banner = applyApiErrors(err, { onRoot: setApiError });
       if (banner) setApiError(banner);

@@ -5,6 +5,7 @@ import { resolveSessionCompanyIdAsync } from '@/lib/resolveSessionCompanyId';
 import { withGatewayRetry } from '@/lib/wakeApi';
 import { enrichJobsWithDisplayNames } from '@/features/customers/utils/resolveCustomerDisplayNames';
 import { ensureJobNumberFormatReady } from '@/features/organization/utils/ensureJobNumberFormat';
+import { pickOrgByType } from '@/features/shared/organizations/pickOrgByType';
 import { JOB_API } from '../api/job.api';
 import {
   normalizeAirUldRequest,
@@ -74,6 +75,11 @@ import {
   toUpsertJobTrackingProfileDto,
 } from '../utils/normalizeJobTrackingProfile';
 import { useAuthStore } from '@/store/authStore';
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
 
 function jobDetailTabLabelSafe(key: string): string {
   try {
@@ -2880,6 +2886,24 @@ export const jobService = {
       normalizeJob,
     );
     if (created?.id) rememberCreatedJob(created);
+
+    // Ensure house jobs created with parent_job_id are indexed under the master.
+    const parentId =
+      (typeof body.parent_job_id === 'string' && isUuid(body.parent_job_id)
+        ? body.parent_job_id
+        : undefined) ||
+      created?.parent_job_id?.trim();
+    if (created?.id && parentId && isUuid(parentId)) {
+      try {
+        await this.attachLclHouse(parentId, { house_job_id: created.id });
+      } catch {
+        /* create already set parent_job_id — attach is best-effort for house-jobs index */
+      }
+      if (!created.parent_job_id) {
+        created.parent_job_id = parentId;
+      }
+    }
+
     return created;
   },
 
@@ -4295,9 +4319,186 @@ export const jobService = {
 
   async listHouseJobs(id: string): Promise<Job[]> {
     assertId(id);
-    const res = await withGatewayRetry(() => axiosInstance.get(JOB_API.houseJobs(id)));
-    const { items } = unwrapList(res.data);
-    return normalizeJobs(items);
+    const byId = new Map<string, Job>();
+
+    const pickNonEmpty = (...vals: Array<string | undefined | null>) => {
+      for (const v of vals) {
+        const t = typeof v === 'string' ? v.trim() : '';
+        if (t) return t;
+      }
+      return undefined;
+    };
+
+    const mergeRows = (rows: Job[]) => {
+      for (const row of rows) {
+        if (!row?.id || row.id === id) continue;
+        const prev = byId.get(row.id);
+        if (!prev) {
+          byId.set(row.id, row);
+          continue;
+        }
+        // Prefer child party / HBL display fields from either side when present.
+        byId.set(row.id, {
+          ...prev,
+          ...row,
+          client_name: pickNonEmpty(row.client_name, prev.client_name),
+          billing_party_name: pickNonEmpty(
+            row.billing_party_name,
+            prev.billing_party_name,
+          ),
+          shipper_name: pickNonEmpty(row.shipper_name, prev.shipper_name),
+          consignee_name: pickNonEmpty(row.consignee_name, prev.consignee_name),
+          bl_number: pickNonEmpty(row.bl_number, prev.bl_number),
+          sea_lcl_details: row.sea_lcl_details || prev.sea_lcl_details,
+          sea_fcl_details: row.sea_fcl_details || prev.sea_fcl_details,
+        });
+      }
+    };
+
+    const mergeRawHousePayload = (raw: unknown) => {
+      const envelope = asRecord(raw) ?? asRecord(unwrapEntity(raw));
+      const preferredKeys = [
+        'house_jobs',
+        'houseJobs',
+        'houses',
+        'children',
+        'child_jobs',
+        'childJobs',
+      ] as const;
+      if (envelope) {
+        for (const key of preferredKeys) {
+          const arr = envelope[key];
+          if (Array.isArray(arr) && arr.length) {
+            mergeRows(normalizeJobs(arr));
+            return;
+          }
+        }
+        const nested = asRecord(envelope.data);
+        if (nested) {
+          for (const key of preferredKeys) {
+            const arr = nested[key];
+            if (Array.isArray(arr) && arr.length) {
+              mergeRows(normalizeJobs(arr));
+              return;
+            }
+          }
+        }
+      }
+      mergeRows(normalizeJobs(unwrapList(raw).items));
+    };
+
+    try {
+      const res = await withGatewayRetry(() => axiosInstance.get(JOB_API.houseJobs(id)));
+      mergeRawHousePayload(res.data);
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status !== 404 && status !== 501) throw formatAxiosError(error);
+    }
+
+    // Master detail may embed house_jobs even when /house-jobs is thin.
+    try {
+      const master = await this.getById(id);
+      if (master.house_jobs?.length) mergeRows(master.house_jobs);
+    } catch {
+      /* ignore */
+    }
+
+    // Also list by parent_job_id — catches children created with parent_job_id
+    // that house-jobs may omit until attach / index refresh.
+    try {
+      const listed = await this.list({
+        parent_job_id: id,
+        page: 1,
+        page_size: 100,
+        order: 'desc',
+      });
+      mergeRows(listed.data ?? []);
+    } catch {
+      /* best-effort secondary source */
+    }
+
+    // LCL consolidation summary sometimes lists house ids / stubs.
+    try {
+      const consol = await this.getLclConsolidation(id);
+      mergeRawHousePayload(consol);
+    } catch {
+      /* optional */
+    }
+
+    const rows = Array.from(byId.values());
+
+    // Always hydrate children so Customer / Shipper / Consignee / HBL come from
+    // each child shipment (list stubs often omit party names).
+    const toHydrate = rows.slice(0, 50);
+    if (toHydrate.length) {
+      const hydrated = await Promise.all(
+        toHydrate.map(async (j) => {
+          try {
+            const detail = await this.getById(j.id);
+            let next: Job = {
+              ...j,
+              ...detail,
+              client_name: pickNonEmpty(detail.client_name, j.client_name),
+              billing_party_name: pickNonEmpty(
+                detail.billing_party_name,
+                j.billing_party_name,
+              ),
+              shipper_name: pickNonEmpty(detail.shipper_name, j.shipper_name),
+              consignee_name: pickNonEmpty(detail.consignee_name, j.consignee_name),
+              bl_number: pickNonEmpty(detail.bl_number, j.bl_number),
+              sea_lcl_details: detail.sea_lcl_details || j.sea_lcl_details,
+              sea_fcl_details: detail.sea_fcl_details || j.sea_fcl_details,
+            };
+
+            const needsOrgNames =
+              !next.client_name?.trim() ||
+              !next.shipper_name?.trim() ||
+              !next.consignee_name?.trim() ||
+              !next.billing_party_name?.trim();
+            if (needsOrgNames) {
+              try {
+                const orgs = await this.listOrganizations(j.id);
+                const client = pickOrgByType(orgs, 'CLIENT') || pickOrgByType(orgs, 'CUSTOMER');
+                const shipper = pickOrgByType(orgs, 'SHIPPER');
+                const consignee = pickOrgByType(orgs, 'CONSIGNEE');
+                const billing = pickOrgByType(orgs, 'BILLING_PARTY');
+                next = {
+                  ...next,
+                  client_name: pickNonEmpty(
+                    next.client_name,
+                    client?.label !== '—' ? client?.label : undefined,
+                  ),
+                  shipper_name: pickNonEmpty(
+                    next.shipper_name,
+                    shipper?.label !== '—' ? shipper?.label : undefined,
+                  ),
+                  consignee_name: pickNonEmpty(
+                    next.consignee_name,
+                    consignee?.label !== '—' ? consignee?.label : undefined,
+                  ),
+                  billing_party_name: pickNonEmpty(
+                    next.billing_party_name,
+                    billing?.label !== '—' ? billing?.label : undefined,
+                  ),
+                };
+              } catch {
+                /* org hydrate is best-effort */
+              }
+            }
+            return next;
+          } catch {
+            return j;
+          }
+        }),
+      );
+      mergeRows(hydrated);
+    }
+
+    return Array.from(byId.values()).sort((a, b) => {
+      const an = String(a.job_number || a.id);
+      const bn = String(b.job_number || b.id);
+      return an.localeCompare(bn);
+    });
   },
 
   async prorateCost(id: string, chargeCodeId: string): Promise<unknown> {

@@ -1155,10 +1155,24 @@ function InteractiveTabBody({
     if (isAirwayBillJobType(job.job_type)) {
       return <JobAirMawbPanel jobId={job.id} />;
     }
+    const jt = String(job.job_type || '');
+    const isLclMaster =
+      !job.parent_job_id &&
+      (jt === 'SEA_CONSOLIDATION' ||
+        jt === 'SEA_LCL_EXPORT' ||
+        jt === 'SEA_LCL_IMPORT');
     return (
       <div className="space-y-3">
-        <p className="text-[12px] text-[#64748b]">Containers</p>
-        <JobContainersPanel jobId={job.id} containerKind="ACTUAL" />
+        <p className="text-[12px] text-[#64748b]">
+          {job.parent_job_id ? 'Shared containers' : 'Containers'}
+        </p>
+        <JobContainersPanel
+          jobId={job.id}
+          containerKind="ACTUAL"
+          parentJobId={job.parent_job_id}
+          isConsolidationMaster={isLclMaster}
+          jobType={jt}
+        />
       </div>
     );
   }

@@ -235,7 +235,19 @@ export function JobHandoffPanel({
         </p>
       </Card>
 
-      {canContainers ? <JobContainersPanel jobId={job.id} /> : null}
+      {canContainers ? (
+        <JobContainersPanel
+          jobId={job.id}
+          parentJobId={job.parent_job_id}
+          isConsolidationMaster={
+            !job.parent_job_id &&
+            (job.job_type === 'SEA_CONSOLIDATION' ||
+              job.job_type === 'SEA_LCL_EXPORT' ||
+              job.job_type === 'SEA_LCL_IMPORT')
+          }
+          jobType={job.job_type}
+        />
+      ) : null}
 
       {canTrucker && isRoadOrLandJobType(job.job_type) ? (
         <RoadLandWorkflowPanel job={job} handoffLimited />

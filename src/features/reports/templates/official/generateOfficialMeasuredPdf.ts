@@ -10939,6 +10939,8 @@ function stampInvoiceLabeledValue(
   // Always wipe through to the next same-row label (Consignee @302) so pin
   // "4G LOGISTICS…" cannot leave a "…gistics" tail beside the live stamp.
   // Never wipe left of the value origin — that would erase the ":" column.
+  // Column width: stop before the next same-row label; never invent a wide wipe
+  // that eats letterhead or the opposite meta column.
   const wipeW = Math.max(
     48,
     Math.min(
@@ -10974,11 +10976,22 @@ function stampInvoiceLabeledValue(
   // Format-5 Shipper sits ~10pt above Job No — one line only (name + short addr).
   const format5Shipper =
     isShipper && /^INVOICE_REPORT_FORMAT_5_/i.test(face.code);
+  const isMultiLineMeta =
+    /^(?:\d+\.?\s*)?(Narration|Remarks|Reference|Place of|Port of|Vessel|Voyage)\b/i.test(
+      labelText,
+    ) || /Narration|Remarks|Reference|Place of|Port of|Vessel/i.test(labelWord);
+  // Meta values wrap inside the column (2–3 lines) — never hard-cut at 55 chars.
   const maxLines =
-    isBillTo || isConsigneeNotify ? 5 : isConsignee || format5Shipper ? 1 : isParty ? 3 : 1;
-  const lines = isParty
-    ? wrapTextToWidth(fonts.latin, live, size, wipeW - 2, maxLines)
-    : [live.slice(0, 55)];
+    isBillTo || isConsigneeNotify
+      ? 5
+      : isConsignee || format5Shipper
+        ? 1
+        : isParty
+          ? 3
+          : isMultiLineMeta
+            ? 3
+            : 2;
+  const lines = wrapTextToWidth(fonts.latin, live, size, wipeW - 2, maxLines);
   // Prefer whole words on the single Format-5 Shipper row (no "Airpo" clip).
   if (format5Shipper && lines[0]) {
     let fitted = lines[0];
@@ -10993,30 +11006,58 @@ function stampInvoiceLabeledValue(
     lines[0] = fitted;
   }
   const lineCount = Math.max(1, lines.length);
-  const wipeBottom = Math.min(
-    y - (lineCount - 1) * leading - 2,
-    ...(samples.length ? samples.map((s) => s[2] || y) : [y]),
+  // Floor: do not wipe into the next structure label below, letterhead, or footer.
+  const nextRowLabelY = facePage.texts
+    .filter((run) => {
+      const ty = run[2] || 0;
+      const raw = String(run[0] || '').trim();
+      if (ty >= y - 2 || ty < 220) return false;
+      return /^(?:\d+\.?\s*)?(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Client|Bill|ETD|ETA|Currency|INCO|Narration|Place|Port|Vessel|Reference|Payable|Charges|Charge|Terms|Bank|Remarks|Container)\b/i.test(
+        raw,
+      );
+    })
+    .map((run) => run[2] || 0)
+    .sort((a, b) => b - a)[0];
+  const wipeFloor =
+    nextRowLabelY != null
+      ? Math.max(220, nextRowLabelY + 2)
+      : Math.max(220, y - leading * maxLines - 4);
+  const wipeBottom = Math.max(
+    wipeFloor,
+    Math.min(
+      y - (lineCount - 1) * leading - 2,
+      ...(samples.length ? samples.map((s) => s[2] || y) : [y]),
+    ),
   );
-  const wipeTop = Math.max(y + size, ly + 2);
-  wipeBox(
-    page,
-    {
-      x: x - 1,
-      y: wipeBottom,
-      width: wipeW,
-      height: Math.max(size + 4, wipeTop - wipeBottom),
-    },
-    1,
-    frame,
+  // Never wipe into the letterhead / title band.
+  const wipeTop = Math.min(
+    Math.max(y + size, ly + 2),
+    face.heightPt - 40,
   );
+  const wipeHeight = Math.max(size + 4, wipeTop - wipeBottom);
+  if (wipeHeight > 2 && wipeBottom < 760) {
+    wipeBox(
+      page,
+      {
+        x: x - 1,
+        y: wipeBottom,
+        width: wipeW,
+        height: wipeHeight,
+      },
+      1,
+      frame,
+    );
+  }
   lines.forEach((line, index) => {
     if (!line) return;
+    const drawY = y - index * leading;
+    if (drawY < wipeFloor) return;
     drawSafeText(
       page,
       fonts,
       line,
       x,
-      y - index * leading,
+      drawY,
       size,
       false,
       rgb(0.05, 0.05, 0.08),
