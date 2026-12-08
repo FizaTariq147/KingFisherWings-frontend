@@ -311,14 +311,16 @@ export function JobInvoicesPanel({
                 <li
                   key={`${inv.kind}-${inv.id}`}
                   className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm ${
-                    highlighted ? 'bg-emerald-50' : 'bg-white'
+                    highlighted
+                      ? 'bg-[var(--dash-tone-success-bg)]'
+                      : 'bg-[var(--color-surface)]'
                   }`}
                 >
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={href}
-                        className="font-medium text-[var(--color-primary-600)] underline"
+                        className="font-medium text-[var(--color-neutral-900)] underline"
                       >
                         {inv.label}
                       </Link>
@@ -372,7 +374,7 @@ export function JobInvoicesPanel({
                     ) : null}
                     <Link
                       to={href}
-                      className="text-xs font-medium text-[var(--color-primary-600)] underline"
+                      className="text-xs font-medium text-[var(--color-neutral-900)] underline"
                     >
                       Open
                     </Link>

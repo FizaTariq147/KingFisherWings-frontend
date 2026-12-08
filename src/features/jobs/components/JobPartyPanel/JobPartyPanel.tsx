@@ -177,7 +177,7 @@ export function JobPartyPanel({
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b]">
                       {orgTypeLabel(label.orgType)}
                     </p>
-                    <p className="truncate font-medium text-[#0f172a]">
+                    <p className="truncate font-medium text-[var(--color-neutral-900)]">
                       {label.primary}
                     </p>
                     {label.secondary ? (

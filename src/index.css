@@ -330,10 +330,14 @@ html.dark {
   --color-neutral-900: #FFFFFF;
 
   --color-success-100: #14532D;
-  --color-warning-100: #78350F;
+  --color-warning-100: rgba(245, 158, 11, 0.2);
+  --color-warning-700: #FCD34D;
   --color-danger-50:   #450A0A;
   --color-danger-100:  #7F1D1D;
   --color-info-100:    #164E63;
+
+  --fresa-warning-soft: rgba(245, 158, 11, 0.2);
+  --fresa-warning-text: #FCD34D;
 
   --fresa-header-bg:     #143A5C;
   --fresa-border:        #1B4669;
@@ -499,6 +503,21 @@ html.dark .text-neutral-900,
 html.dark .text-neutral-800 {
   color: #FFFFFF !important;
 }
+/* Job / invoice links using primary-600/700 stay white on navy surfaces. */
+html.dark a.text-\[var\(--color-primary-700\)\],
+html.dark .text-\[var\(--color-primary-700\)\],
+html.dark a.text-\[var\(--color-primary-600\)\],
+html.dark .text-\[var\(--color-primary-600\)\],
+html.dark a.text-\[var\(--color-primary\)\],
+html.dark .text-\[var\(--color-primary\)\],
+html.dark a.text-\[var\(--color-primary-500\)\],
+html.dark .text-\[var\(--color-primary-500\)\] {
+  color: #FFFFFF !important;
+}
+html.dark .text-\[var\(--color-neutral-900\)\],
+html.dark .text-\[var\(--color-neutral-800\)\] {
+  color: #FFFFFF !important;
+}
 html.dark .text-gray-500,
 html.dark .text-gray-600,
 html.dark .text-gray-700,
@@ -584,6 +603,11 @@ html.dark .kf-tabs-scroll button[class*='bg-white/15'] {
 html.dark .kf-tabs-scroll button:hover {
   background-color: rgba(10, 41, 66, 0.06) !important;
   color: #0A2942 !important;
+}
+
+/* Edit Show All incomplete fields — readable labels on warning tint. */
+.show-all-incomplete label {
+  color: var(--fresa-warning-text) !important;
 }
 
 /* Accent navy dashboard panels: lift off the navy page in dark. */

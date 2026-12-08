@@ -154,13 +154,13 @@ function FresaReadonlyField({
       </span>
       {href ? (
         <Link
-          className="min-w-0 truncate font-medium text-[var(--color-primary-700)] hover:underline"
+          className="min-w-0 truncate font-medium text-[var(--color-neutral-900)] hover:underline"
           to={href}
         >
           {text}
         </Link>
       ) : (
-        <span className="min-w-0 truncate text-[#0f172a]">{text}</span>
+        <span className="min-w-0 truncate text-[var(--color-neutral-900)]">{text}</span>
       )}
     </div>
   );
