@@ -4444,10 +4444,11 @@ export const jobService = {
       const listed = await this.list({
         parent_job_id: id,
         page: 1,
-        page_size: 100,
+        limit: 100,
         order: 'desc',
+        skip_client_hydrate: true,
       });
-      mergeRows(listed.data ?? []);
+      mergeRows(listed.jobs ?? []);
     } catch {
       /* best-effort secondary source */
     }
@@ -5124,6 +5125,36 @@ export const jobService = {
     return request(() => axiosInstance.get(JOB_API.lclConsolidation(id)));
   },
 
+  /**
+   * POST /jobs/:id/house-jobs — create a house under this LCL master
+   * (inherits shared transport; parties/cargo from CreateHouseJobDto).
+   */
+  async createHouseJob(
+    id: string,
+    dto: {
+      shipper_id: string;
+      consignee_id?: string;
+      billing_party_id?: string;
+      agent_id?: string;
+      salesperson_id?: string;
+      commodity?: string;
+      hs_code?: string;
+      gross_weight?: number;
+      chargeable_weight?: number;
+      volume_cbm?: number;
+      pieces?: number;
+      hbl_number?: string;
+      notes?: string;
+      customer_remarks?: string;
+    },
+  ): Promise<Job> {
+    assertId(id);
+    return request(
+      () => axiosInstance.post(JOB_API.houseJobs(id), dto),
+      normalizeJob,
+    );
+  },
+
   async attachLclHouse(id: string, dto: AttachLclHouseDto): Promise<Job> {
     assertId(id);
     return request(
@@ -5139,6 +5170,12 @@ export const jobService = {
       () => axiosInstance.post(JOB_API.lclDetachHouse(id, houseJobId)),
       normalizeJob,
     );
+  },
+
+  /** POST /jobs/:id/lcl/propagate-shared — push master transport onto all houses. */
+  async propagateLclShared(id: string): Promise<unknown> {
+    assertId(id);
+    return request(() => axiosInstance.post(JOB_API.lclPropagateShared(id)));
   },
 
   async calculateLclCfsStorage(

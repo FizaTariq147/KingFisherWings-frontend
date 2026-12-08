@@ -59,6 +59,10 @@ export function useJobSubresourceMutations(jobId: string) {
       mutationFn: (dto?: SubmitSiDto) => jobService.submitSi(jobId, dto),
       onSuccess: refresh,
     }),
+    submitLclSi: useMutation({
+      mutationFn: (dto?: SubmitSiDto) => jobService.submitLclSi(jobId, dto),
+      onSuccess: refresh,
+    }),
     submitVgm: useMutation({
       mutationFn: (dto?: SubmitVgmDto) => jobService.submitVgm(jobId, dto),
       onSuccess: refresh,

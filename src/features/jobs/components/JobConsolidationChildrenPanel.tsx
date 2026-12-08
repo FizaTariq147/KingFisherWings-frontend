@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Link2, Plus, Unlink } from 'lucide-react';
+import { Link2, Plus, RefreshCw, Unlink } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { erpForm } from '@/lib/erpForm';
@@ -17,6 +17,7 @@ import { jobService } from '../services/job.service';
 import type { Job } from '../types/job.types';
 import type { JobType } from '../constants/job.constants';
 import { jobDetailPath, jobDisplayNumber, jobRoutePrefix, segmentFromPath } from '../utils/jobRoute';
+import { getErrorMessage } from '../utils/getErrorMessage';
 
 /** HBL from the child shipment itself (not the master MBL). */
 function childHbl(job: Job): string {
@@ -95,21 +96,56 @@ export function JobConsolidationChildrenPanel({
     {
       job_types: ['SEA_LCL_EXPORT', 'SEA_LCL_IMPORT'],
       page: 1,
-      page_size: 50,
+      limit: 50,
       order: 'desc',
+      skip_client_hydrate: true,
     },
     { enabled: attachOpen && isUuid(masterId) },
   );
 
   const attachCandidates = useMemo(() => {
-    const rows = attachCandidatesQuery.data?.data ?? [];
+    const rows = attachCandidatesQuery.data?.jobs ?? [];
     return rows.filter(
       (j) =>
         j.id !== masterId &&
         !j.parent_job_id &&
         String(j.job_type || '').startsWith('SEA_LCL'),
     );
-  }, [attachCandidatesQuery.data?.data, masterId]);
+  }, [attachCandidatesQuery.data?.jobs, masterId]);
+
+  const consolSummaryQuery = useQuery({
+    queryKey: [...jobKeys.houseJobs(masterId), 'lcl-consolidation'] as const,
+    queryFn: () => jobService.getLclConsolidation(masterId),
+    enabled: isUuid(masterId),
+    staleTime: 30_000,
+  });
+
+  const consolTotals = useMemo(() => {
+    const raw = consolSummaryQuery.data;
+    const rec =
+      raw && typeof raw === 'object' && !Array.isArray(raw)
+        ? (raw as Record<string, unknown>)
+        : null;
+    const nested =
+      rec && typeof rec.data === 'object' && rec.data && !Array.isArray(rec.data)
+        ? (rec.data as Record<string, unknown>)
+        : rec;
+    if (!nested) return null;
+    const num = (...keys: string[]) => {
+      for (const k of keys) {
+        const v = nested[k];
+        const n = typeof v === 'number' ? v : Number(v);
+        if (Number.isFinite(n)) return n;
+      }
+      return null;
+    };
+    return {
+      weight: num('total_weight', 'totalWeight', 'gross_weight', 'weight'),
+      cbm: num('total_cbm', 'totalCbm', 'volume_cbm', 'cbm'),
+      pieces: num('total_pieces', 'totalPieces', 'pieces'),
+      houses: num('house_count', 'houseCount', 'houses', 'count'),
+    };
+  }, [consolSummaryQuery.data]);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: jobKeys.houseJobs(masterId) });
@@ -127,21 +163,25 @@ export function JobConsolidationChildrenPanel({
       invalidate();
     },
     onError: (err: unknown) => {
-      const ax = err as { response?: { data?: { message?: string | string[] } }; message?: string };
-      const msg = ax.response?.data?.message;
-      setAttachError(
-        Array.isArray(msg)
-          ? String(msg[0] || '')
-          : typeof msg === 'string'
-            ? msg
-            : ax.message || 'Attach failed.',
-      );
+      setAttachError(getErrorMessage(err) || 'Attach failed.');
     },
   });
 
   const detachMutation = useMutation({
     mutationFn: (houseJobId: string) => jobService.detachLclHouse(masterId, houseJobId),
     onSuccess: () => invalidate(),
+  });
+
+  const [propagateMsg, setPropagateMsg] = useState<string | null>(null);
+  const propagateMutation = useMutation({
+    mutationFn: () => jobService.propagateLclShared(masterId),
+    onSuccess: () => {
+      setPropagateMsg('Shared transport pushed to all child shipments.');
+      invalidate();
+    },
+    onError: (err: unknown) => {
+      setPropagateMsg(getErrorMessage(err) || 'Propagate failed.');
+    },
   });
 
   const createChildHref = useMemo(() => {
@@ -172,6 +212,25 @@ export function JobConsolidationChildrenPanel({
             type="button"
             size="sm"
             variant="secondary"
+            leftIcon={<RefreshCw size={14} />}
+            disabled={propagateMutation.isPending || houseJobs.length === 0}
+            onClick={() => {
+              setPropagateMsg(null);
+              if (
+                window.confirm(
+                  'Push master ports, carrier, vessel, and MBL onto all child shipments? HBL, parties, and cargo on children are not overwritten.',
+                )
+              ) {
+                propagateMutation.mutate();
+              }
+            }}
+          >
+            {propagateMutation.isPending ? 'Propagating…' : 'Propagate shared'}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
             leftIcon={<Link2 size={14} />}
             onClick={() => {
               setAttachError(null);
@@ -191,6 +250,44 @@ export function JobConsolidationChildrenPanel({
           </Button>
         </div>
       </div>
+
+      {propagateMsg ? (
+        <p
+          role="status"
+          className="mb-3 text-[12px] text-[var(--color-neutral-700)]"
+        >
+          {propagateMsg}
+        </p>
+      ) : null}
+
+      {consolTotals &&
+      (consolTotals.weight != null ||
+        consolTotals.cbm != null ||
+        consolTotals.pieces != null ||
+        consolTotals.houses != null) ? (
+        <div className="mb-3 flex flex-wrap gap-3 rounded-md border border-[var(--fresa-border,#C9D3DF)] bg-[var(--color-neutral-50)] px-3 py-2 text-[12px] text-[var(--color-neutral-700)]">
+          {consolTotals.houses != null ? (
+            <span>
+              Houses: <strong>{fmtNum(consolTotals.houses)}</strong>
+            </span>
+          ) : null}
+          {consolTotals.weight != null ? (
+            <span>
+              Weight: <strong>{fmtNum(consolTotals.weight)}</strong>
+            </span>
+          ) : null}
+          {consolTotals.cbm != null ? (
+            <span>
+              CBM: <strong>{fmtNum(consolTotals.cbm)}</strong>
+            </span>
+          ) : null}
+          {consolTotals.pieces != null ? (
+            <span>
+              Pieces: <strong>{fmtNum(consolTotals.pieces)}</strong>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {houseJobs.length === 0 ? (
         <p className="rounded-md bg-[var(--color-neutral-50)] px-3 py-6 text-center text-sm text-[var(--color-neutral-500)]">
