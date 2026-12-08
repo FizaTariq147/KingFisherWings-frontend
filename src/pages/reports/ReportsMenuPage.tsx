@@ -38,7 +38,7 @@ export default function ReportsMenuPage() {
       <ModuleMenuShell
         title="Reports"
         tiles={tiles}
-        className="bg-white"
+        className="bg-[var(--color-bg)]"
         compact
         linkSearch="from=reports"
         sectionHeadingClassName="text-[10px] font-medium text-black tracking-wide"

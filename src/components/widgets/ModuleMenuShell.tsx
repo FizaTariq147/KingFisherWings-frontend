@@ -94,7 +94,7 @@ export function ModuleMenuShell({
   tiles,
   featuredTile,
   compact = false,
-  className = 'bg-gray-50',
+  className = 'bg-[var(--color-bg)]',
   enableViewToggle = true,
   defaultView = 'cards',
   viewStorageKey,
@@ -156,7 +156,7 @@ export function ModuleMenuShell({
   const renderTileGroup = (groupTiles: MenuTile[]) => {
     if (viewMode === 'list') {
       return (
-        <div className="overflow-hidden rounded-xl bg-white divide-y divide-gray-100">
+        <div className="overflow-hidden rounded-xl divide-y divide-[var(--color-neutral-200)] bg-[var(--color-surface)]">
           {groupTiles.map((tile) => (
             <MenuTileListRow key={tile.id} tile={tile} onClick={goTo} compact={compact} />
           ))}
@@ -176,9 +176,12 @@ export function ModuleMenuShell({
   };
 
   return (
-    <div className={`flex min-h-full flex-col ${className}`}>
-      <div className="bg-white border-b border-gray-200 px-6 py-3 flex flex-wrap items-center justify-end gap-2">
-        <label htmlFor={`module-menu-search-${title}`} className="text-sm text-gray-600">
+    <div className={`flex min-h-full flex-col text-[var(--color-neutral-900)] ${className}`}>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[var(--color-neutral-200)] bg-[var(--color-surface)] px-6 py-3">
+        <label
+          htmlFor={`module-menu-search-${title}`}
+          className="text-sm text-[var(--color-neutral-600)]"
+        >
           Search
         </label>
         <input
@@ -187,12 +190,12 @@ export function ModuleMenuShell({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter modules…"
-          className="border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 w-64
+          className="w-64 rounded border border-[var(--color-neutral-300)] bg-[var(--color-bg)] px-3 py-1.5 text-sm text-[var(--color-neutral-800)]
                      focus:outline-none focus:ring-1 focus:ring-[#FF751F] focus:border-[#FF751F]"
         />
         <select
           aria-label="Jump to module"
-          className="border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-500 w-56
+          className="w-56 rounded border border-[var(--color-neutral-300)] bg-[var(--color-bg)] px-3 py-1.5 text-sm text-[var(--color-neutral-600)]
                      focus:outline-none focus:ring-1 focus:ring-[#FF751F]"
           value=""
           onChange={(e) => {
@@ -232,7 +235,7 @@ export function ModuleMenuShell({
               <h2
                 className={
                   sectionHeadingClassName ??
-                  `font-semibold uppercase tracking-wide text-gray-500 ${compact ? 'text-[10px]' : 'text-xs'}`
+                  `font-semibold uppercase tracking-wide text-[var(--color-neutral-500)] ${compact ? 'text-[10px]' : 'text-xs'}`
                 }
               >
                 {group.label}
@@ -245,7 +248,7 @@ export function ModuleMenuShell({
         {showFeatured && featuredTile ? renderTileGroup([featuredTile]) : null}
 
         {filtered.length === 0 ? (
-          <p className="text-sm text-gray-500 py-8 text-center">
+          <p className="py-8 text-center text-sm text-[var(--color-neutral-500)]">
             No modules match “{query.trim()}”.
           </p>
         ) : null}
@@ -254,7 +257,7 @@ export function ModuleMenuShell({
       {enableViewToggle ? (
         <div className="sticky bottom-5 z-30 flex justify-end px-5 pb-2 pt-2 pointer-events-none">
           <div
-            className="pointer-events-auto flex items-center gap-1 rounded-xl border border-gray-200 bg-white p-1 shadow-lg"
+            className="pointer-events-auto flex items-center gap-1 rounded-xl border border-[var(--color-neutral-200)] bg-[var(--color-surface)] p-1 shadow-lg"
             role="group"
             aria-label="View mode"
           >

@@ -13,19 +13,22 @@ export function MenuTileCard({ tile, onClick, compact = false }: Props) {
   return (
     <button
       onClick={() => onClick(tile.path)}
-      className="group text-left bg-white border border-gray-200 rounded-xl p-5
-                 hover:border-[#FF751F] hover:shadow-md transition-all duration-150
+      className="group text-left rounded-xl border border-[var(--color-neutral-200)] bg-[var(--color-surface)] p-5
+                 text-[var(--color-neutral-900)] transition-all duration-150
+                 hover:border-[#FF751F] hover:shadow-md
                  focus:outline-none focus:ring-2 focus:ring-[#FF751F]/40"
     >
       <div className="flex items-start justify-between mb-4 gap-3">
         <div className="min-w-0">
           <h3
-            className={`font-semibold text-[#0A2942] leading-snug ${compact ? 'text-[12px]' : 'text-[14px]'}`}
+            className={`font-semibold leading-snug text-[var(--color-neutral-900)] ${compact ? 'text-[12px]' : 'text-[14px]'}`}
           >
             {tile.title}
           </h3>
           {tile.badgeLoading ? (
-            <p className={`mt-1 text-gray-400 ${compact ? 'text-[10px]' : 'text-xs'}`}>Loading…</p>
+            <p className={`mt-1 text-[var(--color-neutral-400)] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              Loading…
+            </p>
           ) : tile.badge != null ? (
             <p className={`mt-1 font-medium text-[#FF751F] ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {tile.badge.toLocaleString()}
@@ -40,7 +43,9 @@ export function MenuTileCard({ tile, onClick, compact = false }: Props) {
           <Icon size={18} />
         </span>
       </div>
-      <p className={`text-gray-500 leading-relaxed line-clamp-3 ${compact ? 'text-xs' : 'text-sm'}`}>
+      <p
+        className={`leading-relaxed line-clamp-3 text-[var(--color-neutral-500)] ${compact ? 'text-xs' : 'text-sm'}`}
+      >
         {tile.description}
       </p>
     </button>

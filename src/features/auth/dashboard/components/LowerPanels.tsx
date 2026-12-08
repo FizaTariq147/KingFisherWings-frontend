@@ -303,7 +303,7 @@ function ReportTypePills<T extends string>({
               'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
               value === option.id
                 ? selectedClassName
-                : 'border-[var(--color-neutral-200)] bg-white text-[var(--color-neutral-600)] hover:border-[var(--color-neutral-300)]',
+                : 'border-[var(--color-neutral-200)] bg-[var(--color-surface)] text-[var(--color-neutral-600)] hover:border-[var(--color-neutral-300)]',
             )}
           >
             {option.label}
@@ -395,7 +395,7 @@ export function ReportsHubPanel() {
               options={REPORT_PERIOD_OPTIONS}
               value={period}
               onChange={setPeriod}
-              selectedClassName="border-[#2C557A] bg-white text-[#2C557A]"
+              selectedClassName="border-[var(--kpi-navy-value)] bg-[var(--color-surface)] text-[var(--kpi-navy-label)]"
             />
 
             <div className="mt-4">
@@ -404,7 +404,7 @@ export function ReportsHubPanel() {
                 options={REPORT_FORMAT_OPTIONS}
                 value={format}
                 onChange={setFormat}
-                selectedClassName="border-[#FF751F] bg-white text-[#FF751F]"
+                selectedClassName="border-[var(--kpi-orange-value)] bg-[var(--color-surface)] text-[var(--kpi-orange-value)]"
               />
             </div>
 
@@ -438,7 +438,7 @@ export function ReportsHubPanel() {
                   <li key={item.id}>
                     <Link
                       to={`/gl/saved-reports/${item.id}`}
-                      className="flex items-start gap-2.5 rounded-xl border border-[var(--color-neutral-200)] bg-white px-3 py-2.5 hover:bg-[var(--color-neutral-50)]"
+                      className="flex items-start gap-2.5 rounded-xl border border-[var(--color-neutral-200)] bg-[var(--color-surface)] px-3 py-2.5 hover:bg-[var(--color-neutral-50)]"
                     >
                       <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-neutral-50)] text-[var(--color-neutral-500)]">
                         {item.format === 'XLSX' ? (

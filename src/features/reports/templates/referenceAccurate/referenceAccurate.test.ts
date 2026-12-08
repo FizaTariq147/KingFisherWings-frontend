@@ -177,6 +177,70 @@ describe('reference-accurate templates', () => {
     expect(text).not.toContain('MAAINV1900717');
   });
 
+  it('keeps Tax Invoice letterhead / charges / bank address from overlapping', async () => {
+    const longCharge =
+      'Opening balance (AR) for shipment KGFSAD000057754 terminal handling and documentation';
+    const { blob } = await generateReferenceAccuratePdf(
+      'INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA',
+      {
+        ...live,
+        companyName: 'KingFisher Wings Group',
+        companyAddress: 'ART TOWER, Business Bay, Dubai, United Arab Emirates',
+        companyPhone: '+971541266616',
+        companyEmail: 'ops@kingfisher.example',
+        bankName: 'Emirates NBD',
+        bankAccountName: 'KingFisher Wings Group',
+        bankAccountNumber: '1234567890',
+        bankIban: 'AE070331234567890123456',
+        bankSwift: 'EBILAEAD',
+        bankAddress: 'ART TOWER',
+        lines: [
+          {
+            description: longCharge,
+            qty: '1',
+            rate: '100',
+            amount: '100',
+            sac: '9965',
+          },
+        ],
+      },
+    );
+    const doc = await getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+    const page = await doc.getPage(1);
+    const content = await page.getTextContent();
+    const items = content.items.filter((i) => 'str' in i && String(i.str).trim()) as Array<{
+      str: string;
+      transform: number[];
+      width?: number;
+    }>;
+    const text = items.map((i) => i.str).join(' ');
+    expect(text).toContain('KingFisher Wings Group');
+    expect(text).toContain('ART TOWER');
+    expect(text).toContain('Emirates NBD');
+    expect(text).toContain('Opening balance');
+    // Letterhead: company above hub, not sharing one baseline.
+    const company = items.find(
+      (i) => /KingFisher Wings Group/i.test(i.str) && (i.transform[5] || 0) > 805,
+    );
+    const hub = items.find(
+      (i) => /^ART TOWER$/i.test(i.str.trim()) && (i.transform[5] || 0) > 790,
+    );
+    expect(company).toBeTruthy();
+    expect(hub).toBeTruthy();
+    expect((company!.transform[5] || 0) - (hub!.transform[5] || 0)).toBeGreaterThan(8);
+    // Charge description stays left of SAC column (~89).
+    const chargeRuns = items.filter(
+      (i) => /Opening balance|KGFSAD000057754|terminal handling/i.test(i.str),
+    );
+    expect(chargeRuns.length).toBeGreaterThan(0);
+    for (const run of chargeRuns) {
+      const x = run.transform[4] || 0;
+      const w = run.width || run.str.length * 4;
+      expect(x + w, `charge "${run.str}" spills into SAC`).toBeLessThan(92);
+    }
+    await doc.destroy();
+  });
+
   it('routes catalogue FCL Quotation through reference-accurate (not measured leftovers)', async () => {
     const generated = await generateCatalogLayoutPdf('FCL_QUOTATION_REPORT_FORMAT', live, {
       purpose: 'generate',

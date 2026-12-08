@@ -17,7 +17,7 @@ export function PendingQuotationsPanel({
   isError: boolean;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl bg-[var(--color-primary)] p-5 text-white shadow-[0_10px_30px_rgba(10,41,66,0.18)]">
+    <section className="dash-accent-panel overflow-hidden rounded-2xl bg-[var(--color-primary)] p-5 text-white shadow-[0_10px_30px_rgba(10,41,66,0.18)]">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold">Pending quotations</h3>
@@ -93,7 +93,7 @@ export function TodaysTasksPanel({
   pendingToggleId?: string;
 }) {
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-[0_10px_30px_rgba(10,41,66,0.05)]">
+    <section className="rounded-2xl border border-[var(--color-neutral-200)] bg-[var(--color-surface)] p-5 shadow-[0_10px_30px_rgba(10,41,66,0.05)]">
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-[var(--color-neutral-900)]">Today&apos;s tasks</h3>

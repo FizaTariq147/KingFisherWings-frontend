@@ -24,7 +24,9 @@ function TrendPill({
     <span
       className={cn(
         dashType.kpi.badge,
-        tone === 'warning' ? 'bg-[#FDECDC] text-[#E07A2F]' : 'bg-[#E7F6EC] text-[#3BA066]',
+        tone === 'warning'
+          ? 'bg-[color-mix(in_srgb,var(--kpi-orange-value)_18%,transparent)] text-[var(--kpi-orange-unit)]'
+          : 'bg-[color-mix(in_srgb,var(--kpi-green-value)_18%,transparent)] text-[var(--kpi-green-unit)]',
       )}
     >
       {children}

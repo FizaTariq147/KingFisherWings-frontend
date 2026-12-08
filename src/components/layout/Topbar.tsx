@@ -10,9 +10,12 @@ import {
   ChevronDown,
   Loader2,
   LogOut,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/authStore';
+import { useThemeStore } from '@/store/themeStore';
 import { useSuperAdminAuthStore } from '@/features/superadmin/store/superAdminAuthStore';
 import {
   isTenantUserManagerRole,
@@ -33,10 +36,13 @@ export function Topbar({ onLogout }: TopbarProps) {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isSuperAdminAuthenticated = useSuperAdminAuthStore((s) => s.isAuthenticated);
+  const colorScheme = useThemeStore((s) => s.colorScheme);
+  const toggleColorScheme = useThemeStore((s) => s.toggleColorScheme);
   const location = useLocation();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
   const { handleLogout, loggingOut } = useShellLogout(onLogout);
+  const isDark = colorScheme === 'dark';
 
   const isSuperAdminArea =
     location.pathname.startsWith('/superadmin') && !location.pathname.includes('/login');
@@ -66,7 +72,7 @@ export function Topbar({ onLogout }: TopbarProps) {
   };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--color-neutral-200)] bg-white px-3 sm:px-4 md:h-16">
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--color-neutral-200)] bg-[var(--color-bg)] px-3 sm:px-4 md:h-16">
       <button
         type="button"
         onClick={handleMenuClick}
@@ -108,6 +114,16 @@ export function Topbar({ onLogout }: TopbarProps) {
           </Link>
         ) : null}
 
+        <button
+          type="button"
+          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={isDark ? 'Light theme' : 'Dark theme'}
+          onClick={() => toggleColorScheme()}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-neutral-600)] hover:bg-[var(--color-neutral-50)]"
+        >
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+
         <div ref={settingsRef} className="relative">
           <button
             type="button"
@@ -126,7 +142,7 @@ export function Topbar({ onLogout }: TopbarProps) {
                 aria-label="Close settings menu"
                 onClick={() => setSettingsOpen(false)}
               />
-              <div className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-xl border border-[var(--color-neutral-200)] bg-white py-1 shadow-lg">
+              <div className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-xl border border-[var(--color-neutral-200)] bg-[var(--color-bg)] py-1 shadow-lg">
                 {!isSuperAdminArea && isAuthenticated ? (
                   <Link
                     to="/settings"

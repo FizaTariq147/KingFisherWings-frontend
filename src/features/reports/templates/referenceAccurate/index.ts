@@ -70,6 +70,7 @@ import {
   INVOICE_INDIA_REFERENCE_CODE,
   invoiceHeadingBold,
   invoiceIndiaFields,
+  invoiceIndiaLetterhead,
   keepInvoiceIndiaLabel,
 } from './invoiceIndiaReference';
 import { ACTIVITY_COMPLETED_JOBS_CODE } from './activityCompletedJobsWorkbook';
@@ -301,6 +302,11 @@ function letterheadFor(code: string, data: InvoiceFormatPdfData): PlacedText[] {
       ...stackLines(contact, right, 790, 7.5, 9, 4, 'right'),
     ];
   }
+  if (code === INVOICE_INDIA_REFERENCE_CODE) {
+    // Pin packing: company @811.7 + hub/phone/email @800.4→782.3 (not one long address @798).
+    // Must run before slots.company — Format-1 branding slots exist but dump the full address.
+    return invoiceIndiaLetterhead(data);
+  }
   if (slots?.company) {
     const size = slots.company.size || 12;
     const alignRight = slots.company.align === 'right';
@@ -315,19 +321,6 @@ function letterheadFor(code: string, data: InvoiceFormatPdfData): PlacedText[] {
     return [
       { text: name, x, y: slots.company.y, size, bold: true },
       ...stackLines(contact, addressX, slots.company.y - 12, 7.5, 9, 4),
-    ];
-  }
-  if (code === INVOICE_INDIA_REFERENCE_CODE) {
-    return [
-      { text: name, x: 353, y: 812, size: 14, bold: true },
-      ...stackLines(
-        [data.companyAddress, data.companyPhone, data.companyWeb].filter(Boolean) as string[],
-        353,
-        798,
-        7.5,
-        9,
-        4,
-      ),
     ];
   }
   if (code === HBL_JASPER_REFERENCE_CODE) {

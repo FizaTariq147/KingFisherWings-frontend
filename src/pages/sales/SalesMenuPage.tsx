@@ -7,7 +7,7 @@ export default function SalesMenuPage() {
       title="Sales"
       tiles={salesMenu}
       featuredTile={reportsSalesTile}
-      className="bg-white"
+      className="bg-[var(--color-bg)]"
     />
   );
 }

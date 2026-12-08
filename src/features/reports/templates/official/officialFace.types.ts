@@ -170,11 +170,49 @@ export type OfficialFaceData = {
   executedOn?: string;
   executedAt?: string;
   total?: string;
+  tax?: string;
+  subtotal?: string;
   rateCharge?: string;
   prepaidMark?: string;
   carrierSign?: string;
   /** Optional explicit company stamp (HAWB Issued-by / agent). */
   companyNameSlot?: string;
+  /** Invoice catalogue: due / shipment / routing / charges / bank. */
+  dueDate?: string;
+  invoiceDate?: string;
+  shipmentNumber?: string;
+  etd?: string;
+  eta?: string;
+  pol?: string;
+  pod?: string;
+  vesselFlight?: string;
+  commodity?: string;
+  incoterm?: string;
+  currencyCode?: string;
+  measurement?: string;
+  bankName?: string;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
+  bankIban?: string;
+  bankSwift?: string;
+  bankAddress?: string;
+  remarks?: string;
+  lines?: Array<{
+    description?: string;
+    qty?: string;
+    rate?: string;
+    amount?: string;
+    currency?: string;
+    taxAmount?: string;
+    sac?: string;
+    taxable?: string;
+    sgstRate?: string;
+    sgstAmount?: string;
+    cgstRate?: string;
+    cgstAmount?: string;
+    igstRate?: string;
+    igstAmount?: string;
+  }>;
 };
 
 export type MyReportColumnSpec = {

@@ -39,8 +39,11 @@
   --color-neutral-50:  #F8FAFC;
   --color-neutral-100: #F1F5F9;
   --color-neutral-200: #E2E8F0;
+  --color-neutral-300: #CBD5E1;
   --color-neutral-400: #94A3B8;
+  --color-neutral-500: #64748B;
   --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
   --color-neutral-800: #1E293B;
   --color-neutral-900: #0F172A;
 
@@ -51,8 +54,10 @@
   --color-warning-100: #FEF3C7;
   --color-warning-500: #F59E0B;
   --color-warning-700: #B45309;
+  --color-danger-50:   #FEF2F2;
   --color-danger-100:  #FEE2E2;
   --color-danger-500:  #EF4444;
+  --color-danger-600:  #DC2626;
   --color-danger-700:  #B91C1C;
   --color-info-100:    #CFFAFE;
   --color-info-500:    #06B6D4;
@@ -143,6 +148,79 @@
   --btn-ghost-ring:           var(--color-primary-500);
   --btn-disabled-opacity:     0.45;
 
+  /* Dashboard / Active Shipments tone pills (overridden in html.dark) */
+  --dash-tone-success-bg:   #E7F6EC;
+  --dash-tone-success-text: #1F7A45;
+  --dash-tone-success-soft: #3BA066;
+  --dash-tone-success-ring: #B7E0C2;
+  --dash-tone-warning-bg:   #FDECDC;
+  --dash-tone-warning-text: #E07A2F;
+  --dash-tone-danger-bg:    #FCE8EA;
+  --dash-tone-danger-text:  #C6303E;
+  --dash-tone-info-bg:      #E8EEF8;
+  --dash-tone-info-text:    #2C557A;
+  --dash-tone-navy-bg:      #E8EEF4;
+  --dash-tone-navy-text:    #0A2942;
+  --dash-tone-muted-bg:     #EEF2F5;
+  --dash-tone-muted-text:   #3D5A73;
+  --dash-tone-orange-bg:    #FFF4ED;
+  --dash-tone-orange-text:  #C45A12;
+  --dash-tone-pink-bg:      #FCE8F4;
+  --dash-tone-pink-text:    #B83280;
+  --dash-tone-teal-bg:      #E8F4F8;
+  --dash-tone-teal-text:    #1F8A8A;
+
+  /* Dashboard KPI themes (overridden in html.dark) */
+  --kpi-orange-bg: linear-gradient(to bottom right, #FFF4ED, #FFEBDD);
+  --kpi-orange-border: rgba(255, 117, 31, 0.3);
+  --kpi-orange-label: #C7590F;
+  --kpi-orange-value: #FF751F;
+  --kpi-orange-unit: #E07A2F;
+  --kpi-orange-caption: #B56A24;
+  --kpi-orange-icon-bg: rgba(255, 117, 31, 0.15);
+  --kpi-gold-bg: linear-gradient(to bottom right, #FFFBEB, #FDF0C8);
+  --kpi-gold-border: rgba(245, 166, 35, 0.3);
+  --kpi-gold-label: #B8860B;
+  --kpi-gold-value: #F5A623;
+  --kpi-gold-unit: #D4920A;
+  --kpi-gold-caption: #9A7209;
+  --kpi-gold-icon-bg: rgba(245, 166, 35, 0.18);
+  --kpi-navy-bg: linear-gradient(to bottom right, #E8EEF4, #D6E3EE);
+  --kpi-navy-border: rgba(44, 85, 122, 0.3);
+  --kpi-navy-label: #2C557A;
+  --kpi-navy-value: #0A2942;
+  --kpi-navy-unit: #2C557A;
+  --kpi-navy-caption: #4A6882;
+  --kpi-navy-icon-bg: rgba(44, 85, 122, 0.12);
+  --kpi-green-bg: linear-gradient(to bottom right, #E7F6EC, #D4EFDC);
+  --kpi-green-border: rgba(34, 163, 90, 0.3);
+  --kpi-green-label: #1B8A4A;
+  --kpi-green-value: #22A35A;
+  --kpi-green-unit: #1B8A4A;
+  --kpi-green-caption: #3D8A5A;
+  --kpi-green-icon-bg: rgba(34, 163, 90, 0.15);
+  --kpi-cyan-bg: linear-gradient(to bottom right, #E8F7F8, #D4F0F2);
+  --kpi-cyan-border: rgba(43, 179, 192, 0.3);
+  --kpi-cyan-label: #1A7A86;
+  --kpi-cyan-value: #17808A;
+  --kpi-cyan-unit: #1A7A86;
+  --kpi-cyan-caption: #2A8F99;
+  --kpi-cyan-icon-bg: rgba(43, 179, 192, 0.15);
+  --kpi-rose-bg: linear-gradient(to bottom right, #FCEBEC, #F9D8DB);
+  --kpi-rose-border: rgba(232, 93, 108, 0.3);
+  --kpi-rose-label: #C6303E;
+  --kpi-rose-value: #C6303E;
+  --kpi-rose-unit: #A82835;
+  --kpi-rose-caption: #A82835;
+  --kpi-rose-icon-bg: rgba(232, 93, 108, 0.15);
+  --kpi-purple-bg: linear-gradient(to bottom right, #EDE8F4, #E0D6EE);
+  --kpi-purple-border: rgba(91, 62, 140, 0.25);
+  --kpi-purple-label: #5B3E8C;
+  --kpi-purple-value: #4A3270;
+  --kpi-purple-unit: #6B5094;
+  --kpi-purple-caption: #6B5094;
+  --kpi-purple-icon-bg: rgba(91, 62, 140, 0.12);
+
   /* Transport modes */
   --color-mode-sea:    #0EA5E9;
   --color-mode-air:    #8B5CF6;
@@ -162,6 +240,12 @@
      now the exact official Primary (#0A2942), matching Topbar. */
   --color-sidebar-bg:   var(--color-primary);
   --color-sidebar-text: #E9EEF2;
+  --color-sidebar-muted: rgba(233, 238, 242, 0.7);
+  --color-sidebar-faint: rgba(233, 238, 242, 0.45);
+  --color-sidebar-border: rgba(255, 255, 255, 0.1);
+  --color-sidebar-hover-bg: rgba(255, 255, 255, 0.06);
+  --color-sidebar-input-bg: rgba(255, 255, 255, 0.06);
+  --color-sidebar-panel: #0A2942;
   --color-topbar-bg:    var(--color-primary);
 
   /* ── Marketing site — sky blue scheme ──────────────────────────── */
@@ -219,6 +303,299 @@
   --color-sidebar-bg:   var(--color-primary);
   --color-sidebar-text: #DCFCE7;
   --color-topbar-bg:    var(--color-primary);
+}
+
+/* === DARK COLOR SCHEME (system-wide; toggled via Topbar) ===
+   Page / content uses sidebar navy blue. Sidebar itself flips to white. */
+html.dark {
+  color-scheme: dark;
+
+  /* Content chrome = official sidebar navy (#0A2942) family.
+     Surface is lifted so cards/panels read against the page (not dark-on-dark). */
+  --color-bg:        #0A2942;
+  --color-surface:   #143A5C;
+  --color-primary-50:  #0F3352;
+  --color-primary-100: #143A5C;
+  --color-primary-200: #1B4669;
+
+  --color-neutral-50:  #0A2942;
+  --color-neutral-100: #0F3352;
+  --color-neutral-200: #1B4669;
+  --color-neutral-300: #2C557A;
+  --color-neutral-400: #94A3B8;
+  --color-neutral-500: #C5D0DC;
+  --color-neutral-600: #DCE4EC;
+  --color-neutral-700: #E9EEF2;
+  --color-neutral-800: #F1F5F9;
+  --color-neutral-900: #FFFFFF;
+
+  --color-success-100: #14532D;
+  --color-warning-100: #78350F;
+  --color-danger-50:   #450A0A;
+  --color-danger-100:  #7F1D1D;
+  --color-info-100:    #164E63;
+
+  --fresa-header-bg:     #143A5C;
+  --fresa-border:        #1B4669;
+  --fresa-page-bg:       #0A2942;
+  --fresa-toolbar-bg:    #143A5C;
+  --fresa-thead-bg:      #143A5C;
+  --fresa-row-hover:     #1B4669;
+  --fresa-secondary-bg:  #143A5C;
+  --fresa-secondary-border: #1B4669;
+  --fresa-action-soft:   #143A5C;
+
+  --btn-secondary-bg:     #143A5C;
+  --btn-secondary-hover:  #1B4669;
+  --btn-secondary-border: #1B4669;
+  --btn-secondary-text:   #F1F5F9;
+  --btn-ghost-hover:      #1B4669;
+  --btn-ghost-text:       #DCE4EC;
+
+  /* Blue/navy primary + create buttons → light chrome on dark */
+  --btn-primary-bg:           #E9EEF2;
+  --btn-primary-hover:        #FFFFFF;
+  --btn-primary-active:       #D3DEE6;
+  --btn-primary-text:         #0A2942;
+  --btn-primary-ring:         #E9EEF2;
+  --btn-create-bg:            #E9EEF2;
+  --btn-create-hover:         #FFFFFF;
+  --btn-create-text:          #0A2942;
+  --btn-create-border:        #D3DEE6;
+  --btn-create-ring:          #E9EEF2;
+
+  /* Dark theme: white sidebar on navy content */
+  --color-sidebar-bg:     #FFFFFF;
+  --color-sidebar-text:   #0A2942;
+  --color-sidebar-muted:  rgba(10, 41, 66, 0.72);
+  --color-sidebar-faint:  rgba(10, 41, 66, 0.45);
+  --color-sidebar-border: rgba(10, 41, 66, 0.12);
+  --color-sidebar-hover-bg: rgba(10, 41, 66, 0.06);
+  --color-sidebar-input-bg: rgba(10, 41, 66, 0.04);
+  --color-sidebar-panel:  #FFFFFF;
+  --color-topbar-bg:      #0A2942;
+
+  --fresa-header-text: #E9EEF2;
+
+  /* Dashboard / Active Shipments tone pills on navy */
+  --dash-tone-success-bg:   rgba(34, 163, 90, 0.22);
+  --dash-tone-success-text: #7DD4A0;
+  --dash-tone-success-soft: #7DD4A0;
+  --dash-tone-success-ring: rgba(34, 163, 90, 0.45);
+  --dash-tone-warning-bg:   rgba(224, 122, 47, 0.22);
+  --dash-tone-warning-text: #FFB380;
+  --dash-tone-danger-bg:    rgba(198, 48, 62, 0.24);
+  --dash-tone-danger-text:  #F3A8B0;
+  --dash-tone-info-bg:      rgba(44, 85, 122, 0.35);
+  --dash-tone-info-text:    #D3DEE6;
+  --dash-tone-navy-bg:      rgba(233, 238, 242, 0.14);
+  --dash-tone-navy-text:    #E9EEF2;
+  --dash-tone-muted-bg:     rgba(233, 238, 242, 0.12);
+  --dash-tone-muted-text:   #DCE4EC;
+  --dash-tone-orange-bg:    rgba(255, 117, 31, 0.2);
+  --dash-tone-orange-text:  #FFB380;
+  --dash-tone-pink-bg:      rgba(184, 50, 128, 0.22);
+  --dash-tone-pink-text:    #F0A8D0;
+  --dash-tone-teal-bg:      rgba(31, 138, 138, 0.22);
+  --dash-tone-teal-text:    #7DDDE6;
+
+  /* Dashboard KPI card tokens (pastel → deep navy glass) */
+  --kpi-orange-bg: linear-gradient(to bottom right, #3A2418, #2A1A12);
+  --kpi-orange-border: rgba(255, 117, 31, 0.45);
+  --kpi-orange-label: #FFB380;
+  --kpi-orange-value: #FF751F;
+  --kpi-orange-unit: #FFB380;
+  --kpi-orange-caption: #E0A882;
+  --kpi-orange-icon-bg: rgba(255, 117, 31, 0.22);
+  --kpi-gold-bg: linear-gradient(to bottom right, #3A3014, #2A220E);
+  --kpi-gold-border: rgba(245, 166, 35, 0.45);
+  --kpi-gold-label: #F5C842;
+  --kpi-gold-value: #F5A623;
+  --kpi-gold-unit: #F5C842;
+  --kpi-gold-caption: #D4B56A;
+  --kpi-gold-icon-bg: rgba(245, 166, 35, 0.22);
+  --kpi-navy-bg: linear-gradient(to bottom right, #1B4669, #143A5C);
+  --kpi-navy-border: rgba(233, 238, 242, 0.35);
+  --kpi-navy-label: #D3DEE6;
+  --kpi-navy-value: #FFFFFF;
+  --kpi-navy-unit: #D3DEE6;
+  --kpi-navy-caption: #A7BDCD;
+  --kpi-navy-icon-bg: rgba(233, 238, 242, 0.12);
+  --kpi-green-bg: linear-gradient(to bottom right, #163A28, #102A1C);
+  --kpi-green-border: rgba(34, 163, 90, 0.45);
+  --kpi-green-label: #7DD4A0;
+  --kpi-green-value: #22A35A;
+  --kpi-green-unit: #7DD4A0;
+  --kpi-green-caption: #6BB88A;
+  --kpi-green-icon-bg: rgba(34, 163, 90, 0.22);
+  --kpi-cyan-bg: linear-gradient(to bottom right, #143A42, #0F2A30);
+  --kpi-cyan-border: rgba(43, 179, 192, 0.45);
+  --kpi-cyan-label: #7DDDE6;
+  --kpi-cyan-value: #2BB3C0;
+  --kpi-cyan-unit: #7DDDE6;
+  --kpi-cyan-caption: #5AAAB2;
+  --kpi-cyan-icon-bg: rgba(43, 179, 192, 0.22);
+  --kpi-rose-bg: linear-gradient(to bottom right, #3A1820, #2A1016);
+  --kpi-rose-border: rgba(232, 93, 108, 0.45);
+  --kpi-rose-label: #F3A8B0;
+  --kpi-rose-value: #E85D6C;
+  --kpi-rose-unit: #F3A8B0;
+  --kpi-rose-caption: #C88890;
+  --kpi-rose-icon-bg: rgba(232, 93, 108, 0.22);
+  --kpi-purple-bg: linear-gradient(to bottom right, #2A1E3A, #1E152A);
+  --kpi-purple-border: rgba(91, 62, 140, 0.45);
+  --kpi-purple-label: #C4B5DC;
+  --kpi-purple-value: #A890C8;
+  --kpi-purple-unit: #C4B5DC;
+  --kpi-purple-caption: #9A88B8;
+  --kpi-purple-icon-bg: rgba(91, 62, 140, 0.22);
+}
+
+/* Catch common light-only utilities so dark mode covers most screens
+   (module menus, jobs, ERP tables, and other modules). */
+html.dark .bg-white,
+html.dark .bg-gray-50,
+html.dark .bg-slate-50,
+html.dark .bg-neutral-50 {
+  background-color: var(--color-surface) !important;
+}
+html.dark .bg-\[\#FFFFFF\],
+html.dark .bg-\[\#ffffff\],
+html.dark .bg-\[\#FFF\],
+html.dark .bg-\[\#fff\] {
+  background-color: var(--color-surface) !important;
+}
+html.dark .bg-\[\#F4F6F9\],
+html.dark .bg-\[\#F4F7F9\],
+html.dark .bg-\[\#F5F7FA\],
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#F1F5F9\],
+html.dark .bg-\[\#EEF3F9\],
+html.dark .bg-\[\#F5F9FC\],
+html.dark .bg-\[\#E9EEF2\] {
+  background-color: var(--color-neutral-100) !important;
+}
+
+/* Default copy in main content is light — jobs / modules / menus.
+   Do not force `color: inherit` on descendants; that overrides badge/muted utilities. */
+html.dark main {
+  color: var(--color-neutral-800);
+}
+
+html.dark .text-\[\#0F172A\],
+html.dark .text-\[\#0f172a\],
+html.dark .text-\[\#1E293B\],
+html.dark .text-\[\#1e293b\],
+html.dark .text-\[\#334155\],
+html.dark .text-\[\#0A2942\],
+html.dark .text-\[\#0a2942\],
+html.dark .text-\[\#051523\],
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-neutral-900,
+html.dark .text-neutral-800 {
+  color: #FFFFFF !important;
+}
+html.dark .text-gray-500,
+html.dark .text-gray-600,
+html.dark .text-gray-700,
+html.dark .text-slate-500,
+html.dark .text-slate-600,
+html.dark .text-neutral-500,
+html.dark .text-neutral-600,
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#64748b\],
+html.dark .text-\[\#475569\],
+html.dark .text-\[\#94A3B8\],
+html.dark .text-\[\#94a3b8\] {
+  color: var(--color-neutral-500) !important;
+}
+html.dark .text-gray-400,
+html.dark .text-slate-400,
+html.dark .text-neutral-400 {
+  color: var(--color-neutral-400) !important;
+}
+html.dark .border-\[\#d0d7de\],
+html.dark .border-\[\#C9D3DF\],
+html.dark .border-\[\#c9d3df\],
+html.dark .border-\[\#e8edf2\],
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-slate-100,
+html.dark .border-slate-200 {
+  border-color: var(--color-neutral-200) !important;
+}
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--color-neutral-200) !important;
+}
+html.dark .shadow-lg,
+html.dark .shadow-xl,
+html.dark .shadow-md {
+  --tw-shadow-color: rgb(0 0 0 / 0.45);
+}
+
+/* ERP table heads stay readable on dark surfaces. */
+html.dark .text-\[\#334155\],
+html.dark [class*='text-[#334155]'] {
+  color: #FFFFFF !important;
+}
+
+/* Navy / primary buttons & active tabs → light on dark (not decorative navy cards). */
+html.dark button.bg-\[\#0A2942\],
+html.dark button.bg-\[\#0a2942\],
+html.dark a.bg-\[\#0A2942\],
+html.dark a.bg-\[\#0a2942\],
+html.dark button.bg-\[var\(--color-primary\)\],
+html.dark a.bg-\[var\(--color-primary\)\],
+html.dark button.bg-\[var\(--color-primary-700\)\],
+html.dark a.bg-\[var\(--color-primary-700\)\],
+html.dark [role='tab'][aria-selected='true'],
+html.dark [aria-current='page'].bg-\[var\(--color-primary\)\] {
+  background-color: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-text) !important;
+}
+html.dark button.bg-\[\#0A2942\] .text-white,
+html.dark button.bg-\[\#0a2942\] .text-white,
+html.dark button.bg-\[\#0A2942\].text-white,
+html.dark button.bg-\[\#0a2942\].text-white {
+  color: var(--btn-primary-text) !important;
+}
+
+/* Detail / shipment navy tab strips → light chrome in dark. */
+html.dark .kf-tabs-scroll {
+  background-color: #E9EEF2 !important;
+  border-color: #D3DEE6 !important;
+}
+html.dark .kf-tabs-scroll button {
+  color: #0A2942 !important;
+}
+html.dark .kf-tabs-scroll button.border-white,
+html.dark .kf-tabs-scroll button[class*='border-white'] {
+  border-bottom-color: #0A2942 !important;
+}
+html.dark .kf-tabs-scroll button.bg-white\/15,
+html.dark .kf-tabs-scroll button[class*='bg-white/15'] {
+  background-color: rgba(10, 41, 66, 0.08) !important;
+}
+html.dark .kf-tabs-scroll button:hover {
+  background-color: rgba(10, 41, 66, 0.06) !important;
+  color: #0A2942 !important;
+}
+
+/* Accent navy dashboard panels: lift off the navy page in dark. */
+html.dark .dash-accent-panel {
+  background-color: #1B4669 !important;
+  border: 1px solid rgba(233, 238, 242, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Dash card ring offsets stay visible on navy. */
+html.dark .ring-offset-2 {
+  --tw-ring-offset-color: #0A2942;
 }
 
 /* ── Global base styles ─────────────────────────────────────────── */
@@ -435,19 +812,90 @@ code, kbd, pre, samp {
   background: transparent;
 }
 
+/* ── Dashboard KPI theme surfaces (tokens flip in html.dark) ─────── */
+.kpi-theme-orange {
+  border-color: var(--kpi-orange-border);
+  background-image: var(--kpi-orange-bg);
+}
+.kpi-theme-orange .kpi-label { color: var(--kpi-orange-label); }
+.kpi-theme-orange .kpi-value { color: var(--kpi-orange-value); }
+.kpi-theme-orange .kpi-unit { color: var(--kpi-orange-unit); }
+.kpi-theme-orange .kpi-caption { color: var(--kpi-orange-caption); }
+.kpi-theme-orange .kpi-icon { background-color: var(--kpi-orange-icon-bg); color: var(--kpi-orange-value); }
+
+.kpi-theme-gold {
+  border-color: var(--kpi-gold-border);
+  background-image: var(--kpi-gold-bg);
+}
+.kpi-theme-gold .kpi-label { color: var(--kpi-gold-label); }
+.kpi-theme-gold .kpi-value { color: var(--kpi-gold-value); }
+.kpi-theme-gold .kpi-unit { color: var(--kpi-gold-unit); }
+.kpi-theme-gold .kpi-caption { color: var(--kpi-gold-caption); }
+.kpi-theme-gold .kpi-icon { background-color: var(--kpi-gold-icon-bg); color: var(--kpi-gold-unit); }
+
+.kpi-theme-navy {
+  border-color: var(--kpi-navy-border);
+  background-image: var(--kpi-navy-bg);
+}
+.kpi-theme-navy .kpi-label { color: var(--kpi-navy-label); }
+.kpi-theme-navy .kpi-value { color: var(--kpi-navy-value); }
+.kpi-theme-navy .kpi-unit { color: var(--kpi-navy-unit); }
+.kpi-theme-navy .kpi-caption { color: var(--kpi-navy-caption); }
+.kpi-theme-navy .kpi-icon { background-color: var(--kpi-navy-icon-bg); color: var(--kpi-navy-value); }
+
+.kpi-theme-green {
+  border-color: var(--kpi-green-border);
+  background-image: var(--kpi-green-bg);
+}
+.kpi-theme-green .kpi-label { color: var(--kpi-green-label); }
+.kpi-theme-green .kpi-value { color: var(--kpi-green-value); }
+.kpi-theme-green .kpi-unit { color: var(--kpi-green-unit); }
+.kpi-theme-green .kpi-caption { color: var(--kpi-green-caption); }
+.kpi-theme-green .kpi-icon { background-color: var(--kpi-green-icon-bg); color: var(--kpi-green-label); }
+
+.kpi-theme-cyan {
+  border-color: var(--kpi-cyan-border);
+  background-image: var(--kpi-cyan-bg);
+}
+.kpi-theme-cyan .kpi-label { color: var(--kpi-cyan-label); }
+.kpi-theme-cyan .kpi-value { color: var(--kpi-cyan-value); }
+.kpi-theme-cyan .kpi-unit { color: var(--kpi-cyan-unit); }
+.kpi-theme-cyan .kpi-caption { color: var(--kpi-cyan-caption); }
+.kpi-theme-cyan .kpi-icon { background-color: var(--kpi-cyan-icon-bg); color: var(--kpi-cyan-value); }
+
+.kpi-theme-rose {
+  border-color: var(--kpi-rose-border);
+  background-image: var(--kpi-rose-bg);
+}
+.kpi-theme-rose .kpi-label { color: var(--kpi-rose-label); }
+.kpi-theme-rose .kpi-value { color: var(--kpi-rose-value); }
+.kpi-theme-rose .kpi-unit { color: var(--kpi-rose-unit); }
+.kpi-theme-rose .kpi-caption { color: var(--kpi-rose-caption); }
+.kpi-theme-rose .kpi-icon { background-color: var(--kpi-rose-icon-bg); color: var(--kpi-rose-value); }
+
+.kpi-theme-purple {
+  border-color: var(--kpi-purple-border);
+  background-image: var(--kpi-purple-bg);
+}
+.kpi-theme-purple .kpi-label { color: var(--kpi-purple-label); }
+.kpi-theme-purple .kpi-value { color: var(--kpi-purple-value); }
+.kpi-theme-purple .kpi-unit { color: var(--kpi-purple-unit); }
+.kpi-theme-purple .kpi-caption { color: var(--kpi-purple-caption); }
+.kpi-theme-purple .kpi-icon { background-color: var(--kpi-purple-icon-bg); color: var(--kpi-purple-label); }
+
 /* ── Colored action buttons (header chrome + toolbars) ─────────────
    Create/Add = sidebar navy · Edit sky · Report violet · Back slate
    + success / warning / danger for Actions toolbars                 */
 .kf-btn-create,
 button.kf-btn-create {
-  background-color: var(--color-sidebar-bg, #0A2942) !important;
-  color: #FFFFFF !important;
-  border: 1px solid var(--color-primary-900, #061B2C) !important;
+  background-color: var(--btn-create-bg, #0A2942) !important;
+  color: var(--btn-create-text, #FFFFFF) !important;
+  border: 1px solid var(--btn-create-border, #061B2C) !important;
   box-shadow: 0 1px 0 rgba(10, 41, 66, 0.12);
 }
 button.kf-btn-create:hover:not(:disabled) {
-  background-color: var(--color-primary-600, #163E60) !important;
-  border-color: var(--color-primary-900, #061B2C) !important;
+  background-color: var(--btn-create-hover, #163E60) !important;
+  border-color: var(--btn-create-border, #061B2C) !important;
 }
 .kf-btn-edit,
 button.kf-btn-edit {

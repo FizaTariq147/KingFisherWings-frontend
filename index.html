@@ -7,6 +7,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Freightnest — Cloud Freight Software for Growing Teams" />
     <title>Freightnest</title>
+    <!-- Apply persisted dark scheme before paint (zustand persist key). -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('KingFisher Tech-theme');
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var state = parsed && parsed.state ? parsed.state : parsed;
+          if (state && state.colorScheme === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.dataset.colorScheme = 'dark';
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Inter font — loaded via link tag (not @import, avoids Tailwind v4 PostCSS conflicts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

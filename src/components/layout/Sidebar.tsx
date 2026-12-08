@@ -260,9 +260,9 @@ function SidebarNavLink({
             ? 'mx-2 justify-center rounded-lg px-0'
             : 'mx-2 rounded-lg border-l-[3px] pl-2.5 pr-3',
           active
-            ? 'font-medium text-white'
+            ? 'font-medium text-[var(--color-sidebar-text)]'
             : cn(
-                'text-white/70 hover:text-white',
+                'text-[color:var(--color-sidebar-muted)] hover:text-[var(--color-sidebar-text)]',
                 collapsed
                   ? 'hover:[background-color:color-mix(in_srgb,var(--nav-accent)_14%,transparent)]'
                   : 'border-transparent hover:[border-left-color:var(--nav-accent)] hover:[background-color:color-mix(in_srgb,var(--nav-accent)_12%,transparent)]',
@@ -337,7 +337,7 @@ function SidebarBrand({
   const logoSrc = useBrandLogoUrl();
   if (collapsed) {
     return (
-      <div className="flex justify-center border-b border-white/8 px-2 py-3">
+      <div className="flex justify-center border-b border-[color:var(--color-sidebar-border)] px-2 py-3">
         <BrandLogo
           logoUrl={logoSrc}
           alt="Company logo"
@@ -348,21 +348,25 @@ function SidebarBrand({
   }
 
   return (
-    <div className="border-b border-white/8 px-4 py-4">
+    <div className="border-b border-[color:var(--color-sidebar-border)] px-4 py-4">
       <div className="flex items-start gap-3">
         <BrandLogo
           logoUrl={logoSrc}
           alt="Company logo"
-          className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-1"
+          className="h-10 w-10 shrink-0 rounded-xl bg-[var(--color-sidebar-panel)] object-contain p-1 ring-1 ring-[color:var(--color-sidebar-border)]"
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-semibold text-white" >FreightNest</p>
+            <p className="truncate text-sm font-semibold text-[var(--color-sidebar-text)]">
+              FreightNest
+            </p>
             <span className="shrink-0 rounded bg-[var(--color-secondary)] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white">
               {productBadge(product)}
             </span>
           </div>
-          <p className="mt-0.5 truncate text-[11px] text-white/45">Freight operations workspace</p>
+          <p className="mt-0.5 truncate text-[11px] text-[color:var(--color-sidebar-faint)]">
+            Freight operations workspace
+          </p>
         </div>
       </div>
     </div>
@@ -880,11 +884,11 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
     >
       <SidebarBrand collapsed={collapsed} product={product} />
       {!collapsed && (
-        <div className="border-b border-white/8 px-4 pb-4">
+        <div className="border-b border-[color:var(--color-sidebar-border)] px-4 pb-4">
           <div className="relative">
             <Search
               size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-sidebar-faint)]"
             />
             <input
               value={moduleQuery}
@@ -894,15 +898,15 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
                 if (e.key === 'Escape') setModuleQuery('');
               }}
               placeholder="Jump to module"
-              className="h-9 w-full rounded-lg border border-white/10 bg-white/6 pl-8 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-white/20"
+              className="h-9 w-full rounded-lg border border-[color:var(--color-sidebar-border)] bg-[var(--color-sidebar-input-bg)] pl-8 pr-3 text-xs text-[var(--color-sidebar-text)] outline-none placeholder:text-[color:var(--color-sidebar-faint)] focus:border-[color:var(--color-sidebar-muted)]"
             />
             {moduleMatches.length > 0 ? (
-              <ul className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-white/10 bg-[#0A2942] shadow-lg">
+              <ul className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-[color:var(--color-sidebar-border)] bg-[var(--color-sidebar-panel)] shadow-lg">
                 {moduleMatches.map((item) => (
                   <li key={item.path}>
                     <button
                       type="button"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-white/85 hover:bg-white/8"
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-[color:var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover-bg)] hover:text-[var(--color-sidebar-text)]"
                       onClick={() => jumpToModule(item.path)}
                     >
                       <SidebarNavIcon path={item.path} Icon={item.Icon} size="sm" />
@@ -999,19 +1003,21 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
       </nav>
 
       {user && (
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-[color:var(--color-sidebar-border)] p-3">
           {!collapsed ? (
             <>
-              <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-white/6 px-3 py-2.5">
+              <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-[var(--color-sidebar-hover-bg)] px-3 py-2.5">
                 <div className="relative shrink-0">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-sidebar-input-bg)] text-sm font-semibold text-[var(--color-sidebar-text)] ring-1 ring-[color:var(--color-sidebar-border)]">
                     {displayName[0]?.toUpperCase() ?? 'U'}
                   </div>
-                  <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#051523] bg-[var(--color-success-500)]" />
+                  <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--color-sidebar-bg)] bg-[var(--color-success-500)]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">{displayName}</p>
-                  <p className="truncate text-[10px] uppercase tracking-wide text-white/40">
+                  <p className="truncate text-sm font-medium text-[var(--color-sidebar-text)]">
+                    {displayName}
+                  </p>
+                  <p className="truncate text-[10px] uppercase tracking-wide text-[color:var(--color-sidebar-faint)]">
                     {roleName || 'Staff user'}
                   </p>
                 </div>
@@ -1020,7 +1026,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
                 type="button"
                 onClick={() => void handleLogout()}
                 disabled={loggingOut}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/10 text-sm font-medium text-white/85 transition-colors hover:bg-white/8 disabled:opacity-60"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[color:var(--color-sidebar-border)] text-sm font-medium text-[color:var(--color-sidebar-muted)] transition-colors hover:bg-[var(--color-sidebar-hover-bg)] hover:text-[var(--color-sidebar-text)] disabled:opacity-60"
               >
                 {loggingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
                 {loggingOut ? 'Signing out…' : 'Logout'}
@@ -1032,7 +1038,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
               title="Logout"
               onClick={() => void handleLogout()}
               disabled={loggingOut}
-              className="mx-auto flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/8"
+              className="mx-auto flex h-9 w-9 items-center justify-center rounded-lg text-[color:var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover-bg)]"
             >
               {loggingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
             </button>

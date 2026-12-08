@@ -32,6 +32,10 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Finance → invoice → all formats: live data only, no pin dummy (2026-12-07):** From-invoice Formats still left pin meta (NHAVA SHEVA / NORTHERN GENERAL / INV1800564 title / TEMU cargo / THC charges) on measured faces when live fields were empty or not in the sample-skip set. Fix: expand `collectInvoiceSampleValueRuns` to full meta grid; charge wipe+restamp for all `INVOICE_/PURCHASE_/PROFORMA_/FG_INVOICE_` codes; skip+restamp bound title; wipe cargo demo band; force `entityBound` in `useCatalogFormatLayoutPdf` when `invoice_id` present. Vitest Format-3. Not `accepted`.
+- **Invoice Formats-from-invoice prefer measured chrome over invoice-v2 (2026-12-07):** Selecting Format-3 (and other measured invoice codes) from an open invoice opened approximate pdfmake `InvoiceV2Preview` (no logo, stripped rules, empty AED charge rows) instead of the pin-styled measured face. Fix: skip `InvoiceV2Preview` when `measuredNative` / `referenceAccurate`; keep `CatalogFormatAutoOpen` / `InvoiceFormatAutoPdf` measured path; extend charge restamp to Format-3/21. Vitest Format-3 logo+charges. Not `accepted`.
+- **Invoice formats live data + charges + responsive stamp (2026-12-07):** From-invoice Generate left meta (Due/Shipment/POR/POD/Vessel/ETD/ETA/Currency/…) blank on measured faces and never restamped Charges — pin FREIGHT/TERMINAL leftovers stayed; resolve under-filled vessel/ports from job display names. Fix: enrich `jobRecordToFormatPdfData` (vessel/voyage/port names); protect invoice lines/currency in merge + format-payload; map invoice meta/`lines` into measured `faceData`; expand `stampInvoiceLabeledValue` meta set; shared `stampInvoiceMeasuredCharges` (skip pin charge band when entityBound + wipe + wrapped desc). Format-1 stays `referenceAccurate`. Vitest resolve merge + Format-5 charges. Not `accepted`.
+- **Tax Invoice Format-1 letterhead / charges / bank Address (2026-12-07):** From-invoice Generate (`referenceAccurate`) overlapped company + full address on one band, spilled long charge descriptions into SAC/Qty, and left Bank Details → Address blank. Fix: `invoiceIndiaLetterhead` pin stack @811.7/800.4→782.3 (hub/phone/email); `wrapStackLines` charge desc inside Charges col; Ex.Rate/FCY cols; `bankAddress` from org hub when bank present. Vitest referenceAccurate. Not `accepted`.
 - **Arrival Notice Format-5 Sea vs Fresa pin (2026-12-07):** Generate used generic measured overlay (demo parties/charges, glyph-split title, missing cheque term, Fresa footer). Fix: `arrivalNoticeFormat5SeaReference` + `referenceAccurate` route; bold labels; wrap Client/Shipper/Consignee/Notify/Forwarder; meta/cargo/charges restamp; full 6 terms (org cheque); white User/date/Powered by KingFisher Wings on colorful footer. Vitest referenceAccurate. Not `accepted`.
 - **Arrival Notice Format-4 USA vs Fresa pin (2026-12-07):** Same class as Format-3 — dense USA grid with broken measured overlays. Fix: `arrivalNoticeFormat4UsaReference` + `referenceAccurate` route for `ARRIVAL_NOTICE_REPORT_FORMAT_4_ARRIVAL_NOTICE_USA`; bold pin labels; goods/packages + Particulars/Charges; full terms + Printed Date / Powered By. Vitest referenceAccurate. Not `accepted`.
 - **Arrival Notice Format-3 USA vs Fresa pin (2026-12-07):** Measured face existed but Generate used the generic measured drawer, which broke dense inner boxes and misplaced field overlays. Fix: route `ARRIVAL_NOTICE_REPORT_FORMAT_3_ARRIVAL_NOTICE_USA` through `generateReferenceAccuratePdf`; preserve pin geometry; add USA field mapper for TO/BROKER/right-side meta, cargo totals, amount-only charges, and terms; bold labels from pin. Vitest `referenceAccurate.test.ts`. Not `accepted`.
@@ -322,6 +326,33 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 - `defaultPdfStyle` is not a field on `OrganizationProfile` or `Company`, and `reports.engine` is not a stored setting. The four Generate PDF screens call `generateInvoicePdf` (quotation and credit/debit notes through their mappers). Treating a missing value as classic matches current behavior. A stored per-company style needs a backend column that this repo cannot name. Do not invent the column.
 
 ## Verification log
+
+`npx vitest run src/features/reports/templates/official/invoiceFormat3Generate.test.ts` (2026-12-07 finance→invoice formats live-only + Format-3)
+
+```
+Test Files  1 passed (1)
+     Tests  3 passed (3)
+```
+
+Status remains `reference_only` — not accepted.
+
+`npx vitest run src/features/reports/utils/resolveCatalogContextPdfData.invoiceMerge.test.ts src/features/reports/templates/official/invoiceFormat5Generate.test.ts` (2026-12-07 invoice live data + charges stamp)
+
+```
+Test Files  2 passed (2)
+     Tests  6 passed (6)
+```
+
+Status remains `reference_only` — not accepted.
+
+`npx vitest run src/features/reports/templates/referenceAccurate/referenceAccurate.test.ts -t "Tax Invoice letterhead"` (2026-12-07 Tax Invoice Format-1 overlap)
+
+```
+Test Files  1 passed (1)
+     Tests  1 passed | 10 skipped (11)
+```
+
+Status remains `reference_only` — not accepted.
 
 `npx vitest run src/features/reports/templates/referenceAccurate/referenceAccurate.test.ts` (2026-12-07 Arrival Notice Format-5 Sea referenceAccurate)
 
