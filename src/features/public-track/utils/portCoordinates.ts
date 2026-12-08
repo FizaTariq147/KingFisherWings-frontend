@@ -69,6 +69,71 @@ const PORTS: Record<string, LatLng> = {
   DUBAI: { lat: 25.2532, lng: 55.3657 },
   AUH: { lat: 24.433, lng: 54.6511 },
   ABU_DHABI: { lat: 24.433, lng: 54.6511 },
+  // Common Middle East / South Asia / SEA trade lanes
+  PKKHI: { lat: 24.8615, lng: 67.0099 },
+  KARACHI: { lat: 24.8615, lng: 67.0099 },
+  INPAV: { lat: 22.35, lng: 69.85 },
+  MUNDRA: { lat: 22.8394, lng: 69.7215 },
+  INMUN: { lat: 22.8394, lng: 69.7215 },
+  LKCMB: { lat: 6.9397, lng: 79.8487 },
+  COLOMBO: { lat: 6.9397, lng: 79.8487 },
+  MYPKG: { lat: 3.0, lng: 101.4 },
+  PORT_KELANG: { lat: 3.0, lng: 101.4 },
+  PORT_KLANG: { lat: 3.0, lng: 101.4 },
+  THLCH: { lat: 13.0827, lng: 100.883 },
+  LAEM_CHABANG: { lat: 13.0827, lng: 100.883 },
+  VNSGN: { lat: 10.768, lng: 106.705 },
+  HO_CHI_MINH: { lat: 10.768, lng: 106.705 },
+  SAIGON: { lat: 10.768, lng: 106.705 },
+  PHMNL: { lat: 14.583, lng: 120.967 },
+  MANILA: { lat: 14.583, lng: 120.967 },
+  TWKHH: { lat: 22.614, lng: 120.268 },
+  KAOHSIUNG: { lat: 22.614, lng: 120.268 },
+  JPTYO: { lat: 35.652, lng: 139.78 },
+  TOKYO: { lat: 35.652, lng: 139.78 },
+  JPOSA: { lat: 34.65, lng: 135.43 },
+  OSAKA: { lat: 34.65, lng: 135.43 },
+  CNSZX: { lat: 22.48, lng: 113.9 },
+  SHENZHEN: { lat: 22.48, lng: 113.9 },
+  CNYTN: { lat: 22.57, lng: 114.27 },
+  YANTIAN: { lat: 22.57, lng: 114.27 },
+  AEDXB: { lat: 25.2532, lng: 55.3657 },
+  AERAK: { lat: 25.67, lng: 55.78 },
+  RAS_AL_KHAIMAH: { lat: 25.67, lng: 55.78 },
+  AESHJ: { lat: 25.35, lng: 55.38 },
+  SHARJAH: { lat: 25.35, lng: 55.38 },
+  JOAQJ: { lat: 29.52, lng: 35.0 },
+  AQABA: { lat: 29.52, lng: 35.0 },
+  EGDAM: { lat: 31.25, lng: 32.3 },
+  DAMIETTA: { lat: 31.25, lng: 32.3 },
+  EGALY: { lat: 31.2, lng: 29.9 },
+  ALEXANDRIA: { lat: 31.2, lng: 29.9 },
+  GBROR: { lat: 51.5, lng: 0.05 },
+  SOUTHAMPTON: { lat: 50.9, lng: -1.4 },
+  GBSOU: { lat: 50.9, lng: -1.4 },
+  USORF: { lat: 36.9, lng: -76.3 },
+  NORFOLK: { lat: 36.9, lng: -76.3 },
+  USSAV: { lat: 32.08, lng: -81.1 },
+  SAVANNAH: { lat: 32.08, lng: -81.1 },
+  USHOU: { lat: 29.74, lng: -95.27 },
+  HOUSTON: { lat: 29.74, lng: -95.27 },
+  CAVAN: { lat: 49.29, lng: -123.11 },
+  VANCOUVER: { lat: 49.29, lng: -123.11 },
+  BRSSZ: { lat: -23.95, lng: -46.3 },
+  SANTOS: { lat: -23.95, lng: -46.3 },
+  LHR: { lat: 51.47, lng: -0.4543 },
+  JFK: { lat: 40.6413, lng: -73.7781 },
+  FRA: { lat: 50.0379, lng: 8.5622 },
+  CDG: { lat: 49.0097, lng: 2.5479 },
+  AMS: { lat: 52.3105, lng: 4.7683 },
+  SIN: { lat: 1.3644, lng: 103.9915 },
+  HKG: { lat: 22.308, lng: 113.9185 },
+  BOM: { lat: 19.0896, lng: 72.8656 },
+  DEL: { lat: 28.5562, lng: 77.1 },
+  DOH: { lat: 25.2731, lng: 51.608 },
+  BAH: { lat: 26.2708, lng: 50.6336 },
+  RUH: { lat: 24.9576, lng: 46.6988 },
+  JED: { lat: 21.6796, lng: 39.1565 },
 };
 
 function normalizeKey(raw: string): string {
@@ -90,14 +155,101 @@ export function resolvePortCoordinates(label?: string | null): LatLng | null {
   if (!label?.trim()) return null;
   const locode = extractLocode(label);
   if (locode && PORTS[locode]) return PORTS[locode];
+
   const key = normalizeKey(label);
   if (PORTS[key]) return PORTS[key];
+
+  const stripped = key.replace(/^(PORT_OF_|PORT_|AIRPORT_OF_|AIRPORT_|CITY_OF_)/, '');
+  if (stripped && PORTS[stripped]) return PORTS[stripped];
+
+  // 3-letter IATA / short codes (DXB, LHR, SIN…)
+  const iata = label.match(/\b([A-Za-z]{3})\b/);
+  if (iata) {
+    const code = iata[1].toUpperCase();
+    if (PORTS[code]) return PORTS[code];
+  }
+
+  // Try meaningful tokens (SHANGHAI from "Shanghai Pt / China")
+  for (const part of stripped.split('_')) {
+    if (part.length >= 4 && PORTS[part]) return PORTS[part];
+  }
+
   // Partial name match (e.g. "Port of Shanghai Terminal")
   for (const [name, coords] of Object.entries(PORTS)) {
     if (name.length < 4) continue;
-    if (key.includes(name) || name.includes(key)) return coords;
+    if (key.includes(name) || name.includes(key) || stripped.includes(name)) {
+      return coords;
+    }
   }
   return null;
+}
+
+const geocodeCache = new Map<string, LatLng | null>();
+const geocodeInflight = new Map<string, Promise<LatLng | null>>();
+
+function cacheKeyForLabel(label: string): string {
+  return normalizeKey(label) || label.trim().toUpperCase();
+}
+
+/**
+ * Resolve a port/city label to coordinates.
+ * Static atlas first; Photon (OSM) geocode for anything unknown so POL/POD always match.
+ */
+export async function geocodePortLabel(label?: string | null): Promise<LatLng | null> {
+  if (!label?.trim()) return null;
+  const sync = resolvePortCoordinates(label);
+  if (sync) return sync;
+
+  const key = cacheKeyForLabel(label);
+  if (geocodeCache.has(key)) return geocodeCache.get(key) ?? null;
+  const inflight = geocodeInflight.get(key);
+  if (inflight) return inflight;
+
+  const query = label
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\b[A-Z]{5}\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (query.length < 2) {
+    geocodeCache.set(key, null);
+    return null;
+  }
+
+  const promise = (async (): Promise<LatLng | null> => {
+    try {
+      // Photon is CORS-friendly and needs no API key.
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        geocodeCache.set(key, null);
+        return null;
+      }
+      const data = (await res.json()) as {
+        features?: Array<{ geometry?: { coordinates?: number[] } }>;
+      };
+      const coords = data.features?.[0]?.geometry?.coordinates;
+      if (
+        Array.isArray(coords) &&
+        coords.length >= 2 &&
+        Number.isFinite(coords[0]) &&
+        Number.isFinite(coords[1])
+      ) {
+        const pt = { lat: coords[1], lng: coords[0] };
+        geocodeCache.set(key, pt);
+        return pt;
+      }
+      geocodeCache.set(key, null);
+      return null;
+    } catch {
+      geocodeCache.set(key, null);
+      return null;
+    } finally {
+      geocodeInflight.delete(key);
+    }
+  })();
+
+  geocodeInflight.set(key, promise);
+  return promise;
 }
 
 /** Smooth segment between two points (optional southward ocean bulge). */

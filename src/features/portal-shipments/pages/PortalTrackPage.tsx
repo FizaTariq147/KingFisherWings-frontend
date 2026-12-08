@@ -7,6 +7,7 @@ import { PortalPageHeader } from '@/features/portal-auth/components/portal-ui';
 import { PublicTrackTimeline } from '@/features/public-track/components/PublicTrackTimeline';
 import { TrackMapBackground } from '@/features/public-track/components/TrackMapBackground';
 import { TrackOverlayFrame } from '@/features/public-track/components/TrackOverlayFrame';
+import { useLiveTrackEnrichment } from '@/features/public-track/hooks/useLiveTrackEnrichment';
 import { toTrackResult } from '@/features/public-track/utils/toTrackResult';
 import { usePortalTrackByReference } from '../hooks/usePortalShipments';
 import type { PortalTrackByRefResult } from '../types/portalShipments.types';
@@ -33,7 +34,12 @@ export default function PortalTrackPage() {
     return null;
   };
 
-  const trackResult = result ? toTrackResult(result.data, result.reference) : null;
+  const trackResultBase = result ? toTrackResult(result.data, result.reference) : null;
+  const trackResult =
+    useLiveTrackEnrichment(trackResultBase, {
+      enabled: Boolean(trackResultBase),
+      intervalMs: 30_000,
+    }) ?? trackResultBase;
 
   const runLookup = async (value?: string) => {
     const next = (value ?? ref).trim();
@@ -115,14 +121,14 @@ export default function PortalTrackPage() {
           ) : null}
         </div>
 
-        <div className="relative h-[min(70vh,640px)] min-h-[560px] overflow-hidden rounded-b-sm bg-[#0B1220]">
+        <div className="kf-track-map relative h-[min(70vh,640px)] min-h-[560px] overflow-hidden rounded-b-sm bg-[#0B1220]">
           <TrackMapBackground result={trackResult} />
 
           <TrackOverlayFrame>
             {result && trackResult ? (
               <PublicTrackTimeline
                 variant="overlay"
-                className="h-full min-h-0 shadow-2xl"
+                className="h-full min-h-0"
                 result={trackResult}
                 pdfSource={
                   result.kind === 'shipment'
@@ -131,14 +137,14 @@ export default function PortalTrackPage() {
                 }
               />
             ) : (
-              <div className="track-overlay-scrollbar h-full w-full overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+              <div className="track-overlay-scrollbar h-full w-full overflow-y-auto rounded-2xl border border-[var(--track-panel-border,#D8DEE6)] bg-[color-mix(in_srgb,var(--track-panel-bg,#FFFFFF)_88%,transparent)] p-5 shadow-2xl backdrop-blur-md sm:p-6">
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#2563EB]">
                   <Search size={18} aria-hidden />
                 </div>
-                <h2 className="text-xl font-semibold tracking-tight text-[#0A2942]">
+                <h2 className="text-xl font-semibold tracking-tight text-[var(--track-panel-navy,#0A2942)]">
                   Find your shipment
                 </h2>
-                <p className="mt-1 text-sm text-neutral-500">
+                <p className="mt-1 text-sm text-[var(--track-panel-sub,#64748B)]">
                   Enter a reference to open tracking over the map.
                 </p>
                 <form

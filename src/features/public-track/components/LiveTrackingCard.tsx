@@ -13,16 +13,16 @@ export function LiveTrackingCard({ card, className }: Props) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-[var(--fresa-border,#C9D3DF)] bg-white px-4 py-3 shadow-sm',
+        'rounded-xl border border-[var(--track-panel-border,var(--fresa-border,#C9D3DF))] bg-[var(--track-panel-bg,#FFFFFF)] px-4 py-3 text-[var(--track-panel-text,#1E293B)] shadow-sm',
         className,
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-[#2563EB]">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--track-panel-chip,#EEF5FF)] text-[var(--track-panel-navy,#2563EB)]">
           <Icon className="h-4 w-4" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748b]">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--track-panel-sub,#64748b)]">
             {card.kind === 'flight'
               ? 'Live flight'
               : card.kind === 'vessel'
@@ -30,14 +30,14 @@ export function LiveTrackingCard({ card, className }: Props) {
                 : 'Live tracking'}
             {card.provider ? ` · ${card.provider}` : ''}
           </p>
-          <p className="mt-0.5 text-[15px] font-bold text-[var(--fresa-header-text,#0A2942)]">
+          <p className="mt-0.5 text-[15px] font-bold text-[var(--track-panel-navy,var(--fresa-header-text,#0A2942))]">
             {card.title || card.query || '—'}
           </p>
           {card.subtitle ? (
-            <p className="text-[12px] text-[#64748b]">{card.subtitle}</p>
+            <p className="text-[12px] text-[var(--track-panel-sub,#64748b)]">{card.subtitle}</p>
           ) : null}
           {card.status ? (
-            <p className="mt-1 text-[13px] font-medium text-[#2563EB]">{card.status}</p>
+            <p className="mt-1 text-[13px] font-medium text-[var(--track-panel-navy,#2563EB)]">{card.status}</p>
           ) : null}
           {card.summary ? (
             <p className="mt-1 text-[12px] text-[#475569]">{card.summary}</p>

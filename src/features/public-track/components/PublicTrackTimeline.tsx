@@ -37,18 +37,22 @@ export type PublicTrackPdfSource =
   | { kind: 'job'; jobId: string; container?: string }
   | { kind: 'portal'; shipmentId: string; container?: string };
 
+/** Theme tokens — light defaults flip under html.dark via --track-panel-*. */
 const C = {
-  navy: '#0A2942',
+  navy: 'var(--track-panel-navy, #0A2942)',
   badge: TRACK_TONE_COLORS.active,
-  line: '#0A2942',
+  line: 'var(--track-panel-navy, #0A2942)',
   red: TRACK_TONE_COLORS.hold,
   green: TRACK_TONE_COLORS.complete,
-  muted: '#8B95A1',
-  text: '#1E293B',
-  sub: '#64748B',
-  chip: '#EEF1F4',
-  border: '#D8DEE6',
-  rowBorder: '#EEF2F6',
+  muted: 'var(--track-panel-muted, #8B95A1)',
+  text: 'var(--track-panel-text, #1E293B)',
+  sub: 'var(--track-panel-sub, #64748B)',
+  chip: 'var(--track-panel-chip, #EEF1F4)',
+  border: 'var(--track-panel-border, #D8DEE6)',
+  rowBorder: 'var(--track-panel-row-border, #EEF2F6)',
+  soft: 'var(--track-panel-soft, #FAFBFC)',
+  thead: 'var(--track-panel-thead, #F5F7FA)',
+  panelBg: 'var(--track-panel-bg, #FFFFFF)',
   yellow: '#EAB308',
 } as const;
 
@@ -142,7 +146,7 @@ function YqnDetailDataGrid({ data }: { data: Record<string, unknown> }) {
     return (
       <div
         className="flex items-center justify-center border py-10 text-[13px]"
-        style={{ borderColor: C.border, color: C.sub, backgroundColor: '#FAFBFC' }}
+        style={{ borderColor: C.border, color: C.sub, backgroundColor: C.soft }}
       >
         No Data
       </div>
@@ -190,7 +194,7 @@ function YqnDataTable({
     <div className="overflow-x-auto border" style={{ borderColor: C.border }}>
       <table className="min-w-full border-collapse text-left text-[12px]">
         <thead>
-          <tr style={{ backgroundColor: '#F5F7FA' }}>
+          <tr style={{ backgroundColor: C.thead }}>
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -217,7 +221,7 @@ function YqnDataTable({
             rows.map((row, i) => (
               <tr
                 key={String(row.id ?? i)}
-                style={{ backgroundColor: i % 2 === 0 ? '#FFFFFF' : '#FAFBFC' }}
+                style={{ backgroundColor: i % 2 === 0 ? C.panelBg : C.soft }}
               >
                 {columns.map((col) => (
                   <td
@@ -647,11 +651,11 @@ export function PublicTrackTimeline({
   return (
     <div
       className={cn(
-        'flex w-full flex-col bg-white text-[#1E293B]',
-        // Overlay card: one continuous top→bottom scroll (header + tabs + body).
-        isOverlay &&
-          'track-overlay-scrollbar h-full min-h-0 max-h-full overflow-y-auto overscroll-contain rounded-2xl shadow-2xl',
-        !isOverlay && 'overflow-hidden',
+        'flex w-full flex-col text-[var(--track-panel-text,#1E293B)]',
+        // Overlay card: translucent so the live map stays visible behind tracking.
+        isOverlay
+          ? 'track-overlay-scrollbar h-full min-h-0 max-h-full overflow-y-auto overscroll-contain rounded-2xl border border-[var(--track-panel-border,#D8DEE6)] bg-[color-mix(in_srgb,var(--track-panel-bg,#FFFFFF)_88%,transparent)] shadow-2xl backdrop-blur-md'
+          : 'overflow-hidden bg-[var(--track-panel-bg,#FFFFFF)]',
         className,
       )}
     >
@@ -806,7 +810,7 @@ export function PublicTrackTimeline({
       {/* Tabs */}
       <div
         className="flex shrink-0 gap-1 overflow-x-auto border-b px-3 sm:px-5"
-        style={{ borderColor: C.border, backgroundColor: '#FAFBFC' }}
+        style={{ borderColor: C.border, backgroundColor: C.soft }}
         role="tablist"
       >
         {tabs.map((t) => {
@@ -1222,7 +1226,7 @@ export function PublicTrackTimeline({
             {result.containerNumber || result.currentStatus ? (
               <div
                 className="inline-flex flex-wrap items-center gap-2 rounded-sm border px-3 py-1.5 text-[13px] font-medium"
-                style={{ borderColor: C.border, backgroundColor: '#F5F7FA', color: C.navy }}
+                style={{ borderColor: C.border, backgroundColor: C.thead, color: C.navy }}
               >
                 <Container className="h-3.5 w-3.5" style={{ color: C.badge }} />
                 <span>{result.containerNumber || '—'}</span>

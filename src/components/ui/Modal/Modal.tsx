@@ -91,7 +91,7 @@ export function Modal({
       />
       <div
         className={cn(
-          'relative z-10 flex w-full flex-col overflow-hidden rounded-xl bg-white shadow-xl',
+          'relative z-10 flex w-full flex-col overflow-hidden rounded-xl bg-[var(--color-bg,#FFFFFF)] text-[var(--color-neutral-800)] shadow-xl',
           size === 'screen'
             ? null
             : size === 'full'
@@ -114,7 +114,7 @@ export function Modal({
         </div>
         <div
           className={cn(
-            'min-h-0 flex-1 overflow-y-auto bg-white px-6 py-4',
+            'min-h-0 flex-1 overflow-y-auto bg-[var(--color-bg,#FFFFFF)] px-6 py-4 text-[var(--color-neutral-800)]',
             contentClassName,
           )}
         >

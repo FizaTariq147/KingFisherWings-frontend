@@ -4,6 +4,7 @@ import { routeProgressInfo } from '@/features/auth/dashboard/utils/dashboardForm
 import { PublicTrackTimeline } from '@/features/public-track/components/PublicTrackTimeline';
 import { TrackMapBackground } from '@/features/public-track/components/TrackMapBackground';
 import { TrackOverlayFrame } from '@/features/public-track/components/TrackOverlayFrame';
+import { useLiveTrackEnrichment } from '@/features/public-track/hooks/useLiveTrackEnrichment';
 import { toTrackResult } from '@/features/public-track/utils/toTrackResult';
 import { normalizeLiveTracking } from '@/features/public-track/utils/normalizeLiveTracking';
 import { useJob, useJobTracking, useJobTrackingLive } from '../../hooks/useJobs';
@@ -36,7 +37,7 @@ export function JobTrackTracePanel({
   );
   const liveQuery = useJobTrackingLive(jobId, Boolean(jobId));
 
-  const trackResult = useMemo(() => {
+  const trackResultBase = useMemo(() => {
     const job = jobQuery.data;
     const raw = trackingQuery.data?.data ?? trackingQuery.data;
     const withJobSchedule =
@@ -62,8 +63,18 @@ export function JobTrackTracePanel({
           }
         : raw;
     const base = toTrackResult(withJobSchedule, jobNumber || jobId);
+    const jobOrigin =
+      job?.origin_port_code ||
+      job?.origin_port_name ||
+      undefined;
+    const jobDest =
+      job?.dest_port_code ||
+      job?.dest_port_name ||
+      undefined;
     const withSchedule = {
       ...base,
+      origin: base.origin || jobOrigin,
+      destination: base.destination || jobDest,
       etd:
         base.etd ||
         job?.etd ||
@@ -76,9 +87,20 @@ export function JobTrackTracePanel({
         job?.sea_fcl_details?.eta ||
         job?.sea_lcl_details?.eta,
     };
-    if (withSchedule.liveTracking) return withSchedule;
-    const live = normalizeLiveTracking(liveQuery.data);
-    return live ? { ...withSchedule, liveTracking: live } : withSchedule;
+    const live =
+      withSchedule.liveTracking || normalizeLiveTracking(liveQuery.data) || undefined;
+    if (!live) return withSchedule;
+    return {
+      ...withSchedule,
+      liveTracking: live,
+      // Live poll often has AIS/flight coords not present on the main tracking body.
+      currentLat:
+        withSchedule.currentLat ??
+        (typeof live.lat === 'number' ? live.lat : undefined),
+      currentLng:
+        withSchedule.currentLng ??
+        (typeof live.lng === 'number' ? live.lng : undefined),
+    };
   }, [
     trackingQuery.data,
     liveQuery.data,
@@ -86,6 +108,12 @@ export function JobTrackTracePanel({
     jobId,
     jobQuery.data,
   ]);
+
+  // Live AIS/flight enrichment so vessel pin tracks between matched POL → POD.
+  const trackResult = useLiveTrackEnrichment(trackResultBase, {
+    enabled: Boolean(trackResultBase),
+    intervalMs: 30_000,
+  });
 
   /** Same pct + color as dashboard Active Shipments route bar. */
   const progressBar = useMemo(() => {
@@ -96,7 +124,7 @@ export function JobTrackTracePanel({
   }, [jobQuery.data]);
 
   return (
-    <div className="rounded-sm bg-white">
+    <div className="rounded-sm bg-[var(--color-bg,#FFFFFF)] text-[var(--color-neutral-800)]">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--fresa-border,#C9D3DF)] bg-[var(--fresa-page-bg,#F4F6F9)] px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--fresa-header-text,#0A2942)]">
           Track &amp; Trace
@@ -130,12 +158,12 @@ export function JobTrackTracePanel({
             {getErrorMessage(trackingQuery.error)}
           </p>
         ) : (
-          <div className="relative h-[min(70vh,640px)] min-h-[560px] overflow-hidden rounded-b-sm bg-[#0B1220]">
+          <div className="kf-track-map relative h-[min(70vh,640px)] min-h-[560px] overflow-hidden rounded-b-sm bg-[#0B1220]">
             <TrackMapBackground result={trackResult} showLiveBadge />
             <TrackOverlayFrame>
               <PublicTrackTimeline
                 variant="overlay"
-                className="h-full min-h-0 shadow-2xl"
+                className="h-full min-h-0"
                 result={trackResult}
                 pdfSource={{ kind: 'job', jobId }}
                 progressBar={progressBar}

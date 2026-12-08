@@ -7,6 +7,7 @@ import { usePublicTrackEmbed } from '../hooks/usePublicTrack';
 import { PublicTrackTimeline } from '../components/PublicTrackTimeline';
 import { TrackMapBackground } from '../components/TrackMapBackground';
 import { TrackOverlayFrame } from '../components/TrackOverlayFrame';
+import { useLiveTrackEnrichment } from '../hooks/useLiveTrackEnrichment';
 import { publicTrackService } from '../services/publicTrack.service';
 import type { PublicTrackResult } from '../types/publicTrack.types';
 import {
@@ -83,6 +84,13 @@ export default function PublicTrackPage() {
     return () => window.clearInterval(id);
   }, [result?.reference, ref, resolvedTenant]);
 
+  const liveResult = useLiveTrackEnrichment(result, {
+    tenantSlug: resolvedTenant,
+    enabled: Boolean(result),
+    intervalMs: 30_000,
+  });
+  const mapResult = liveResult ?? result;
+
   return (
     <div
       className="flex min-h-[100dvh] flex-col bg-[var(--fresa-page-bg,#F4F6F9)]"
@@ -126,30 +134,30 @@ export default function PublicTrackPage() {
       </div>
 
       {/* Full-bleed map; expandable left panel; live route visible on the right */}
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-[#0B1220]">
-        <TrackMapBackground result={result} showLiveBadge={Boolean(result)} />
+      <div className="kf-track-map relative min-h-0 flex-1 overflow-hidden bg-[#0B1220]">
+        <TrackMapBackground result={mapResult} showLiveBadge={Boolean(mapResult)} />
 
         <TrackOverlayFrame>
-          {result ? (
+          {mapResult ? (
             <PublicTrackTimeline
               variant="overlay"
-              className="h-full min-h-0 shadow-2xl"
-              result={result}
+              className="h-full min-h-0"
+              result={mapResult}
               pdfSource={{
                 kind: 'public',
-                ref: result.reference || ref.trim(),
+                ref: mapResult.reference || ref.trim(),
                 tenantSlug: resolvedTenant,
               }}
             />
           ) : (
-            <div className="track-overlay-scrollbar h-full w-full overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+            <div className="track-overlay-scrollbar h-full w-full overflow-y-auto rounded-2xl border border-[var(--track-panel-border,#D8DEE6)] bg-[color-mix(in_srgb,var(--track-panel-bg,#FFFFFF)_88%,transparent)] p-5 shadow-2xl backdrop-blur-md sm:p-6">
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-primary-100,#DBEAFE)] text-[var(--color-primary,#2563EB)]">
                 <Search size={18} aria-hidden="true" />
               </div>
-              <h1 className="text-xl font-semibold tracking-tight text-[#0A2942]">
+              <h1 className="text-xl font-semibold tracking-tight text-[var(--track-panel-navy,#0A2942)]">
                 Find your shipment
               </h1>
-              <p className="mt-1 text-sm text-neutral-500">
+              <p className="mt-1 text-sm text-[var(--track-panel-sub,#64748B)]">
                 Search by job, shipment, container, BL, or AWB. Live origin → destination draws on the
                 map.
               </p>

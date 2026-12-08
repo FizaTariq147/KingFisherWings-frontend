@@ -528,8 +528,8 @@ export function useJobTrackingLive(id: string, enabled = false) {
     queryKey: jobKeys.trackingLive(id),
     queryFn: () => jobService.getTrackingLive(id),
     enabled: Boolean(accessToken) && isUuid(id) && enabled,
-    refetchInterval: enabled ? 60_000 : false,
-    staleTime: 30_000,
+    refetchInterval: enabled ? 30_000 : false,
+    staleTime: 15_000,
     retry: 1,
   });
 }

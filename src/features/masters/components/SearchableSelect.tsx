@@ -156,7 +156,7 @@ export function SearchableSelect({
           aria-autocomplete="list"
           aria-invalid={Boolean(error)}
           autoComplete="off"
-          className={`h-9 w-full rounded-md border bg-white px-3 pr-8 text-sm text-[var(--color-neutral-800)] focus:outline-none ${errorClass}`}
+          className={`h-9 w-full rounded-md border bg-[var(--color-bg,#FFFFFF)] px-3 pr-8 text-sm text-[var(--color-neutral-800)] placeholder:text-[var(--color-neutral-400)] focus:outline-none ${errorClass}`}
           placeholder={placeholder}
           value={query}
           onFocus={() => setOpen(true)}
@@ -239,7 +239,7 @@ export function SearchableSelect({
           <ul
             id={listId}
             role="listbox"
-            className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-[var(--color-neutral-200)] bg-white py-1 shadow-md"
+            className="kf-search-menu absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-bg,#FFFFFF)] py-1 text-[var(--color-neutral-800)] shadow-md"
           >
             {filtered.length === 0 ? (
               <li className="px-3 py-2 text-xs text-[var(--color-neutral-400)]">

@@ -2,14 +2,14 @@
  * Shared ERP typography — Fresa-inspired continuum chrome.
  */
 export const appType = {
-  pageTitle: 'text-[17px] font-medium text-[#1E293B]',
-  pageSubtitle: 'mt-0.5 text-sm text-gray-500',
-  sectionTitle: 'text-[17px] font-medium text-[#1E293B]',
-  cardTitle: 'text-sm font-semibold text-[#1E293B]',
-  modalTitle: 'text-[17px] font-medium text-[#1E293B]',
+  pageTitle: 'text-[17px] font-medium text-[var(--color-neutral-800)]',
+  pageSubtitle: 'mt-0.5 text-sm text-[var(--color-neutral-500)]',
+  sectionTitle: 'text-[17px] font-medium text-[var(--color-neutral-800)]',
+  cardTitle: 'text-sm font-semibold text-[var(--color-neutral-800)]',
+  modalTitle: 'text-[17px] font-medium text-[var(--color-neutral-800)]',
   backLink:
     'text-xs font-medium text-[var(--color-neutral-400)] hover:text-[var(--color-neutral-600)] transition-colors',
-  body: 'text-sm text-gray-700',
+  body: 'text-sm text-[var(--color-neutral-700)]',
   tableHead:
     'text-left font-semibold text-white px-4 py-2.5 whitespace-nowrap text-sm bg-[var(--color-primary,#0A2942)]',
   listCreateBtn:

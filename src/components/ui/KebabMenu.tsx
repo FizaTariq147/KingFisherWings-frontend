@@ -11,7 +11,7 @@ import { createPortal } from 'react-dom';
 import { MoreVertical } from 'lucide-react';
 
 const MENU_PANEL_CLASS =
-  'fixed z-[1000] max-h-[min(20rem,calc(100vh-1rem))] overflow-y-auto bg-white border border-[var(--color-neutral-200)] rounded-lg shadow-lg py-1';
+  'kf-popover fixed z-[1000] max-h-[min(20rem,calc(100vh-1rem))] overflow-y-auto bg-[var(--color-bg,#FFFFFF)] border border-[var(--color-neutral-200)] rounded-lg shadow-lg py-1 text-[var(--color-neutral-800)]';
 
 export function MenuItem({
   label,
