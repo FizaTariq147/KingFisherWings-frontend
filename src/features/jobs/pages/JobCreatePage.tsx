@@ -14,7 +14,7 @@ import {
 } from '../constants/job.constants';
 import { JOB_CREATE_WIZARD_STEPS } from '../constants/jobWizard.constants';
 import { useCreateWritableJobTypes } from '../hooks/useCreateWritableJobTypes';
-import { jobKeys, useCreateJob } from '../hooks/useJobs';
+import { jobKeys, useCreateJob, useJob } from '../hooks/useJobs';
 import { jobCreateDraftService } from '../services/jobCreateDraft.service';
 import type { CreateJobFormValues } from '../types/job.types';
 import type {
@@ -35,7 +35,12 @@ import {
   writeJobCreateDraftLocal,
 } from '../utils/jobCreateDraftStorage';
 import { jobDetailPath, jobRoutePrefix, segmentFromPath } from '../utils/jobRoute';
+import {
+  mergeMasterPrefill,
+  prefillChildFromMaster,
+} from '../utils/prefillChildFromMaster';
 import { persistJobWizardCosting } from '../utils/persistJobWizardCosting';
+import { isUuid } from '@/lib/isUuid';
 
 const DRAFT_SAVE_DEBOUNCE_MS = 800;
 
@@ -132,9 +137,22 @@ export default function JobCreatePage() {
   const userId = useAuthStore((s) => s.user?.id ?? '');
 
   const queryType = parseJobTypeParam(searchParams.get('job_type'));
+  const parentJobIdParam = searchParams.get('parent_job_id')?.trim() || '';
+  const parentJobId = isUuid(parentJobIdParam) ? parentJobIdParam : '';
   const preferredType =
     queryType ?? (isGenericCreate ? 'SERVICE_JOB' : defaultTypeForSegment(segment));
   const fallbackJobType = pickDefaultJobType(preferredType, allowedJobTypes);
+
+  const parentJobQuery = useJob(parentJobId);
+  const masterPrefill =
+    parentJobId && parentJobQuery.data
+      ? prefillChildFromMaster(parentJobQuery.data)
+      : null;
+  const waitingParent =
+    Boolean(parentJobId) &&
+    !parentJobQuery.isError &&
+    !parentJobQuery.data &&
+    (parentJobQuery.isLoading || parentJobQuery.isFetching || parentJobQuery.isPending);
 
   const [boot, setBoot] = useState<DraftBoot | null>(null);
   const serverDraftIdRef = useRef<string | null>(null);
@@ -179,7 +197,7 @@ export default function JobCreatePage() {
     };
   }, [userId]);
 
-  const defaultValues: Partial<CreateJobFormValues> = {
+  let defaultValues: Partial<CreateJobFormValues> = {
     ...(restored?.defaultValues ?? {}),
   };
   const jt = String(defaultValues.job_type ?? fallbackJobType ?? '');
@@ -187,6 +205,14 @@ export default function JobCreatePage() {
     defaultValues.job_type = fallbackJobType;
   } else if (!defaultValues.job_type) {
     defaultValues.job_type = fallbackJobType;
+  }
+  // Child shipment under a consolidation master (own parties / HBL / cargo).
+  if (parentJobId && !defaultValues.parent_job_id) {
+    defaultValues.parent_job_id = parentJobId;
+  }
+  // Shared consol schedule / ports / containers from master (parties stay blank).
+  if (masterPrefill) {
+    defaultValues = mergeMasterPrefill(defaultValues, masterPrefill);
   }
 
   const defaultJobType = (defaultValues.job_type as JobType | undefined) ?? fallbackJobType;
@@ -297,7 +323,15 @@ export default function JobCreatePage() {
     <div className="space-y-4">
       <PageBackLink to={backPath} label={backLabel} />
       <div className="text-center">
-        <h2 className={appType.pageTitle}>Create Job</h2>
+        <h2 className={appType.pageTitle}>
+          {parentJobId ? 'Create Child Shipment' : 'Create Job'}
+        </h2>
+        {parentJobId ? (
+          <p className="mt-1 text-sm text-[var(--color-neutral-600)]">
+            ETA, ETD, origin/destination ports, and container info are filled from the
+            consolidation master. Set this shipment&apos;s own customer and consignee.
+          </p>
+        ) : null}
       </div>
       {allowedJobTypes.length === 0 ? (
         <div
@@ -307,18 +341,29 @@ export default function JobCreatePage() {
           No job types are available for your departments. Ask an admin to grant Air Import /
           Air Export (or other operations) access.
         </div>
-      ) : !draftReady ? (
+      ) : !draftReady || waitingParent ? (
         <div
           role="status"
           className="rounded-lg border border-[var(--color-neutral-200)] bg-white px-4 py-6 text-center text-sm text-[var(--color-neutral-500)]"
         >
-          Loading draft…
+          {waitingParent ? 'Loading consolidation master…' : 'Loading draft…'}
         </div>
       ) : (
         <JobForm
+          key={
+            parentJobId
+              ? `child-${parentJobId}-${parentJobQuery.dataUpdatedAt}`
+              : restored?.id || 'create'
+          }
           mode="create"
           layout="wizard"
-          jobTypeOptions={allowedJobTypes}
+          jobTypeOptions={(() => {
+            if (!segment) return allowedJobTypes;
+            const scoped = allowedJobTypes.filter((t) =>
+              JOB_SEGMENTS[segment].jobTypes.includes(t),
+            );
+            return scoped.length ? scoped : allowedJobTypes;
+          })()}
           defaultJobType={defaultJobType}
           defaultValues={defaultValues}
           initialStep={restored?.initialStep ?? 0}
@@ -331,9 +376,15 @@ export default function JobCreatePage() {
             // resurrect the wizard draft after the job exists.
             stopDraftSaves();
 
+            const payload = {
+              ...(values as CreateJobFormValues),
+              // Keep house→master link even if wizard draft dropped the field.
+              ...(parentJobId ? { parent_job_id: parentJobId } : {}),
+            };
+
             let created;
             try {
-              created = await create.mutateAsync(values as CreateJobFormValues);
+              created = await create.mutateAsync(payload);
             } catch (err) {
               // Create failed — allow draft autosave again so progress is not lost.
               draftSavesEnabledRef.current = true;
@@ -358,7 +409,12 @@ export default function JobCreatePage() {
               }
             }
 
-            navigate(jobDetailPath(target), {
+            // Stay on Consolidation segment when creating a master or child from there.
+            const detailPath =
+              segment === 'consolidation'
+                ? `${jobRoutePrefix('consolidation')}/${target.id}`
+                : jobDetailPath(target);
+            navigate(detailPath, {
               state: costingWarnings?.length ? { costingWarnings } : undefined,
             });
           }}

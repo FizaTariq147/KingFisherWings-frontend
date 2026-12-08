@@ -7,6 +7,7 @@ export function segmentFromPath(pathname: string): JobSegmentKey | null {
   if (pathname.startsWith('/jobs/air-import')) return 'air-import';
   if (pathname.startsWith('/jobs/sea-export')) return 'sea-export';
   if (pathname.startsWith('/jobs/sea-import')) return 'sea-import';
+  if (pathname.startsWith('/jobs/consolidation')) return 'consolidation';
   if (pathname.startsWith('/jobs/customs-clearance')) return 'customs-clearance';
   if (pathname.startsWith('/jobs/road-freight')) return 'road-freight';
   return null;
@@ -28,6 +29,9 @@ export function segmentForJobType(jobType: JobType | string): JobSegmentKey {
   if (normalized === 'WAREHOUSE') return 'road-freight';
   if (normalized === 'ROAD_FREIGHT' || normalized === 'LAND' || normalized === 'COURIER') {
     return 'road-freight';
+  }
+  if (normalized === 'SEA_CONSOLIDATION' || normalized === 'CONSOLIDATION') {
+    return 'consolidation';
   }
   if (
     normalized === 'SEA_FCL_IMPORT' ||

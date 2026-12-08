@@ -396,7 +396,7 @@ export function useCreateJob() {
   const invalidate = useInvalidateJobs();
   return useMutation({
     mutationFn: (dto: CreateJobDto) => jobService.create(dto),
-    onSuccess: (job) => {
+    onSuccess: (job, dto) => {
       if (job?.id) {
         queryClient.setQueryData(jobKeys.detail(job.id), job);
         // Seed before invalidate; list() also merges session snapshot after refetch.
@@ -404,9 +404,18 @@ export function useCreateJob() {
       }
       invalidate(job.id);
       void queryClient.invalidateQueries({ queryKey: ['tenant', 'dashboard'] });
-      // Refetch often returns [] under staff list ACL — re-seed after queries settle.
+      // Child under consolidation master — refresh master's child table.
+      const parentId =
+        job?.parent_job_id?.trim() ||
+        (typeof dto.parent_job_id === 'string' ? dto.parent_job_id.trim() : '');
+      if (parentId && isUuid(parentId)) {
+        void queryClient.invalidateQueries({ queryKey: jobKeys.houseJobs(parentId) });
+        void queryClient.invalidateQueries({ queryKey: jobKeys.detail(parentId) });
+      }
+      // Refetch list only — jobKeys.all also matches detail keys seeded via setQueryData
+      // (no queryFn yet) and throws "Missing queryFn" on Retry / refetch.
       if (job?.id) {
-        void queryClient.refetchQueries({ queryKey: jobKeys.all }).then(() => {
+        void queryClient.refetchQueries({ queryKey: [...jobKeys.all, 'list'] }).then(() => {
           seedJobIntoListCaches(queryClient, job);
           queryClient.setQueryData(jobKeys.detail(job.id), (prev: Job | undefined) => prev ?? job);
         });
@@ -440,6 +449,9 @@ export function useJobHouseJobs(id: string, enabled = true) {
     queryKey: jobKeys.houseJobs(id),
     queryFn: () => jobService.listHouseJobs(id),
     enabled: Boolean(accessToken) && isUuid(id) && enabled,
+    // Always re-check when opening the master — children are added often.
+    refetchOnMount: 'always',
+    staleTime: 0,
   });
 }
 

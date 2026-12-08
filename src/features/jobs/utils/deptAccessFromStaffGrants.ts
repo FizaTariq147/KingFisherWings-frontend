@@ -77,6 +77,18 @@ export function deptAllowedByVisibleJobTypes(
         'SEA_FCL_IMPORT',
         'SEA_LCL_IMPORT',
       ]);
+    case 'consolidation':
+      return matches([
+        'consolidation',
+        'sea_consolidation',
+        'SEA_CONSOLIDATION',
+        'sea_lcl_export',
+        'sea_lcl_import',
+        'lcl_export',
+        'lcl_import',
+        'SEA_LCL_EXPORT',
+        'SEA_LCL_IMPORT',
+      ]);
     case 'road-freight':
       return matches([
         'road_freight',

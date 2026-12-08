@@ -253,7 +253,6 @@ export default function PortalLoginPage() {
               <button
                 type="button"
                 className={popupSubmitClass}
-                style={{ background: '#0A2942' }}
                 onClick={() => setForgotOpen(false)}
               >
                 Back to sign in
@@ -302,7 +301,6 @@ export default function PortalLoginPage() {
                 type="button"
                 disabled={forgotSending}
                 className={popupSubmitClass}
-                style={{ background: '#0A2942' }}
                 onClick={() => void handleForgotSend()}
               >
                 {forgotSending ? 'Sending…' : 'Email temporary password'}
@@ -339,7 +337,6 @@ export default function PortalLoginPage() {
             <button
               type="button"
               className={popupSubmitClass}
-              style={{ background: '#0A2942' }}
               onClick={() => navigate('/portal/login', { replace: true })}
             >
               Go to portal sign in
@@ -415,7 +412,6 @@ export default function PortalLoginPage() {
               type="submit"
               disabled={inviteMutation.isPending || Boolean(inviteSuccessMsg)}
               className={popupSubmitClass}
-              style={{ background: '#0A2942' }}
             >
               {inviteMutation.isPending ? 'Activating…' : 'Activate account & set password'}
             </button>
@@ -499,7 +495,6 @@ export default function PortalLoginPage() {
               type="submit"
               disabled={loginMutation.isPending}
               className={popupSubmitClass}
-              style={{ background: '#0A2942' }}
             >
               {loginMutation.isPending ? 'Signing in…' : 'Sign In'}
             </button>

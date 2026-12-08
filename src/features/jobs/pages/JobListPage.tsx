@@ -122,6 +122,9 @@ export default function JobListPage() {
       params.job_type = undefined;
       params.job_types = [...allowedSegmentTypes];
     }
+    if (segmentConfig.mastersOnly) {
+      params.masters_only = true;
+    }
     return staffAlignedJobListParams(params, {
       isStaff: true,
       allowAdminDepartment: false,
@@ -134,6 +137,7 @@ export default function JobListPage() {
     currentUserId,
     fullScope.assigneeOnly,
     fullScope.assigneeUserId,
+    segmentConfig.mastersOnly,
   ]);
 
   const listQuery = useQuery({

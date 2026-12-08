@@ -298,4 +298,85 @@ describe('INVOICE_REPORT_FORMAT_5 Tax Invoice India', () => {
       await doc.destroy();
     },
   );
+
+  it(
+    'entityBound long meta wraps in column (no 55-char hard cut); letterhead + footer intact',
+    { timeout: 120000 },
+    async () => {
+      mkdirSync(OUT, { recursive: true });
+      const logoBytes = existsSync('public/kingfisher-logo.png')
+        ? readFileSync('public/kingfisher-logo.png')
+        : null;
+      const logoUrl = logoBytes
+        ? `data:image/png;base64,${logoBytes.toString('base64')}`
+        : TINY_PNG;
+
+      // >55 chars so the old slice(0,55) would mid-word-cut "International".
+      const longPor =
+        'Nhava Sheva Jawaharlal Nehru Port Trust International Gateway West';
+      const longVessel =
+        'CMA CGM TITAN VOYAGE ZERO ABC EXTRA LONG VESSEL NAME STRING';
+      const result = await generateOfficialMeasuredPdf(CODE, {
+        entityBound: true,
+        companyName: 'Zoyan Logistics',
+        companyAddress: 'QuickParcel hub Dubai, Dubai Airport Free Zone, Dubai, UAE',
+        companyPhone: '+971541266616',
+        companyEmail: 'ops@zoyan.example',
+        companyWeb: 'www.zoyan.example',
+        logoUrl,
+        printedBy: 'ops@zoyan.example',
+        printedDate: '08-DEC-26 11:00AM',
+        invoiceNumber: 'INV-WRAP-5002',
+        placeOfReceipt: longPor,
+        vesselFlight: longVessel,
+        billToLines: ['Live Bill To LLC'],
+      });
+      expect(result.blob.size).toBeGreaterThan(5000);
+      const bytes = Buffer.from(await result.blob.arrayBuffer());
+      writeFileSync(path.join(OUT, 'GENERATED-meta-wrap.pdf'), bytes);
+
+      const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const items = content.items
+        .filter((i): i is { str: string; transform: number[]; width?: number } =>
+          Boolean(i && 'str' in i && i.str),
+        )
+        .map((i) => ({
+          str: String(i.str),
+          x: Number(i.transform[4] || 0),
+          y: Number(i.transform[5] || 0),
+          w: Number(i.width || 0),
+        }));
+      const text = items.map((i) => i.str).join(' ');
+
+      // Wrapped on whole words (old path hard-cut to "…Internationa" at 55 chars).
+      expect(text).toMatch(/Nhava Sheva/i);
+      expect(text).toMatch(/Jawaharlal|Nehru|Port Trust/i);
+      expect(text).not.toMatch(/Internationa(?:\s|$)/i);
+      expect(text).toMatch(/CMA CGM TITAN/i);
+      expect(text).toMatch(/VOYAGE|ZERO|ABC/i);
+      expect(text).toMatch(/Zoyan Logistics/);
+      expect(text).toMatch(/Printed By/i);
+      expect(text).toMatch(/Printed Date/i);
+
+      // Place of Receipt value stays in the left meta column (before right labels ~300).
+      const porRuns = items.filter((i) =>
+        /Nhava Sheva|Jawaharlal|Nehru|Port Trust|International|Gateway|West/i.test(i.str),
+      );
+      expect(porRuns.length).toBeGreaterThan(0);
+      for (const run of porRuns) {
+        expect(run.x + (run.w || 0), run.str).toBeLessThan(300);
+        expect(run.y, run.str).toBeLessThan(760);
+        expect(run.y, run.str).toBeGreaterThan(220);
+      }
+
+      const letterhead = items.filter(
+        (i) => /^Zoyan Logistics$/i.test(i.str.trim()) && i.y > 780,
+      );
+      expect(letterhead.length).toBeGreaterThanOrEqual(1);
+
+      await doc.destroy();
+    },
+  );
 });

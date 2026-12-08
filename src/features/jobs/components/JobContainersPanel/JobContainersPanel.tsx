@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -39,12 +40,27 @@ import {
   formatFillPercent,
   type ContainerFillInfo,
 } from '../../utils/normalizeJobContainers';
+import {
+  jobRoutePrefix,
+  segmentForJobType,
+  segmentFromPath,
+} from '../../utils/jobRoute';
 import { ApiDataView } from '../ApiDataView';
 
 interface JobContainersPanelProps {
   jobId: string;
   /** When set from Planned/Actual detail tabs — sent on create. */
   containerKind?: 'PLANNED' | 'ACTUAL';
+  /**
+   * House / child shipment under a consolidation master.
+   * Containers are mutual — loaded from the master; add/edit only on the master.
+   * Parties stay on this child job.
+   */
+  parentJobId?: string | null;
+  /** LCL consolidation master — containers are shared with all child shipments. */
+  isConsolidationMaster?: boolean;
+  /** Child job_type — used to build “open master containers” href. */
+  jobType?: string;
 }
 
 function formatUpdatedAt(value?: string): string {
@@ -57,10 +73,31 @@ function formatUpdatedAt(value?: string): string {
 export function JobContainersPanel({
   jobId,
   containerKind = 'ACTUAL',
+  parentJobId,
+  isConsolidationMaster = false,
+  jobType,
 }: JobContainersPanelProps) {
-  const { data: containers = [], refetch } = useJobContainers(jobId);
-  const { data: fill = [], refetch: refetchFill } = useJobContainersFill(jobId);
-  const { data: cargo = [] } = useJobCargo(jobId);
+  const location = useLocation();
+  const masterId =
+    typeof parentJobId === 'string' && isUuid(parentJobId.trim())
+      ? parentJobId.trim()
+      : '';
+  /** Child shipments read the master’s shared containers; never add their own. */
+  const sharedReadOnly = Boolean(masterId);
+  const sourceJobId = sharedReadOnly ? masterId : jobId;
+
+  const masterContainersHref = useMemo(() => {
+    if (!masterId) return null;
+    const segment =
+      segmentFromPath(location.pathname) ??
+      (jobType ? segmentForJobType(jobType) : null);
+    if (!segment) return null;
+    return `${jobRoutePrefix(segment)}/${masterId}?tab=actual_container`;
+  }, [jobType, location.pathname, masterId]);
+
+  const { data: containers = [], refetch } = useJobContainers(sourceJobId);
+  const { data: fill = [], refetch: refetchFill } = useJobContainersFill(sourceJobId);
+  const { data: cargo = [] } = useJobCargo(jobId, !sharedReadOnly);
   const { data: containerTypes = [] } = useMasterOptions(
     'container-types',
     MASTER_PATHS['container-types'],
@@ -243,6 +280,16 @@ export function JobContainersPanel({
           .trim()
           .toUpperCase();
         await syncJobContainerStatus(savedStatus);
+        // Consolidation master: containers are mutual — push to all house jobs.
+        if (isConsolidationMaster) {
+          try {
+            await actions.pushContainersToSubJobs.mutateAsync({
+              include_houses: true,
+            });
+          } catch {
+            /* create succeeded — push is best-effort; user can retry Push */
+          }
+        }
         setContainerTypeId('');
         setContainerNumber('');
         setSealNumber('');
@@ -250,9 +297,11 @@ export function JobContainersPanel({
         setAddCubicCapacity('');
         setAddMaxPayload('');
         setMsg(
-          containerKind === 'ACTUAL' && number
-            ? 'ACTUAL container added — a linked shipment may be auto-created when numbered.'
-            : 'Container added.',
+          isConsolidationMaster
+            ? 'Container added on master and shared with child shipments. Parties stay per child.'
+            : containerKind === 'ACTUAL' && number
+              ? 'ACTUAL container added — a linked shipment may be auto-created when numbered.'
+              : 'Container added.',
         );
         await Promise.all([refetch(), refetchFill()]);
       },
@@ -343,8 +392,19 @@ export function JobContainersPanel({
       };
       await mutations.updateContainer.mutateAsync({ containerId, dto });
       await syncJobContainerStatus(statusRaw);
+      if (isConsolidationMaster) {
+        try {
+          await actions.pushContainersToSubJobs.mutateAsync({
+            include_houses: true,
+          });
+        } catch {
+          /* update succeeded — user can retry Push to child shipments */
+        }
+      }
       setEditId(null);
-    }, 'Container updated.');
+    }, isConsolidationMaster
+      ? 'Container updated and shared with child shipments.'
+      : 'Container updated.');
 
   const openFillEditor = async (c: JobContainer) => {
     const key = containerRouteKey(c);
@@ -448,90 +508,133 @@ export function JobContainersPanel({
       {banner && <p className="text-sm text-[var(--color-danger-600)]">{banner}</p>}
       {msg && <p className="text-sm text-[var(--color-success-700)]">{msg}</p>}
 
+      {sharedReadOnly ? (
+        <div
+          role="status"
+          className="rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-neutral-50)] px-3 py-2 text-[13px] text-[var(--color-neutral-800)]"
+        >
+          Containers are shared from the consolidation master — add or edit them only on the
+          master. This child keeps its own customer, consignee, and other parties.
+          {masterContainersHref ? (
+            <>
+              {' '}
+              <Link
+                to={masterContainersHref}
+                className="font-semibold underline-offset-2 hover:underline"
+              >
+                Open master containers
+              </Link>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
+      {isConsolidationMaster && !sharedReadOnly ? (
+        <div
+          role="status"
+          className="rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-neutral-50)] px-3 py-2 text-[13px] text-[var(--color-neutral-800)]"
+        >
+          Containers on this master are mutual for every child shipment. Add them here once;
+          each child still has its own customer, consignee, HBL, cargo, and billing.
+        </div>
+      ) : null}
+
       <Card>
         <CardHeader>
-          <CardTitle>Containers</CardTitle>
+          <CardTitle>
+            {sharedReadOnly ? 'Shared containers (from master)' : 'Containers'}
+          </CardTitle>
         </CardHeader>
         <div className="px-4 pb-4 space-y-2 text-sm">
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-neutral-600)]">
-              <input
-                type="checkbox"
-                checked={syncIncludeHouses}
-                onChange={(e) => setSyncIncludeHouses(e.target.checked)}
-              />
-              Include houses
-            </label>
-            <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-neutral-600)]">
-              <input
-                type="checkbox"
-                checked={syncSubJobOnly}
-                onChange={(e) => setSyncSubJobOnly(e.target.checked)}
-              />
-              Sub-job only
-            </label>
-            <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-neutral-600)]">
-              <input
-                type="checkbox"
-                checked={syncRollupHeader}
-                onChange={(e) => setSyncRollupHeader(e.target.checked)}
-              />
-              Roll up header
-            </label>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              disabled={actions.syncContainersFromSubJobs.isPending}
-              onClick={() =>
-                void run(
-                  () =>
-                    actions.syncContainersFromSubJobs.mutateAsync({
-                      include_houses: syncIncludeHouses,
-                      is_sub_job_only: syncSubJobOnly,
-                      rollup_header: syncRollupHeader,
-                    }),
-                  'Containers synced from sub-jobs.',
-                )
-              }
-            >
-              Sync from sub-jobs
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              disabled={actions.pushContainersToSubJobs.isPending}
-              onClick={() =>
-                void run(
-                  () =>
-                    actions.pushContainersToSubJobs.mutateAsync({
-                      include_houses: syncIncludeHouses,
-                      is_sub_job_only: syncSubJobOnly,
-                    }),
-                  'Containers pushed to sub-jobs.',
-                )
-              }
-            >
-              Push to sub-jobs
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() =>
-                void run(
-                  () => jobService.generateShipmentsFromContainers(jobId),
-                  'Shipments generated from ACTUAL containers.',
-                )
-              }
-            >
-              Generate shipments
-            </Button>
-          </div>
+          {!sharedReadOnly ? (
+            <>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-neutral-600)]">
+                  <input
+                    type="checkbox"
+                    checked={syncIncludeHouses}
+                    onChange={(e) => setSyncIncludeHouses(e.target.checked)}
+                  />
+                  Include houses
+                </label>
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-neutral-600)]">
+                  <input
+                    type="checkbox"
+                    checked={syncSubJobOnly}
+                    onChange={(e) => setSyncSubJobOnly(e.target.checked)}
+                  />
+                  Sub-job only
+                </label>
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-neutral-600)]">
+                  <input
+                    type="checkbox"
+                    checked={syncRollupHeader}
+                    onChange={(e) => setSyncRollupHeader(e.target.checked)}
+                  />
+                  Roll up header
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={actions.syncContainersFromSubJobs.isPending}
+                  onClick={() =>
+                    void run(
+                      () =>
+                        actions.syncContainersFromSubJobs.mutateAsync({
+                          include_houses: syncIncludeHouses,
+                          is_sub_job_only: syncSubJobOnly,
+                          rollup_header: syncRollupHeader,
+                        }),
+                      'Containers synced from sub-jobs.',
+                    )
+                  }
+                >
+                  Sync from sub-jobs
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={actions.pushContainersToSubJobs.isPending}
+                  onClick={() =>
+                    void run(
+                      () =>
+                        actions.pushContainersToSubJobs.mutateAsync({
+                          include_houses: syncIncludeHouses,
+                          is_sub_job_only: syncSubJobOnly,
+                        }),
+                      isConsolidationMaster
+                        ? 'Containers pushed to child shipments.'
+                        : 'Containers pushed to sub-jobs.',
+                    )
+                  }
+                >
+                  {isConsolidationMaster ? 'Push to child shipments' : 'Push to sub-jobs'}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() =>
+                    void run(
+                      () => jobService.generateShipmentsFromContainers(jobId),
+                      'Shipments generated from ACTUAL containers.',
+                    )
+                  }
+                >
+                  Generate shipments
+                </Button>
+              </div>
+            </>
+          ) : null}
           {containers.length === 0 ? (
-            <p className="text-[var(--color-neutral-400)]">No containers.</p>
+            <p className="text-[var(--color-neutral-400)]">
+              {sharedReadOnly
+                ? 'No containers on the consolidation master yet.'
+                : 'No containers.'}
+            </p>
           ) : (
             containers.map((c) => {
               const fillRow = resolveFill(c);
@@ -544,7 +647,7 @@ export function JobContainersPanel({
               const title =
                 c.container_number?.trim() ||
                 (typeName !== '—' ? typeName : 'Container');
-              const isEditing = editId === routeKey;
+              const isEditing = !sharedReadOnly && editId === routeKey;
               return (
                 <div
                   key={routeKey || c.id}
@@ -563,6 +666,7 @@ export function JobContainersPanel({
                       {fillRow?.message ? ` · ${fillRow.message}` : ''}
                     </p>
                   </div>
+                  {!sharedReadOnly ? (
                   <div className="flex gap-2">
                     <Button
                       type="button"
@@ -618,6 +722,7 @@ export function JobContainersPanel({
                       Remove
                     </Button>
                   </div>
+                  ) : null}
                   </div>
                   {isEditing ? (
                     <div className="grid gap-2 rounded-md border border-[var(--color-neutral-200)] bg-[var(--color-neutral-50)] p-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -810,7 +915,7 @@ export function JobContainersPanel({
         </div>
       </Card>
 
-      {singleFill != null && fillEdit ? (
+      {!sharedReadOnly && singleFill != null && fillEdit ? (
         <Card>
           <CardHeader>
             <CardTitle>Selected container fill</CardTitle>
@@ -917,6 +1022,8 @@ export function JobContainersPanel({
         </Card>
       ) : null}
 
+      {!sharedReadOnly ? (
+      <>
       <Card>
         <CardHeader>
           <CardTitle>Add container</CardTitle>
@@ -1250,6 +1357,8 @@ export function JobContainersPanel({
           void syncJobContainerStatus(normalized);
         }}
       />
+      </>
+      ) : null}
     </div>
   );
 }

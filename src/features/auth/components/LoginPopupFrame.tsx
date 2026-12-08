@@ -2,9 +2,7 @@ import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { BrandLogo } from '@/features/branding/components/BrandLogo'
 
-const NAVY = '#0A2942'
-
-/** White centered sign-in popup over the landing hub (Shaheen Adil style). */
+/** Centered sign-in popup over the landing hub — surfaces follow light/dark tokens. */
 export function LoginPopupFrame({
   title,
   onClose,
@@ -23,12 +21,16 @@ export function LoginPopupFrame({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0" style={{ background: `${NAVY}8A` }} onClick={onClose} aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-primary-700)_54%,transparent)]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy ?? 'login-popup-title'}
-        className={`relative z-10 w-full max-w-[560px] max-h-[92vh] overflow-y-auto rounded-2xl bg-white shadow-2xl sm:px-10 ${
+        className={`relative z-10 w-full max-w-[560px] max-h-[92vh] overflow-y-auto rounded-2xl border border-[var(--color-neutral-200)] bg-[var(--color-surface)] text-[var(--color-neutral-800)] shadow-2xl sm:px-10 ${
           compact ? 'px-6 py-5' : 'px-6 py-7'
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -37,7 +39,7 @@ export function LoginPopupFrame({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="absolute right-3 top-3 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          className="absolute right-3 top-3 rounded-full p-1.5 text-[var(--color-neutral-400)] transition hover:bg-[var(--color-neutral-100)] hover:text-[var(--color-neutral-700)]"
         >
           <X size={16} />
         </button>
@@ -51,7 +53,7 @@ export function LoginPopupFrame({
         </div>
         <p
           id={labelledBy ?? 'login-popup-title'}
-          className={`text-center text-[13.5px] font-medium text-slate-500 ${compact ? 'mb-3' : 'mb-5'}`}
+          className={`text-center text-[13.5px] font-medium text-[var(--color-neutral-500)] ${compact ? 'mb-3' : 'mb-5'}`}
         >
           {title}
         </p>
@@ -62,9 +64,10 @@ export function LoginPopupFrame({
 }
 
 export const popupInputClass =
-  'mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#0A2942] focus:ring-1 focus:ring-[#0A2942]/20 disabled:opacity-50'
+  'mt-1 h-10 w-full rounded-md border border-[var(--color-neutral-300)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-neutral-800)] outline-none placeholder:text-[var(--color-neutral-400)] focus:border-[var(--btn-primary-bg)] focus:ring-1 focus:ring-[var(--btn-primary-ring)] disabled:opacity-50'
 
-export const popupLabelClass = 'block text-[13px] font-medium text-slate-700'
+export const popupLabelClass =
+  'block text-[13px] font-medium text-[var(--color-neutral-700)]'
 
 export const popupSubmitClass =
-  'mt-2 h-11 w-full rounded-lg text-sm font-semibold text-white transition disabled:opacity-60 disabled:cursor-not-allowed'
+  'mt-2 h-11 w-full rounded-lg bg-[var(--btn-primary-bg)] text-sm font-semibold text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60'

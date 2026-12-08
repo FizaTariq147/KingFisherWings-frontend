@@ -8,8 +8,6 @@ import { withAuthThrottleMessage } from '@/features/auth/utils/authThrottleMessa
 import { softPasswordField } from '@/lib/validation'
 import { LoginPopupFrame, popupInputClass, popupLabelClass, popupSubmitClass } from './LoginPopupFrame'
 
-const NAVY = '#0A2942'
-
 const schema = z
   .object({
     first_name: z.string().trim().max(100).optional().or(z.literal('')),
@@ -122,7 +120,7 @@ export function AcceptInvitePopup({
           />
           {errors.confirm && <p className="mt-1 text-[11px] text-red-500">{errors.confirm.message}</p>}
         </div>
-        <button type="submit" disabled={submitting} className={popupSubmitClass} style={{ background: NAVY }}>
+        <button type="submit" disabled={submitting} className={popupSubmitClass}>
           {submitting ? (
             <span className="inline-flex items-center gap-2">
               <Loader2 size={14} className="animate-spin" /> Saving…

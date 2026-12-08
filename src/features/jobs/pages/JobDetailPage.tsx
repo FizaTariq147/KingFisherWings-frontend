@@ -72,6 +72,7 @@ import {
   resolveOrgPartyDisplay,
 } from '@/features/shared/organizations/pickOrgByType';
 import { JobTrackTracePanel } from '../components/JobTrackTracePanel';
+import { JobConsolidationChildrenPanel } from '../components/JobConsolidationChildrenPanel';
 import { getErrorMessage } from '../utils/getErrorMessage';
 import { canonicalizeJobType } from '../utils/canonicalizeJobType';
 import {
@@ -215,7 +216,42 @@ export default function JobDetailPage() {
     () => pickOrgByType(orgsQuery.data, 'SHIPPER'),
     [orgsQuery.data],
   );
-  const { data: houseJobs = [] } = useJobHouseJobs(id, Boolean(job && !job.parent_job_id));
+  const { data: houseJobsFromApi = [] } = useJobHouseJobs(
+    id,
+    Boolean(job && !job.parent_job_id),
+  );
+  const houseJobs = useMemo(() => {
+    const pick = (...vals: Array<string | undefined | null>) => {
+      for (const v of vals) {
+        const t = typeof v === 'string' ? v.trim() : '';
+        if (t) return t;
+      }
+      return undefined;
+    };
+    const byId = new Map<string, (typeof houseJobsFromApi)[number]>();
+    for (const row of [...(job?.house_jobs ?? []), ...houseJobsFromApi]) {
+      if (!row?.id || row.id === id) continue;
+      const prev = byId.get(row.id);
+      if (!prev) {
+        byId.set(row.id, row);
+        continue;
+      }
+      byId.set(row.id, {
+        ...prev,
+        ...row,
+        client_name: pick(row.client_name, prev.client_name),
+        billing_party_name: pick(row.billing_party_name, prev.billing_party_name),
+        shipper_name: pick(row.shipper_name, prev.shipper_name),
+        consignee_name: pick(row.consignee_name, prev.consignee_name),
+        bl_number: pick(row.bl_number, prev.bl_number),
+        sea_lcl_details: row.sea_lcl_details || prev.sea_lcl_details,
+        sea_fcl_details: row.sea_fcl_details || prev.sea_fcl_details,
+      });
+    }
+    return Array.from(byId.values()).sort((a, b) =>
+      String(a.job_number || a.id).localeCompare(String(b.job_number || b.id)),
+    );
+  }, [houseJobsFromApi, job?.house_jobs, id]);
   const actions = useJobActions(id);
   const [ediOpen, setEdiOpen] = useState(false);
   const jobEdiTypesQuery = useJobEdiTypes(id, ediOpen);
@@ -335,11 +371,19 @@ export default function JobDetailPage() {
   );
 
   // Keep URL segment aligned with job_type (e.g. converted ROAD_FREIGHT → /jobs/road-freight/:id).
+  // Consolidation list may open LCL masters under /jobs/consolidation/:id — keep that segment.
   useEffect(() => {
     if (!job?.id || !isUuid(job.id)) return;
     const expected = segmentForJobType(canonicalizeJobType(job.job_type));
     const current = segmentFromPath(pathname);
     if (current === expected) return;
+    if (
+      current === 'consolidation' &&
+      (expected === 'sea-export' || expected === 'sea-import') &&
+      !job.parent_job_id
+    ) {
+      return;
+    }
     const target = jobDetailPath(job);
     if (target !== pathname) {
       navigate(target, { replace: true, state: location.state });
@@ -788,6 +832,7 @@ export default function JobDetailPage() {
         banner={
           hardClosed ||
           handoffLimited ||
+          Boolean(job.parent_job_id) ||
           actionError ||
           costingWarningMessage ||
           actionMessage ? (
@@ -812,6 +857,23 @@ export default function JobDetailPage() {
                   trucker, generate/confirm port token, upload documents
                   {transportHandoffOnly ? ', and change / create custom status' : ''}. Costing,
                   pass, close, and full ops tabs stay with Tenant Admin / Branch Manager.
+                </div>
+              ) : null}
+              {job.parent_job_id ? (
+                <div
+                  role="status"
+                  className="rounded-sm border border-[var(--color-neutral-200)] bg-[var(--color-neutral-50)] px-3 py-2 text-[13px] text-[var(--color-neutral-800)]"
+                >
+                  Child shipment under consolidation master — parties (customer, consignee,
+                  etc.), HBL, cargo, and billing stay on this job. Containers are shared from
+                  the master and can only be added there.{' '}
+                  <button
+                    type="button"
+                    className="font-semibold underline-offset-2 hover:underline"
+                    onClick={() => navigate(`${prefix}/${job.parent_job_id}`)}
+                  >
+                    Open master
+                  </button>
                 </div>
               ) : null}
               {(actionError || costingWarningMessage) && (
@@ -993,6 +1055,18 @@ export default function JobDetailPage() {
         afterDetail={
           handoffLimited ? null : (
           <>
+            {!job.parent_job_id &&
+            (String(job.job_type || '') === 'SEA_CONSOLIDATION' ||
+              String(job.job_type || '') === 'SEA_LCL_EXPORT' ||
+              String(job.job_type || '') === 'SEA_LCL_IMPORT' ||
+              segment === 'consolidation' ||
+              houseJobs.length > 0) ? (
+              <JobConsolidationChildrenPanel
+                master={job}
+                houseJobs={houseJobs}
+                onOpenHouse={(houseId) => navigate(`${prefix}/${houseId}`)}
+              />
+            ) : null}
             {job.draft_bl_customer_comment?.trim() ? (
               <div
                 className="rounded-sm border px-3 py-2.5 text-sm"
@@ -1386,7 +1460,7 @@ export default function JobDetailPage() {
                 onClick={() => setActionPanel(key)}
               >
                 {key === 'house'
-                  ? `House jobs (${houseJobs.length})`
+                  ? `Child shipments (${houseJobs.length})`
                   : jobActionPanelLabel(key, job.job_type)}
               </Button>
             ))}
@@ -1400,7 +1474,7 @@ export default function JobDetailPage() {
           size="xl"
           title={
             actionPanel === 'house'
-              ? `House jobs (${houseJobs.length})`
+              ? `Child shipments (${houseJobs.length})`
               : jobActionPanelLabel(actionPanel, job.job_type)
           }
           onClose={() => setActionPanel(null)}
