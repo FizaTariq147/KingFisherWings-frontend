@@ -68,6 +68,10 @@ export function useCatalogFormatLayoutPdf({
             }),
             resolveReportOrgChrome(),
           ]);
+          // Finance → invoice → format: always treat as entity-bound so pin demo
+          // never fills empty cells (even if a fetch partially fails).
+          const fromInvoice = Boolean(context?.invoice_id?.trim());
+          if (fromInvoice) data.entityBound = true;
           if (!cancelled) {
             const label =
               data.invoiceNumber ||
@@ -83,6 +87,7 @@ export function useCatalogFormatLayoutPdf({
           }
           const merged = {
             ...data,
+            entityBound: fromInvoice || data.entityBound,
             companyName: coalesceCompanyName(data.companyName, orgChrome.company),
             companyAddress: data.companyAddress || orgChrome.address,
             companyWeb: data.companyWeb || orgChrome.web,

@@ -132,6 +132,8 @@ export type InvoiceFormatPdfData = {
   bankAccountNumber?: string;
   bankIban?: string;
   bankSwift?: string;
+  /** Bank branch / city line under Bank Details → Address (org hub when bank has none). */
+  bankAddress?: string;
   /** Optional HAWB face slots (catalogue fixture or enriched shipment). */
   carrier?: string;
   declaredCarriage?: string;

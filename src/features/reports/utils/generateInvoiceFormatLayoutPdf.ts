@@ -60,6 +60,17 @@ export function invoiceRecordToFormatPdfData(invoice: {
   const partyName = invoice.party_name?.trim() || undefined;
   const remarks =
     invoice.remarks?.trim() || invoice.internal_notes?.trim() || undefined;
+  const lines = (invoice.lines ?? [])
+    .map((line) => ({
+      description: (line.description || line.charge_code || '').trim() || 'Charge',
+      qty: line.quantity != null ? String(line.quantity) : undefined,
+      rate: money(line.unit_price),
+      amount: money(line.amount ?? line.line_total),
+      taxAmount: money(line.tax_amount),
+      taxable: money(line.amount ?? line.line_total),
+      sac: line.sac?.trim() || line.sac_code?.trim() || undefined,
+    }))
+    .filter((line) => line.description || line.amount || line.qty);
   return {
     invoiceNumber: invoice.invoice_number || invoice.number || undefined,
     jobNumber: invoice.job_number?.trim() || undefined,
@@ -73,14 +84,8 @@ export function invoiceRecordToFormatPdfData(invoice: {
     subtotal: money(invoice.subtotal),
     tax: money(invoice.tax_total),
     total: money(invoice.total_amount),
-    lines: (invoice.lines ?? []).map((line) => ({
-      description: line.description || line.charge_code || 'Charge',
-      qty: line.quantity != null ? String(line.quantity) : undefined,
-      rate: money(line.unit_price),
-      amount: money(line.amount ?? line.line_total),
-      taxAmount: money(line.tax_amount),
-      sac: line.sac?.trim() || line.sac_code?.trim() || undefined,
-    })),
+    // Prefer invoice charge lines — job charges are only a fallback when empty.
+    lines: lines.length ? lines : undefined,
   };
 }
 

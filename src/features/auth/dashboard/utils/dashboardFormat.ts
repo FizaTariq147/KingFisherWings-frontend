@@ -396,20 +396,20 @@ export function invoiceStatusToneClass(status?: string | null): string {
     .replace(/\s+/g, '_');
   switch (key) {
     case 'PAID':
-      return 'bg-[#E7F6EC] text-[#1F7A45]';
+      return 'bg-[var(--dash-tone-success-bg)] text-[var(--dash-tone-success-text)]';
     case 'PARTIALLY_PAID':
-      return 'bg-[#FFF4ED] text-[#C45A12]';
+      return 'bg-[var(--dash-tone-orange-bg)] text-[var(--dash-tone-orange-text)]';
     case 'SENT':
     case 'POSTED':
-      return 'bg-[#E8EEF8] text-[#2C557A]';
+      return 'bg-[var(--dash-tone-info-bg)] text-[var(--dash-tone-info-text)]';
     case 'SUBMITTED':
-      return 'bg-[#EEF2F5] text-[#3D5A73]';
+      return 'bg-[var(--dash-tone-muted-bg)] text-[var(--dash-tone-muted-text)]';
     case 'DRAFT':
       return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-600)]';
     case 'CANCELLED':
     case 'CANCELED':
     case 'VOID':
-      return 'bg-[#FCE8EA] text-[#C6303E]';
+      return 'bg-[var(--dash-tone-danger-bg)] text-[var(--dash-tone-danger-text)]';
     default:
       return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-600)]';
   }
@@ -531,33 +531,33 @@ export function jobMetaHints(job: Job): Array<{ text: string; tone: 'success' | 
 export function deptBadgeClass(dept: string): string {
   switch (dept) {
     case 'Customs':
-      return 'bg-[#FCE8EA] text-[#C6303E]';
+      return 'bg-[var(--dash-tone-danger-bg)] text-[var(--dash-tone-danger-text)]';
     case 'Documentation':
-      return 'bg-[#FDECDC] text-[#E07A2F]';
+      return 'bg-[var(--dash-tone-warning-bg)] text-[var(--dash-tone-warning-text)]';
     case 'Sales':
-      return 'bg-[#FCE8F4] text-[#B83280]';
+      return 'bg-[var(--dash-tone-pink-bg)] text-[var(--dash-tone-pink-text)]';
     case 'Accounts':
-      return 'bg-[#E7F6EC] text-[#3BA066]';
+      return 'bg-[var(--dash-tone-success-bg)] text-[var(--dash-tone-success-soft)]';
     default:
-      return 'bg-[#E8F4F8] text-[#1F8A8A]';
+      return 'bg-[var(--dash-tone-teal-bg)] text-[var(--dash-tone-teal-text)]';
   }
 }
 
 export function shipmentStatusClass(status: JobStatus): string {
   switch (status) {
     case 'IN_PROGRESS':
-      return 'bg-[#E8EEF4] text-[#0A2942]';
+      return 'bg-[var(--dash-tone-navy-bg)] text-[var(--dash-tone-navy-text)]';
     case 'CUSTOMS_CLEARANCE':
     case 'ON_HOLD':
-      return 'bg-[#FDECDC] text-[#E07A2F]';
+      return 'bg-[var(--dash-tone-warning-bg)] text-[var(--dash-tone-warning-text)]';
     case 'DOCS_PENDING':
-      return 'bg-[#FCE8EA] text-[#C6303E]';
+      return 'bg-[var(--dash-tone-danger-bg)] text-[var(--dash-tone-danger-text)]';
     case 'BOOKING_CONFIRMED':
       return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-700)]';
     case 'DELIVERED':
     case 'COMPLETED':
     case 'CLOSED':
-      return 'bg-[#E7F6EC] text-[#3BA066] ring-1 ring-[#B7E0C2]';
+      return 'bg-[var(--dash-tone-success-bg)] text-[var(--dash-tone-success-soft)] ring-1 ring-[var(--dash-tone-success-ring)]';
     default:
       return 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-700)]';
   }

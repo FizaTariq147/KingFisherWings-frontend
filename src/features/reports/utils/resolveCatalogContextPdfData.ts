@@ -128,7 +128,8 @@ function containersFromJob(job: {
  * Merge job overlay onto existing PDF data without clobbering invoice identity
  * (number, dates, bill-to, lines, totals) when an invoice is already bound.
  */
-function mergeJobPdfData(
+/** Merge job fields under an invoice/base record without clobbering invoice identity or charges. */
+export function mergeJobPdfData(
   base: InvoiceFormatPdfData,
   jobOverlay: InvoiceFormatPdfData,
 ): InvoiceFormatPdfData {
@@ -139,6 +140,7 @@ function mergeJobPdfData(
     delete overlay.invoiceDate;
   }
   if (base.dueDate) delete overlay.dueDate;
+  if (base.currencyCode) delete overlay.currencyCode;
   if (base.billToName) {
     delete overlay.billToName;
     delete overlay.billToAddress;
@@ -171,10 +173,18 @@ export function jobRecordToFormatPdfData(job: {
   consignee_id?: string | null;
   consignee_name?: string | null;
   origin_port_code?: string | null;
+  origin_port_name?: string | null;
   dest_port_code?: string | null;
+  dest_port_name?: string | null;
+  place_of_receipt?: string | null;
+  place_of_delivery?: string | null;
+  pol?: string | null;
+  pod?: string | null;
   commodity?: string | null;
   currency_code?: string | null;
   carrier_name?: string | null;
+  vessel_name?: string | null;
+  voyage_number?: string | null;
   hawb_number?: string | null;
   hawb_no?: string | null;
   mawb_number?: string | null;
@@ -182,16 +192,38 @@ export function jobRecordToFormatPdfData(job: {
   hbl_number?: string | null;
   bl_number?: string | null;
   air_details?: { hawb_number?: string | null; mawb_number?: string | null } | null;
-  sea_fcl_details?: { hbl_number?: string | null; mbl_number?: string | null } | null;
-  sea_lcl_details?: { hbl_number?: string | null; mbl_number?: string | null } | null;
+  sea_fcl_details?: {
+    hbl_number?: string | null;
+    mbl_number?: string | null;
+    vessel_name?: string | null;
+    voyage_number?: string | null;
+  } | null;
+  sea_lcl_details?: {
+    hbl_number?: string | null;
+    mbl_number?: string | null;
+    vessel_name?: string | null;
+    voyage_number?: string | null;
+  } | null;
   pieces?: number | null;
   gross_weight?: number | null;
   volume_cbm?: number | null;
   containers?: JobContainer[] | null;
   primary_container_number?: string | null;
 }): InvoiceFormatPdfData {
-  const origin = job.origin_port_code || undefined;
-  const dest = job.dest_port_code || undefined;
+  const origin =
+    job.origin_port_code ||
+    job.pol ||
+    job.origin_port_name ||
+    job.place_of_receipt ||
+    undefined;
+  const dest =
+    job.dest_port_code ||
+    job.pod ||
+    job.dest_port_name ||
+    job.place_of_delivery ||
+    undefined;
+  const receipt = job.place_of_receipt || origin;
+  const delivery = job.place_of_delivery || dest;
   const route = origin || dest ? [origin, dest].filter(Boolean).join(' → ') : undefined;
   const jobNo = job.job_number || undefined;
   const shipperLines = job.shipper_name?.trim() ? [job.shipper_name.trim()] : undefined;
@@ -210,6 +242,17 @@ export function jobRecordToFormatPdfData(job: {
     job.sea_lcl_details?.mbl_number ||
     job.bl_number ||
     undefined;
+  const vesselName =
+    job.vessel_name ||
+    job.sea_fcl_details?.vessel_name ||
+    job.sea_lcl_details?.vessel_name ||
+    undefined;
+  const voyageNo =
+    job.voyage_number ||
+    job.sea_fcl_details?.voyage_number ||
+    job.sea_lcl_details?.voyage_number ||
+    undefined;
+  const vesselFlight = [vesselName, voyageNo, job.carrier_name].filter(Boolean).join(' / ');
   const fromContainers = containersFromJob(job);
   return {
     // Job-only catalogue: document no. may equal job no. Invoice merge strips this.
@@ -226,8 +269,12 @@ export function jobRecordToFormatPdfData(job: {
     notifyLines: consigneeLines,
     pol: origin,
     pod: dest,
+    placeOfReceipt: receipt,
+    portOfLoading: origin,
+    placeOfDelivery: delivery,
+    portOfDischarge: dest,
     commodity: job.commodity || undefined,
-    vesselFlight: job.carrier_name || undefined,
+    vesselFlight: vesselFlight || undefined,
     carrier: job.carrier_name || undefined,
     currencyCode: job.currency_code || undefined,
     hawbNo: job.air_details?.hawb_number || job.hawb_number || job.hawb_no || undefined,
@@ -613,10 +660,13 @@ export async function resolveCatalogContextPdfData(
   }
 
   const invoiceId = context.invoice_id?.trim();
+  let invoiceHadLines = false;
   if (isEntityId(invoiceId)) {
     try {
       const invoice = await invoiceService.getById(invoiceId);
-      data = mergePdfData(data, invoiceRecordToFormatPdfData(invoice));
+      const mapped = invoiceRecordToFormatPdfData(invoice);
+      invoiceHadLines = Boolean(mapped.lines?.length);
+      data = mergePdfData(data, mapped);
       linkedJobId = invoice.job_id?.trim() || linkedJobId;
       linkedInvoicePartyId = invoice.party_id?.trim() || linkedInvoicePartyId;
       linkedCompanyId = invoice.company_id?.trim() || linkedCompanyId;
@@ -627,10 +677,13 @@ export async function resolveCatalogContextPdfData(
       try {
         const payload = await invoiceService.getFormatPayload(invoiceId, opts.formatCode);
         if (payload && typeof payload === 'object') {
-          data = mergePdfData(
-            data,
-            normalizeFormatPayload(payload as Record<string, unknown>),
-          );
+          const fromPayload = normalizeFormatPayload(payload as Record<string, unknown>);
+          // Format payload must not replace invoice charge lines when the invoice already has them.
+          if (invoiceHadLines || data.lines?.length) {
+            delete (fromPayload as { lines?: unknown }).lines;
+          }
+          data = mergePdfData(data, fromPayload);
+          if (data.lines?.length) invoiceHadLines = true;
         }
       } catch {
         /* optional enrich */
@@ -655,7 +708,8 @@ export async function resolveCatalogContextPdfData(
     if (!before && !data.jobNumber && !data.invoiceNumber && !data.shipperLines?.length) {
       errors.push('job');
     }
-    if (!data.lines?.length) {
+    // Job charges only when the open invoice has no lines (invoice charges win).
+    if (!data.lines?.length && !invoiceHadLines) {
       try {
         const charges = await jobService.listJobCharges(id);
         const saleLines = chargeLinesFromJobCharges(charges ?? []);
@@ -724,6 +778,21 @@ export async function resolveCatalogContextPdfData(
     data = applyReportCompanyBrandingToPdfData(data, branding);
   } catch {
     /* leave company fields as-is when profile is unavailable */
+  }
+
+  // Pin Bank Details → Address uses the org hub/city when the bank row has no branch address.
+  // Must run after org branding so companyAddress is available.
+  if (
+    !data.bankAddress?.trim() &&
+    (data.bankName?.trim() || data.bankAccountNumber?.trim()) &&
+    data.companyAddress?.trim()
+  ) {
+    const hub = data.companyAddress
+      .split(/[,\n]/)[0]
+      ?.trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, 48);
+    if (hub) data = mergePdfData(data, { bankAddress: hub });
   }
 
   // Footer printed-by from session only — never invent a contact address.

@@ -46,6 +46,10 @@ function buildBankLines(data: InvoiceFormatPdfData): string[] {
   if (data.bankAccountNumber?.trim()) lines.push(`A/c No : ${data.bankAccountNumber.trim()}`);
   if (data.bankIban?.trim()) lines.push(`IBAN Code : ${data.bankIban.trim()}`);
   if (data.bankSwift?.trim()) lines.push(`Swift Code : ${data.bankSwift.trim()}`);
+  const bankAddress =
+    data.bankAddress?.trim() ||
+    data.companyAddress?.split(/[,\n]/)[0]?.trim().replace(/\s+/g, ' ');
+  if (bankAddress) lines.push(`Address : ${bankAddress.slice(0, 48)}`);
   return lines;
 }
 

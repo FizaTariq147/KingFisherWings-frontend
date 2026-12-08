@@ -520,6 +520,7 @@ export async function generateCatalogLayoutPdf(
                   carrier: data.carrier || data.vesselFlight,
                   byCarrier: data.carrier || data.vesselFlight,
                   currency: data.currencyCode,
+                  currencyCode: data.currencyCode,
                   prepaidMark: data.incoterm,
                   numberOfBls:
                     data.numberOfBls ||
@@ -532,6 +533,29 @@ export async function generateCatalogLayoutPdf(
                   declaredCarriage: data.declaredCarriage,
                   declaredCustoms: data.declaredCustoms,
                   insurance: data.insurance,
+                  // Invoice catalogue meta + charges (measured stamp / wipe path).
+                  dueDate: data.dueDate,
+                  invoiceDate: data.invoiceDate,
+                  shipmentNumber: data.shipmentNumber,
+                  etd: data.etd,
+                  eta: data.eta,
+                  pol: data.pol,
+                  pod: data.pod,
+                  vesselFlight: data.vesselFlight,
+                  commodity: data.commodity,
+                  incoterm: data.incoterm,
+                  measurement: data.measurement,
+                  remarks: data.remarks,
+                  subtotal: data.subtotal,
+                  tax: data.tax,
+                  total: data.total,
+                  bankName: data.bankName,
+                  bankAccountName: data.bankAccountName,
+                  bankAccountNumber: data.bankAccountNumber,
+                  bankIban: data.bankIban,
+                  bankSwift: data.bankSwift,
+                  bankAddress: data.bankAddress,
+                  lines: data.lines,
                 };
     const { blob: faceBlob } = await generateOfficialMeasuredPdf(
       code,

@@ -33,8 +33,8 @@ export const buttonVariants = cva(
         report: 'kf-btn-report focus-visible:ring-[#7C3AED]',
         /** Header chrome — Edit (sky) */
         edit: 'kf-btn-edit focus-visible:ring-[#0284C7]',
-        /** Create / Add — same navy as sidebar (`--color-sidebar-bg` / #0A2942) */
-        create: 'kf-btn-create focus-visible:ring-[var(--color-sidebar-bg,#0A2942)]',
+        /** Create / Add — follows `--btn-create-*` (light chrome in dark theme) */
+        create: 'kf-btn-create focus-visible:ring-[var(--btn-create-ring,#0A2942)]',
         success: 'kf-btn-success focus-visible:ring-[#22C55E]',
         warning: 'kf-btn-warning focus-visible:ring-[#F59E0B]',
         danger: 'kf-btn-danger focus-visible:ring-[#EF4444]',
@@ -65,11 +65,11 @@ export const COLORED_BUTTON_STYLE: Record<
   'create' | 'edit' | 'report' | 'back' | 'success' | 'warning' | 'danger' | 'primary',
   CSSProperties
 > = {
-  /** Create / Add — sidebar navy (`--color-sidebar-bg` / #0A2942). */
+  /** Create / Add — follows `--btn-create-*` (light chrome in dark theme). */
   create: {
-    backgroundColor: '#0A2942',
-    color: '#FFFFFF',
-    borderColor: '#061B2C',
+    backgroundColor: 'var(--btn-create-bg, #0A2942)',
+    color: 'var(--btn-create-text, #FFFFFF)',
+    borderColor: 'var(--btn-create-border, #061B2C)',
     borderWidth: 1,
     borderStyle: 'solid',
   },
@@ -116,9 +116,9 @@ export const COLORED_BUTTON_STYLE: Record<
     borderStyle: 'solid',
   },
   primary: {
-    backgroundColor: '#0A2942',
-    color: '#FFFFFF',
-    borderColor: '#061B2C',
+    backgroundColor: 'var(--btn-primary-bg, #0A2942)',
+    color: 'var(--btn-primary-text, #FFFFFF)',
+    borderColor: 'var(--btn-create-border, #061B2C)',
     borderWidth: 1,
     borderStyle: 'solid',
   },

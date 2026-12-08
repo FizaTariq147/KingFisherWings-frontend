@@ -563,7 +563,7 @@ export function ActiveShipmentsPanel({
             <button
               type="button"
               onClick={() => navigate(viewAllTo)}
-              className="rounded-lg bg-[#FFF4ED] px-3 py-1.5 text-[11px] font-semibold text-[#FF751F] hover:bg-[#FFEBDD]"
+              className="rounded-lg bg-[var(--dash-tone-orange-bg)] px-3 py-1.5 text-[11px] font-semibold text-[var(--dash-tone-orange-text)] hover:opacity-90"
             >
               View all
             </button>
@@ -586,8 +586,8 @@ export function ActiveShipmentsPanel({
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium',
                   activeView
-                    ? 'bg-[#0A2942] text-white'
-                    : 'border border-[var(--color-neutral-200)] bg-white text-[var(--color-neutral-600)] hover:bg-[var(--color-neutral-50)]',
+                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'border border-[var(--color-neutral-200)] bg-[var(--color-surface)] text-[var(--color-neutral-600)] hover:bg-[var(--color-neutral-50)]',
                 )}
               >
                 <Icon size={12} strokeWidth={2.25} className="shrink-0" aria-hidden />
@@ -595,7 +595,9 @@ export function ActiveShipmentsPanel({
                 <span
                   className={cn(
                     'rounded-full px-1.5 py-0 text-[10px] tabular-nums',
-                    activeView ? 'bg-white/15 text-white' : 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-500)]',
+                    activeView
+                      ? 'bg-[var(--btn-primary-text)]/10 text-[var(--btn-primary-text)]'
+                      : 'bg-[var(--color-neutral-100)] text-[var(--color-neutral-500)]',
                   )}
                 >
                   {count}
@@ -618,7 +620,7 @@ export function ActiveShipmentsPanel({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by job, customer, port"
               aria-label="Filter by job, customer, port"
-              className="h-9 w-full rounded-full border border-[var(--color-neutral-200)] bg-[var(--color-neutral-50)] py-0 pl-8 pr-3 text-xs outline-none focus:border-[#2C557A]"
+              className="h-9 w-full rounded-full border border-[var(--color-neutral-200)] bg-[var(--color-neutral-100)] py-0 pl-8 pr-3 text-xs text-[var(--color-neutral-800)] outline-none placeholder:text-[var(--color-neutral-400)] focus:border-[var(--color-primary-500)]"
             />
           </div>
           {STATUS_CHIPS.map((item) => {
@@ -632,7 +634,7 @@ export function ActiveShipmentsPanel({
                 className={cn(
                   'rounded-full px-2.5 py-1 text-[11px] font-medium tabular-nums',
                   activeChip
-                    ? 'bg-[#0A2942] text-white'
+                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                     : 'text-[var(--color-neutral-500)] hover:bg-[var(--color-neutral-50)]',
                 )}
               >
@@ -666,7 +668,7 @@ export function ActiveShipmentsPanel({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1800px] text-left">
-            <thead className="bg-[var(--color-neutral-50)]">
+            <thead className="bg-[var(--color-neutral-100)]">
               <tr className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-neutral-400)]">
                 <th className="w-10 px-4 py-2.5" />
                 <th className="px-3 py-2.5 font-semibold">Job</th>
@@ -786,8 +788,9 @@ export function ActiveShipmentsPanel({
                   <tr
                     key={job.id}
                     className={cn(
-                      'border-t border-[var(--color-neutral-100)] hover:bg-[var(--color-neutral-50)]/70',
-                      job.status === 'CLOSED' && 'bg-[#E7F6EC] hover:bg-[#DCEFE3]',
+                      'border-t border-[var(--color-neutral-200)] hover:bg-[var(--color-neutral-100)]/60',
+                      job.status === 'CLOSED' &&
+                        'bg-[var(--dash-tone-success-bg)] hover:bg-[var(--dash-tone-success-bg)]',
                     )}
                   >
                     <td className="px-4 py-3 align-top">
@@ -802,7 +805,7 @@ export function ActiveShipmentsPanel({
                     <td className="px-3 py-3 align-top">
                       <div className="flex items-start gap-2.5">
                         <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold text-[#0A2942]"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold text-[var(--color-primary-900)]"
                           style={{ background: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
                         >
                           {jobInitials(client)}
@@ -822,8 +825,8 @@ export function ActiveShipmentsPanel({
                                   className={cn(
                                     'inline-flex items-center gap-1',
                                     hint.tone === 'success'
-                                      ? 'text-[#3BA066]'
-                                      : 'text-[#E07A2F]',
+                                      ? 'text-[var(--dash-tone-success-soft)]'
+                                      : 'text-[var(--dash-tone-warning-text)]',
                                   )}
                                 >
                                   <span className="h-1 w-1 rounded-full bg-current" />
@@ -856,9 +859,9 @@ export function ActiveShipmentsPanel({
                     <td className="px-3 py-3 align-top">
                       <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-neutral-700)]">
                         {mode === 'Air' ? (
-                          <Plane className="h-3.5 w-3.5 text-[#FF751F]" aria-hidden />
+                          <Plane className="h-3.5 w-3.5 text-[var(--color-secondary)]" aria-hidden />
                         ) : (
-                          <Ship className="h-3.5 w-3.5 text-[#1F8A8A]" aria-hidden />
+                          <Ship className="h-3.5 w-3.5 text-[var(--dash-tone-teal-text)]" aria-hidden />
                         )}
                         {modeLabel}
                       </div>
@@ -932,7 +935,7 @@ export function ActiveShipmentsPanel({
                             {invoicePresence.sale ? (
                               <span className="inline-flex items-center gap-1.5 min-w-0">
                                 <Check
-                                  className="h-3.5 w-3.5 shrink-0 text-[#3BA066]"
+                                  className="h-3.5 w-3.5 shrink-0 text-[var(--dash-tone-success-soft)]"
                                   strokeWidth={2.5}
                                   aria-label="Sale invoice created"
                                 />
@@ -958,7 +961,7 @@ export function ActiveShipmentsPanel({
                             {invoicePresence.purchase ? (
                               <span className="inline-flex items-center gap-1.5 min-w-0">
                                 <Check
-                                  className="h-3.5 w-3.5 shrink-0 text-[#3BA066]"
+                                  className="h-3.5 w-3.5 shrink-0 text-[var(--dash-tone-success-soft)]"
                                   strokeWidth={2.5}
                                   aria-label="Purchase invoice created"
                                 />
@@ -1007,7 +1010,7 @@ export function ActiveShipmentsPanel({
                             status ? (
                               <span
                                 key={`${containerNumbers[i] || i}-${status}`}
-                                className="inline-flex rounded-full bg-[#EEF2F5] px-2.5 py-1 text-[11px] font-semibold capitalize text-[var(--color-neutral-700)]"
+                                className="inline-flex rounded-full bg-[var(--dash-tone-muted-bg)] px-2.5 py-1 text-[11px] font-semibold capitalize text-[var(--dash-tone-muted-text)]"
                               >
                                 {String(status).replace(/_/g, ' ').toLowerCase()}
                               </span>

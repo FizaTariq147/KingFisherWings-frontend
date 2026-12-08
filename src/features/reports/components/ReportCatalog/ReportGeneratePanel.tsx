@@ -772,9 +772,13 @@ export function ReportGeneratePanel({
         </p>
       ) : null}
 
+      {/* Measured / referenceAccurate faces own pin chrome (logo, rules, charges).
+          Skip approximate invoice-v2 pdfmake so Formats-from-invoice keeps styled UI. */}
       {isInvoiceFormat &&
       invoiceV2SpecCodes.has(resolved.code) &&
       !v2HardBlocked &&
+      !measuredNative &&
+      !isReferenceAccuratePdfCode(resolved.code) &&
       shouldUseInvoiceV2({
         engine: reportsEngine(),
         entry: 'formats',

@@ -8,8 +8,10 @@ const THEME_CLASSES: Record<Theme, string | null> = {
   red: 'theme-red',
 }
 
+/** Apply accent theme + light/dark color scheme on <html>. */
 export function useApplyTheme() {
   const theme = useThemeStore((s) => s.theme)
+  const colorScheme = useThemeStore((s) => s.colorScheme)
 
   useEffect(() => {
     const root = document.documentElement
@@ -20,4 +22,12 @@ export function useApplyTheme() {
     if (cls) root.classList.add(cls)
     root.dataset.theme = theme
   }, [theme])
+
+  useEffect(() => {
+    const root = document.documentElement
+    const dark = colorScheme === 'dark'
+    root.classList.toggle('dark', dark)
+    root.dataset.colorScheme = colorScheme
+    root.style.colorScheme = colorScheme
+  }, [colorScheme])
 }

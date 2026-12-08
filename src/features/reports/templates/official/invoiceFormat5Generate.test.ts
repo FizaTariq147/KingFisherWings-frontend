@@ -210,4 +210,92 @@ describe('INVOICE_REPORT_FORMAT_5 Tax Invoice India', () => {
       await doc.destroy();
     },
   );
+
+  it(
+    'entityBound live charges: wipe pin TERMINAL/4G leftovers; wrap long description before SAC',
+    { timeout: 120000 },
+    async () => {
+      mkdirSync(OUT, { recursive: true });
+      const logoBytes = existsSync('public/kingfisher-logo.png')
+        ? readFileSync('public/kingfisher-logo.png')
+        : null;
+      const logoUrl = logoBytes
+        ? `data:image/png;base64,${logoBytes.toString('base64')}`
+        : TINY_PNG;
+
+      const longDesc =
+        'LIVE OCEAN FREIGHT HANDLING AND DOCUMENTATION SERVICE FOR JEBEL ALI';
+      const result = await generateOfficialMeasuredPdf(CODE, {
+        entityBound: true,
+        companyName: 'Zoyan Logistics',
+        companyAddress: 'QuickParcel hub Dubai, Dubai Airport Free Zone, Dubai, UAE',
+        companyPhone: '+971541266616',
+        companyEmail: 'ops@zoyan.example',
+        companyWeb: 'www.zoyan.example',
+        logoUrl,
+        invoiceNumber: 'INV-CH-5001',
+        dueDate: '31-MAR-26',
+        shipmentNumber: 'SHP-7788',
+        placeOfReceipt: 'Nhava Sheva',
+        portOfDischarge: 'Jebel Ali',
+        vesselFlight: 'CMA CGM TITAN / 0ABCE',
+        etd: '10-MAR-26',
+        eta: '20-MAR-26',
+        currencyCode: 'INR',
+        jobNumber: 'JOB-9001',
+        billToLines: ['Live Bill To LLC'],
+        lines: [
+          {
+            description: longDesc,
+            sac: '996511',
+            qty: '1',
+            rate: '1,000.00',
+            amount: '1,000.00',
+            taxAmount: '180.00',
+          },
+        ],
+      });
+      expect(result.blob.size).toBeGreaterThan(5000);
+      const bytes = Buffer.from(await result.blob.arrayBuffer());
+      writeFileSync(path.join(OUT, 'GENERATED-charges.pdf'), bytes);
+
+      const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const items = content.items
+        .filter((i): i is { str: string; transform: number[]; width?: number } =>
+          Boolean(i && 'str' in i && i.str),
+        )
+        .map((i) => ({
+          str: String(i.str),
+          x: Number(i.transform[4] || 0),
+          y: Number(i.transform[5] || 0),
+          w: Number(i.width || 0),
+        }));
+      const text = items.map((i) => i.str).join(' ');
+
+      expect(text).toMatch(/LIVE OCEAN FREIGHT/i);
+      expect(text).toMatch(/996511/);
+      expect(text).toMatch(/1,000\.00/);
+      expect(text).toMatch(/Nhava Sheva/i);
+      expect(text).toMatch(/Jebel Ali/i);
+      expect(text).toMatch(/CMA CGM TITAN/i);
+      expect(text).not.toMatch(/TERMINAL HANDLING/i);
+      expect(text).not.toMatch(/4G\s*LOGISTICS/i);
+      expect(text).not.toMatch(/FREIGHT CHARGE/i);
+      expect(text).not.toMatch(/SEAL FEE/i);
+      expect(text).not.toMatch(/BILL OF LADING/i);
+
+      // Description must stay left of the SAC column (~188).
+      const liveDesc = items.filter((i) =>
+        /LIVE OCEAN|HANDLING AND|DOCUMENTATION SERVICE/i.test(i.str),
+      );
+      expect(liveDesc.length).toBeGreaterThan(0);
+      for (const run of liveDesc) {
+        expect(run.x + (run.w || 0), run.str).toBeLessThan(186);
+      }
+
+      await doc.destroy();
+    },
+  );
 });

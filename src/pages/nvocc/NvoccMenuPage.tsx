@@ -7,7 +7,7 @@ export default function NvoccMenuPage() {
       title="NVOCC"
       tiles={nvoccMenu}
       featuredTile={reportsNvoccTile}
-      className="bg-white"
+      className="bg-[var(--color-bg)]"
     />
   );
 }
