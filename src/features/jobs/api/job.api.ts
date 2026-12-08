@@ -256,6 +256,8 @@ export const JOB_API = {
   lclAttachHouse: (id: string) => `/jobs/${id}/lcl/attach-house`,
   lclDetachHouse: (id: string, houseJobId: string) =>
     `/jobs/${id}/lcl/detach-house/${houseJobId}`,
+  /** POST — push master ports/carrier/vessel/MBL onto all houses (keeps HBL/parties). */
+  lclPropagateShared: (id: string) => `/jobs/${id}/lcl/propagate-shared`,
   lclCfsStorageCalculate: (id: string) => `/jobs/${id}/lcl/cfs-storage/calculate`,
   lclCfsStorageInvoice: (id: string) => `/jobs/${id}/lcl/cfs-storage-invoice`,
   lclTranshipmentLink: (id: string) => `/jobs/${id}/lcl/transhipment-link`,

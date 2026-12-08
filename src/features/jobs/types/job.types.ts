@@ -2376,6 +2376,24 @@ export interface CreateCourierPodDto {
   remarks?: string;
 }
 
+/** POST /jobs/:id/house-jobs — create house under LCL consolidation master. */
+export interface CreateHouseJobDto {
+  shipper_id: string;
+  consignee_id?: string;
+  billing_party_id?: string;
+  agent_id?: string;
+  salesperson_id?: string;
+  commodity?: string;
+  hs_code?: string;
+  gross_weight?: number;
+  chargeable_weight?: number;
+  volume_cbm?: number;
+  pieces?: number;
+  hbl_number?: string;
+  notes?: string;
+  customer_remarks?: string;
+}
+
 export interface AttachLclHouseDto {
   house_job_id: string;
 }

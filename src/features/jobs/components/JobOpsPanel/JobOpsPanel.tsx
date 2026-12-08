@@ -14,6 +14,7 @@ import { staffBookingFormModeFromJob } from '../../hooks/useStaffBookingForm';
 import { isRoadOrLandJobType } from '../../hooks/useRoadLandJob';
 import { useJobSubresourceMutations } from '../../hooks/useJobSubresources';
 import { useJobContainers, useJobCutoffs, usePatchJobShowAll } from '../../hooks/useJobs';
+import { jobService } from '../../services/job.service';
 import type { Job } from '../../types/job.types';
 import { getErrorMessage } from '../../utils/getErrorMessage';
 import type { JobCutoffLane } from '../../utils/normalizeJobCutoffs';
@@ -67,6 +68,13 @@ interface JobOpsPanelProps {
 export function JobOpsPanel({ job }: JobOpsPanelProps) {
   const isSeaFcl =
     job.job_type === 'SEA_FCL_EXPORT' || job.job_type === 'SEA_FCL_IMPORT';
+  const isSeaLcl =
+    job.job_type === 'SEA_LCL_EXPORT' ||
+    job.job_type === 'SEA_LCL_IMPORT' ||
+    job.job_type === 'SEA_CONSOLIDATION';
+  const isLclExport =
+    job.job_type === 'SEA_LCL_EXPORT' || job.job_type === 'SEA_CONSOLIDATION';
+  const isLclImport = job.job_type === 'SEA_LCL_IMPORT';
   const isAir = job.job_type === 'AIR_EXPORT' || job.job_type === 'AIR_IMPORT';
   const isNvocc = isNvoccJobType(job.job_type);
   const isCc = isCcJobType(job.job_type);
@@ -177,6 +185,137 @@ export function JobOpsPanel({ job }: JobOpsPanelProps) {
       {isCc ? <CcJobWorkflowPanel jobId={job.id} /> : null}
 
       {isRoadLand ? <RoadLandWorkflowPanel job={job} /> : null}
+
+      {isSeaLcl ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>LCL consolidation ops</CardTitle>
+          </CardHeader>
+          <div className="flex flex-wrap gap-2 px-4 pb-4">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={mutations.submitLclSi.isPending}
+              onClick={async () => {
+                setError(null);
+                try {
+                  await mutations.submitLclSi.mutateAsync({});
+                  setMsg('LCL SI submission recorded.');
+                } catch (err) {
+                  setError(getErrorMessage(err));
+                }
+              }}
+            >
+              Submit LCL SI
+            </Button>
+            {isLclExport ? (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={async () => {
+                    setError(null);
+                    try {
+                      await jobService.markLclCargoReceivedAtCfs(job.id);
+                      setMsg('Cargo received at CFS marked.');
+                    } catch (err) {
+                      setError(getErrorMessage(err));
+                    }
+                  }}
+                >
+                  Cargo at CFS
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={async () => {
+                    setError(null);
+                    try {
+                      await jobService.markLclConsolidationStarted(job.id);
+                      setMsg('Consolidation started.');
+                    } catch (err) {
+                      setError(getErrorMessage(err));
+                    }
+                  }}
+                >
+                  Consolidation started
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={async () => {
+                    setError(null);
+                    try {
+                      await jobService.markLclCfsStuffingCompleted(job.id);
+                      setMsg('CFS stuffing completed.');
+                    } catch (err) {
+                      setError(getErrorMessage(err));
+                    }
+                  }}
+                >
+                  CFS stuffing done
+                </Button>
+              </>
+            ) : null}
+            {isLclImport ? (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={async () => {
+                    setError(null);
+                    try {
+                      await jobService.markLclCfsDevanningCompleted(job.id);
+                      setMsg('CFS devanning completed.');
+                    } catch (err) {
+                      setError(getErrorMessage(err));
+                    }
+                  }}
+                >
+                  CFS devanning done
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={async () => {
+                    setError(null);
+                    try {
+                      await jobService.calculateLclCfsStorage(job.id, {});
+                      setMsg('CFS storage calculated.');
+                    } catch (err) {
+                      setError(getErrorMessage(err));
+                    }
+                  }}
+                >
+                  Calc CFS storage
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={async () => {
+                    setError(null);
+                    try {
+                      await jobService.createLclCfsStorageInvoice(job.id);
+                      setMsg('CFS storage invoice (draft) created.');
+                    } catch (err) {
+                      setError(getErrorMessage(err));
+                    }
+                  }}
+                >
+                  CFS storage invoice
+                </Button>
+              </>
+            ) : null}
+          </div>
+        </Card>
+      ) : null}
 
       {isSeaFcl && (
         <>
