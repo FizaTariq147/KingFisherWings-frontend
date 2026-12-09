@@ -43,7 +43,18 @@ export default function ReportFormatPage() {
 
   const dashboardBack = useMemo(() => {
     const params = new URLSearchParams();
-    for (const key of ['job_id', 'quotation_id', 'invoice_id', 'party_id', 'shipment_id', 'context', 'family'] as const) {
+    for (const key of [
+      'job_id',
+      'quotation_id',
+      'invoice_id',
+      'party_id',
+      'shipment_id',
+      'context',
+      'family',
+      'families',
+      'layouts',
+      'return_to',
+    ] as const) {
       const value = searchParams.get(key);
       if (value) params.set(key, value);
     }

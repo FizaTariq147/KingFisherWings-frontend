@@ -137,6 +137,8 @@ export function catalogFamiliesForJobType(jobType?: string | null): ReportFamily
 
   add('ops_list');
   add('commercial');
+  // Job → Reports should also surface quotation formats when a quotation_id is linked.
+  add('quotation');
   if (!out.includes('air_docs') && !out.includes('sea_docs')) {
     add('sea_docs');
     add('air_docs');
@@ -212,13 +214,19 @@ export function buildDashboardHref(opts: CatalogHrefOpts): string {
   return q ? `${REPORT_DASHBOARD_ROUTE}?${q}` : REPORT_DASHBOARD_ROUTE;
 }
 
-/** Query string for format deep-links (preserve invoice/job/party context). */
+/** Query string for format deep-links (preserve invoice/job/party + dashboard filter). */
 export function reportContextQuery(opts: {
   quotation_id?: string | null;
   invoice_id?: string | null;
   job_id?: string | null;
   party_id?: string | null;
   shipment_id?: string | null;
+  /** Keep job family allow-list when opening a format so Back restores the filtered dashboard. */
+  family?: string | null;
+  families?: ReportFamily[] | string | null;
+  context?: string | null;
+  layouts?: 'all' | 'distinct' | null;
+  return_to?: string | null;
 }): string {
   return buildReportQueryParams(opts).toString();
 }

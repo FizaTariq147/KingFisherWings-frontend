@@ -111,11 +111,27 @@ export default function ReportingDashboardPage() {
     (contextFilter === 'job' || jobBound) &&
     transportFamily != null &&
     jobFamilies.length <= 1;
+  // Bare ?job_id=… without families still means "job-related formats" — default to
+  // sea + air + ops + commercial + quotation so the dashboard is never unfiltered.
+  const effectiveJobFamilies = useMemo(() => {
+    if (jobFamilies.length > 0) return jobFamilies;
+    if (contextFilter === 'job' || jobBound) {
+      return [
+        'sea_docs',
+        'air_docs',
+        'ops_list',
+        'commercial',
+        'quotation',
+      ] as ReportFamily[];
+    }
+    return [] as ReportFamily[];
+  }, [jobFamilies, contextFilter, jobBound]);
+
   const fromJobContext =
     !fromInvoiceContext &&
     !fromTransportDocContext &&
     (contextFilter === 'job' || jobBound) &&
-    jobFamilies.length > 0;
+    effectiveJobFamilies.length > 0;
 
   const filters: DashboardFilterState = useMemo(
     () => ({
@@ -163,8 +179,8 @@ export default function ReportingDashboardPage() {
           transportFamily,
         ),
       );
-    } else if (fromJobContext && jobFamilies.length > 0) {
-      const allowed = new Set(jobFamilies.map((f) => f.toLowerCase()));
+    } else if (fromJobContext && effectiveJobFamilies.length > 0) {
+      const allowed = new Set(effectiveJobFamilies.map((f) => f.toLowerCase()));
       rows = rows.filter((row) => allowed.has(String(row.family || '').toLowerCase()));
     }
     return rows;
@@ -175,13 +191,19 @@ export default function ReportingDashboardPage() {
     fromTransportDocContext,
     transportFamily,
     fromJobContext,
-    jobFamilies,
+    effectiveJobFamilies,
   ]);
 
   const templates = useMemo(
     () => filteredRows.map((row) => row.template),
     [filteredRows],
   );
+
+  const activeJobId = resolvedJobId || jobIdFromUrl;
+  const returnToRaw = searchParams.get('return_to') || '';
+  const returnTo =
+    returnToRaw.startsWith('/') && !returnToRaw.startsWith('//') ? returnToRaw : null;
+  const layoutsParam = searchParams.get('layouts') === 'all' ? 'all' as const : undefined;
 
   const contextQuery = useMemo(
     () =>
@@ -191,14 +213,28 @@ export default function ReportingDashboardPage() {
         party_id: partyId,
         quotation_id: quotationId,
         shipment_id: shipmentId,
+        context: contextFilter || (jobBound ? 'job' : undefined),
+        family: familyFilter || undefined,
+        families: familiesFromUrl.length ? familiesFromUrl : effectiveJobFamilies,
+        layouts: layoutsParam,
+        return_to: returnToRaw || undefined,
       }),
-    [invoiceId, resolvedJobId, jobIdFromUrl, partyId, quotationId, shipmentId],
+    [
+      invoiceId,
+      resolvedJobId,
+      jobIdFromUrl,
+      partyId,
+      quotationId,
+      shipmentId,
+      contextFilter,
+      familyFilter,
+      familiesFromUrl,
+      effectiveJobFamilies,
+      jobBound,
+      layoutsParam,
+      returnToRaw,
+    ],
   );
-
-  const activeJobId = resolvedJobId || jobIdFromUrl;
-  const returnToRaw = searchParams.get('return_to') || '';
-  const returnTo =
-    returnToRaw.startsWith('/') && !returnToRaw.startsWith('//') ? returnToRaw : null;
   const backToInvoice =
     invoiceBound && invoiceId ? `/invoices/${encodeURIComponent(invoiceId)}` : null;
 

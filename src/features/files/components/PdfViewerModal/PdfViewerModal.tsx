@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -22,6 +23,8 @@ export interface PdfViewerModalProps {
   skipBranding?: boolean;
   /** Hide “Open in new tab”. Defaults to hidden when skipBranding (report catalogue). */
   showOpenInNewTab?: boolean;
+  /** Extra footer actions (e.g. Edit values on catalogue formats). */
+  extraActions?: ReactNode;
 }
 
 export function PdfViewerModal({
@@ -36,6 +39,7 @@ export function PdfViewerModal({
   branding,
   skipBranding = false,
   showOpenInNewTab,
+  extraActions,
 }: PdfViewerModalProps) {
   const noStamp = skipBranding || !branding;
   const blobOptions = { filename: fileName, branding };
@@ -95,21 +99,24 @@ export function PdfViewerModal({
           </div>
         ) : null}
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-1">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Close
-          </Button>
-          {blob ? (
-            <Button type="button" variant="secondary" disabled={loading} onClick={handleDownload}>
-              <Download size={16} aria-hidden="true" />
-              Download
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between pt-1">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">{extraActions}</div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              Close
             </Button>
-          ) : null}
-          {src && allowOpenInNewTab ? (
-            <Button type="button" disabled={loading} onClick={handleOpenInNewTab}>
-              Open in new tab
-            </Button>
-          ) : null}
+            {blob ? (
+              <Button type="button" variant="secondary" disabled={loading} onClick={handleDownload}>
+                <Download size={16} aria-hidden="true" />
+                Download
+              </Button>
+            ) : null}
+            {src && allowOpenInNewTab ? (
+              <Button type="button" disabled={loading} onClick={handleOpenInNewTab}>
+                Open in new tab
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
     </Modal>

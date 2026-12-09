@@ -40,6 +40,7 @@ export function invoiceRecordToFormatPdfData(invoice: {
   tax_total?: number | null;
   total_amount?: number | null;
   lines?: Array<{
+    id?: string | null;
     description?: string | null;
     charge_code?: string | null;
     charge_code_id?: string | null;
@@ -62,6 +63,7 @@ export function invoiceRecordToFormatPdfData(invoice: {
     invoice.remarks?.trim() || invoice.internal_notes?.trim() || undefined;
   const lines = (invoice.lines ?? [])
     .map((line) => ({
+      id: line.id?.trim() || undefined,
       description: (line.description || line.charge_code || '').trim() || 'Charge',
       qty: line.quantity != null ? String(line.quantity) : undefined,
       rate: money(line.unit_price),

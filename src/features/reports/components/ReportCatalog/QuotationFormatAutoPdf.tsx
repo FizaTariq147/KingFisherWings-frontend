@@ -46,7 +46,7 @@ export function QuotationFormatAutoPdf({
       ? { quotation_id: quotationId }
       : null;
 
-  const { viewer, error, boundLabel } = useCatalogFormatLayoutPdf({
+  const layoutPdf = useCatalogFormatLayoutPdf({
     autoOpen,
     preview,
     fileName: formatPdfFilename(
@@ -62,10 +62,8 @@ export function QuotationFormatAutoPdf({
 
   return (
     <CatalogFormatPdfViewerShell
-      viewer={viewer}
-      error={error}
+      layoutPdf={layoutPdf}
       title={preview.name || spec?.name}
-      boundLabel={boundLabel}
     />
   );
 }

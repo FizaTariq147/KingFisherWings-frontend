@@ -5,6 +5,8 @@ import type {
 import type { InvoiceFormatPreview } from '../types/invoiceFormatPreview.types';
 
 export type InvoiceFormatPdfLine = {
+  /** Invoice line or job charge id when hydrated from a live record. */
+  id?: string;
   description: string;
   qty?: string;
   rate?: string;
@@ -69,6 +71,10 @@ export type InvoiceFormatPdfData = {
   tinNo?: string;
   /** Invoice remarks / narration. */
   remarks?: string;
+  /** Bill of Entry / customs entry from the linked job. */
+  boeNo?: string;
+  /** Import General Manifest from the linked job. */
+  igmNo?: string;
   /** Dynamic Shipper / From block lines from party or job. */
   shipperLines?: string[];
   /** Dynamic Consignee / To / Customer block lines. */

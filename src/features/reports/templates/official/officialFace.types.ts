@@ -197,6 +197,10 @@ export type OfficialFaceData = {
   bankSwift?: string;
   bankAddress?: string;
   remarks?: string;
+  /** Bill of Entry / customs entry when present on the job. */
+  boeNo?: string;
+  /** Import General Manifest number when present. */
+  igmNo?: string;
   lines?: Array<{
     description?: string;
     qty?: string;
