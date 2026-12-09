@@ -1,3 +1,4 @@
+import { enrichJobsWithDisplayNames } from '@/features/customers/utils/resolveCustomerDisplayNames';
 import { invoiceService } from '@/features/invoices/services/invoice.service';
 import { loadInvoiceJobForPdf } from '@/features/invoices/utils/loadInvoiceJobForPdf';
 import { jobService } from '@/features/jobs/services/job.service';
@@ -77,6 +78,7 @@ function chargeLinesFromJobCharges(
   return charges
     .filter((c) => !c.is_cost)
     .map((c) => ({
+      id: c.id?.trim() || undefined,
       description: c.description || c.charge_code || 'Charge',
       qty: c.quantity != null ? String(c.quantity) : undefined,
       rate: money(c.unit_price),
@@ -87,15 +89,45 @@ function chargeLinesFromJobCharges(
     }));
 }
 
+/** True when at least one line has qty/rate/amount (ignore description-only stubs). */
+function hasPricedLines(
+  lines: Array<{ amount?: string; qty?: string; rate?: string }> | null | undefined,
+): boolean {
+  return Boolean(
+    lines?.some(
+      (line) =>
+        Boolean(String(line.amount || '').trim()) ||
+        Boolean(String(line.qty || '').trim()) ||
+        Boolean(String(line.rate || '').trim()),
+    ),
+  );
+}
+
 function storedNumber(value: unknown): string | undefined {
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   if (typeof value === 'string' && value.trim()) return value.trim();
   return undefined;
 }
 
+function pickTrimmed(...values: Array<string | null | undefined>): string | undefined {
+  for (const value of values) {
+    const trimmed = typeof value === 'string' ? value.trim() : '';
+    if (trimmed) return trimmed;
+  }
+  return undefined;
+}
+
+function nestedLabel(
+  bag: { name?: string | null; code?: string | null } | null | undefined,
+): string | undefined {
+  if (!bag) return undefined;
+  return pickTrimmed(bag.name, bag.code);
+}
+
 function containersFromJob(job: {
   containers?: JobContainer[] | null;
   primary_container_number?: string | null;
+  container_number?: string | null;
 }): Pick<InvoiceFormatPdfData, 'containerNo' | 'sealNo' | 'pieces' | 'grossWeight' | 'measurement'> {
   const rows = job.containers ?? [];
   const numbers = rows
@@ -116,12 +148,24 @@ function containersFromJob(job: {
     containerNo:
       numbers.length
         ? numbers.join(', ')
-        : job.primary_container_number?.trim() || undefined,
+        : pickTrimmed(job.primary_container_number, job.container_number),
     sealNo: seals.length ? seals.join(', ') : undefined,
     pieces: numbers.length ? String(numbers.length) : undefined,
     grossWeight: weightSum > 0 ? String(weightSum) : undefined,
     measurement: cbmSum > 0 ? String(cbmSum) : undefined,
   };
+}
+
+function marksFromJob(job: {
+  cargo?: Array<{ marks_numbers?: string | null; description?: string | null }> | null;
+  customer_remarks?: string | null;
+  notes?: string | null;
+}): string | undefined {
+  const fromCargo = (job.cargo ?? [])
+    .map((row) => pickTrimmed(row.marks_numbers))
+    .filter((value): value is string => Boolean(value));
+  if (fromCargo.length) return fromCargo.join(', ');
+  return undefined;
 }
 
 /**
@@ -147,7 +191,8 @@ export function mergeJobPdfData(
     delete overlay.billToPhone;
     delete overlay.billToEmail;
   }
-  if (base.lines?.length) delete overlay.lines;
+  // Keep invoice priced lines; description-only stubs must not block job charges.
+  if (hasPricedLines(base.lines)) delete overlay.lines;
   if (base.total) {
     delete overlay.subtotal;
     delete overlay.tax;
@@ -166,12 +211,15 @@ export function jobRecordToFormatPdfData(job: {
   barcode?: string | null;
   barcode_value?: string | null;
   created_at?: string | null;
+  job_date?: string | null;
   etd?: string | null;
   eta?: string | null;
   shipper_id?: string | null;
   shipper_name?: string | null;
   consignee_id?: string | null;
   consignee_name?: string | null;
+  customer_name?: string | null;
+  billing_party_name?: string | null;
   origin_port_code?: string | null;
   origin_port_name?: string | null;
   dest_port_code?: string | null;
@@ -181,89 +229,192 @@ export function jobRecordToFormatPdfData(job: {
   pol?: string | null;
   pod?: string | null;
   commodity?: string | null;
+  commodity_description?: string | null;
   currency_code?: string | null;
   carrier_name?: string | null;
   vessel_name?: string | null;
+  vessel_number?: string | null;
   voyage_number?: string | null;
+  flight_number?: string | null;
+  flight_no?: string | null;
+  arrival_flight_number?: string | null;
+  airline_name?: string | null;
   hawb_number?: string | null;
   hawb_no?: string | null;
   mawb_number?: string | null;
   mawb_no?: string | null;
   hbl_number?: string | null;
+  mbl_number?: string | null;
   bl_number?: string | null;
-  air_details?: { hawb_number?: string | null; mawb_number?: string | null } | null;
+  incoterms?: string | null;
+  freight_terms?: string | null;
+  freight_payable_at?: string | null;
+  customer_remarks?: string | null;
+  notes?: string | null;
+  air_details?: {
+    hawb_number?: string | null;
+    mawb_number?: string | null;
+    flight_number?: string | null;
+    flight_date?: string | null;
+    freight_type?: string | null;
+  } | null;
   sea_fcl_details?: {
     hbl_number?: string | null;
     mbl_number?: string | null;
     vessel_name?: string | null;
     voyage_number?: string | null;
+    place_of_receipt?: string | null;
+    place_of_delivery?: string | null;
+    etd?: string | null;
+    eta?: string | null;
+    incoterms?: string | null;
+    freight_terms?: string | null;
+    shipping_line_name?: string | null;
   } | null;
   sea_lcl_details?: {
     hbl_number?: string | null;
     mbl_number?: string | null;
     vessel_name?: string | null;
     voyage_number?: string | null;
+    place_of_receipt?: string | null;
+    place_of_delivery?: string | null;
+    etd?: string | null;
+    eta?: string | null;
+    incoterms?: string | null;
+    freight_terms?: string | null;
   } | null;
+  origin_port?: { name?: string | null; code?: string | null } | null;
+  dest_port?: { name?: string | null; code?: string | null } | null;
+  destination_port?: { name?: string | null; code?: string | null } | null;
+  shipper?: { name?: string | null; code?: string | null } | null;
+  consignee?: { name?: string | null; code?: string | null } | null;
+  carrier?: { name?: string | null; code?: string | null } | null;
   pieces?: number | null;
   gross_weight?: number | null;
   volume_cbm?: number | null;
   containers?: JobContainer[] | null;
   primary_container_number?: string | null;
+  container_number?: string | null;
+  cargo?: Array<{ marks_numbers?: string | null; description?: string | null }> | null;
 }): InvoiceFormatPdfData {
-  const origin =
-    job.origin_port_code ||
-    job.pol ||
-    job.origin_port_name ||
-    job.place_of_receipt ||
-    undefined;
-  const dest =
-    job.dest_port_code ||
-    job.pod ||
-    job.dest_port_name ||
-    job.place_of_delivery ||
-    undefined;
-  const receipt = job.place_of_receipt || origin;
-  const delivery = job.place_of_delivery || dest;
-  const route = origin || dest ? [origin, dest].filter(Boolean).join(' → ') : undefined;
-  const jobNo = job.job_number || undefined;
-  const shipperLines = job.shipper_name?.trim() ? [job.shipper_name.trim()] : undefined;
-  const consigneeLines = job.consignee_name?.trim()
-    ? [job.consignee_name.trim()]
-    : undefined;
+  const sea = job.sea_fcl_details || job.sea_lcl_details || null;
+  const origin = pickTrimmed(
+    job.origin_port_code,
+    job.pol,
+    job.origin_port_name,
+    nestedLabel(job.origin_port),
+    job.place_of_receipt,
+    sea?.place_of_receipt,
+  );
+  const dest = pickTrimmed(
+    job.dest_port_code,
+    job.pod,
+    job.dest_port_name,
+    nestedLabel(job.dest_port),
+    nestedLabel(job.destination_port),
+    job.place_of_delivery,
+    sea?.place_of_delivery,
+  );
+  const receipt = pickTrimmed(job.place_of_receipt, sea?.place_of_receipt, origin);
+  const delivery = pickTrimmed(job.place_of_delivery, sea?.place_of_delivery, dest);
+  const jobNo = pickTrimmed(job.job_number);
+  const shipperName = pickTrimmed(job.shipper_name, nestedLabel(job.shipper));
+  const consigneeName = pickTrimmed(
+    job.consignee_name,
+    nestedLabel(job.consignee),
+    job.customer_name,
+    job.billing_party_name,
+  );
+  const shipperLines = shipperName ? [shipperName] : undefined;
+  const consigneeLines = consigneeName ? [consigneeName] : undefined;
   const pieces = job.pieces != null ? String(job.pieces) : undefined;
   const grossWeight = job.gross_weight != null ? String(job.gross_weight) : undefined;
-  const hblNo =
-    job.sea_fcl_details?.hbl_number ||
-    job.sea_lcl_details?.hbl_number ||
-    job.hbl_number ||
-    undefined;
-  const mblNo =
-    job.sea_fcl_details?.mbl_number ||
-    job.sea_lcl_details?.mbl_number ||
-    job.bl_number ||
-    undefined;
-  const vesselName =
-    job.vessel_name ||
-    job.sea_fcl_details?.vessel_name ||
-    job.sea_lcl_details?.vessel_name ||
-    undefined;
-  const voyageNo =
-    job.voyage_number ||
-    job.sea_fcl_details?.voyage_number ||
-    job.sea_lcl_details?.voyage_number ||
-    undefined;
-  const vesselFlight = [vesselName, voyageNo, job.carrier_name].filter(Boolean).join(' / ');
+  // bl_number is a BL alias on jobs — use as HBL when no dedicated HBL is set.
+  const hblNo = pickTrimmed(
+    job.sea_fcl_details?.hbl_number,
+    job.sea_lcl_details?.hbl_number,
+    job.hbl_number,
+    job.bl_number,
+  );
+  const mblNo = pickTrimmed(
+    job.sea_fcl_details?.mbl_number,
+    job.sea_lcl_details?.mbl_number,
+    job.mbl_number,
+    // Prefer dedicated MBL; only reuse bl_number when it was not already taken as HBL.
+    !job.hbl_number && !job.sea_fcl_details?.hbl_number && !job.sea_lcl_details?.hbl_number
+      ? undefined
+      : job.bl_number,
+  );
+  const carrierName = pickTrimmed(
+    job.carrier_name,
+    nestedLabel(job.carrier),
+    job.sea_fcl_details?.shipping_line_name,
+    job.airline_name,
+  );
+  const vesselName = pickTrimmed(
+    job.vessel_name,
+    job.vessel_number,
+    job.sea_fcl_details?.vessel_name,
+    job.sea_lcl_details?.vessel_name,
+  );
+  const voyageNo = pickTrimmed(
+    job.voyage_number,
+    job.sea_fcl_details?.voyage_number,
+    job.sea_lcl_details?.voyage_number,
+  );
+  const flightNo = pickTrimmed(
+    job.flight_number,
+    job.flight_no,
+    job.air_details?.flight_number,
+    job.arrival_flight_number,
+  );
+  const vesselFlight = [vesselName || flightNo, voyageNo, carrierName]
+    .filter(Boolean)
+    .join(' / ');
+  const commodity = pickTrimmed(job.commodity, job.commodity_description);
+  const incoterm = pickTrimmed(
+    job.incoterms,
+    job.sea_fcl_details?.incoterms,
+    job.sea_lcl_details?.incoterms,
+  );
+  const freightTerms = pickTrimmed(
+    job.freight_terms,
+    job.sea_fcl_details?.freight_terms,
+    job.sea_lcl_details?.freight_terms,
+    job.air_details?.freight_type,
+  );
+  const etd = formatReportLayoutDate(
+    pickTrimmed(job.etd, job.sea_fcl_details?.etd, job.sea_lcl_details?.etd),
+  );
+  const eta = formatReportLayoutDate(
+    pickTrimmed(job.eta, job.sea_fcl_details?.eta, job.sea_lcl_details?.eta),
+  );
   const fromContainers = containersFromJob(job);
+  const marks = marksFromJob(job);
+  const remarks = pickTrimmed(job.customer_remarks, job.notes);
+  const boeNo = pickTrimmed(
+    (job as { boe_number?: string | null }).boe_number,
+    job.sea_fcl_details?.customs_entry_number,
+    job.sea_lcl_details?.customs_entry_number,
+  );
+  const igmNo = pickTrimmed(
+    (job as { igm_number?: string | null }).igm_number,
+    (job as { igm_no?: string | null }).igm_no,
+  );
   return {
     // Job-only catalogue: document no. may equal job no. Invoice merge strips this.
     invoiceNumber: jobNo,
     jobNumber: jobNo,
-    shipmentNumber: job.barcode || job.barcode_value || undefined,
-    invoiceDate: formatReportLayoutDate(job.created_at?.slice(0, 10)),
-    etd: formatReportLayoutDate(job.etd),
-    eta: formatReportLayoutDate(job.eta),
-    billToName: job.consignee_name || job.shipper_name || undefined,
-    billToAddress: [route, job.commodity].filter(Boolean).join(' · ') || undefined,
+    shipmentNumber: pickTrimmed(job.barcode, job.barcode_value),
+    invoiceDate: formatReportLayoutDate(
+      pickTrimmed(job.job_date, job.created_at?.slice(0, 10), job.air_details?.flight_date),
+    ),
+    etd,
+    eta,
+    // Party name only — never route·commodity (that spilled into Bill To / Shipper
+    // on invoice formats opened from Job → Reports).
+    billToName: consigneeName || shipperName,
+    billToAddress: undefined,
     shipperLines,
     consigneeLines,
     notifyLines: consigneeLines,
@@ -273,22 +424,29 @@ export function jobRecordToFormatPdfData(job: {
     portOfLoading: origin,
     placeOfDelivery: delivery,
     portOfDischarge: dest,
-    commodity: job.commodity || undefined,
+    commodity,
     vesselFlight: vesselFlight || undefined,
-    carrier: job.carrier_name || undefined,
-    currencyCode: job.currency_code || undefined,
-    hawbNo: job.air_details?.hawb_number || job.hawb_number || job.hawb_no || undefined,
-    mawbNo: job.air_details?.mawb_number || job.mawb_number || job.mawb_no || undefined,
-    hblNo: hblNo || undefined,
-    referenceNo: mblNo || undefined,
+    carrier: carrierName,
+    currencyCode: pickTrimmed(job.currency_code),
+    hawbNo: pickTrimmed(job.air_details?.hawb_number, job.hawb_number, job.hawb_no),
+    mawbNo: pickTrimmed(job.air_details?.mawb_number, job.mawb_number, job.mawb_no),
+    hblNo,
+    referenceNo: mblNo || hblNo,
+    boeNo,
+    igmNo,
     pieces: fromContainers.pieces || pieces,
     grossWeight: fromContainers.grossWeight || grossWeight,
     measurement:
       fromContainers.measurement ||
-      grossWeight ||
-      (job.volume_cbm != null ? String(job.volume_cbm) : undefined),
+      (job.volume_cbm != null ? String(job.volume_cbm) : undefined) ||
+      grossWeight,
     containerNo: fromContainers.containerNo,
     sealNo: fromContainers.sealNo,
+    marks,
+    incoterm,
+    freightPayableAt: pickTrimmed(job.freight_payable_at),
+    freightTermsNote: freightTerms,
+    remarks,
     accounting: jobNo ? `JOB NO.: ${jobNo}` : undefined,
     executedAt: origin || undefined,
   };
@@ -363,8 +521,139 @@ async function enrichPdfDataFromJobId(
       } catch {
         /* containers optional */
       }
+      try {
+        const [enriched] = await enrichJobsWithDisplayNames([job]);
+        if (enriched) job = enriched;
+      } catch {
+        /* display-name enrich optional */
+      }
+    }
+    // Attach cargo when missing so marks / description map into the face.
+    if (!job.cargo?.length) {
+      try {
+        const cargo = (await jobService.listCargo(jobId.trim())) as Job['cargo'];
+        if (cargo?.length) job = { ...job, cargo };
+      } catch {
+        /* cargo optional */
+      }
     }
     let next = mergeJobPdfData(data, jobRecordToFormatPdfData(job));
+    // show_all often carries display ports / vessel / parties when GET /jobs is thin.
+    try {
+      const showAll = await jobService.getShowAll(jobId.trim());
+      const bag: Record<string, unknown> = {};
+      for (const section of showAll.sections || []) {
+        Object.assign(bag, section.data);
+      }
+      const str = (key: string) => {
+        const v = bag[key];
+        return typeof v === 'string' && v.trim() ? v.trim() : undefined;
+      };
+      const nested = (key: string) => {
+        const v = bag[key];
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+        const rec = v as Record<string, unknown>;
+        const name = typeof rec.name === 'string' ? rec.name.trim() : '';
+        const code = typeof rec.code === 'string' ? rec.code.trim() : '';
+        return name || code || undefined;
+      };
+      next = mergeJobPdfData(next, {
+        shipperLines:
+          next.shipperLines?.length
+            ? next.shipperLines
+            : str('shipper_name')
+              ? [str('shipper_name')!]
+              : nested('shipper')
+                ? [nested('shipper')!]
+                : undefined,
+        consigneeLines:
+          next.consigneeLines?.length
+            ? next.consigneeLines
+            : str('consignee_name')
+              ? [str('consignee_name')!]
+              : nested('consignee')
+                ? [nested('consignee')!]
+                : undefined,
+        pol: next.pol || str('origin_port_code') || str('origin_port_name') || nested('origin_port'),
+        pod: next.pod || str('dest_port_code') || str('dest_port_name') || nested('dest_port'),
+        placeOfReceipt:
+          next.placeOfReceipt ||
+          str('place_of_receipt') ||
+          str('origin_port_name') ||
+          nested('origin_port'),
+        portOfLoading:
+          next.portOfLoading ||
+          str('origin_port_code') ||
+          str('origin_port_name') ||
+          nested('origin_port'),
+        placeOfDelivery:
+          next.placeOfDelivery ||
+          str('place_of_delivery') ||
+          str('dest_port_name') ||
+          nested('dest_port'),
+        portOfDischarge:
+          next.portOfDischarge ||
+          str('dest_port_code') ||
+          str('dest_port_name') ||
+          nested('dest_port'),
+        vesselFlight:
+          next.vesselFlight ||
+          [str('vessel_name') || str('vessel_number'), str('voyage_number')]
+            .filter(Boolean)
+            .join(' / ') ||
+          undefined,
+        containerNo: next.containerNo || str('container_number'),
+        pieces: next.pieces || (bag.pieces != null ? String(bag.pieces) : undefined),
+        grossWeight:
+          next.grossWeight ||
+          (bag.gross_weight != null ? String(bag.gross_weight) : undefined),
+        measurement:
+          next.measurement ||
+          (bag.volume_cbm != null ? String(bag.volume_cbm) : undefined),
+        etd: next.etd || formatReportLayoutDate(str('etd')),
+        eta: next.eta || formatReportLayoutDate(str('eta')),
+        boeNo: next.boeNo || str('boe_number') || str('customs_entry_number'),
+        igmNo: next.igmNo || str('igm_number') || str('igm_no'),
+      });
+    } catch {
+      /* show_all optional */
+    }
+    try {
+      const customs = await jobService.getDetailTab(jobId.trim(), 'customs_refs');
+      const rows = Array.isArray(customs)
+        ? customs
+        : Array.isArray((customs as { items?: unknown[] }).items)
+          ? (customs as { items: unknown[] }).items
+          : Array.isArray((customs as { refs?: unknown[] }).refs)
+            ? (customs as { refs: unknown[] }).refs
+            : [];
+      for (const row of rows) {
+        if (!row || typeof row !== 'object') continue;
+        const rec = row as Record<string, unknown>;
+        const boe = pickTrimmed(
+          typeof rec.boe_number === 'string' ? rec.boe_number : undefined,
+          typeof rec.boe_no === 'string' ? rec.boe_no : undefined,
+          typeof rec.customs_entry_number === 'string'
+            ? rec.customs_entry_number
+            : undefined,
+          typeof rec.entry_number === 'string' ? rec.entry_number : undefined,
+          typeof rec.reference === 'string' ? rec.reference : undefined,
+        );
+        const igm = pickTrimmed(
+          typeof rec.igm_number === 'string' ? rec.igm_number : undefined,
+          typeof rec.igm_no === 'string' ? rec.igm_no : undefined,
+        );
+        if (boe && !next.boeNo) {
+          next = mergePdfData(next, { boeNo: boe });
+        }
+        if (igm && !next.igmNo) {
+          next = mergePdfData(next, { igmNo: igm });
+        }
+        if (next.boeNo && next.igmNo) break;
+      }
+    } catch {
+      /* customs refs optional */
+    }
     if (isEntityId(job.shipper_id)) {
       try {
         const shipper = await partyService.getById(job.shipper_id);
@@ -382,6 +671,7 @@ async function enrichPdfDataFromJobId(
         if (lines.length) {
           next = mergePdfData(next, {
             consigneeLines: lines,
+            notifyLines: next.notifyLines?.length ? next.notifyLines : lines,
             // Only fill bill-to from consignee when invoice has not set it.
             ...(next.billToName
               ? {}
@@ -660,12 +950,12 @@ export async function resolveCatalogContextPdfData(
   }
 
   const invoiceId = context.invoice_id?.trim();
-  let invoiceHadLines = false;
+  let invoiceHadPricedLines = false;
   if (isEntityId(invoiceId)) {
     try {
       const invoice = await invoiceService.getById(invoiceId);
       const mapped = invoiceRecordToFormatPdfData(invoice);
-      invoiceHadLines = Boolean(mapped.lines?.length);
+      invoiceHadPricedLines = hasPricedLines(mapped.lines);
       data = mergePdfData(data, mapped);
       linkedJobId = invoice.job_id?.trim() || linkedJobId;
       linkedInvoicePartyId = invoice.party_id?.trim() || linkedInvoicePartyId;
@@ -679,11 +969,11 @@ export async function resolveCatalogContextPdfData(
         if (payload && typeof payload === 'object') {
           const fromPayload = normalizeFormatPayload(payload as Record<string, unknown>);
           // Format payload must not replace invoice charge lines when the invoice already has them.
-          if (invoiceHadLines || data.lines?.length) {
+          if (invoiceHadPricedLines || hasPricedLines(data.lines)) {
             delete (fromPayload as { lines?: unknown }).lines;
           }
           data = mergePdfData(data, fromPayload);
-          if (data.lines?.length) invoiceHadLines = true;
+          if (hasPricedLines(data.lines)) invoiceHadPricedLines = true;
         }
       } catch {
         /* optional enrich */
@@ -708,8 +998,9 @@ export async function resolveCatalogContextPdfData(
     if (!before && !data.jobNumber && !data.invoiceNumber && !data.shipperLines?.length) {
       errors.push('job');
     }
-    // Job charges only when the open invoice has no lines (invoice charges win).
-    if (!data.lines?.length && !invoiceHadLines) {
+    // Job charges when the open invoice has no priced lines (description-only
+    // stubs / empty payload must not block job hydrate — Format-9 PARTICULARS).
+    if (!hasPricedLines(data.lines) && !invoiceHadPricedLines) {
       try {
         const charges = await jobService.listJobCharges(id);
         const saleLines = chargeLinesFromJobCharges(charges ?? []);

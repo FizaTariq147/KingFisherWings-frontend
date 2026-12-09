@@ -421,15 +421,30 @@ export async function generateCatalogLayoutPdf(
     const isBlOrAwb =
       /^(HBL_|FG_HBL_|HAWB_|MAWB_|LEFTOVER_HBL)/i.test(code) ||
       /\bHBL\b|\bHAWB\b|\bMAWB\b/i.test(code);
-    const billToLines = [data.billToName, data.billToAddress]
+    const isInvoiceFamily =
+      /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^FG_INVOICE_/i.test(
+        code,
+      );
+    // Prefer explicit consignee/party lines. Drop route·commodity pseudo-addresses
+    // (job hydrate used to jam "POL → POD · goods" into Bill To and overlap meta).
+    const rawBillAddress = String(data.billToAddress || '').trim();
+    const billAddressLooksLikeRoute =
+      /→|<-|->/.test(rawBillAddress) ||
+      (/\s·\s/.test(rawBillAddress) &&
+        /port|pol|pod|vessel|flight|cbm|kgs?/i.test(rawBillAddress));
+    const billToLines = (
+      data.consigneeLines?.length
+        ? data.consigneeLines
+        : [data.billToName, billAddressLooksLikeRoute ? '' : rawBillAddress]
+    )
       .map((part) => String(part || '').trim())
       .filter(Boolean);
-    // Invoices often hydrate bill-to only; map into party slots when empty.
+    // Invoices: never copy Bill To into Shipper — letterhead org fills via stamp.
     // Never for BL/AWB — bill-to/org must not land in the Shipper cell.
     const shipperLines =
       data.shipperLines?.length
         ? data.shipperLines
-        : !isBlOrAwb && billToLines.length
+        : !isBlOrAwb && !isInvoiceFamily && billToLines.length
           ? billToLines
           : undefined;
     const consigneeLines =
@@ -546,6 +561,8 @@ export async function generateCatalogLayoutPdf(
                   incoterm: data.incoterm,
                   measurement: data.measurement,
                   remarks: data.remarks,
+                  boeNo: data.boeNo,
+                  igmNo: data.igmNo,
                   subtotal: data.subtotal,
                   tax: data.tax,
                   total: data.total,

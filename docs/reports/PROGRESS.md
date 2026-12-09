@@ -32,6 +32,16 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Job → Reports /dashboard live formats + Edit values (2026-12-09):** Job Reports dashboard dropped `families` on format open/Back (unfiltered list); quotation family omitted; AN/DO/HAWB/HBL had hydrate but no Edit values. Fix: `catalogFamiliesForJobType` includes quotation; default job families when bare `job_id`; `reportContextQuery` keeps families/context/layouts/return_to; format Back restores filter; AN/DO/HAWB use `useCatalogFormatLayoutPdf` + Edit values; HBL Edit values + regenerate. Vitest dashboard href + families. Not `accepted`.
+- **Invoice Formats from job/invoice — typography/tables/Edit values (2026-12-09):** All measured invoice formats: left-column wipe soft-cap truncated values; charge headers missed Description of Charges / bilingual Charge Description / Unit Price / Rate Per Unit; cargo missed Container Number / Gross Weight; Currency stamp hit charge header; Edit values ignored Amount when Rate set, sent POL name as port_code, could not remove lines, under-documented backend gaps. Fix: page-rest wipeW; broader charge/cargo header+column matchers; topmost label pick; POL/POD/Vendor/Purchase Invoice No stamps; cargo wipe when empty; Amount→unit_price when rate unchanged; removeLine; port names only; panel backend gap copy. Vitest Format-3/9 + saveFormatEditValues (8). Not `accepted`.
+- **Invoice Format-9 USA header/charges/Consignee + cross-format (2026-12-09):** PdfReadyModal Standard Invoice USA: logo wipe nicked header top rule; Consignee/Notify spilled into Tracking (nextLabelX missed Tracking; wipeW 260); PARTICULARS table never restamped (`Charges` header only) so pin DELIVERY ORDER/THC stayed and job charges never painted; description-only invoice stubs blocked `listJobCharges`. Fix: fit-only header top hairline (Formats 4/8/9/10/12/13); nextLabelX/floor include Tracking/PARTICULARS/Description; Format-9 left party cap @301; PARTICULARS + QUANTITY + AMOUNT IN USD charge band; `hasPricedLines` for job charge hydrate; Shipper/Bill To + packages stamp; expand demo leftover skip (TEMU/NORTHERN/…). Vitest Format-9 job-bound. Not `accepted`.
+- **Invoice Formats Shipper/BOE/charges/multi-container (2026-12-09):** PdfReadyModal Format-3 from invoice: Shipper soft-capped on right column, pin BOE `...` left, charges jammed under header, multi containers on one line, thin job GET left ports blank. Fix: right-column wipe always uses page rest (ignore same-row chip clip); skip/clear BOE/IGM ellipsis stubs (`clearWhenEmpty` wipe); charge `firstRowY` capped under header band; cargo stacks one container/line with tight leading + limited band expand; customs_refs enrich accepts boe_no/entry_number/igm variants. Vitest Format-3 job-bound values (pass). Not `accepted`.
+- **Invoice→Formats typography / tables / Edit values (2026-12-09):** From-invoice Formats wiped through Charges/Container headers (value wipeFloor dipped below next-row labels) and uncapped wipeW erased right-hand columns — broken typography, truncated labels, empty-looking tables. Fix: never wipe below next label/Charges/Container; soft-cap wipeW; charge/cargo band top inset under headers; Edit values creates invoice lines via `addLine`, derives unit_price from Amount, surfaces **backend gaps** (Invoice No, Job No, Notify display name, job-less shipping fields, new job charges without charge_code_id). Not `accepted`.
+- **Format value truncation + Edit values save-back (2026-12-09):** Job/invoice format PDFs still mid-word clipped long Shipper/Consignee when wipe width was hard-capped; header Date slots needed live `invoiceDate`; missing fields had no in-viewer path to correct the open record. Fix: `stampInvoiceLabeledValue` wipeW = next same-row label or page edge + wrap/shrink to ~5.5pt; stamp Invoice Date / Date / Due Date from live data; **Edit values** on `CatalogFormatPdfViewerShell` (when `job_id`/`invoice_id`) → `saveFormatEditValues` PATCHes invoice (`invoiceService.update` + lines) and/or job (`patchShowAll` + sea FCL/LCL place/vessel + charge update) then regenerates. Invoice/job numbers and Notify names are display-only where the API has no field. Vitest Format-3 long-party/date/charges + `saveFormatEditValues.test.ts`. Not `accepted`.
+- **Invoice charges/container tables + colon values (2026-12-09):** Job→invoice Formats (esp. Format-3) showed broken charge/container typography (rate+amount double-stamped on one Amount col; cargo used hardcoded X) and Shipper/Consignee/meta not next to embedded `Label :` colons / truncated. Fix: rate only when Rate or Amount/Qty exists; amount right-aligned to pin edge; cargo columns from headers; value origin after embedded `:` / pin sample; wider column wipe. Vitest Format-3 tables+colon (5). Not `accepted`.
+- **Invoice title white patch + currency-as-number (2026-12-09):** Job→Formats (Format-3 and peers) showed a white/grey box on the blue TAX INVOICE bar (`paintTitleBands` grey fill + white `wipeBox` restamp) and sometimes stamped `AED`/`USD` as the document number. Fix: skip grey title-band paint when a blue pin bar exists; restamp title on blue fill with white ink; reject 3-letter currency codes as invoice no. (fall back to job no.). Vitest Format-3 job-title (4). Not `accepted`.
+- **Job → invoice formats layout (no truncate/overlap) (2026-12-09):** Selecting any invoice format from a job jammed `POL → POD · commodity` into Bill To/Shipper and hard-capped Consignee/meta wrap so values clipped or collided with the next row. Fix: job hydrate leaves Bill To name-only; invoice face build drops route-like addresses and does not copy Bill To into Shipper; `stampInvoiceLabeledValue` sizes wrap from column floor + slight shrink on single-row meta; Format-5 Shipper/Consignee stay one line. Vitest Format-5 job-bound + wrap + jobFields (8). Not `accepted`.
+- **Job → Reports formats hydrate live job data (2026-12-09):** From Job → Reports, formats opened with `job_id` but under-mapped nested ports/parties/sea places, marks, freight/incoterms, flight, MBL/container, and did not force `entityBound` on HBL/HAWB/Arrival/DO AutoPdfs. Fix: expand `jobRecordToFormatPdfData` + cargo/display-name enrich in `enrichPdfDataFromJobId`; force `entityBound` in family AutoPdfs; `wrapTextToWidth` / HBL party stamp fit column width (no hard-cut spill). Vitest jobFields + invoiceMerge + entityBound + Format-29 job fields (8). Not `accepted`.
 - **Invoice Formats responsive stamp (no truncate/overlap) (2026-12-08):** From invoice/job Formats, meta values hard-cut at 55 chars and could spill; job deep-links did not force `entityBound`. Fix: `stampInvoiceLabeledValue` wraps meta (2–3 lines) to column `wipeW` with floor above next label/footer; force `entityBound` for `job_id` as well as `invoice_id`; clamp wipes out of letterhead/footer. Scope: Invoice Formats 1–21 + FG/proforma/purchase. Vitest Format-5 long meta + entityBound helper. Not `accepted`.
 - **Finance → invoice → all formats: live data only, no pin dummy (2026-12-07):** From-invoice Formats still left pin meta (NHAVA SHEVA / NORTHERN GENERAL / INV1800564 title / TEMU cargo / THC charges) on measured faces when live fields were empty or not in the sample-skip set. Fix: expand `collectInvoiceSampleValueRuns` to full meta grid; charge wipe+restamp for all `INVOICE_/PURCHASE_/PROFORMA_/FG_INVOICE_` codes; skip+restamp bound title; wipe cargo demo band; force `entityBound` in `useCatalogFormatLayoutPdf` when `invoice_id` present. Vitest Format-3. Not `accepted`.
 - **Invoice Formats-from-invoice prefer measured chrome over invoice-v2 (2026-12-07):** Selecting Format-3 (and other measured invoice codes) from an open invoice opened approximate pdfmake `InvoiceV2Preview` (no logo, stripped rules, empty AED charge rows) instead of the pin-styled measured face. Fix: skip `InvoiceV2Preview` when `measuredNative` / `referenceAccurate`; keep `CatalogFormatAutoOpen` / `InvoiceFormatAutoPdf` measured path; extend charge restamp to Format-3/21. Vitest Format-3 logo+charges. Not `accepted`.
@@ -327,6 +337,93 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 - `defaultPdfStyle` is not a field on `OrganizationProfile` or `Company`, and `reports.engine` is not a stored setting. The four Generate PDF screens call `generateInvoicePdf` (quotation and credit/debit notes through their mappers). Treating a missing value as classic matches current behavior. A stored per-company style needs a backend column that this repo cannot name. Do not invent the column.
 
 ## Verification log
+
+### 2026-12-09 — Job Reports dashboard + Edit values on transport formats (not accepted)
+
+```
+npx vitest run src/features/reports/utils/invoiceDashboardHref.test.ts src/features/reports/utils/saveFormatEditValues.test.ts src/features/reports/hooks/catalogFormatEntityBound.test.ts
+Test Files  3 passed (3)
+```
+
+### 2026-12-09 — Invoice Formats typography/tables/Edit values (not accepted)
+
+```
+npx vitest run src/features/reports/utils/saveFormatEditValues.test.ts
+Test Files  1 passed (1)
+Tests  4 passed (4)
+
+npx vitest run src/features/reports/templates/official/invoiceFormat3Generate.test.ts src/features/reports/templates/official/invoiceFormat9Generate.test.ts --testTimeout=120000
+Test Files  2 passed (2)
+```
+
+### 2026-12-09 — Format-9 USA header/charges/Consignee + cross-format (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat9Generate.test.ts --testTimeout=120000
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-09 — PdfReadyModal Shipper/BOE/charges/multi-container (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat3Generate.test.ts -t "job-bound: values"
+Test Files  1 passed (1)
+Tests  1 passed (1)
+
+npx vitest run src/features/reports/utils/resolveCatalogContextPdfData.jobFields.test.ts --testTimeout=30000
+Test Files  1 passed (1)
+Tests  2 passed (2)
+```
+
+### 2026-12-09 — Invoice→Formats typography/tables/Edit values (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat3Generate.test.ts -t "entityBound: embeds" --reporter=dot
+Test Files  1 passed (1)
+Tests  1 passed (1)
+(+ Format-3 job-bound / Format-9 / saveFormatEditValues helpers previously 8/8; one entityBound write hit a locked GENERATED-charges.pdf then passed after delete)
+```
+
+### 2026-12-09 — Format truncation + Edit values save-back (not accepted)
+
+```
+npx vitest run src/features/reports/utils/saveFormatEditValues.test.ts src/features/reports/templates/official/invoiceFormat3Generate.test.ts src/features/reports/templates/official/invoiceFormat9Generate.test.ts --reporter=dot
+Test Files  3 passed (3)
+Tests  9 passed (9)
+```
+
+### 2026-12-09 — Invoice charges/container + colon values (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat3Generate.test.ts --reporter=dot
+Test Files  1 passed (1)
+Tests  5 passed (5)
+```
+
+### 2026-12-09 — Invoice title white patch (Format-3) (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat3Generate.test.ts --reporter=dot
+Test Files  1 passed (1)
+Tests  4 passed (4)
+```
+
+### 2026-12-09 — Job → invoice formats layout (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat5Generate.test.ts src/features/reports/utils/resolveCatalogContextPdfData.jobFields.test.ts --reporter=dot
+Test Files  2 passed (2)
+Tests  8 passed (8)
+```
+
+### 2026-12-09 — Job → Reports live job fields (not accepted)
+
+```
+npx vitest run src/features/reports/utils/resolveCatalogContextPdfData.jobFields.test.ts src/features/reports/utils/resolveCatalogContextPdfData.invoiceMerge.test.ts src/features/reports/hooks/catalogFormatEntityBound.test.ts src/features/reports/templates/official/hblDraftFormat29/hblFormat29JobFields.test.ts --reporter=dot
+Test Files  4 passed (4)
+Tests  8 passed (8)
+```
 
 `npx vitest run src/features/reports/templates/official/invoiceFormat5Generate.test.ts src/features/reports/hooks/catalogFormatEntityBound.test.ts` (2026-12-08 invoice responsive meta wrap)
 

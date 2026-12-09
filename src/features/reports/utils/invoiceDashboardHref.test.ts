@@ -3,8 +3,10 @@ import { buildInvoiceFresaCatalogPath } from '../constants/fresaPdfParity.consta
 import {
   buildDashboardHref,
   buildJobTransportDocFormatsPath,
+  catalogFamiliesForJobType,
   isInvoiceRelatedReport,
   isTransportDocRelatedReport,
+  reportContextQuery,
   transportDocFamilyForJobType,
 } from './moduleCatalogFamily';
 
@@ -92,15 +94,39 @@ describe('invoice → reports dashboard deep links', () => {
       quotation_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
       shipment_id: '99999999-8888-7777-6666-555555555555',
       party_id: '12121212-3434-5656-7878-909090909090',
-      families: ['air_docs', 'ops_list', 'commercial'],
+      families: ['air_docs', 'ops_list', 'commercial', 'quotation'],
       layouts: 'all',
     });
     expect(href.startsWith('/reports/dashboard?')).toBe(true);
     expect(href).not.toContain('/reports/catalog');
     expect(href).toContain('context=job');
     expect(href).toContain('job_id=11111111-2222-3333-4444-555555555555');
-    expect(href).toContain('families=air_docs%2Cops_list%2Ccommercial');
+    expect(href).toContain('families=air_docs%2Cops_list%2Ccommercial%2Cquotation');
     expect(href).toContain('layouts=all');
     expect(href).toContain('party_id=');
+  });
+
+  it('catalogFamiliesForJobType includes quotation + transport family', () => {
+    const sea = catalogFamiliesForJobType('SEA_FCL');
+    expect(sea).toContain('sea_docs');
+    expect(sea).toContain('ops_list');
+    expect(sea).toContain('commercial');
+    expect(sea).toContain('quotation');
+    const air = catalogFamiliesForJobType('AIR');
+    expect(air).toContain('air_docs');
+    expect(air).toContain('quotation');
+  });
+
+  it('reportContextQuery keeps families for format deep-links', () => {
+    const q = reportContextQuery({
+      job_id: '11111111-2222-3333-4444-555555555555',
+      context: 'job',
+      families: ['sea_docs', 'ops_list', 'commercial', 'quotation'],
+      layouts: 'all',
+    });
+    expect(q).toContain('job_id=');
+    expect(q).toContain('context=job');
+    expect(q).toContain('families=');
+    expect(q).toContain('layouts=all');
   });
 });

@@ -300,6 +300,105 @@ describe('INVOICE_REPORT_FORMAT_5 Tax Invoice India', () => {
   );
 
   it(
+    'job-bound invoice: parties/meta stay in cells; no route spill into Bill To; no overlap',
+    { timeout: 120000 },
+    async () => {
+      mkdirSync(OUT, { recursive: true });
+      const logoBytes = existsSync('public/kingfisher-logo.png')
+        ? readFileSync('public/kingfisher-logo.png')
+        : null;
+      const logoUrl = logoBytes
+        ? `data:image/png;base64,${logoBytes.toString('base64')}`
+        : TINY_PNG;
+
+      const longJob = 'JOB/FE/12/26/00042-EXTRA-LONG-REFERENCE';
+      const longVessel =
+        'MSC LORETO / 0XYZ1 / CMA CGM EXTRA LONG CARRIER NAME';
+      const result = await generateOfficialMeasuredPdf(CODE, {
+        entityBound: true,
+        companyName: 'Zoyan Logistics',
+        companyAddress: 'QuickParcel hub Dubai, Dubai Airport Free Zone, Dubai, UAE',
+        companyPhone: '+971541266616',
+        companyEmail: 'ops@zoyan.example',
+        companyWeb: 'www.zoyan.example',
+        logoUrl,
+        printedBy: 'ops@zoyan.example',
+        printedDate: '09-DEC-26 10:00AM',
+        // Job-only catalogue: document no. mirrors job no.
+        invoiceNumber: longJob,
+        jobNumber: longJob,
+        billToLines: ['Nested Consignee SA'],
+        shipperLines: ['Nested Shipper LLC'],
+        consigneeLines: ['Nested Consignee SA'],
+        placeOfReceipt: 'Mundra ICD Nhava Sheva Gateway West Terminal',
+        portOfDischarge: 'Jebel Ali Free Zone South Gate Complex',
+        vesselFlight: longVessel,
+        etd: '01-APR-26',
+        eta: '18-APR-26',
+        currencyCode: 'USD',
+        commodity: 'General merchandise — long description',
+      });
+      expect(result.blob.size).toBeGreaterThan(5000);
+      const bytes = Buffer.from(await result.blob.arrayBuffer());
+      writeFileSync(path.join(OUT, 'GENERATED-job-bound.pdf'), bytes);
+
+      const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const items = content.items
+        .filter((i): i is { str: string; transform: number[]; width?: number } =>
+          Boolean(i && 'str' in i && i.str),
+        )
+        .map((i) => ({
+          str: String(i.str),
+          x: Number(i.transform[4] || 0),
+          y: Number(i.transform[5] || 0),
+          w: Number(i.width || 0),
+        }));
+      const text = items.map((i) => i.str).join(' ');
+
+      expect(text).toMatch(/Nested Consignee SA/i);
+      expect(text).toMatch(/Nested Shipper LLC/i);
+      expect(text).toMatch(/Mundra ICD|Nhava Sheva/i);
+      expect(text).toMatch(/Jebel Ali/i);
+      expect(text).toMatch(/MSC LORETO/i);
+      expect(text).toMatch(/JOB\/FE\/12\/26\/00042/i);
+      // Must not jam route arrow into Bill To cell.
+      expect(text).not.toMatch(/Nhava Sheva\s*→\s*Jebel Ali/i);
+      expect(text).not.toMatch(/FRESA DEMO/i);
+
+      // Party stamps stay in the body (not letterhead / footer) and inside page.
+      for (const run of items.filter((i) =>
+        /Nested (Consignee|Shipper)/i.test(i.str),
+      )) {
+        expect(run.x, run.str).toBeGreaterThan(80);
+        expect(run.x + (run.w || 0), run.str).toBeLessThan(580);
+        expect(run.y, run.str).toBeLessThan(760);
+        expect(run.y, run.str).toBeGreaterThan(220);
+      }
+      // Shipper value stays in the left column after the ":" (pin ~133).
+      for (const run of items.filter((i) => /Nested Shipper/i.test(i.str))) {
+        expect(run.x, run.str).toBeGreaterThan(120);
+        expect(run.x + (run.w || 0), run.str).toBeLessThan(300);
+      }
+
+      // Meta values must not climb into letterhead.
+      for (const run of items.filter((i) =>
+        /Mundra|Jebel Ali|MSC LORETO|0XYZ1/i.test(i.str),
+      )) {
+        expect(run.y, run.str).toBeLessThan(760);
+      }
+
+      const letterhead = items.filter(
+        (i) => /^Zoyan Logistics$/i.test(i.str.trim()) && i.y > 780,
+      );
+      expect(letterhead.length).toBeGreaterThanOrEqual(1);
+
+      await doc.destroy();
+    },
+  );
+
+  it(
     'entityBound long meta wraps in column (no 55-char hard cut); letterhead + footer intact',
     { timeout: 120000 },
     async () => {

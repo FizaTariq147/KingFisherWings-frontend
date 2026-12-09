@@ -33,7 +33,7 @@ export function AccountsFormatAutoPdf({ code, context, autoOpen = true }: Props)
         }
       : undefined;
 
-  const { viewer, error, boundLabel } = useCatalogFormatLayoutPdf({
+  const layoutPdf = useCatalogFormatLayoutPdf({
     autoOpen,
     preview,
     fileName: formatPdfFilename(
@@ -46,7 +46,5 @@ export function AccountsFormatAutoPdf({ code, context, autoOpen = true }: Props)
   });
 
   if (!spec || !layout || !preview) return null;
-  return (
-    <CatalogFormatPdfViewerShell viewer={viewer} error={error} title={preview.name} />
-  );
+  return <CatalogFormatPdfViewerShell layoutPdf={layoutPdf} title={preview.name} />;
 }

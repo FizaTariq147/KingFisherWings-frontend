@@ -30,7 +30,7 @@ export function CommercialExtraFormatAutoPdf({ code, context, autoOpen = true }:
       }
     : undefined;
 
-  const { viewer, error, boundLabel } = useCatalogFormatLayoutPdf({
+  const layoutPdf = useCatalogFormatLayoutPdf({
     autoOpen,
     preview,
     fileName: formatPdfFilename(
@@ -45,10 +45,8 @@ export function CommercialExtraFormatAutoPdf({ code, context, autoOpen = true }:
   if (!layout || !preview) return null;
   return (
     <CatalogFormatPdfViewerShell
-      viewer={viewer}
-      error={error}
+      layoutPdf={layoutPdf}
       title={preview.name || spec?.name}
-      boundLabel={boundLabel}
     />
   );
 }

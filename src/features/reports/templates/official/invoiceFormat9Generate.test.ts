@@ -54,6 +54,7 @@ describe('INVOICE_REPORT_FORMAT_9 Standard Invoice USA', () => {
         printedBy: 'ops@zoyan.example',
         printedDate: '04-DEC-26 12:03PM',
         invoiceNumber: 'INV1800564',
+        invoiceDate: '09-DEC-2026',
         billToLines: ['Live Bill To LLC', 'Bill To Road 1', 'Dubai, UAE'],
         shipperLines: ['Live Shipper LLC'],
         consigneeLines: ['Live Consignee LLC'],
@@ -85,6 +86,8 @@ describe('INVOICE_REPORT_FORMAT_9 Standard Invoice USA', () => {
       expect(text).toMatch(/Live Bill To LLC/);
       expect(text).toMatch(/Live Consignee LLC/);
       expect(text).toMatch(/INV1800564/);
+      // Live Invoice Date slot (2.Invoice Date) when invoiceDate is set.
+      expect(text).toMatch(/09-DEC-2026|09\-DEC\-26/i);
       // Right-col meta labels must survive letterhead branding skip.
       expect(text).toMatch(/6\.?\s*Booking\s*No/i);
       expect(text).toMatch(/7\.?\s*BL\s*No/i);
@@ -101,8 +104,9 @@ describe('INVOICE_REPORT_FORMAT_9 Standard Invoice USA', () => {
       // No mid-word letterhead clip ("Abu" without Dhabi).
       expect(text).not.toMatch(/Abu(?!\s*Dhabi)/i);
 
-      const billToName = items.find((i) => /^Live Bill To LLC$/i.test(i.str.trim()));
-      expect(billToName?.y).toBeGreaterThan(570);
+      const billToName = items.find((i) => /Live Bill To LLC/i.test(i.str));
+      expect(billToName).toBeTruthy();
+      expect(billToName!.y).toBeGreaterThan(570);
       const payable = items.find(
         (i) => /^Zoyan Logistics$/i.test(i.str.trim()) && i.y > 550 && i.y < 590,
       );
@@ -144,6 +148,108 @@ describe('INVOICE_REPORT_FORMAT_9 Standard Invoice USA', () => {
       } catch {
         // optional
       }
+    },
+  );
+
+  it(
+    'job-bound: Consignee clipped left of Tracking; PARTICULARS live charges; no pin THC',
+    { timeout: 120000 },
+    async () => {
+      mkdirSync(OUT, { recursive: true });
+      const logoBytes = existsSync('public/kingfisher-logo.png')
+        ? readFileSync('public/kingfisher-logo.png')
+        : null;
+      const logoUrl = logoBytes
+        ? `data:image/png;base64,${logoBytes.toString('base64')}`
+        : TINY_PNG;
+
+      const longConsignee =
+        'Hassan Ahmed house no p33 street 12 Dubai Free Zone Middle East Branch';
+
+      const result = await generateOfficialMeasuredPdf(CODE, {
+        entityBound: true,
+        companyName: 'Zoyan Logistics',
+        companyAddress: 'QuickParcel hub Dubai, Dubai Airport Free Zone, Dubai, UAE',
+        companyPhone: '+971541266616',
+        companyEmail: 'ops@zoyan.example',
+        companyWeb: 'www.zoyan.example',
+        logoUrl,
+        invoiceNumber: 'JOB/FE/11/26/00029',
+        jobNumber: 'JOB/FE/11/26/00029',
+        currencyCode: 'AED',
+        billToLines: ['Live Bill To LLC'],
+        shipperLines: ['Live Shipper Trading LLC'],
+        consigneeLines: [longConsignee],
+        containerNo: 'CUD89304, FCIU828705',
+        commodity: 'GENERAL CARGO PACKAGES',
+        pieces: '12',
+        lines: [
+          {
+            description: 'LIVE FREIGHT HANDLING SERVICE',
+            qty: '1',
+            rate: '300.00',
+            amount: '300.00',
+            currency: 'AED',
+          },
+          {
+            description: 'LIVE DOCUMENTATION FEE',
+            qty: '1',
+            rate: '100.00',
+            amount: '100.00',
+            currency: 'AED',
+          },
+        ],
+      });
+      expect(result.blob.size).toBeGreaterThan(5000);
+      const bytes = Buffer.from(await result.blob.arrayBuffer());
+      writeFileSync(path.join(OUT, 'GENERATED-job-bound.pdf'), bytes);
+
+      const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const items = content.items
+        .filter((i): i is { str: string; transform: number[]; width?: number } =>
+          Boolean(i && 'str' in i && i.str),
+        )
+        .map((i) => ({
+          str: String(i.str),
+          x: Number(i.transform[4] || 0),
+          y: Number(i.transform[5] || 0),
+          w: Number(i.width || 0),
+        }));
+      const text = items.map((i) => i.str).join(' ');
+
+      expect(text).toMatch(/Live Bill To LLC|Live Shipper Trading/i);
+      expect(text).toMatch(/Hassan Ahmed/i);
+      expect(text).toMatch(/LIVE FREIGHT HANDLING/i);
+      expect(text).toMatch(/LIVE DOCUMENTATION/i);
+      expect(text).toMatch(/300\.00/);
+      expect(text).toMatch(/CUD89304/);
+      expect(text).not.toMatch(/FRESA DEMO/i);
+      expect(text).not.toMatch(/DELIVERY ORDER CHARGES/i);
+      expect(text).not.toMatch(/THC CHARGES/i);
+      expect(text).not.toMatch(/TEMU6105051/i);
+      expect(text).not.toMatch(/PAHILAJRAI/i);
+
+      // Consignee/Notify must stay left of Tracking Information (x≈301).
+      const consigneeRuns = items.filter(
+        (i) =>
+          /Hassan|Ahmed|house|p33|Dubai Free|Middle East/i.test(i.str) &&
+          i.y > 440 &&
+          i.y < 520,
+      );
+      expect(consigneeRuns.length).toBeGreaterThan(0);
+      for (const run of consigneeRuns) {
+        expect(run.x + run.w, run.str).toBeLessThan(298);
+      }
+
+      const trackingLabel = items.find((i) =>
+        /Tracking\s*Information/i.test(i.str),
+      );
+      expect(trackingLabel).toBeTruthy();
+      expect(trackingLabel!.x).toBeGreaterThan(280);
+
+      await doc.destroy();
     },
   );
 });

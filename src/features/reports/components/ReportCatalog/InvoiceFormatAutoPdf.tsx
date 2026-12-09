@@ -53,7 +53,7 @@ export function InvoiceFormatAutoPdf({
       ? { invoice_id: invoiceId }
       : null;
 
-  const { viewer, error, boundLabel } = useCatalogFormatLayoutPdf({
+  const layoutPdf = useCatalogFormatLayoutPdf({
     autoOpen,
     preview,
     fileName: formatPdfFilename(
@@ -67,12 +67,5 @@ export function InvoiceFormatAutoPdf({
 
   if (!preview) return null;
 
-  return (
-    <CatalogFormatPdfViewerShell
-      viewer={viewer}
-      error={error}
-      title={preview.name}
-      boundLabel={boundLabel}
-    />
-  );
+  return <CatalogFormatPdfViewerShell layoutPdf={layoutPdf} title={preview.name} />;
 }

@@ -681,6 +681,27 @@ function pickFont(fonts: FaceFonts, text: string, bold: boolean): PDFFont {
  * pdfjs text extraction (≈100 glyph cap per item) still sees the overflow suffix
  * (e.g. "Trading Division") on a second line without a global engine change.
  */
+function fitLineToWidth(font: PDFFont, text: string, size: number, maxWidth: number): string {
+  const cleaned = String(text || '').trim();
+  if (!cleaned) return '';
+  if (font.widthOfTextAtSize(cleaned, size) <= maxWidth) return cleaned;
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length > 1) {
+    let fitted = '';
+    for (const word of words) {
+      const next = fitted ? `${fitted} ${word}` : word;
+      if (fitted && font.widthOfTextAtSize(next, size) > maxWidth) break;
+      fitted = next;
+    }
+    if (fitted) return fitted;
+  }
+  let clipped = cleaned;
+  while (clipped.length > 1 && font.widthOfTextAtSize(clipped, size) > maxWidth) {
+    clipped = clipped.slice(0, -1);
+  }
+  return clipped;
+}
+
 function wrapTextToWidth(
   font: PDFFont,
   text: string,
@@ -699,7 +720,12 @@ function wrapTextToWidth(
   const lines: string[] = [];
   for (const paragraph of rawParagraphs) {
     if (lines.length >= maxLines) break;
-    if (maxLines - lines.length < 2 || font.widthOfTextAtSize(paragraph, size) <= maxWidth) {
+    if (maxLines - lines.length < 2) {
+      // Final available line: fit whole words inside the column (no mid-word spill).
+      lines.push(fitLineToWidth(font, paragraph, size, maxWidth));
+      continue;
+    }
+    if (font.widthOfTextAtSize(paragraph, size) <= maxWidth) {
       lines.push(paragraph);
       continue;
     }
@@ -713,7 +739,7 @@ function wrapTextToWidth(
         lines.push(current);
         current = '';
         if (lines.length >= maxLines - 1) {
-          lines.push(words.slice(i).join(' '));
+          lines.push(fitLineToWidth(font, words.slice(i).join(' '), size, maxWidth));
           return lines.slice(0, maxLines);
         }
         continue;
@@ -998,6 +1024,36 @@ function strokeInvoiceFormat3LetterheadBottom(
   const y = 762.3;
   const left = frame?.left ?? 16;
   const right = frame?.right ?? 578;
+  page.drawLine({
+    start: { x: left, y },
+    end: { x: right, y },
+    thickness,
+    color,
+  });
+}
+
+/**
+ * Fit-only headerBand faces (Format-9 USA and peers): logo wipe nicks the pin
+ * header top rule near the logo. Restroke a single top hairline — never a full
+ * band box (that doubles the outer top and looks truncated).
+ */
+function strokeInvoiceFitOnlyHeaderTopHairline(
+  page: PDFPage,
+  frame: PageFrame | null,
+  headerBand?: { x: number; y: number; width: number; height: number } | null,
+  thickness = 0.55,
+): void {
+  const color = ink(0, 0, 0);
+  // Format-9 pin: headerBand y=742.9 + height=77.1 → top ≈ 820.
+  const y =
+    headerBand && headerBand.height > 0
+      ? headerBand.y + headerBand.height
+      : 820;
+  const left = headerBand?.x ?? frame?.left ?? 22;
+  const right =
+    headerBand != null
+      ? headerBand.x + headerBand.width
+      : (frame?.right ?? 573);
   page.drawLine({
     start: { x: left, y },
     end: { x: right, y },
@@ -1999,6 +2055,9 @@ function paintTitleBands(
   const right = frame?.right ?? widthPt - 20;
   for (const title of titles) {
     const ty = title[2];
+    // Invoice pins already paint a blue/cyan TAX INVOICE bar via face rects.
+    // A grey fill here shows as a white patch on Formats 3/5/11/16/etc.
+    if (resolveInvoiceTitleBandFill(facePage, ty)) continue;
     let above: number | null = null;
     let below: number | null = null;
     for (const y of horiz) {
@@ -4997,7 +5056,7 @@ function drawFacePage(
   // Invoice sample party/demo leftovers (Format 2/14/15/17): wipe+label skip alone
   // misses same-column Consignee blocks and rotated Format 2 value glyphs.
   const invoiceDemoLeftover =
-    /BABU|AL NASER|FRESA\s*DEMO|YOUR COMPANY NAME|4G\s*LOGISTICS|4GLOGIST001|DEMO\s*LOGISTICS|DEMO-?SHIPPER|DEMO\s*STEEL|B\/EXP\/19\/0251|BOM\/EXP\/23|BOMINV230500382|GLOBAL EXPORT|GULF IMPORT|PAHILAJRAI|AL NABHA|TRANS WORLD SHIPPING|SAME AS CONSIGNEE|^RAM$|ram\.ae@fresatechnologies|fresatechnologies\.com|NSAJED85630124277|CAP\s*SAN\s*JUAN|TTNU0712894/i;
+    /BABU|AL NASER|FRESA\s*DEMO|YOUR COMPANY NAME|4G\s*LOGISTICS|4GLOGIST001|DEMO\s*LOGISTICS|DEMO-?SHIPPER|DEMO\s*STEEL|B\/EXP\/19\/0251|BOM\/EXP\/23|BOMINV230500382|GLOBAL EXPORT|GULF IMPORT|PAHILAJRAI|AL NABHA|TRANS WORLD SHIPPING|SAME AS CONSIGNEE|^RAM$|ram\.ae@fresatechnologies|fresatechnologies\.com|NSAJED85630124277|CAP\s*SAN\s*JUAN|TTNU0712894|TEMU\d+|NORTHERN\s*GENERAL|NHAVA\s*SHEVA|DELIVERY\s*ORDER\s*CHARGES|THC\s*CHARGES|DOCUMENTATION\s*CHARGES|HANDLING\s*CHARGES|1,?116\.000|1\.903\s*CBM|STC:\s*\d+|Dirham\s+Seven|PARTICULARS\s+FURNISHED|^(?:\.\s*){2,}\.?$|^\.{2,}$|^…+$|^BOE\s*\d{4,}$/i;
   // Format-1: pin Narration shares the ETA row — drop sample narration value runs
   // when bound so leftover MBL/HBL text cannot collide with the right column.
   const invoiceFmt1NarrationLeftover =
@@ -5114,6 +5173,17 @@ function drawFacePage(
       (data.entityBound || invoiceOrgBranded) &&
       invoiceDemoLeftover.test(text) &&
       !isSampleCompanyPlaceholder(text)
+    ) {
+      continue;
+    }
+    // Pin BOE / meta placeholders (". . ." / "… …" / ellipsis runs) — never leave when bound.
+    if (
+      isInvoiceFacePage &&
+      data.entityBound &&
+      (/^(?:[.\u2026…·]+\s*){2,}$|^(?:\.\s*){2,}\.?$|^\.{2,}$|^[…·]{2,}$/.test(
+        text.trim(),
+      ) ||
+        /^BOE\s*No\s*:\s*(?:[.\u2026…·\s])+$/i.test(text.trim()))
     ) {
       continue;
     }
@@ -7778,20 +7848,23 @@ function drawFacePage(
         ? billTo.split(/\n/)[0]?.trim() || billTo
         : billTo;
       stampInvoiceLabeledValue(page, fonts, facePage, face, 'Client', clientStamp, frame);
-      // Format-9 USA numbered label "22.Shipper/Bill To".
+      // Format-19 Vietnam: "Kính Gủi (messrs)" party line.
+      if (/^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(face.code)) {
+        stampInvoiceFormat19Messrs(page, fonts, face, data);
+      }
+    }
+    // Format-9 USA numbered "22.Shipper/Bill To" — Bill To wins when present,
+    // else live shipper/org (never leave pin FRESA DEMO in the cell).
+    if (billTo || shipper) {
       stampInvoiceLabeledValue(
         page,
         fonts,
         facePage,
         face,
         '\\d+\\.?\\s*Shipper/Bill\\s*To',
-        billTo,
+        billTo || shipper,
         frame,
       );
-      // Format-19 Vietnam: "Kính Gủi (messrs)" party line.
-      if (/^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(face.code)) {
-        stampInvoiceFormat19Messrs(page, fonts, face, data);
-      }
     }
     if (shipper) {
       stampInvoiceLabeledValue(page, fonts, facePage, face, 'Shipper', shipper, frame);
@@ -7822,13 +7895,14 @@ function drawFacePage(
       stampInvoiceLabeledValue(page, fonts, facePage, face, 'Notify\\d*', notify, frame);
     }
     if (data.entityBound) {
+      const invoiceDocNo = invoiceTitleDocNumber(data);
       stampInvoiceLabeledValue(
         page,
         fonts,
         facePage,
         face,
         'Invoice\\s*No',
-        data.invoiceNumber,
+        invoiceDocNo,
         frame,
       );
       // Format-9 numbered "1.Invoice No."
@@ -7838,9 +7912,30 @@ function drawFacePage(
         facePage,
         face,
         '\\d+\\.?\\s*Invoice\\s*No',
-        data.invoiceNumber,
+        invoiceDocNo,
         frame,
       );
+      // Purchase Invoice faces.
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Purchase\\s*Invoice\\s*No',
+        invoiceDocNo,
+        frame,
+      );
+      if (billTo) {
+        stampInvoiceLabeledValue(
+          page,
+          fonts,
+          facePage,
+          face,
+          'Vendor',
+          billTo,
+          frame,
+        );
+      }
       stampInvoiceLabeledValue(
         page,
         fonts,
@@ -7861,6 +7956,44 @@ function drawFacePage(
       );
       // Live meta grid — only stamp when the value is present (never invent).
       stampInvoiceLabeledValue(page, fonts, facePage, face, 'Due\\s*Date', data.dueDate, frame);
+      // Header / meta date slots (Invoice Date, bare Date) — live record only.
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Invoice\\s*Date',
+        data.invoiceDate,
+        frame,
+      );
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        '\\d+\\.?\\s*Invoice\\s*Date',
+        data.invoiceDate,
+        frame,
+      );
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Date\\s*of\\s*Invoice',
+        data.invoiceDate,
+        frame,
+      );
+      // Bare "Date" / "Date :" header slot (not Due Date / Date of Invoice).
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Date(?:\\s*:)?$',
+        data.invoiceDate || data.printedDate,
+        frame,
+      );
       stampInvoiceLabeledValue(
         page,
         fonts,
@@ -7894,6 +8027,25 @@ function drawFacePage(
         facePage,
         face,
         'Port of Discharge',
+        data.portOfDischarge || data.pod,
+        frame,
+      );
+      // Proforma / compact grids use bare POL / POD.
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'POL\\b',
+        data.portOfLoading || data.pol,
+        frame,
+      );
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'POD\\b',
         data.portOfDischarge || data.pod,
         frame,
       );
@@ -7969,10 +8121,68 @@ function drawFacePage(
         fonts,
         facePage,
         face,
+        'BOE\\s*No',
+        data.boeNo,
+        frame,
+        { clearWhenEmpty: true },
+      );
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'IGM\\s*No',
+        data.igmNo,
+        frame,
+        { clearWhenEmpty: true },
+      );
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
         '(?:Narration|Remarks)',
         data.remarks,
         frame,
       );
+      // Format-9 "26.Tracking Information & Remarks" + "29.Description of Packages".
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        '\\d+\\.?\\s*Tracking',
+        data.remarks,
+        frame,
+        { clearWhenEmpty: true },
+      );
+      {
+        const packagesDesc = [
+          data.commodity,
+          data.containerNo
+            ? data.containerNo
+                .split(/[,;|/]+/)
+                .map((part) => part.trim())
+                .filter(Boolean)
+                .join('\n')
+            : '',
+          [data.pieces, data.grossWeight, data.measurement]
+            .filter(Boolean)
+            .join(' · '),
+        ]
+          .filter(Boolean)
+          .join('\n');
+        stampInvoiceLabeledValue(
+          page,
+          fonts,
+          facePage,
+          face,
+          '\\d+\\.?\\s*Description\\s*of\\s*Packages',
+          packagesDesc || undefined,
+          frame,
+          { clearWhenEmpty: true },
+        );
+      }
       stampInvoiceMeasuredCharges(page, fonts, facePage, face, data, frame);
       stampInvoiceBoundDocTitle(page, fonts, facePage, face, data, frame);
       stampInvoiceMeasuredCargo(page, fonts, facePage, face, data, frame);
@@ -9782,10 +9992,11 @@ function stampHblPartyBlock(
   drawn.forEach((line, index) => {
     const drawY = y0 - index * lineStep;
     if (drawY < bandFloor) return;
+    // wrapTextToWidth already fitted to maxW — do not hard-cut job party values.
     drawSafeText(
       page,
       fonts,
-      line.slice(0, 80),
+      line,
       x,
       drawY,
       size,
@@ -9863,15 +10074,21 @@ function isInvoiceSampleNearLabel(
     (isProformaFmt1Party &&
       /^(?:\d+\.?\s*)?(Shipper|Consignee|Notify\d*)\b/i.test(labelText))
       ? 52
-      : /^(?:\d+\.?\s*)?(Narration|Remarks|Reference)\b/i.test(labelText)
-        ? 28
+      : /^(?:\d+\.?\s*)?(Narration|Remarks|Reference|Description\s*of\s*Packages)\b/i.test(
+            labelText,
+          )
+        ? 36
         : partyHeader
           ? 6
           : 10;
   // Same row, value to the right of the label (stop before the other column).
-  if (tx > lx + 8 && tx < lx + 170 && Math.abs(ty - ly) <= 3) return true;
+  // Description of Packages is full-width — allow values across the page.
+  const sameRowMaxX = /Description\s*of\s*Packages/i.test(labelText)
+    ? lx + 560
+    : lx + 170;
+  if (tx > lx + 8 && tx < sameRowMaxX && Math.abs(ty - ly) <= 3) return true;
   // Value block under the label (multi-line Bill To / Client / Customer).
-  if (tx > lx + 8 && tx < lx + 170 && ty < ly - 2 && ty > ly - belowPad) return true;
+  if (tx > lx + 8 && tx < sameRowMaxX && ty < ly - 2 && ty > ly - belowPad) return true;
   // Format-8 Customer: mirrored English column @x≈300 beside Arabic العميل.
   if (
     /^Customer\b/i.test(labelText) &&
@@ -9914,7 +10131,7 @@ function collectInvoiceSampleValueRuns(
   // JEBEL ALI / NORTHERN GENERAL / pin narration stay as dummy data.
   const labelRe = opts?.partiesOnly
     ? /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*)\b/i
-    : /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL(?:\s*\/\s*AWB)?|Shipment\s*No|Payable\s*to|Due\s*Date|Place of Receipt|Place of Delivery|Port of Loading|Port of Discharge|Vessel|Voyage|Flight|ETD|ETA|Currency|INCO|Narration|Remarks|Reference|BOE|IGM|PO\s*No|Exchange)\b/i;
+    : /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL(?:\s*\/\s*AWB)?|Shipment\s*No|Payable\s*to|Due\s*Date|Place of Receipt|Place of Delivery|Port of Loading|Port of Discharge|Vessel|Voyage|Flight|ETD|ETA|Currency|INCO|Narration|Remarks|Reference|BOE|IGM|PO\s*No|Exchange|Tracking|Description\s*of\s*Packages|Booking\s*No|BL\s*No|HBL\s*No|File\s*No|Carrier|Origin Vessel|Final Dest)\b/i;
   const labels = facePage.texts.filter(
     (run) => labelRe.test(String(run[0] || '')) && (run[1] || 0) < face.widthPt * 0.92,
   );
@@ -10487,13 +10704,33 @@ function shouldStampMeasuredInvoiceCharges(code: string): boolean {
 /** Container / cargo demo band between Container No header and Terms/Remarks/Bank. */
 function resolveInvoiceMeasuredCargoBand(
   facePage: OfficialMeasuredFace['pages'][number],
-): { top: number; bottom: number; headerY: number; descX: number } | null {
+): {
+  top: number;
+  bottom: number;
+  headerY: number;
+  containerX: number;
+  descriptionX: number;
+  pcsX: number;
+  weightX: number;
+  volumeX: number;
+  size: number;
+} | null {
   const texts = facePage.texts;
+  // Accept "31.Container No", "Container No :", "Container Number", "Truck No.".
   const header = texts.find((run) =>
-    /^Container\s*No\.?$/i.test(String(run[0] || '').trim()),
+    /^(?:\d+\.?\s*)?(Container\s*No\.?|Container\s*Number|Truck\s*No\.?)(?:\s*:)?$/i.test(
+      String(run[0] || '').trim(),
+    ),
   );
   if (!header) return null;
   const headerY = header[2] || 0;
+  const near = texts.filter((run) => Math.abs((run[2] || 0) - headerY) <= 4);
+  const find = (re: RegExp) =>
+    near.find((run) => re.test(String(run[0] || '').trim()));
+  const descH = find(/^Description$/i);
+  const pcsH = find(/^(Pcs|Pkg|Packages?|No\.?\s*of\s*Pcs)$/i);
+  const weightH = find(/^(Weight|G\.?\s*Weight|Gross\s*Weight)$/i);
+  const volumeH = find(/^(Volume(?:\s*Weight)?|CBM|Measurement)$/i);
   const footer = texts
     .filter((run) => {
       const y = run[2] || 0;
@@ -10504,9 +10741,33 @@ function resolveInvoiceMeasuredCargoBand(
     })
     .sort((a, b) => (b[2] || 0) - (a[2] || 0))[0];
   const bottom = (footer?.[2] ?? Math.max(80, headerY - 120)) + 8;
-  const top = headerY - 2;
+  // Keep well clear of header baselines so Container No / Description stay legible.
+  const top = headerY - 10;
   if (top <= bottom + 6) return null;
-  return { top, bottom, headerY, descX: header[1] || 17 };
+  // Pin value row sits under headers (Format-3 TEMU @17.2 under Container No @42).
+  const valueRow = texts
+    .filter((run) => {
+      const y = run[2] || 0;
+      return y < headerY - 4 && y > bottom + 4;
+    })
+    .sort((a, b) => (b[2] || 0) - (a[2] || 0))[0];
+  const valueY = valueRow?.[2];
+  const pinVals =
+    valueY != null
+      ? texts.filter((run) => Math.abs((run[2] || 0) - valueY) <= 2)
+      : [];
+  const leftmostVal = pinVals.sort((a, b) => (a[1] || 0) - (b[1] || 0))[0];
+  return {
+    top,
+    bottom,
+    headerY,
+    containerX: leftmostVal?.[1] ?? Math.max(14, (header[1] || 17) - 20),
+    descriptionX: descH?.[1] ?? 120,
+    pcsX: pcsH?.[1] ?? 220,
+    weightX: weightH?.[1] ?? 320,
+    volumeX: volumeH?.[1] ?? 420,
+    size: (valueRow?.[3] as number | undefined) || (header[3] as number | undefined) || 7.9,
+  };
 }
 
 type InvoiceMeasuredChargeBand = {
@@ -10520,6 +10781,8 @@ type InvoiceMeasuredChargeBand = {
   totalX?: number;
   taxX?: number;
   currencyX?: number;
+  /** Right edge for amount figures (pin amounts are right-aligned). */
+  amountRightX?: number;
   descX: number;
   descMaxW: number;
   pinDescRuns: OfficialMeasuredFace['pages'][number]['texts'];
@@ -10531,8 +10794,12 @@ function resolveInvoiceMeasuredChargeBand(
   face: OfficialMeasuredFace,
 ): InvoiceMeasuredChargeBand | null {
   const texts = facePage.texts;
+  // Format-9: "30.PARTICULARS"; Format-8: "Charge Description" (+ bilingual tail);
+  // leftovers: "Description of Charges" / "Charge Name".
   const chargesHeader = texts.find((run) =>
-    /^(Charges|Charge)$/i.test(String(run[0] || '').trim()),
+    /^(?:\d+\.?\s*)?(Charges?(?:\s*Name)?|Charge(?:\s*Description)?|PARTICULARS(?:\s+of\s+Charges)?|Description\s+of\s+Charges)(?:\s*\/.*)?$/i.test(
+      String(run[0] || '').trim(),
+    ),
   );
   if (!chargesHeader) return null;
   const headerY = chargesHeader[2] || 0;
@@ -10541,30 +10808,47 @@ function resolveInvoiceMeasuredChargeBand(
   const findCol = (re: RegExp) =>
     nearHeader.find((run) => re.test(String(run[0] || '').trim()));
   const sacCol = findCol(/^SAC/i);
-  const qtyCol = findCol(/^Qty$/i);
+  const qtyCol =
+    findCol(/^(?:\d+\.?\s*)?(Qty|QUANTITY|Unit)$/i) || findCol(/^Qty$/i);
   const amountCols = nearHeader
-    .filter((run) => /^Amount/i.test(String(run[0] || '').trim()))
+    .filter((run) =>
+      /^(?:\d+\.?\s*)?(Amount|AMOUNT|Total\s*\(?\s*AED|Total\s*AED|Curr\.?\s*Amount)/i.test(
+        String(run[0] || '').trim(),
+      ),
+    )
     .sort((a, b) => (a[1] || 0) - (b[1] || 0));
+  // Format-3 Summary has a single Amount column — never treat it as Rate too
+  // (that double-stamped rate+amount on one cell and broke the table).
+  // Format-9: AMOUNT IN USD is a foreign-amount col (treat as rate when 2 Amounts).
   const rateCol =
     findCol(/^Amount\s*\/\s*Qty/i) ||
     findCol(/^Amount\s*\/$/i) ||
-    amountCols[0];
-  const totalCol = amountCols[amountCols.length - 1] || rateCol;
+    findCol(/^(?:Rate(?:\s*Per\s*Unit)?|Unit\s*Price)$/i) ||
+    findCol(/^(?:\d+\.?\s*)?AMOUNT\s*IN\s*USD/i) ||
+    (amountCols.length >= 2 ? amountCols[0] : undefined);
+  const totalCol =
+    amountCols.length >= 2
+      ? amountCols[amountCols.length - 1]
+      : amountCols[0] ||
+        findCol(/^(?:\d+\.?\s*)?(Amount|Total\s*\(?\s*AED|Total\s*AED)/i);
   const taxCol = findCol(/^Tax(?:\s*Amount)?$/i) || findCol(/^Tax$/i);
-  const currencyCol = findCol(/^Currency$/i);
+  const currencyCol =
+    findCol(/^(?:\d+\.?\s*)?(Currency|Curr\.?)$/i) || findCol(/^Currency$/i);
 
   const footerCandidates = texts
     .filter((run) => {
       const y = run[2] || 0;
       if (y >= headerY - 8) return false;
-      return /^(Terms|Bank Details|Beneficiary|Container No\.?|Total Amount|Payment shall)/i.test(
+      return /^(?:\d+\.?\s*)?(Terms|Bank Details|Beneficiary|Container No\.?|Total(?:\s*Amount)?|Payment shall|Telex|THANK)/i.test(
         String(run[0] || '').trim(),
       );
     })
     .sort((a, b) => (b[2] || 0) - (a[2] || 0));
   const footerY = footerCandidates[0]?.[2] ?? Math.max(120, headerY - 220);
   const bottom = footerY + 10;
-  const top = headerY - 3;
+  // Stay clear of Charges / Currency / Amount header baselines (pad wipe would
+  // otherwise nibble headers and look like a broken table).
+  const top = headerY - 10;
   if (top <= bottom + 8) return null;
 
   const sacX = sacCol?.[1];
@@ -10573,7 +10857,8 @@ function resolveInvoiceMeasuredChargeBand(
   const rateX = rateCol?.[1];
   const totalX = totalCol?.[1];
   // Format-3 Summary has no SAC/Qty — descriptions run to Currency / Amount.
-  const descRightEdge = sacX ?? qtyX ?? currencyX ?? rateX ?? totalX ?? headerX + 180;
+  // Format-9 PARTICULARS: desc runs left to Currency @~256.
+  const descRightEdge = sacX ?? currencyX ?? qtyX ?? rateX ?? totalX ?? headerX + 180;
   const pinDescRuns = texts.filter((run) => {
     const y = run[2] || 0;
     const x = run[1] || 0;
@@ -10583,14 +10868,45 @@ function resolveInvoiceMeasuredChargeBand(
       y > bottom &&
       x < descRightEdge - 4 &&
       s.length > 2 &&
-      !/^(Terms|Bank|Container|Tax|GST|Rupee|SHIPMENT|PER|CONTAINER|Currency|Amount)/i.test(s)
+      !/^(Terms|Bank|Container|Tax|GST|Rupee|SHIPMENT|PER|CONTAINER|Currency|Amount|Total|Telex|THANK)/i.test(
+        s,
+      )
     );
   });
-  const descX = pinDescRuns.length
-    ? Math.min(...pinDescRuns.map((r) => r[1] || headerX))
-    : Math.max(14, Math.min(headerX, 30));
+  // Format-9 pin charge names sit at x≈23 even when PARTICULARS header is mid-table.
+  const isParticulars = /PARTICULARS/i.test(String(chargesHeader[0] || ''));
+  const descX = isParticulars
+    ? Math.min(23, ...(pinDescRuns.length ? pinDescRuns.map((r) => r[1] || 23) : [23]))
+    : pinDescRuns.length
+      ? Math.min(...pinDescRuns.map((r) => r[1] || headerX))
+      : Math.max(14, Math.min(headerX, 30));
   const descMaxW = Math.max(48, descRightEdge - descX - 6);
   const size = (pinDescRuns[0]?.[3] as number | undefined) || 7.9;
+  // Pin amount figures are right-aligned under Amount (Format-3 @~548–553).
+  const pinAmountRuns = texts.filter((run) => {
+    const y = run[2] || 0;
+    const x = run[1] || 0;
+    const s = String(run[0] || '').trim();
+    return (
+      y < headerY - 8 &&
+      y > bottom &&
+      totalX != null &&
+      x >= (totalX as number) - 4 &&
+      /^\d[\d,]*\.?\d*$/.test(s)
+    );
+  });
+  const amountRightX =
+    pinAmountRuns.length > 0
+      ? Math.max(
+          ...pinAmountRuns.map(
+            (r) =>
+              (r[1] || 0) +
+              fontsWidthApprox(String(r[0] || ''), (r[3] as number | undefined) || size),
+          ),
+        )
+      : totalX != null
+        ? (totalX as number) + 56
+        : undefined;
   return {
     top,
     bottom,
@@ -10602,11 +10918,75 @@ function resolveInvoiceMeasuredChargeBand(
     totalX,
     taxX: taxCol?.[1],
     currencyX,
+    amountRightX,
     descX,
     descMaxW,
     pinDescRuns,
     size,
   };
+}
+
+/** Rough advance for pin amount right-edge (no PDFFont in band resolve). */
+function fontsWidthApprox(text: string, size: number): number {
+  return Math.max(8, String(text || '').length * size * 0.52);
+}
+
+/**
+ * Pin TAX INVOICE / INVOICE title bars are filled blue/cyan. A white wipeBox
+ * over the live restamp left a visible white patch on Formats 3/5/others.
+ */
+function resolveInvoiceTitleBandFill(
+  facePage: OfficialMeasuredFace['pages'][number],
+  titleY: number,
+): { x: number; y: number; width: number; height: number; color: ReturnType<typeof rgb> } | null {
+  let best: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    color: ReturnType<typeof rgb>;
+    score: number;
+  } | null = null;
+  for (const rect of facePage.rects || []) {
+    const x = Number(rect[0] || 0);
+    const y = Number(rect[1] || 0);
+    const width = Number(rect[2] || 0);
+    const height = Number(rect[3] || 0);
+    const r = Number(rect[4] || 0);
+    const g = Number(rect[5] || 0);
+    const b = Number(rect[6] || 0);
+    if (width < 200 || height < 12 || height > 60) continue;
+    if (titleY < y - 2 || titleY > y + height + 2) continue;
+    // Prefer cool title fills (blue/cyan/teal), not pale greys.
+    if (b < 120 || g < 80 || r > 220) continue;
+    const score = width * height + (b + g - r);
+    if (!best || score > best.score) {
+      best = {
+        x,
+        y,
+        width,
+        height,
+        color: ink(r, g, b),
+        score,
+      };
+    }
+  }
+  return best
+    ? { x: best.x, y: best.y, width: best.width, height: best.height, color: best.color }
+    : null;
+}
+
+/** Reject ISO currency codes mistaken for invoice numbers (job-bound AED/USD/…). */
+function invoiceTitleDocNumber(data: OfficialFaceData): string {
+  const raw = String(data.invoiceNumber || '').trim();
+  const job = String(data.jobNumber || '').trim();
+  const looksLikeCurrency = /^[A-Z]{3}$/i.test(raw) && !/\d/.test(raw);
+  // Party/customer codes (CUST-001) are not invoice numbers — prefer job no.
+  const looksLikePartyCode = /^CUST[-_]?\w*$/i.test(raw);
+  if (raw && !looksLikeCurrency && !looksLikePartyCode) return raw;
+  if (job && !/^[A-Z]{3}$/i.test(job)) return job;
+  if (raw && !looksLikeCurrency) return raw;
+  return '';
 }
 
 /** Restamp TAX INVOICE / INVOICE title with the live invoice number (or bare title). */
@@ -10619,15 +10999,16 @@ function stampInvoiceBoundDocTitle(
   frame?: PageFrame | null,
 ): void {
   if (!data.entityBound) return;
-  const liveNo = String(data.invoiceNumber || '').trim();
+  const liveNo = invoiceTitleDocNumber(data);
   // Prefer the real title band (TAX INVOICE - …). Skip pin "Invoive-…" filename crumbs.
   const titleRuns = facePage.texts.filter((run) => {
     const text = String(run[0] || '').trim();
-    return (
-      /^(TAX\s*)?INVOICE\s*[-–—]/i.test(text) &&
-      !/^Invoive/i.test(text) &&
-      /\bINV|\bMAAINV|\d{5,}/i.test(text)
-    );
+    if (/^Invoive/i.test(text)) return false;
+    if (/^(TAX\s*)?INVOICE\s*[-–—]/i.test(text) && /\bINV|\bMAAINV|\d{4,}/i.test(text)) {
+      return true;
+    }
+    // Bare centered TAX INVOICE on the blue bar (some pins).
+    return /^(TAX\s*)?INVOICE$/i.test(text) && (run[3] || 0) >= 11;
   });
   for (const titleRun of titleRuns) {
     const x = titleRun[1] || 0;
@@ -10636,24 +11017,53 @@ function stampInvoiceBoundDocTitle(
     const pin = String(titleRun[0] || '');
     const prefix = /^TAX\s*INVOICE/i.test(pin) ? 'TAX INVOICE' : 'INVOICE';
     const next = liveNo ? `${prefix} - ${liveNo}` : prefix;
-    wipeBox(
-      page,
-      { x: x - 2, y: y - 2, width: Math.min(320, face.widthPt - x - 20), height: size + 4 },
-      1,
-      frame,
+    const band = resolveInvoiceTitleBandFill(facePage, y);
+    const textW = Math.min(
+      360,
+      face.widthPt - x - 20,
+      fonts.latinBold.widthOfTextAtSize(next, size) + 10,
     );
-    drawSafeText(
-      page,
-      fonts,
-      next,
-      x,
-      y,
-      size,
-      true,
-      rgb(0.05, 0.05, 0.08),
-      'left',
-      Math.min(320, face.widthPt - x - 20),
-    );
+    if (band) {
+      // Repaint the blue title strip under the title text — never leave a white hole.
+      page.drawRectangle({
+        x: Math.max(band.x, x - 4),
+        y: band.y,
+        width: Math.min(band.width - Math.max(0, x - 4 - band.x), Math.max(textW + 8, 80)),
+        height: band.height,
+        color: band.color,
+      });
+      drawSafeText(
+        page,
+        fonts,
+        next,
+        x,
+        y,
+        size,
+        true,
+        rgb(1, 1, 1),
+        'left',
+        Math.min(360, face.widthPt - x - 20),
+      );
+    } else {
+      wipeBox(
+        page,
+        { x: x - 2, y: y - 2, width: textW, height: size + 4 },
+        1,
+        frame,
+      );
+      drawSafeText(
+        page,
+        fonts,
+        next,
+        x,
+        y,
+        size,
+        true,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        Math.min(360, face.widthPt - x - 20),
+      );
+    }
   }
 }
 
@@ -10669,49 +11079,126 @@ function stampInvoiceMeasuredCargo(
   if (!data.entityBound) return;
   const band = resolveInvoiceMeasuredCargoBand(facePage);
   if (!band) return;
+  const containerNo = String(data.containerNo || '').trim();
+  const description = String(data.commodity || data.marks || '').trim();
+  const pieces = String(data.pieces || '').trim();
+  const weight = String(data.grossWeight || '').trim();
+  const measurement = String(data.measurement || '').trim();
+  const size = band.size;
+  // One container number per line (comma/semicolon/slash separated lists).
+  const containerLines = containerNo
+    ? containerNo
+        .split(/[,;|/]+/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+    : [];
+  const rowCount = Math.max(1, containerLines.length || 1);
+  // Stack multi-container rows inside the cargo band; tighten leading when the
+  // measured band is short so every number still fits without eating Terms.
+  const y0 = Math.min(band.headerY - 12, band.top - 1);
+  const room = Math.max(8, y0 - band.bottom - 2);
+  const leading = Math.min(
+    Math.max(size + 0.6, 7.5),
+    Math.max(6.5, room / Math.max(1, rowCount)),
+  );
+  // Allow a small downward expand only when the band cannot fit the stack.
+  const neededBottom = y0 - (rowCount - 1) * leading - size - 1;
+  const wipeBottom = Math.max(
+    Math.max(60, band.bottom - 28),
+    Math.min(band.bottom, neededBottom),
+  );
+  // Always wipe pin cargo when bound (even if live cargo is empty).
   wipeBox(
     page,
     {
       x: 14,
-      y: band.bottom,
+      y: wipeBottom,
       width: Math.min(face.widthPt - 28, 560),
-      height: band.top - band.bottom,
+      height: Math.max(12, band.top - wipeBottom),
     },
     1,
     frame,
   );
-  const containerNo = String(data.containerNo || '').trim();
-  const pieces = String(data.pieces || '').trim();
-  const weight = String(data.grossWeight || '').trim();
-  const measurement = String(data.measurement || '').trim();
-  if (!containerNo && !pieces && !weight && !measurement) return;
-  const size = 7.9;
-  const y = band.headerY - 12;
-  if (containerNo) {
-    drawSafeText(page, fonts, containerNo, 17, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 120);
-  }
-  if (data.containerType) {
-    drawSafeText(
-      page,
-      fonts,
-      String(data.containerType),
-      120,
-      y,
-      size,
-      false,
-      rgb(0.05, 0.05, 0.08),
-      'left',
-      80,
-    );
-  }
-  if (pieces) {
-    drawSafeText(page, fonts, pieces, 220, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 60);
-  }
-  if (weight) {
-    drawSafeText(page, fonts, weight, 320, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 80);
-  }
-  if (measurement) {
-    drawSafeText(page, fonts, measurement, 420, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 80);
+  if (!containerNo && !description && !pieces && !weight && !measurement) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const colW = (nextX: number, curX: number) => Math.max(28, nextX - curX - 6);
+  for (let i = 0; i < rowCount; i += 1) {
+    const y = y0 - i * leading;
+    if (y < wipeBottom + 1) break;
+    const ctn = containerLines[i];
+    if (ctn) {
+      drawSafeText(
+        page,
+        fonts,
+        ctn,
+        band.containerX,
+        y,
+        size,
+        false,
+        inkColor,
+        'left',
+        colW(band.descriptionX, band.containerX),
+      );
+    }
+    // Description / pcs / weight / measurement on the first cargo row only.
+    if (i !== 0) continue;
+    if (description || data.containerType) {
+      const desc = [description, data.containerType].filter(Boolean).join(' · ');
+      drawSafeText(
+        page,
+        fonts,
+        desc,
+        band.descriptionX,
+        y,
+        size,
+        false,
+        inkColor,
+        'left',
+        colW(band.pcsX, band.descriptionX),
+      );
+    }
+    if (pieces) {
+      drawSafeText(
+        page,
+        fonts,
+        pieces,
+        band.pcsX,
+        y,
+        size,
+        false,
+        inkColor,
+        'left',
+        colW(band.weightX, band.pcsX),
+      );
+    }
+    if (weight) {
+      drawSafeText(
+        page,
+        fonts,
+        weight,
+        band.weightX,
+        y,
+        size,
+        false,
+        inkColor,
+        'left',
+        colW(band.volumeX, band.weightX),
+      );
+    }
+    if (measurement) {
+      drawSafeText(
+        page,
+        fonts,
+        measurement,
+        band.volumeX,
+        y,
+        size,
+        false,
+        inkColor,
+        'left',
+        Math.max(36, face.widthPt - band.volumeX - 18),
+      );
+    }
   }
 }
 
@@ -10736,6 +11223,7 @@ function stampInvoiceMeasuredCharges(
     totalX,
     taxX,
     currencyX,
+    amountRightX,
     descX,
     descMaxW,
     pinDescRuns,
@@ -10770,13 +11258,21 @@ function stampInvoiceMeasuredCharges(
         .filter((y) => y < headerY - 10 && y > bandBottom + 20),
     ),
   ].sort((a, b) => b - a);
-  const firstRowY = pinRowYs[0] ?? headerY - 28;
+  // Keep first data row clearly under the header band (not jammed into the blue bar).
+  // Prefer pin rhythm, but never allow a pin sample that sits inside the header strip.
+  const firstRowY = Math.min(
+    pinRowYs[0] ?? headerY - 24,
+    headerY - 20,
+    bandTop - 6,
+  );
   const rowGap =
     pinRowYs.length >= 2
-      ? Math.max(11, Math.min(22, pinRowYs[0]! - pinRowYs[1]!))
+      ? Math.max(12, Math.min(22, pinRowYs[0]! - pinRowYs[1]!))
       : 16;
-  const leading = Math.max(size + 1, 9);
-  const maxDescLines = Math.max(1, Math.min(3, Math.floor(rowGap / leading) || 2));
+  const drawSize = Math.max(7, Math.min(size || 7.9, 9));
+  const leading = Math.max(drawSize + 1.4, 10);
+  const maxDescLines = Math.max(1, Math.min(3, Math.floor(rowGap / leading) || 1));
+  const inkColor = rgb(0.05, 0.05, 0.08);
 
   let cursorY = firstRowY;
   const maxRows = Math.max(
@@ -10784,10 +11280,10 @@ function stampInvoiceMeasuredCharges(
     Math.floor((firstRowY - bandBottom - 8) / Math.max(rowGap, 12)),
   );
   for (const line of liveLines.slice(0, maxRows)) {
-    if (cursorY < bandBottom + size + 2) break;
+    if (cursorY < bandBottom + drawSize + 2) break;
     const desc = String(line.description || '').trim();
     const wrapped = desc
-      ? wrapTextToWidth(fonts.latin, desc, size, descMaxW, maxDescLines)
+      ? wrapTextToWidth(fonts.latin, desc, drawSize, descMaxW, maxDescLines)
       : [];
     wrapped.forEach((part, index) => {
       drawSafeText(
@@ -10796,47 +11292,42 @@ function stampInvoiceMeasuredCharges(
         part,
         descX,
         cursorY - index * leading,
-        size,
+        drawSize,
         false,
-        rgb(0.05, 0.05, 0.08),
+        inkColor,
         'left',
         descMaxW,
       );
     });
+    // Currency / amount share the first description baseline (pin table rhythm).
     const numY = cursorY;
     const stampNum = (value: string | undefined, colX: number | undefined, colW = 42) => {
       const v = String(value || '').trim();
       if (!v || colX == null) return;
-      drawSafeText(
-        page,
-        fonts,
-        v,
-        colX,
-        numY,
-        size,
-        false,
-        rgb(0.05, 0.05, 0.08),
-        'left',
-        colW,
-      );
+      drawSafeText(page, fonts, v, colX, numY, drawSize, false, inkColor, 'left', colW);
     };
     stampNum(line.sac, sacX, 36);
     stampNum(line.qty, qtyX, 28);
+    // Only when a real Rate / Amount/Qty column exists (not the sole Amount col).
     stampNum(line.rate, rateX, 48);
     stampNum(data.currencyCode || data.currency || line.currency, currencyX, 36);
     stampNum(line.taxAmount, taxX, 48);
     if (totalX != null && String(line.amount || '').trim()) {
+      const amt = String(line.amount || '').trim();
+      // drawSafeText right-align: x is the LEFT of the box, text hugs the right edge.
+      const right = amountRightX ?? Math.min(face.widthPt - 18, totalX + 56);
+      const boxW = Math.max(40, right - totalX);
       drawSafeText(
         page,
         fonts,
-        String(line.amount || '').trim(),
-        totalX,
+        amt,
+        right - boxW,
         numY,
-        size,
+        drawSize,
         false,
-        rgb(0.05, 0.05, 0.08),
-        'left',
-        56,
+        inkColor,
+        'right',
+        boxW,
       );
     }
     const usedLines = Math.max(1, wrapped.length);
@@ -10852,12 +11343,20 @@ function stampInvoiceLabeledValue(
   labelWord: string,
   value: string | undefined,
   frame?: PageFrame | null,
+  opts?: { clearWhenEmpty?: boolean },
 ): void {
   const live = String(value || '').trim();
-  if (!live) return;
   const labelRe = new RegExp(`^${labelWord}`, 'i');
-  const label = facePage.texts.find((run) => labelRe.test(String(run[0] || '')));
+  // Prefer the topmost matching label so meta "Currency" / "Date" win over the
+  // charge-table header with the same word (lower on the page).
+  const label = facePage.texts
+    .filter((run) => labelRe.test(String(run[0] || '')))
+    .sort((a, b) => (b[2] || 0) - (a[2] || 0) || (a[1] || 0) - (b[1] || 0))[0];
   if (!label) return;
+  // Bound invoice: wipe pin BOE/IGM "…" stubs even when the job has no value yet.
+  if (!live) {
+    if (!opts?.clearWhenEmpty) return;
+  }
   const lx = label[1] || 0;
   const ly = label[2] || 0;
   const labelText = String(label[0] || '');
@@ -10898,6 +11397,7 @@ function stampInvoiceLabeledValue(
   const sameColumn = sample != null && Math.abs((sample[1] || 0) - lx) <= 6;
   // Pin values sit after the ":" (Format-5 left @133.6 / right @415.7). Prefer the
   // colon anchor so live text never draws in front of the label.
+  // Format-3 embeds the colon in the label ("Shipper :", "Place of Receipt :").
   const colon = facePage.texts.find((run) => {
     const raw = String(run[0] || '').trim();
     if (raw !== ':') return false;
@@ -10905,10 +11405,27 @@ function stampInvoiceLabeledValue(
     const cy = run[2] || 0;
     return Math.abs(cy - ly) <= 2 && cx > lx + 4 && cx < lx + 150;
   });
-  const x =
-    colon != null
-      ? (colon[1] || 0) + 6.7
-      : (sample?.[1] ?? (sameColumn ? lx : Math.max(lx + 110, 134)));
+  const labelSize = (label[3] as number | undefined) || sample?.[3] || 8;
+  const labelHasEmbeddedColon = /:\s*$/.test(labelText.trim());
+  const afterEmbeddedColon = labelHasEmbeddedColon
+    ? lx + fonts.latin.widthOfTextAtSize(labelText.trim(), labelSize) + 3.5
+    : null;
+  const sampleX = sample?.[1];
+  let x: number;
+  if (colon != null) {
+    x = (colon[1] || 0) + 6.7;
+  } else if (sampleX != null && sampleX > lx + 10) {
+    // Pin value column (Format-3 left @128 / right @408.9) — keep next to ":".
+    x = sampleX;
+  } else if (afterEmbeddedColon != null) {
+    x = afterEmbeddedColon;
+  } else {
+    x = sameColumn ? lx : Math.max(lx + 110, 134);
+  }
+  // Never start the value before/under the label text.
+  if (afterEmbeddedColon != null && x < afterEmbeddedColon - 1) {
+    x = afterEmbeddedColon;
+  }
   // Pin party / Payable name shares the label baseline. When FRESA name glyphs
   // were stripped at extract, samples fall to address rows (~10pt low).
   const partyNameOnLabelBaseline =
@@ -10923,40 +11440,26 @@ function stampInvoiceLabeledValue(
   ) {
     y = colon?.[2] ?? ly;
   }
-  const size = sample?.[3] || colon?.[3] || 8;
-  // Stop before the next label on the same row (Bill To must not erase Invoice No.).
+  const size = sample?.[3] || colon?.[3] || labelSize;
+  // Stop before the next label on the same row (Bill To must not erase Invoice No.;
+  // Format-9 Consignee/Notify must stop before 26.Tracking Information).
   const nextLabelX = facePage.texts
     .filter(
       (run) =>
         Math.abs((run[2] || 0) - ly) <= 4 &&
         (run[1] || 0) > x + 24 &&
-        /^(?:\d+\.?\s*)?(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Client|Bill|ETD|ETA|Currency|INCO|Narration|Place|Port|Vessel|Reference|Payable|Prepared|Booking|Quote)/i.test(
+        /^(?:\d+\.?\s*)?(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Department|Client|Bill|ETD|ETA|Currency|INCO|Narration|Place|Port|Vessel|Reference|Payable|Prepared|Booking|Quote|BOE|IGM|PO|Tracking|Remarks|Description|Packages|PARTICULARS|Amount|Quantity|Qty|File|Carrier|BL\b|POL|POD|Vendor|Origin|Destination|Purchase)/i.test(
           String(run[0] || ''),
         ),
     )
     .map((run) => run[1] || 0)
     .sort((a, b) => a - b)[0];
-  // Always wipe through to the next same-row label (Consignee @302) so pin
-  // "4G LOGISTICS…" cannot leave a "…gistics" tail beside the live stamp.
-  // Never wipe left of the value origin — that would erase the ":" column.
-  // Column width: stop before the next same-row label; never invent a wide wipe
-  // that eats letterhead or the opposite meta column.
-  const wipeW = Math.max(
-    48,
-    Math.min(
-      sameColumn ? 220 : 180,
-      face.widthPt * 0.34,
-      nextLabelX != null ? nextLabelX - x - 6 : sameColumn ? 220 : 180,
-    ),
-  );
   // Party cells (Bill To / Consignee / Shipper): wrap into the left/right column
   // like the pin — never one long run into Invoice No / Job No.
   const isParty =
     /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*)\b/i.test(
       labelText,
     ) || /Bill\\s\*To|Client|Customer|Shipper|Consignee|Notify/i.test(labelWord);
-  // Pin Bill To leading ≈9pt; stop before Due Date (~685.7) / next party row.
-  const leading = isParty ? Math.max(size + 1.1, 9) : size + 1.2;
   const isBillTo =
     /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer|Shipper\/Bill\s*To)\b/i.test(labelText) ||
     /Bill\\s\*To|Client|Customer|Shipper\/Bill/i.test(labelWord) ||
@@ -10973,55 +11476,127 @@ function stampInvoiceLabeledValue(
     (/^Consignee\b/i.test(labelText) || /Consignee/i.test(labelWord));
   const isShipper =
     !isBillTo && (/^Shipper\b/i.test(labelText) || /^Shipper$/i.test(labelWord));
-  // Format-5 Shipper sits ~10pt above Job No — one line only (name + short addr).
-  const format5Shipper =
-    isShipper && /^INVOICE_REPORT_FORMAT_5_/i.test(face.code);
+  // Format-5 Shipper / Consignee sit one row above Job No / Shipment No — single line.
+  const format5TightParty =
+    (isShipper || isConsignee) && /^INVOICE_REPORT_FORMAT_5_/i.test(face.code);
   const isMultiLineMeta =
-    /^(?:\d+\.?\s*)?(Narration|Remarks|Reference|Place of|Port of|Vessel|Voyage)\b/i.test(
+    /^(?:\d+\.?\s*)?(Narration|Remarks|Reference|Place of|Port of|Vessel|Voyage|Description|Packages|Tracking)\b/i.test(
       labelText,
-    ) || /Narration|Remarks|Reference|Place of|Port of|Vessel/i.test(labelWord);
-  // Meta values wrap inside the column (2–3 lines) — never hard-cut at 55 chars.
-  const maxLines =
-    isBillTo || isConsigneeNotify
-      ? 5
-      : isConsignee || format5Shipper
-        ? 1
-        : isParty
-          ? 3
-          : isMultiLineMeta
-            ? 3
-            : 2;
-  const lines = wrapTextToWidth(fonts.latin, live, size, wipeW - 2, maxLines);
-  // Prefer whole words on the single Format-5 Shipper row (no "Airpo" clip).
-  if (format5Shipper && lines[0]) {
-    let fitted = lines[0];
-    while (
-      fitted.length > 8 &&
-      fonts.latin.widthOfTextAtSize(fitted, size) > wipeW - 2
-    ) {
-      const cut = fitted.lastIndexOf(' ');
-      if (cut < 8) break;
-      fitted = fitted.slice(0, cut);
-    }
-    lines[0] = fitted;
-  }
-  const lineCount = Math.max(1, lines.length);
-  // Floor: do not wipe into the next structure label below, letterhead, or footer.
+    ) || /Narration|Remarks|Reference|Place of|Port of|Vessel|Description|Packages|Tracking/i.test(labelWord);
+  // Format-9 field 29 Description of Packages is a full-width cell above PARTICULARS.
+  const isFullWidthPackages =
+    /^(?:\d+\.?\s*)?Description\s*of\s*Packages/i.test(labelText) ||
+    /Description\\s\*of\\s\*Packages/i.test(labelWord);
+  // Always wipe through to the next same-row label (Consignee @302) so pin
+  // "4G LOGISTICS…" cannot leave a "…gistics" tail beside the live stamp.
+  // Never wipe left of the value origin — that would erase the ":" column.
+  // Prefer next same-row label. Right-column Shipper/meta (x past mid-page) always
+  // use the rest of the page so long names are not soft-capped mid-word (a same-row
+  // chip to the right was clipping Format-3 Shipper to a few glyphs).
+  const pageRest = Math.max(120, face.widthPt - x - 16);
+  const rightColumn = x >= face.widthPt * 0.42;
+  // Format-9 left party cells: hard-cap at the mid divider (~301) when Tracking
+  // was not detected, so Consignee never paints into field 26.
+  const format9LeftCap =
+    /^INVOICE_REPORT_FORMAT_9_/i.test(face.code) &&
+    !rightColumn &&
+    !isFullWidthPackages &&
+    (isConsigneeNotify || isBillTo || isParty)
+      ? Math.max(48, 301 - x - 6)
+      : null;
+  // Prefer page rest when no same-row neighbor — soft 220/260 caps were truncating
+  // long Bill To / meta on every invoice format opened from job/invoice.
+  const wipeW = Math.max(
+    48,
+    isFullWidthPackages
+      ? pageRest
+      : format9LeftCap != null
+        ? Math.min(
+            format9LeftCap,
+            nextLabelX != null ? nextLabelX - x - 6 : format9LeftCap,
+          )
+        : rightColumn
+          ? pageRest
+          : nextLabelX != null
+            ? nextLabelX - x - 6
+            : pageRest,
+  );
+  // Tight leading so long Shipper/Consignee can use more wrap rows before the next label.
+  const leading =
+    isParty || isMultiLineMeta ? Math.max(size + 0.5, 6.8) : size + 1.2;
+  // Floor first so wrap uses real column height (job-bound values must not
+  // collide with the next label / Charges / Bank band).
   const nextRowLabelY = facePage.texts
     .filter((run) => {
       const ty = run[2] || 0;
       const raw = String(run[0] || '').trim();
-      if (ty >= y - 2 || ty < 220) return false;
-      return /^(?:\d+\.?\s*)?(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Client|Bill|ETD|ETA|Currency|INCO|Narration|Place|Port|Vessel|Reference|Payable|Charges|Charge|Terms|Bank|Remarks|Container)\b/i.test(
+      if (ty >= y - 2 || ty < 180) return false;
+      return /^(?:\d+\.?\s*)?(Invoice|Job|Shipper|Consignee|Due|MBL|MAWB|HAWB|HBL|Shipment|Date|Client|Bill|ETD|ETA|Currency|INCO|Narration|Place|Port|Vessel|Reference|Payable|Charges|Charge|PARTICULARS|Terms|Bank|Remarks|Container|Tracking|Description|Packages|Amount|Quantity|Qty|Telex|THANK|Total|POL|POD|Vendor|Origin|Destination|Purchase)/i.test(
         raw,
       );
     })
     .map((run) => run[2] || 0)
     .sort((a, b) => b - a)[0];
-  const wipeFloor =
+  // Never wipe through the next label / Charges / Container headers — that is
+  // what broke typography and emptied table headers from invoice Formats.
+  const provisionalFloor =
     nextRowLabelY != null
-      ? Math.max(220, nextRowLabelY + 2)
-      : Math.max(220, y - leading * maxLines - 4);
+      ? Math.max(180, nextRowLabelY + 1)
+      : Math.max(180, y - leading * 6 - 4);
+  const roomLines = Math.max(1, Math.floor((y - provisionalFloor - 0.5) / leading));
+  // Prefer wrap over truncation within the safe column height only.
+  // Format-9 Consignee/Notify pin only has ~3 address rows before Terms of Freight.
+  // Format-5: allow 2 wrap rows when the column has room (single-line hard-cap
+  // was mid-word truncating long Shipper/Consignee from job).
+  let maxLines = format5TightParty
+    ? Math.min(2, Math.max(1, roomLines))
+    : isConsigneeNotify
+      ? Math.min(3, Math.max(1, roomLines))
+      : isBillTo
+        ? Math.min(5, Math.max(1, roomLines))
+        : isConsignee || isShipper || isParty
+          ? Math.min(4, Math.max(1, roomLines))
+          : isMultiLineMeta
+            ? Math.min(3, Math.max(1, roomLines))
+            : Math.min(3, Math.max(1, roomLines));
+  // Shrink until wrap covers the live string (avoid mid-word / dropped-tail stubs).
+  let drawSize = size;
+  const maxW = Math.max(24, wipeW - 2);
+  const liveNorm = live.replace(/\s+/g, ' ').trim();
+  const minSize = 5;
+  while (drawSize > minSize) {
+    if (maxLines === 1) {
+      if (fonts.latin.widthOfTextAtSize(liveNorm, drawSize) <= maxW) break;
+      drawSize -= 0.25;
+      continue;
+    }
+    const trial = wrapTextToWidth(fonts.latin, liveNorm, drawSize, maxW, maxLines);
+    const covered = trial.join(' ').replace(/\s+/g, ' ').trim().length;
+    if (trial.length && covered >= liveNorm.length * 0.98) break;
+    if (drawSize > minSize + 0.25) {
+      drawSize -= 0.25;
+      continue;
+    }
+    // Still incomplete at min size — borrow another wrap row only inside the floor.
+    if (maxLines < roomLines) {
+      maxLines += 1;
+      drawSize = Math.min(size, drawSize + 0.5);
+      continue;
+    }
+    break;
+  }
+  let lines = wrapTextToWidth(fonts.latin, liveNorm, drawSize, maxW, maxLines);
+  // Format-5: only soft-fit the last wrap line (never mid-word stub the whole name).
+  if (format5TightParty && lines.length === 1 && lines[0]) {
+    lines = [fitLineToWidth(fonts.latin, lines[0], drawSize, maxW)];
+  }
+  // Drop wrap lines that would land on/under the next label (keep headers intact).
+  lines = lines.filter((_, index) => y - index * leading >= provisionalFloor + 0.5);
+  if (!lines.length && liveNorm) {
+    lines = [fitLineToWidth(fonts.latin, liveNorm, drawSize, maxW)];
+  }
+  const lineCount = Math.max(1, lines.length);
+  const wipeFloor = provisionalFloor;
   const wipeBottom = Math.max(
     wipeFloor,
     Math.min(
@@ -11031,11 +11606,12 @@ function stampInvoiceLabeledValue(
   );
   // Never wipe into the letterhead / title band.
   const wipeTop = Math.min(
-    Math.max(y + size, ly + 2),
+    Math.max(y + drawSize, ly + 2),
     face.heightPt - 40,
   );
-  const wipeHeight = Math.max(size + 4, wipeTop - wipeBottom);
-  if (wipeHeight > 2 && wipeBottom < 760) {
+  const wipeHeight = Math.max(drawSize + 4, wipeTop - wipeBottom);
+  // Keep wipe inside the value cell — never erase the left rule / label column.
+  if (wipeHeight > 2 && wipeBottom < 760 && wipeW > 8) {
     wipeBox(
       page,
       {
@@ -11051,14 +11627,14 @@ function stampInvoiceLabeledValue(
   lines.forEach((line, index) => {
     if (!line) return;
     const drawY = y - index * leading;
-    if (drawY < wipeFloor) return;
+    if (drawY < wipeFloor + 0.5) return;
     drawSafeText(
       page,
       fonts,
       line,
       x,
       drawY,
-      size,
+      drawSize,
       false,
       rgb(0.05, 0.05, 0.08),
       'left',
@@ -11746,6 +12322,14 @@ export async function generateOfficialMeasuredPdf(
         )
       ) {
         strokeInvoiceFormat18HeaderBox(page, frame, 0.55);
+      }
+      // Fit-only headerBand faces: restore the top hairline logo wipe can nick.
+      if (
+        /^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$|^INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC$|^INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE$|^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$|^INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA$|^INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE$/i.test(
+          face.code,
+        )
+      ) {
+        strokeInvoiceFitOnlyHeaderTopHairline(page, frame, slots?.headerBand, 0.55);
       }
       if (frame) {
         if (isHblDraft6Doc) {
