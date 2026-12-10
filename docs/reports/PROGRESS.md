@@ -32,6 +32,7 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Invoice charges compact + cargo columns + value clip (2026-12-10):** Summary Invoice (Format-3) and peers: empty pin charge rows stayed after wipe because grid was restroked full-height; container Pcs/Weight landed wrong when Weight/Volume headers were glyph-split; cargo wipe `band.bottom-28` ate Remarks; meta values could mid-word clip via `drawSafeText` boxWidth after wrap. Fix: restroke charge grid only for used live rows; cargo columns from pin values + split W/V headers; multi-container tight leading with Remarks restamp; min wipeW 72 + no post-wrap boxWidth slice; Vessel/Flight split-label match. Vitest Format-3 compact + Format-3/9. Not `accepted`.
 - **Format-9 USA missing meta / truncated PARTICULARS / title box / Consignee (2026-12-09):** Standard Invoice USA (and peers with numbered labels) left Booking/BL/HBL/Carrier/Vessel/ETD/ports empty because `stampInvoiceLabeledValue` required `^Place of Receipt` and missed `11.Place of Receipt`; charge wipe stopped above Total so pin `756.16` survived under live Ocean Freight; title wipe nicked the INVOICE hairline box; Consignee wrapped into Terms of Freight. Fix: optional `\d+.` label match for all invoice stamps; Booking/BL/HBL/File/Carrier/Origin Vessel/Final Dest/Voyage/ETD/ETA/Terms stamps + `bookingNo`/`voyageNo` from job; wipe through Total + restamp live total + restroke charge grid; title wipe inside hairlines + restroke; Consignee floor pad + more wrap rows. Vitest Format-9 job-bound + Format-3 + jobFields. Not `accepted`.
 - **Job → Reports /dashboard live formats + Edit values (2026-12-09):** Job Reports dashboard dropped `families` on format open/Back (unfiltered list); quotation family omitted; AN/DO/HAWB/HBL had hydrate but no Edit values. Fix: `catalogFamiliesForJobType` includes quotation; default job families when bare `job_id`; `reportContextQuery` keeps families/context/layouts/return_to; format Back restores filter; AN/DO/HAWB use `useCatalogFormatLayoutPdf` + Edit values; HBL Edit values + regenerate. Vitest dashboard href + families. Not `accepted`.
 - **Invoice Formats from job/invoice — typography/tables/Edit values (2026-12-09):** All measured invoice formats: left-column wipe soft-cap truncated values; charge headers missed Description of Charges / bilingual Charge Description / Unit Price / Rate Per Unit; cargo missed Container Number / Gross Weight; Currency stamp hit charge header; Edit values ignored Amount when Rate set, sent POL name as port_code, could not remove lines, under-documented backend gaps. Fix: page-rest wipeW; broader charge/cargo header+column matchers; topmost label pick; POL/POD/Vendor/Purchase Invoice No stamps; cargo wipe when empty; Amount→unit_price when rate unchanged; removeLine; port names only; panel backend gap copy. Vitest Format-3/9 + saveFormatEditValues (8). Not `accepted`.
@@ -338,6 +339,14 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 - `defaultPdfStyle` is not a field on `OrganizationProfile` or `Company`, and `reports.engine` is not a stored setting. The four Generate PDF screens call `generateInvoicePdf` (quotation and credit/debit notes through their mappers). Treating a missing value as classic matches current behavior. A stored per-company style needs a backend column that this repo cannot name. Do not invent the column.
 
 ## Verification log
+
+### 2026-12-10 — Invoice compact charges + cargo columns (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat3CompactCharges.test.ts src/features/reports/templates/official/invoiceFormat3Generate.test.ts src/features/reports/templates/official/invoiceFormat9Generate.test.ts
+Test Files  3 passed (3)
+Tests  9 passed (9)
+```
 
 ### 2026-12-09 — Format-9 numbered meta / PARTICULARS total / title box (not accepted)
 
