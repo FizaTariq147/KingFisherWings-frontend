@@ -628,7 +628,8 @@ const BUSINESS_NAV_ITEMS: NavItem[] = [
     // Accounts is not Finance: invoice access (menu_finance) must not unlock GL/AR-AP.
     permission: 'menu_accounts',
     matrixModule: 'accounts',
-    enabledModuleAny: ['finance', 'accounts'],
+    // Tenant feature flag only (Super Admin enabled_modules) — not a staff grant.
+    enabledModuleAny: ['finance'],
   },
   {
     label: 'HR',
@@ -857,13 +858,11 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
           return false;
         }
 
+        // Staff visibility: matrixModule / menu_* only.
+        // enabledModuleAny is the Super Admin tenant feature gate above — never a staff grant
+        // (otherwise Finance matrix see would show Accounts and hit /403).
         if (item.matrixModule) {
           if (authCtx?.hasMatrixModule(item.matrixModule, 'see')) return true;
-        }
-        if (item.enabledModuleAny?.length) {
-          if (item.enabledModuleAny.some((key) => authCtx?.hasMatrixModule(key, 'see'))) {
-            return true;
-          }
         }
         if (!item.permission && !item.permissionAny && !item.matrixModule) return true;
         if (item.permissionAny?.length) {
