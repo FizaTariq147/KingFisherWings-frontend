@@ -27,13 +27,13 @@ import {
 } from '../../utils/normalizeShipmentCharges';
 
 const SALE_TH =
-  'bg-[#FF751F] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px]';
+  'kf-costing-sale-th bg-[#FF751F] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px]';
 const SALE_TD =
-  'bg-[#FFE8CC] px-3 py-1.5 text-[13px] text-[#334155] align-middle tabular-nums';
+  'kf-costing-sale-cell bg-[#FFE8CC] px-3 py-1.5 text-[13px] text-[#0F172A] align-middle tabular-nums';
 const COST_TH =
-  'bg-[#0EA5E9] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px]';
+  'kf-costing-cost-th bg-[#0EA5E9] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px]';
 const COST_TD =
-  'bg-[#D9F1FB] px-3 py-1.5 text-[13px] text-[#334155] align-middle tabular-nums';
+  'kf-costing-cost-cell bg-[#D9F1FB] px-3 py-1.5 text-[13px] text-[#0F172A] align-middle tabular-nums';
 
 type DialogKey = 'add' | 'getCharges' | 'copyCharges' | null;
 

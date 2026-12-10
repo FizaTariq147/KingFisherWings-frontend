@@ -321,22 +321,22 @@
 }
 
 /* === DARK COLOR SCHEME (system-wide; toggled via Topbar) ===
-   Page / content uses navy. Sidebar stays the same navy chrome as light theme. */
+   Page bg matches kingfishertec.com (--lf-bg #08091F). Sidebar stays brand navy. */
 html.dark {
   color-scheme: dark;
 
-  /* Content chrome = official sidebar navy (#0A2942) family.
+  /* Marketing site dark canvas (#08091F / --lf-surface #0B0E2C).
      Surface is lifted so cards/panels read against the page (not dark-on-dark). */
-  --color-bg:        #0A2942;
-  --color-surface:   #143A5C;
-  --color-primary-50:  #0F3352;
-  --color-primary-100: #143A5C;
-  --color-primary-200: #1B4669;
+  --color-bg:        #08091F;
+  --color-surface:   #0B0E2C;
+  --color-primary-50:  #0D1133;
+  --color-primary-100: #0B0E2C;
+  --color-primary-200: #161B45;
 
-  --color-neutral-50:  #0A2942;
-  --color-neutral-100: #0F3352;
-  --color-neutral-200: #1B4669;
-  --color-neutral-300: #2C557A;
+  --color-neutral-50:  #08091F;
+  --color-neutral-100: #0B0E2C;
+  --color-neutral-200: #161B45;
+  --color-neutral-300: #2A3160;
   --color-neutral-400: #94A3B8;
   --color-neutral-500: #C5D0DC;
   --color-neutral-600: #DCE4EC;
@@ -357,19 +357,19 @@ html.dark {
   --fresa-warning-soft: rgba(245, 158, 11, 0.2);
   --fresa-warning-text: #FCD34D;
 
-  --fresa-header-bg:     #143A5C;
-  --fresa-border:        #1B4669;
-  --fresa-page-bg:       #0A2942;
-  --fresa-toolbar-bg:    #143A5C;
-  --fresa-thead-bg:      #143A5C;
-  --fresa-row-hover:     #1B4669;
-  --fresa-secondary-bg:  #143A5C;
-  --fresa-secondary-border: #1B4669;
-  --fresa-action-soft:   #143A5C;
+  --fresa-header-bg:     #0B0E2C;
+  --fresa-border:        #161B45;
+  --fresa-page-bg:       #08091F;
+  --fresa-toolbar-bg:    #0B0E2C;
+  --fresa-thead-bg:      #0B0E2C;
+  --fresa-row-hover:     #161B45;
+  --fresa-secondary-bg:  #0B0E2C;
+  --fresa-secondary-border: #161B45;
+  --fresa-action-soft:   #0B0E2C;
 
-  --btn-secondary-bg:     #143A5C;
-  --btn-secondary-hover:  #1B4669;
-  --btn-secondary-border: #1B4669;
+  --btn-secondary-bg:     #0B0E2C;
+  --btn-secondary-hover:  #161B45;
+  --btn-secondary-border: #161B45;
   --btn-secondary-text:   #F1F5F9;
   --btn-ghost-hover:      #1B4669;
   --btn-ghost-text:       #DCE4EC;
@@ -591,6 +591,50 @@ html.dark .shadow-md {
 html.dark .text-\[\#334155\],
 html.dark [class*='text-[#334155]'] {
   color: #FFFFFF !important;
+}
+
+/* Costing Sale/Cost body cells: keep peach/sky tints + dark ink in dark theme.
+   Global html.dark text overrides force white on #0F172A/#334155 — pin both bg and color. */
+html.dark table td.kf-costing-sale-cell,
+html.dark table td.kf-costing-cost-cell {
+  color: #0F172A !important;
+}
+html.dark table td.kf-costing-sale-cell {
+  background-color: #FFE8CC !important;
+}
+html.dark table td.kf-costing-cost-cell {
+  background-color: #D9F1FB !important;
+}
+/* Accent edit/attach icons stay brand colours on the light tints. */
+html.dark table td.kf-costing-sale-cell button,
+html.dark table td.kf-costing-sale-cell .text-\[\#FF751F\],
+html.dark table td.kf-costing-sale-cell [class*='text-[#FF751F]'] {
+  color: #E55F00 !important;
+}
+html.dark table td.kf-costing-cost-cell button,
+html.dark table td.kf-costing-cost-cell .text-\[\#0284C7\],
+html.dark table td.kf-costing-cost-cell [class*='text-[#0284C7]'] {
+  color: #0284C7 !important;
+}
+html.dark table th.kf-costing-sale-th,
+html.dark table th.kf-costing-cost-th {
+  color: #FFFFFF !important;
+}
+
+/* Report formats column headers: dark text (light strip in dark theme). */
+.kf-report-format-col-header {
+  background-color: #0F172A;
+  color: #FFFFFF;
+}
+.kf-report-format-col-header .kf-report-format-col-count {
+  color: rgba(255, 255, 255, 0.7);
+}
+html.dark .kf-report-format-col-header {
+  background-color: #E2E8F0;
+  color: #0F172A !important;
+}
+html.dark .kf-report-format-col-header .kf-report-format-col-count {
+  color: #475569 !important;
 }
 
 /* Navy / primary buttons & active tabs → light on dark (not decorative navy cards). */
@@ -1168,6 +1212,26 @@ button.kf-btn-danger:hover:not(:disabled) {
   animation: kf-ambient-drift 10s ease-in-out infinite, kf-cost-glow 4.5s ease-in-out infinite;
 }
 
+/* Dark theme: muted sale/cost washes (not bright peach/sky on navy canvas). */
+html.dark .kf-ambient-sale {
+  background-image: linear-gradient(135deg, #2A1810 0%, #3D2418 48%, #241510 100%);
+  border-color: rgba(255, 117, 31, 0.4);
+}
+html.dark .kf-ambient-cost {
+  background-image: linear-gradient(135deg, #0A2433 0%, #0E3344 48%, #0A1E2A 100%);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+html.dark .kf-add-tab-sale-active {
+  background-color: rgba(255, 117, 31, 0.22) !important;
+  color: #FFB380 !important;
+  border-bottom-color: #FF751F !important;
+}
+html.dark .kf-add-tab-cost-active {
+  background-color: rgba(56, 189, 248, 0.2) !important;
+  color: #7DD4F0 !important;
+  border-bottom-color: #38BDF8 !important;
+}
+
 /** Totals strip — slow sale/cost shimmer behind the grid */
 .kf-totals-ambient {
   position: relative;
@@ -1224,5 +1288,13 @@ button.kf-btn-danger:hover:not(:disabled) {
   .kf-ambient-cost {
     background-image: none;
     background-color: #f0f9ff;
+  }
+
+  html.dark .kf-ambient-sale {
+    background-color: #2A1810;
+  }
+
+  html.dark .kf-ambient-cost {
+    background-color: #0A2433;
   }
 }
