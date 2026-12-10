@@ -127,9 +127,9 @@ export function FresaSamplePageTable({
               key={col.id}
               className="border-b border-[var(--color-neutral-200)] last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0"
             >
-              <div className="sticky top-0 z-[1] bg-[var(--color-neutral-800)] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white">
+              <div className="kf-report-format-col-header sticky top-0 z-[1] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wide">
                 {col.title}
-                <span className="ml-1.5 font-normal text-white/70">
+                <span className="kf-report-format-col-count ml-1.5 font-normal">
                   ({byColumn[col.id].length})
                 </span>
               </div>

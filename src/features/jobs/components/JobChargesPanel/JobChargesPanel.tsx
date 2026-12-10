@@ -169,12 +169,12 @@ function vouchersFromUnknown(raw: unknown): Voucher[] {
 
 /** Costing grid — white column dividers */
 const COSTING_COL = 'border-r border-white last:border-r-0';
-/** Sale columns — match Sale toolbar (#FF751F) */
-const SALE_TH = `bg-[#FF751F] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px] uppercase tracking-wide ${COSTING_COL}`;
-const SALE_TD = `bg-[#FFE8CC] px-3 py-1.5 text-[13px] text-[#334155] align-middle tabular-nums ${COSTING_COL}`;
-/** Cost columns — match Cost toolbar (#38BDF8) */
-const COST_TH = `bg-[#38BDF8] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px] uppercase tracking-wide ${COSTING_COL}`;
-const COST_TD = `bg-[#D9F1FB] px-3 py-1.5 text-[13px] text-[#334155] align-middle tabular-nums ${COSTING_COL}`;
+/** Sale columns — match Sale toolbar (#FF751F). Dark theme keeps peach + dark ink (.kf-costing-sale-cell). */
+const SALE_TH = `kf-costing-sale-th bg-[#FF751F] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px] uppercase tracking-wide ${COSTING_COL}`;
+const SALE_TD = `kf-costing-sale-cell bg-[#FFE8CC] px-3 py-1.5 text-[13px] text-[#0F172A] align-middle tabular-nums ${COSTING_COL}`;
+/** Cost columns — match Cost toolbar (#38BDF8). Dark theme keeps sky + dark ink (.kf-costing-cost-cell). */
+const COST_TH = `kf-costing-cost-th bg-[#38BDF8] text-white text-left font-semibold px-2 py-1.5 whitespace-nowrap text-[11px] uppercase tracking-wide ${COSTING_COL}`;
+const COST_TD = `kf-costing-cost-cell bg-[#D9F1FB] px-3 py-1.5 text-[13px] text-[#0F172A] align-middle tabular-nums ${COSTING_COL}`;
 const COSTING_TH = `${erpTable.th} ${COSTING_COL}`;
 const COSTING_TD = `bg-white px-3 py-1.5 text-[13px] text-[#334155] align-middle ${COSTING_COL}`;
 
@@ -2634,14 +2634,10 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
                 key={key}
                 type="button"
                 className={`${TAB_BTN} ${addTab === key ? TAB_ACTIVE : TAB_IDLE} ${
-                  key === 'sale'
-                    ? addTab === key
-                      ? 'bg-[#FFE8CC]'
-                      : ''
-                    : key === 'cost'
-                      ? addTab === key
-                        ? 'bg-[#D9F1FB]'
-                        : ''
+                  key === 'sale' && addTab === key
+                    ? 'bg-[#FFE8CC] kf-add-tab-sale-active'
+                    : key === 'cost' && addTab === key
+                      ? 'bg-[#D9F1FB] kf-add-tab-cost-active'
                       : ''
                 }`}
                 onClick={() => setAddTab(key)}
