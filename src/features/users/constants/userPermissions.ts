@@ -74,10 +74,11 @@ export function isMenuPermissionKey(key: string): boolean {
  * Functional flags drive modules:
  * - Sales → Sales + Quotations (+ Customers)
  * - Operations → Air/Sea jobs + Documentation + NVOCC
- * - Finance → Finance hub (invoices, payment requests, …)
+ * - Finance → Finance hub (sale/purchase invoices, payment requests, …) — not Accounts
  * - CS → Customers (+ Vendors)
  *
- * Visibility flags refine Accounts / Reports; `can_see_invoices` alone does NOT open Finance.
+ * Visibility flags: payments / AR-AP / bank → Accounts; mgmt reports → Reports.
+ * `can_see_invoices` / purchase-invoice flags alone do NOT open Finance or Accounts.
  */
 export function menuKeysFromStaffAccess(record: Record<string, unknown>): PermissionKey[] {
   const keys = new Set<PermissionKey>();
@@ -109,11 +110,9 @@ export function menuKeysFromStaffAccess(record: Record<string, unknown>): Permis
   }
 
   // Finance module requires the Finance functional flag — not can_see_invoices alone.
+  // Do NOT auto-open Accounts here: purchase/sale invoice visibility lives under Finance.
   if (isFinance) {
     keys.add('menu_finance');
-    keys.add('menu_accounts');
-    // Accounts aggregate jobs (GET /jobs/accounts) — classic permission.
-    keys.add('jobs.accounts.view');
   }
 
   // Vendors are a separate module (not the same as Finance invoices).
@@ -121,13 +120,15 @@ export function menuKeysFromStaffAccess(record: Record<string, unknown>): Permis
     keys.add('menu_vendors');
   }
 
+  // Accounts (GL / AR-AP / bank) is separate from Finance invoices.
   if (
-    isFinance ||
     readTruthyFlag(record, 'can_see_payments') ||
     readTruthyFlag(record, 'can_see_ar_ap') ||
     readTruthyFlag(record, 'can_see_bank_balances')
   ) {
     keys.add('menu_accounts');
+    // Accounts aggregate jobs (GET /jobs/accounts) — classic permission.
+    keys.add('jobs.accounts.view');
   }
 
   if (readTruthyFlag(record, 'can_see_mgmt_reports')) {

@@ -975,7 +975,6 @@ export const router = createBrowserRouter([
               <ProtectedRoute
                 requireAnyPermission={[
                   'menu_accounts',
-                  'menu_finance',
                   'jobs.accounts.view',
                   'finance.accounts.view',
                 ]}

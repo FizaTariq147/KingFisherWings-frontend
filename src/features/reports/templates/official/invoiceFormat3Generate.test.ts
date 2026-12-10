@@ -331,7 +331,8 @@ describe('INVOICE_REPORT_FORMAT_3 Summary Invoice', () => {
       );
       expect(ctnRuns.length).toBeGreaterThanOrEqual(2);
       if (ctnRuns.length >= 2) {
-        expect(Math.abs(ctnRuns[0]!.y - ctnRuns[1]!.y)).toBeGreaterThan(6);
+        // Short cargo band uses tight leading (~5.8) so Remarks stays intact.
+        expect(Math.abs(ctnRuns[0]!.y - ctnRuns[1]!.y)).toBeGreaterThan(5);
       }
       expect(text).toMatch(/BOE-LIVE-7788/);
       expect(text).not.toMatch(/BOE\s*No\s*:\s*\.\s*\.\s*\./i);
@@ -358,6 +359,15 @@ describe('INVOICE_REPORT_FORMAT_3 Summary Invoice', () => {
       const freight = items.find((i) => /LIVE FREIGHT HANDLING/i.test(i.str));
       expect(freight).toBeTruthy();
       expect(freight!.x).toBeLessThan(80);
+      // Pcs under Pcs header (~385), not under Description (~220).
+      const pcsHeader = items.find((i) => /^Pcs$/i.test(i.str.trim()) && i.y > 420);
+      const pcsVal = items.find(
+        (i) => i.str.trim() === '12' && i.y > 400 && i.y < 430,
+      );
+      if (pcsHeader && pcsVal) {
+        expect(Math.abs(pcsVal.x - pcsHeader.x)).toBeLessThan(20);
+        expect(pcsVal.x).toBeGreaterThan(350);
+      }
       const aedNearCharge = items.filter(
         (i) =>
           /^AED$/i.test(i.str.trim()) &&

@@ -625,9 +625,10 @@ const BUSINESS_NAV_ITEMS: NavItem[] = [
     label: 'Accounts',
     path: '/accounts',
     Icon: DollarSign,
+    // Accounts is not Finance: invoice access (menu_finance) must not unlock GL/AR-AP.
     permission: 'menu_accounts',
-    permissionAny: ['menu_accounts', 'menu_finance'],
-    matrixModule: 'finance',
+    matrixModule: 'accounts',
+    enabledModuleAny: ['finance', 'accounts'],
   },
   {
     label: 'HR',

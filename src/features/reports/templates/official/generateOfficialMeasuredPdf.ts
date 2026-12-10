@@ -8086,6 +8086,16 @@ function drawFacePage(
         data.vesselFlight,
         frame,
       );
+      // Format-3 pin may split "V" + "essel / Flight Name".
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        '(?:Vessel|essel)\\s*/\\s*Flight',
+        data.vesselFlight,
+        frame,
+      );
       // Format-9 "20.Origin Vessel Name" — vessel only (not voyage/carrier tail).
       {
         const vesselOnly = String(data.vesselFlight || '')
@@ -10855,10 +10865,23 @@ function resolveInvoiceMeasuredCargoBand(
   const near = texts.filter((run) => Math.abs((run[2] || 0) - headerY) <= 4);
   const find = (re: RegExp) =>
     near.find((run) => re.test(String(run[0] || '').trim()));
+  // Pin often splits "Weight" → "W"+"eight" and "Volume Weight" → "V"+"olume W"+"eight".
   const descH = find(/^Description$/i);
   const pcsH = find(/^(Pcs|Pkg|Packages?|No\.?\s*of\s*Pcs)$/i);
-  const weightH = find(/^(Weight|G\.?\s*Weight|Gross\s*Weight)$/i);
-  const volumeH = find(/^(Volume(?:\s*Weight)?|CBM|Measurement)$/i);
+  const weightH =
+    find(/^(Weight|G\.?\s*Weight|Gross\s*Weight)$/i) ||
+    near.find(
+      (run) => /^W$/i.test(String(run[0] || '').trim()) && (run[1] || 0) < 480,
+    ) ||
+    near.find(
+      (run) => /^eight$/i.test(String(run[0] || '').trim()) && (run[1] || 0) < 480,
+    );
+  const volumeH =
+    find(/^(Volume(?:\s*Weight)?|CBM|Measurement)$/i) ||
+    near.find(
+      (run) => /^V$/i.test(String(run[0] || '').trim()) && (run[1] || 0) >= 480,
+    ) ||
+    near.find((run) => /^olume\b/i.test(String(run[0] || '').trim()));
   const footer = texts
     .filter((run) => {
       const y = run[2] || 0;
@@ -10868,7 +10891,8 @@ function resolveInvoiceMeasuredCargoBand(
       );
     })
     .sort((a, b) => (b[2] || 0) - (a[2] || 0))[0];
-  const bottom = (footer?.[2] ?? Math.max(80, headerY - 120)) + 8;
+  // Stay above Remarks/Terms — never let cargo wipe eat the next section label.
+  const bottom = (footer?.[2] ?? Math.max(80, headerY - 120)) + 10;
   // Keep well clear of header baselines so Container No / Description stay legible.
   const top = headerY - 10;
   if (top <= bottom + 6) return null;
@@ -10876,24 +10900,64 @@ function resolveInvoiceMeasuredCargoBand(
   const valueRow = texts
     .filter((run) => {
       const y = run[2] || 0;
-      return y < headerY - 4 && y > bottom + 4;
+      const raw = String(run[0] || '').trim();
+      if (!raw || raw.length < 2) return false;
+      return y < headerY - 4 && y > bottom + 2;
     })
     .sort((a, b) => (b[2] || 0) - (a[2] || 0))[0];
   const valueY = valueRow?.[2];
   const pinVals =
     valueY != null
-      ? texts.filter((run) => Math.abs((run[2] || 0) - valueY) <= 2)
+      ? texts
+          .filter((run) => {
+            const raw = String(run[0] || '').trim();
+            return (
+              Math.abs((run[2] || 0) - valueY) <= 2 &&
+              raw.length > 1 &&
+              !/^[:.\-–—]$/.test(raw)
+            );
+          })
+          .sort((a, b) => (a[1] || 0) - (b[1] || 0))
       : [];
-  const leftmostVal = pinVals.sort((a, b) => (a[1] || 0) - (b[1] || 0))[0];
+  const leftmostVal = pinVals[0];
+  // Prefer pin value column X when present so Pcs/Weight land under their headers
+  // (header X alone was putting "1" under Description when Weight was glyph-split).
+  const pcsHeaderX = pcsH?.[1];
+  const weightHeaderX =
+    weightH && /^eight$/i.test(String(weightH[0] || ''))
+      ? (weightH[1] || 0) - 14
+      : weightH?.[1];
+  const volumeHeaderX =
+    volumeH && /^olume/i.test(String(volumeH[0] || ''))
+      ? (volumeH[1] || 0) - 8
+      : volumeH?.[1];
+  const pinNear = (targetX: number | undefined, fallback: number) => {
+    if (targetX == null) return fallback;
+    const hit = pinVals.find((run) => Math.abs((run[1] || 0) - targetX) <= 28);
+    return hit?.[1] ?? targetX;
+  };
+  const containerX = leftmostVal?.[1] ?? Math.max(14, (header[1] || 17) - 20);
+  const pcsX = pinNear(pcsHeaderX, pcsHeaderX ?? 380);
+  const weightX = pinNear(weightHeaderX, weightHeaderX ?? 430);
+  const volumeX = pinNear(volumeHeaderX, volumeHeaderX ?? 500);
+  // Description values often start left of the Description header (Format-3 STC @115).
+  const descHeaderX = descH?.[1] ?? 220;
+  const descPin = pinVals.find(
+    (run) =>
+      (run[1] || 0) > containerX + 20 &&
+      (run[1] || 0) < pcsX - 10 &&
+      !/^\d[\d,.]*$/.test(String(run[0] || '').trim()),
+  );
+  const descriptionX = descPin?.[1] ?? Math.min(descHeaderX, Math.max(containerX + 90, 110));
   return {
     top,
     bottom,
     headerY,
-    containerX: leftmostVal?.[1] ?? Math.max(14, (header[1] || 17) - 20),
-    descriptionX: descH?.[1] ?? 120,
-    pcsX: pcsH?.[1] ?? 220,
-    weightX: weightH?.[1] ?? 320,
-    volumeX: volumeH?.[1] ?? 420,
+    containerX,
+    descriptionX,
+    pcsX,
+    weightX,
+    volumeX,
     size: (valueRow?.[3] as number | undefined) || (header[3] as number | undefined) || 7.9,
   };
 }
@@ -10917,7 +10981,11 @@ type InvoiceMeasuredChargeBand = {
   size: number;
 };
 
-/** Restroke charge-table rules erased by the PARTICULARS value wipe. */
+/**
+ * Restroke charge-table rules erased by the value wipe.
+ * `bandBottom` is the floor of the *used* charge rows so empty pin rows stay
+ * wiped (table height follows live charge count).
+ */
 function restrokeInvoiceChargeGrid(
   page: PDFPage,
   facePage: OfficialMeasuredFace['pages'][number],
@@ -10934,9 +11002,9 @@ function restrokeInvoiceChargeGrid(
     const isH = Math.abs(y1 - y2) <= 0.75 && maxX - minX > 20;
     const isV = Math.abs(x1 - x2) <= 0.75 && maxY - minY > 4;
     if (!isH && !isV) continue;
-    // Horizontal rules inside/at the wiped band (incl. Total separator).
+    // Horizontal rules only inside the used charge rows (not empty pin rows).
     if (isH) {
-      if (y1 < bandBottom - 2 || y1 > bandTop + 2) continue;
+      if (y1 < bandBottom - 1 || y1 > bandTop + 2) continue;
       page.drawLine({
         start: { x: x1, y: y1 },
         end: { x: x2, y: y2 },
@@ -10945,10 +11013,10 @@ function restrokeInvoiceChargeGrid(
       });
       continue;
     }
-    // Vertical column rules overlapping the wipe band.
+    // Vertical column rules clipped to the used charge band.
     if (maxY < bandBottom - 1 || minY > bandTop + 1) continue;
     const top = Math.min(maxY, bandTop + 2);
-    const bottom = Math.max(minY, bandBottom - 2);
+    const bottom = Math.max(minY, bandBottom - 1);
     if (top - bottom < 2) continue;
     page.drawLine({
       start: { x: x1, y: top },
@@ -11424,16 +11492,23 @@ function stampInvoiceMeasuredCargo(
   // Stack multi-container rows inside the cargo band; tighten leading when the
   // measured band is short so every number still fits without eating Terms.
   const y0 = Math.min(band.headerY - 12, band.top - 1);
-  const room = Math.max(8, y0 - band.bottom - 2);
+  const remarksRun = facePage.texts.find((run) =>
+    /^(?:\d+\.?\s*)?Remarks\b/i.test(String(run[0] || '').trim()),
+  );
+  const remarksY = remarksRun?.[2];
+  // Prefer staying above Remarks; only dip for multi-container stacks.
+  const softFloor = band.bottom;
+  const hardFloor =
+    remarksY != null ? Math.max(60, remarksY - 1) : Math.max(60, softFloor - 28);
+  const room = Math.max(8, y0 - softFloor - 2);
   const leading = Math.min(
     Math.max(size + 0.6, 7.5),
-    Math.max(6.5, room / Math.max(1, rowCount)),
+    Math.max(5.8, room / Math.max(1, rowCount)),
   );
-  // Allow a small downward expand only when the band cannot fit the stack.
   const neededBottom = y0 - (rowCount - 1) * leading - size - 1;
   const wipeBottom = Math.max(
-    Math.max(60, band.bottom - 28),
-    Math.min(band.bottom, neededBottom),
+    hardFloor,
+    Math.min(softFloor, neededBottom),
   );
   // Always wipe pin cargo when bound (even if live cargo is empty).
   wipeBox(
@@ -11447,7 +11522,22 @@ function stampInvoiceMeasuredCargo(
     1,
     frame,
   );
-  if (!containerNo && !description && !pieces && !weight && !measurement) return;
+  if (!containerNo && !description && !pieces && !weight && !measurement) {
+    // Multi-row expand may have nicked Remarks — restore label/value when empty cargo.
+    if (remarksY != null && wipeBottom < remarksY + 6) {
+      stampInvoiceLabeledValue(
+        page,
+        fonts,
+        facePage,
+        face,
+        'Remarks',
+        data.remarks,
+        frame,
+        { clearWhenEmpty: true },
+      );
+    }
+    return;
+  }
   const inkColor = rgb(0.05, 0.05, 0.08);
   const colW = (nextX: number, curX: number) => Math.max(28, nextX - curX - 6);
   for (let i = 0; i < rowCount; i += 1) {
@@ -11528,6 +11618,19 @@ function stampInvoiceMeasuredCargo(
       );
     }
   }
+  // Multi-container expand can nick the Remarks row — restamp after cargo.
+  if (remarksY != null && wipeBottom < remarksY + 6) {
+    stampInvoiceLabeledValue(
+      page,
+      fonts,
+      facePage,
+      face,
+      'Remarks',
+      data.remarks,
+      frame,
+      { clearWhenEmpty: true },
+    );
+  }
 }
 
 function stampInvoiceMeasuredCharges(
@@ -11559,6 +11662,7 @@ function stampInvoiceMeasuredCharges(
   } = band;
 
   // Full-width wipe of the charge value band (headers stay above bandTop).
+  // Clears pin demo rows AND empty pin grid so the table can shrink to live lines.
   wipeBox(
     page,
     {
@@ -11570,9 +11674,6 @@ function stampInvoiceMeasuredCharges(
     1,
     frame,
   );
-  // Wipe erases PARTICULARS / charge grid rules — restroke so Currency|Amount
-  // verticals are not truncated (Format-9 USA).
-  restrokeInvoiceChargeGrid(page, facePage, bandTop, bandBottom);
 
   const liveLines = (data.lines || []).filter(
     (line) =>
@@ -11582,6 +11683,8 @@ function stampInvoiceMeasuredCharges(
   );
   const inkColor = rgb(0.05, 0.05, 0.08);
   const drawSize = Math.max(7, Math.min(size || 7.9, 9));
+  // Floor of used charge rows — empty pin rows below stay wiped (no ghost grid).
+  let usedBottom = bandTop - 4;
 
   if (liveLines.length) {
     const pinRowYs = [
@@ -11664,7 +11767,14 @@ function stampInvoiceMeasuredCharges(
       const usedLines = Math.max(1, wrapped.length);
       cursorY -= Math.max(rowGap, usedLines * leading + 2);
     }
+    // Bottom of last used cell — keep a little pad under the last baseline.
+    usedBottom = Math.max(bandBottom, cursorY - 2);
+  } else {
+    usedBottom = bandTop - 2;
   }
+
+  // Restroke only the used charge rows so empty pin rows do not reappear.
+  restrokeInvoiceChargeGrid(page, facePage, bandTop, usedBottom);
 
   // Restamp Total row (Format-9 pin left 756.16 / AED after wipe).
   stampInvoiceMeasuredChargeTotal(page, fonts, facePage, face, data, band, drawSize, inkColor);
@@ -11854,21 +11964,25 @@ function stampInvoiceLabeledValue(
       : null;
   // Prefer page rest when no same-row neighbor — soft 220/260 caps were truncating
   // long Bill To / meta on every invoice format opened from job/invoice.
-  const wipeW = Math.max(
-    48,
-    isFullWidthPackages
-      ? pageRest
-      : format9LeftCap != null
-        ? Math.min(
+  // Floor at 72pt (48pt inside Format-9 left cap) so values never collapse to 2–3 glyphs.
+  const wipeW = isFullWidthPackages
+    ? Math.max(72, pageRest)
+    : format9LeftCap != null
+      ? Math.max(
+          48,
+          Math.min(
             format9LeftCap,
             nextLabelX != null ? nextLabelX - x - 6 : format9LeftCap,
-          )
-        : rightColumn
-          ? pageRest
-          : nextLabelX != null
-            ? nextLabelX - x - 6
-            : pageRest,
-  );
+          ),
+        )
+      : Math.max(
+          72,
+          rightColumn
+            ? pageRest
+            : nextLabelX != null
+              ? nextLabelX - x - 6
+              : pageRest,
+        );
   // Tight leading so long Shipper/Consignee can use more wrap rows before the next label.
   const leading =
     isParty || isMultiLineMeta ? Math.max(size + 0.5, 6.8) : size + 1.2;
@@ -11981,6 +12095,8 @@ function stampInvoiceLabeledValue(
     if (!line) return;
     const drawY = y - index * leading;
     if (drawY < wipeFloor + 0.5) return;
+    // Wrap already fit each line to maxW — do not pass boxWidth or drawSafeText
+    // will mid-word slice again when font metrics differ slightly.
     drawSafeText(
       page,
       fonts,
@@ -11991,7 +12107,7 @@ function stampInvoiceLabeledValue(
       false,
       rgb(0.05, 0.05, 0.08),
       'left',
-      wipeW,
+      undefined,
       0,
     );
   });
