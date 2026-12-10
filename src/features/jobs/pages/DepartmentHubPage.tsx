@@ -1,5 +1,5 @@
 import { Navigate, useParams } from 'react-router-dom';
-import { FileText, Inbox, MessageSquare, Package } from 'lucide-react';
+import { FileText, Inbox, MessageSquare, Package, Plane, Ship } from 'lucide-react';
 import { ModuleMenuShell } from '@/components/widgets/ModuleMenuShell';
 import type { MenuTile } from '@/features/customers/types/menu.types';
 import {
@@ -39,6 +39,11 @@ const TILE_META = {
   },
 } as const;
 
+const DOOR_TO_DOOR_ICONS = {
+  'door-air': Plane,
+  'door-sea': Ship,
+} as const;
+
 export default function DepartmentHubPage() {
   const { deptKey = '' } = useParams<{ deptKey: string }>();
   const dept = departmentByKey(deptKey);
@@ -47,13 +52,25 @@ export default function DepartmentHubPage() {
     return <Navigate to={dept?.hubPath || '/dashboard'} replace />;
   }
 
-  const paths = departmentChildPaths(dept);
-  const tiles: MenuTile[] = [
-    { ...TILE_META.jobs, path: paths.jobs },
-    { ...TILE_META.shipments, path: paths.shipments },
-    { ...TILE_META.enquiries, path: paths.enquiries },
-    { ...TILE_META.quotations, path: paths.quotations },
-  ];
+  let tiles: MenuTile[];
+  if (dept.hubTiles?.length) {
+    tiles = dept.hubTiles.map((tile) => ({
+      id: tile.id,
+      title: tile.title,
+      description: tile.description,
+      path: tile.path,
+      icon: DOOR_TO_DOOR_ICONS[tile.id as keyof typeof DOOR_TO_DOOR_ICONS] ?? Package,
+      iconColor: tile.iconColor,
+    }));
+  } else {
+    const paths = departmentChildPaths(dept);
+    tiles = [
+      { ...TILE_META.jobs, path: paths.jobs },
+      { ...TILE_META.shipments, path: paths.shipments },
+      { ...TILE_META.enquiries, path: paths.enquiries },
+      { ...TILE_META.quotations, path: paths.quotations },
+    ];
+  }
 
   return (
     <ModuleMenuShell

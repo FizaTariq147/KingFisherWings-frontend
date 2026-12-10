@@ -49,9 +49,15 @@ export function JobInvoiceCell({ job, hydrate = true }: Props) {
         purchaseRes.status === 'fulfilled'
           ? purchaseRes.value.purchaseInvoices ?? []
           : [];
+      // Same sale/purchase split as Active Shipments grid.
       const saleInvoices = saleList.filter((inv) => {
         const t = String(inv.invoice_type ?? '').toUpperCase();
-        return !t || t === 'CUSTOMER' || t === 'SALE' || t === 'SALES';
+        return (
+          !t ||
+          t.includes('CUSTOMER') ||
+          t.includes('SALE') ||
+          (t.includes('INVOICE') && !t.includes('PURCHASE'))
+        );
       });
       const purchaseFromSaleApi = saleList.filter((inv) =>
         /PURCHASE|VENDOR|COST/i.test(String(inv.invoice_type ?? '')),
@@ -71,11 +77,14 @@ export function JobInvoiceCell({ job, hydrate = true }: Props) {
   });
 
   const presence = useMemo<InvoicePresence>(() => {
+    const saleStatus = fromJob.saleStatus || hydrated?.saleStatus;
+    const purchaseStatus = fromJob.purchaseStatus || hydrated?.purchaseStatus;
+    // Match Active Shipments: a status string counts as presence even without has_* flags.
     return {
-      sale: fromJob.sale ?? hydrated?.sale ?? false,
-      purchase: fromJob.purchase ?? hydrated?.purchase ?? false,
-      saleStatus: fromJob.saleStatus || hydrated?.saleStatus,
-      purchaseStatus: fromJob.purchaseStatus || hydrated?.purchaseStatus,
+      sale: fromJob.sale ?? hydrated?.sale ?? Boolean(saleStatus),
+      purchase: fromJob.purchase ?? hydrated?.purchase ?? Boolean(purchaseStatus),
+      saleStatus,
+      purchaseStatus,
     };
   }, [fromJob, hydrated]);
 
@@ -84,7 +93,7 @@ export function JobInvoiceCell({ job, hydrate = true }: Props) {
   }
 
   return (
-    <div className="min-w-[120px] space-y-1">
+    <div className="min-w-[132px] space-y-1.5">
       <InvoiceSide label="Sale" present={presence.sale} status={presence.saleStatus} />
       <InvoiceSide
         label="Purchase"
@@ -110,7 +119,7 @@ function InvoiceSide({
       {present ? (
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <Check
-            className="h-3.5 w-3.5 shrink-0 text-[#3BA066]"
+            className="h-3.5 w-3.5 shrink-0 text-[var(--dash-tone-success-soft,#3BA066)]"
             strokeWidth={2.5}
             aria-label={`${label} invoice created`}
           />

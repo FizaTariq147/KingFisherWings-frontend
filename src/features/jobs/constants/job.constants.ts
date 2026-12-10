@@ -10,6 +10,9 @@ export const JOB_TYPES = [
   'LAND',
   'ROAD_FREIGHT',
   'COURIER',
+  /** Door-to-door booking (UI types; API maps to AIR_EXPORT / SEA_FCL_EXPORT). */
+  'DOOR_TO_DOOR_AIR',
+  'DOOR_TO_DOOR_SEA',
   'CUSTOMS_CLEARANCE',
   'NVOCC_EXPORT',
   'NVOCC_IMPORT',
@@ -19,10 +22,13 @@ export const JOB_TYPES = [
 
 export type JobType = (typeof JOB_TYPES)[number];
 
+/** Tag stamped on create so Door-to-Door lists can find mapped AIR/SEA rows. */
+export const DOOR_TO_DOOR_TAG = 'door_to_door';
+
 /** Air / courier jobs use airports; sea and others use sea ports. */
 export function isAirJobType(jobType?: string | null): boolean {
   const t = (jobType || '').toUpperCase();
-  return t.startsWith('AIR_') || t === 'COURIER';
+  return t.startsWith('AIR_') || t === 'COURIER' || t === 'DOOR_TO_DOOR_AIR';
 }
 
 /** ROAD_FREIGHT and LAND share CreateJobDto door/scope fields + land-parity ops. */
@@ -37,13 +43,30 @@ export function isConsolidationJobType(jobType?: string | null): boolean {
   return t === 'SEA_CONSOLIDATION' || t === 'CONSOLIDATION';
 }
 
+/** Door-to-door booking UI types (Air / Sea boxes). */
+export function isDoorToDoorJobType(jobType?: string | null): boolean {
+  const t = (jobType || '').toUpperCase().replace(/[\s-]+/g, '_');
+  return t === 'DOOR_TO_DOOR_AIR' || t === 'DOOR_TO_DOOR_SEA' || t === 'DOOR_TO_DOOR';
+}
+
 /**
- * OpenAPI CreateJobDto enum does not yet include SEA_CONSOLIDATION —
- * persist as LCL export master so create succeeds.
+ * Map FE aliases to concrete CreateJobDto.job_type values the live BE always accepts.
+ * Door-to-door is stamped via service_scope + tags; sea FCL/LCL uses load_type.
+ * SEA_CONSOLIDATION → SEA_LCL_EXPORT.
  */
-export function apiJobTypeForCreate(jobType?: string | null): JobType {
+export function apiJobTypeForCreate(
+  jobType?: string | null,
+  opts?: { load_type?: string | null },
+): JobType {
   if (isConsolidationJobType(jobType)) return 'SEA_LCL_EXPORT';
-  const t = (jobType || '').toUpperCase();
+  const t = (jobType || '').toUpperCase().replace(/[\s-]+/g, '_');
+  if (t === 'DOOR_TO_DOOR' || t === 'DOOR_TO_DOOR_AIR') return 'AIR_EXPORT';
+  if (t === 'DOOR_TO_DOOR_SEA' || t === 'DOOR_TO_DOOR_SEA_LCL') {
+    const load = String(opts?.load_type ?? '')
+      .trim()
+      .toUpperCase();
+    return load === 'LCL' ? 'SEA_LCL_EXPORT' : 'SEA_FCL_EXPORT';
+  }
   return (JOB_TYPES as readonly string[]).includes(t) ? (t as JobType) : 'AIR_EXPORT';
 }
 
@@ -63,6 +86,8 @@ export const JOB_TYPE_WIZARD_OPTIONS: JobType[] = [
   'ROAD_FREIGHT',
   'LAND',
   'COURIER',
+  'DOOR_TO_DOOR_AIR',
+  'DOOR_TO_DOOR_SEA',
   'NVOCC_EXPORT',
   'NVOCC_IMPORT',
   'SERVICE_JOB',
@@ -175,7 +200,10 @@ export type JobSegmentKey =
   | 'sea-import'
   | 'consolidation'
   | 'customs-clearance'
-  | 'road-freight';
+  | 'road-freight'
+  | 'courier'
+  | 'door-to-door-air'
+  | 'door-to-door-sea';
 
 export const JOB_SEGMENTS: Record<
   JobSegmentKey,
@@ -187,6 +215,11 @@ export const JOB_SEGMENTS: Record<
     defaultCreateType: JobType;
     /** When true, list API always sends masters_only (consolidation masters). */
     mastersOnly?: boolean;
+    /**
+     * Types sent to GET /jobs when FE types are not in the OpenAPI enum
+     * (e.g. Door-to-Door → AIR_EXPORT / SEA_FCL_EXPORT).
+     */
+    listApiJobTypes?: JobType[];
   }
 > = {
   'air-export': {
@@ -225,6 +258,8 @@ export const JOB_SEGMENTS: Record<
     permission: 'menu_jobs_sea_export',
     jobTypes: ['SEA_CONSOLIDATION', 'SEA_LCL_EXPORT', 'SEA_LCL_IMPORT'],
     defaultCreateType: 'SEA_CONSOLIDATION',
+    /** OpenAPI list enum has no SEA_CONSOLIDATION — query LCL export + masters. */
+    listApiJobTypes: ['SEA_LCL_EXPORT'],
     mastersOnly: true,
   },
   'customs-clearance': {
@@ -238,8 +273,31 @@ export const JOB_SEGMENTS: Record<
     label: 'Road Freight',
     routePrefix: '/jobs/road-freight',
     permission: 'menu_jobs_air_export',
-    jobTypes: ['ROAD_FREIGHT', 'LAND', 'COURIER'],
+    jobTypes: ['ROAD_FREIGHT', 'LAND'],
     defaultCreateType: 'ROAD_FREIGHT',
+  },
+  courier: {
+    label: 'Courier',
+    routePrefix: '/jobs/courier',
+    permission: 'menu_jobs_air_export',
+    jobTypes: ['COURIER'],
+    defaultCreateType: 'COURIER',
+  },
+  'door-to-door-air': {
+    label: 'Door to Door — Air',
+    routePrefix: '/jobs/door-to-door-air',
+    permission: 'menu_jobs_air_export',
+    jobTypes: ['DOOR_TO_DOOR_AIR'],
+    defaultCreateType: 'DOOR_TO_DOOR_AIR',
+    listApiJobTypes: ['AIR_EXPORT'],
+  },
+  'door-to-door-sea': {
+    label: 'Door to Door — Sea',
+    routePrefix: '/jobs/door-to-door-sea',
+    permission: 'menu_jobs_sea_export',
+    jobTypes: ['DOOR_TO_DOOR_SEA'],
+    defaultCreateType: 'DOOR_TO_DOOR_SEA',
+    listApiJobTypes: ['SEA_FCL_EXPORT', 'SEA_LCL_EXPORT'],
   },
 };
 
@@ -255,6 +313,8 @@ export const JOB_TYPE_LABELS: Record<JobType, string> = {
   LAND: 'LAND',
   ROAD_FREIGHT: 'ROAD FREIGHT',
   COURIER: 'COURIER',
+  DOOR_TO_DOOR_AIR: 'DOOR TO DOOR AIR',
+  DOOR_TO_DOOR_SEA: 'DOOR TO DOOR SEA',
   CUSTOMS_CLEARANCE: 'CUSTOMS CLEARANCE',
   NVOCC_EXPORT: 'NVOCC EXPORT',
   NVOCC_IMPORT: 'NVOCC IMPORT',

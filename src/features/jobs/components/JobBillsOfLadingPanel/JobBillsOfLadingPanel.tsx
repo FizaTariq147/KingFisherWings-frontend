@@ -19,7 +19,14 @@ interface JobBillsOfLadingPanelProps {
 export function JobBillsOfLadingPanel({ jobId }: JobBillsOfLadingPanelProps) {
   const navigate = useNavigate();
   const { data: job } = useJob(jobId);
-  const { data: bills = [], refetch } = useJobBillsOfLading(jobId);
+  const jobType = String(job?.job_type ?? '').toUpperCase();
+  // OpenAPI bills-of-lading list is Sea FCL only — skip LCL / other modes.
+  const blApiEnabled =
+    jobType === 'SEA_FCL_EXPORT' ||
+    jobType === 'SEA_FCL_IMPORT' ||
+    jobType === 'NVOCC_EXPORT' ||
+    jobType === 'NVOCC_IMPORT';
+  const { data: bills = [], refetch } = useJobBillsOfLading(jobId, blApiEnabled);
   const mutations = useJobSubresourceMutations(jobId);
   const [error, setError] = useState<string | null>(null);
   const isAir = isAirwayBillJobType(job?.job_type);

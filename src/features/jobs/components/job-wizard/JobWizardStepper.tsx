@@ -1,13 +1,21 @@
 import { Check } from 'lucide-react';
 import { JOB_CREATE_WIZARD_STEPS } from '../../constants/jobWizard.constants';
 
+export type WizardStepDef = { key: string; label: string };
+
 type JobWizardStepperProps = {
   /** 0-based active step index */
   currentStep: number;
+  /** Defaults to standard Create Job steps. Pass custom steps for Door-to-Door, etc. */
+  steps?: readonly WizardStepDef[];
   className?: string;
 };
 
-export function JobWizardStepper({ currentStep, className = '' }: JobWizardStepperProps) {
+export function JobWizardStepper({
+  currentStep,
+  steps = JOB_CREATE_WIZARD_STEPS,
+  className = '',
+}: JobWizardStepperProps) {
   return (
     <nav aria-label="Create job steps" className={`w-full overflow-x-auto pb-1 ${className}`.trim()}>
       <ol className="relative mx-auto flex min-w-[640px] max-w-4xl items-start justify-between px-2">
@@ -15,7 +23,7 @@ export function JobWizardStepper({ currentStep, className = '' }: JobWizardStepp
           aria-hidden="true"
           className="pointer-events-none absolute left-[6%] right-[6%] top-3.5 h-px bg-[var(--color-neutral-200)]"
         />
-        {JOB_CREATE_WIZARD_STEPS.map((step, index) => {
+        {steps.map((step, index) => {
           const done = index < currentStep;
           const active = index === currentStep;
           return (

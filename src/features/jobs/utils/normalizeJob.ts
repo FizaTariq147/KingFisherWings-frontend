@@ -1191,6 +1191,24 @@ export function normalizeJob(raw: unknown): Job | null {
       undefined,
     resume_reason: pickString(r, 'resume_reason', 'resumeReason') || undefined,
     resumed_at: pickString(r, 'resumed_at', 'resumedAt') || undefined,
+    close_reason:
+      pickString(r, 'close_reason', 'closeReason', 'closure_reason', 'closureReason') ||
+      (String(r.status ?? '').toUpperCase() === 'CLOSED'
+        ? pickString(r, 'reason') || undefined
+        : undefined),
+    closed_at: pickString(r, 'closed_at', 'closedAt') || undefined,
+    cancel_reason:
+      pickString(
+        r,
+        'cancel_reason',
+        'cancelReason',
+        'cancellation_reason',
+        'cancellationReason',
+      ) ||
+      (String(r.status ?? '').toUpperCase() === 'CANCELLED'
+        ? pickString(r, 'reason') || undefined
+        : undefined),
+    cancelled_at: pickString(r, 'cancelled_at', 'cancelledAt') || undefined,
     // Do not fall back to MBL/HBL — that made dashboard BL === MBL.
     bl_number: pickString(r, 'bl_number', 'blNumber') || undefined,
     has_sale_invoice:

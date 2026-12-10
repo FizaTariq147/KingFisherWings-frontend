@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageBackLink } from '@/components/ui/PageBackLink';
 import { useAuthStore } from '@/store/authStore';
 import { JobForm } from '../components/JobForm';
+import { DoorToDoorAirForm, DoorToDoorSeaForm } from '../components/door-to-door';
 import type { JobDraftChargeLine } from '../components/job-wizard';
 import {
   JOB_SEGMENTS,
@@ -15,8 +16,9 @@ import {
 import { JOB_CREATE_WIZARD_STEPS } from '../constants/jobWizard.constants';
 import { useCreateWritableJobTypes } from '../hooks/useCreateWritableJobTypes';
 import { jobKeys, useCreateJob, useJob } from '../hooks/useJobs';
+import { jobService } from '../services/job.service';
 import { jobCreateDraftService } from '../services/jobCreateDraft.service';
-import type { CreateJobFormValues } from '../types/job.types';
+import type { CreateJobDto, CreateJobFormValues } from '../types/job.types';
 import type {
   JobCreateDraft,
   JobCreateDraftLocalBackup,
@@ -40,6 +42,7 @@ import {
   prefillChildFromMaster,
 } from '../utils/prefillChildFromMaster';
 import { persistJobWizardCosting } from '../utils/persistJobWizardCosting';
+import { getErrorMessage } from '../utils/getErrorMessage';
 import { isUuid } from '@/lib/isUuid';
 
 const DRAFT_SAVE_DEBOUNCE_MS = 800;
@@ -131,8 +134,12 @@ export default function JobCreatePage() {
   const [searchParams] = useSearchParams();
   const segment = segmentFromPath(pathname);
   const isGenericCreate = pathname === '/jobs/new' || !segment;
+  const isD2dCreate =
+    segment === 'door-to-door-air' || segment === 'door-to-door-sea';
   const create = useCreateJob();
   const [persistingCosting, setPersistingCosting] = useState(false);
+  const [d2dSubmitting, setD2dSubmitting] = useState(false);
+  const [d2dError, setD2dError] = useState<string | null>(null);
   const allowedJobTypes = useCreateWritableJobTypes('auth');
   const userId = useAuthStore((s) => s.user?.id ?? '');
 
@@ -319,6 +326,57 @@ export default function JobCreatePage() {
     ? 'Back to dashboard'
     : `Back to ${JOB_SEGMENTS[segment!].label.toLowerCase()} jobs`;
 
+  const submitD2d = async (payload: CreateJobDto & Record<string, unknown>) => {
+    setD2dSubmitting(true);
+    setD2dError(null);
+    try {
+      const shipperId = String(payload.shipper_id ?? '').trim();
+      if (!isUuid(shipperId)) {
+        setD2dError('Select a shipper (party master) before creating the booking.');
+        return;
+      }
+
+      stopDraftSaves();
+      const air = payload.d2d_air_details as Record<string, unknown> | undefined;
+      const sea = payload.d2d_sea_details as Record<string, unknown> | undefined;
+      const { d2d_air_details: _a, d2d_sea_details: _s, ...headerOnly } = payload;
+      void _a;
+      void _s;
+
+      // Header-first: nested d2d_*_details validation often 400s the whole POST.
+      // Create the job, then PUT /jobs/:id/d2d-*-details.
+      let created;
+      try {
+        created = await create.mutateAsync(headerOnly as CreateJobDto);
+      } catch (headerErr) {
+        try {
+          created = await create.mutateAsync(payload as CreateJobDto);
+        } catch {
+          throw headerErr;
+        }
+      }
+
+      await clearDraftEverywhere();
+      if (created?.id) {
+        try {
+          if (segment === 'door-to-door-air' && air) {
+            await jobService.upsertD2dAirDetails(created.id, air);
+          } else if (segment === 'door-to-door-sea' && sea) {
+            await jobService.upsertD2dSeaDetails(created.id, sea);
+          }
+        } catch {
+          // Job already created — details can be completed on the booking screen.
+        }
+      }
+      navigate(`${jobRoutePrefix(segment!)}/${created.id}`);
+    } catch (err) {
+      draftSavesEnabledRef.current = true;
+      setD2dError(getErrorMessage(err) || 'Failed to create door-to-door booking.');
+    } finally {
+      setD2dSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <PageBackLink to={backPath} label={backLabel} />
@@ -331,9 +389,47 @@ export default function JobCreatePage() {
             ETA, ETD, origin/destination ports, and container info are filled from the
             consolidation master. Set this shipment&apos;s own customer and consignee.
           </p>
+        ) : isD2dCreate ? (
+          <p className="mt-1 text-sm text-[var(--color-neutral-600)]">
+            {segment === 'door-to-door-sea'
+              ? 'Door-to-door sea booking — routing, first/last mile, cargo, and compliance.'
+              : 'Door-to-door air booking — routing, first/last mile, cargo, and compliance.'}
+          </p>
         ) : null}
       </div>
-      {allowedJobTypes.length === 0 ? (
+      {isD2dCreate && d2dError ? (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          {d2dError}
+        </div>
+      ) : null}
+      {isD2dCreate ? (
+        segment === 'door-to-door-sea' ? (
+          <DoorToDoorSeaForm
+            isSubmitting={d2dSubmitting || create.isPending}
+            onCancel={() => navigate(backPath)}
+            onSubmit={async ({ job, d2d_sea_details }) => {
+              await submitD2d({
+                ...job,
+                d2d_sea_details,
+              } as CreateJobDto & Record<string, unknown>);
+            }}
+          />
+        ) : (
+          <DoorToDoorAirForm
+            isSubmitting={d2dSubmitting || create.isPending}
+            onCancel={() => navigate(backPath)}
+            onSubmit={async ({ job, d2d_air_details }) => {
+              await submitD2d({
+                ...job,
+                d2d_air_details,
+              } as CreateJobDto & Record<string, unknown>);
+            }}
+          />
+        )
+      ) : allowedJobTypes.length === 0 ? (
         <div
           role="status"
           className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
@@ -409,10 +505,10 @@ export default function JobCreatePage() {
               }
             }
 
-            // Stay on Consolidation segment when creating a master or child from there.
+            // Stay on department segment after create.
             const detailPath =
               segment === 'consolidation'
-                ? `${jobRoutePrefix('consolidation')}/${target.id}`
+                ? `${jobRoutePrefix(segment)}/${target.id}`
                 : jobDetailPath(target);
             navigate(detailPath, {
               state: costingWarnings?.length ? { costingWarnings } : undefined,

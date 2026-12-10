@@ -161,7 +161,7 @@ export function DashboardAlertPills({
     {
       key: 'cancelled',
       label: 'Cancelled',
-      to: jobsPath('?category=cancelled'),
+      to: '/jobs/cancelled',
       icon: Ban,
       tone: 'bg-[var(--dash-tone-muted-bg)] text-[var(--dash-tone-muted-text)]',
       count: n('cancelled'),

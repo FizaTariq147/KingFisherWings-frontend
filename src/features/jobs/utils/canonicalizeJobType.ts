@@ -40,9 +40,16 @@ export function canonicalizeJobType(value: unknown, fallback: JobType = 'AIR_EXP
     ROAD_TRANSPORT: 'ROAD_FREIGHT',
     TRUCK: 'ROAD_FREIGHT',
     TRUCKING: 'ROAD_FREIGHT',
+    DOOR_TO_DOOR: 'DOOR_TO_DOOR_AIR',
+    DOORTODOOR: 'DOOR_TO_DOOR_AIR',
+    DOOR_TO_DOOR_AIR: 'DOOR_TO_DOOR_AIR',
+    DOOR_TO_DOOR_SEA: 'DOOR_TO_DOOR_SEA',
   };
   if (aliases[raw]) return aliases[raw];
 
+  if (raw.startsWith('DOOR_TO_DOOR')) {
+    return raw.includes('SEA') ? 'DOOR_TO_DOOR_SEA' : 'DOOR_TO_DOOR_AIR';
+  }
   if (raw.startsWith('AIR_')) {
     return raw.includes('IMP') ? 'AIR_IMPORT' : 'AIR_EXPORT';
   }

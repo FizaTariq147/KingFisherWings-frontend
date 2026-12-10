@@ -94,10 +94,32 @@ export function deptAllowedByVisibleJobTypes(
         'road_freight',
         'road',
         'land',
-        'courier',
         'ROAD_FREIGHT',
         'LAND',
+      ]);
+    case 'courier':
+      return matches([
+        'courier',
         'COURIER',
+        // Legacy: courier lived under road freight grants.
+        'road_freight',
+        'ROAD_FREIGHT',
+      ]);
+    case 'door-to-door':
+      return matches([
+        'door_to_door',
+        'doortodoor',
+        'door_to_door_air',
+        'door_to_door_sea',
+        'DOOR_TO_DOOR',
+        'DOOR_TO_DOOR_AIR',
+        'DOOR_TO_DOOR_SEA',
+        // Until a dedicated door_to_door matrix key exists, Air / Sea grants open this dept.
+        'air_export',
+        'AIR_EXPORT',
+        'sea_export',
+        'sea_fcl_export',
+        'SEA_FCL_EXPORT',
       ]);
     case 'customs-clearance':
       return matches([
@@ -160,8 +182,14 @@ export function deriveVisibleTokensFromOpsPermissions(
     if (sub.includes('sea_import') || sub.includes('fcl_import') || sub.includes('lcl_import')) {
       out.add('sea_import');
     }
-    if (sub.includes('road') || sub === 'land' || sub.includes('courier')) {
+    if (sub.includes('road') || sub === 'land') {
       out.add('road_freight');
+    }
+    if (sub.includes('courier')) {
+      out.add('courier');
+    }
+    if (sub.includes('door_to_door') || sub.includes('doortodoor')) {
+      out.add('door_to_door');
     }
   }
   return [...out];

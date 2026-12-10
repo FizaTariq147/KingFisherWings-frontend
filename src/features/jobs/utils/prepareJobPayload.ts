@@ -1,6 +1,14 @@
 import { isUuid } from '@/lib/isUuid';
-import { apiJobTypeForCreate } from '../constants/job.constants';
+import {
+  apiJobTypeForCreate,
+  DOOR_TO_DOOR_TAG,
+  isDoorToDoorJobType,
+} from '../constants/job.constants';
 import type { CreateJobDto, Job, UpdateJobDto } from '../types/job.types';
+import {
+  legacyAirDetailsToApi,
+  legacySeaDetailsToApi,
+} from './toUpsertD2dDetailsDto';
 
 export const JOB_FORM_DEFAULTS: CreateJobDto = {
   job_type: 'AIR_EXPORT',
@@ -67,9 +75,52 @@ function omitEmpty(obj: Record<string, unknown>): Record<string, unknown> {
     if (value === '' || value === null || value === undefined) continue;
     if (typeof value === 'number' && !Number.isFinite(value)) continue;
     if (Array.isArray(value) && value.length === 0) continue;
+    if (typeof value === 'object' && !Array.isArray(value)) {
+      const cleaned = omitEmpty(value as Record<string, unknown>);
+      if (Object.keys(cleaned).length === 0) continue;
+      out[key] = cleaned;
+      continue;
+    }
     out[key] = value;
   }
   return out;
+}
+
+/** BE CreateJobDto / UpsertD2d* forbid root `currency_code` (use customs_currency on D2D). */
+function stripDisallowedJobCurrencyFields(payload: Record<string, unknown>): void {
+  delete payload.currency_code;
+  delete payload.currencyCode;
+  delete payload.currency;
+  // Nested bags occasionally inherit FE form currency_code — never send it.
+  for (const key of ['d2d_air_details', 'd2d_sea_details', 'air_details', 'land_details'] as const) {
+    const nested = payload[key];
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      const bag = nested as Record<string, unknown>;
+      delete bag.currency_code;
+      delete bag.currencyCode;
+      delete bag.currency;
+    }
+  }
+}
+
+/** Nested UpsertD2d* — avoid OpenAPI 400s (hs length, ISO currency, bad dates). */
+function sanitizeD2dNestedDetails(
+  mapped: Record<string, unknown>,
+): Record<string, unknown> {
+  stripDisallowedJobCurrencyFields(mapped);
+  const nestedHs = String(mapped.hs_code ?? '').trim();
+  if (!nestedHs || nestedHs.length < 4) delete mapped.hs_code;
+  else if (nestedHs.length > 12) mapped.hs_code = nestedHs.slice(0, 12);
+  const cur = String(mapped.customs_currency ?? '')
+    .trim()
+    .toUpperCase();
+  if (!cur) delete mapped.customs_currency;
+  else mapped.customs_currency = cur.slice(0, 3);
+  const readyTo = String(mapped.cargo_ready_to ?? '').trim();
+  if (readyTo && !/^\d{4}-\d{2}-\d{2}/.test(readyTo)) {
+    delete mapped.cargo_ready_to;
+  }
+  return mapped;
 }
 
 /**
@@ -135,9 +186,85 @@ export function prepareJobPayload(
     delete payload.dg_class;
   }
 
-  // SEA_CONSOLIDATION is FE-only until OpenAPI enum includes it.
+  // SEA_CONSOLIDATION → SEA_LCL_EXPORT; DOOR_TO_DOOR_* → AIR_EXPORT / SEA_*_EXPORT.
+  const originalJobType =
+    typeof payload.job_type === 'string' ? payload.job_type : undefined;
+  const doorToDoor = isDoorToDoorJobType(originalJobType);
+  const loadTypeHint = String(
+    (payload as Record<string, unknown>).load_type ?? '',
+  )
+    .trim()
+    .toUpperCase();
   if (typeof payload.job_type === 'string') {
-    payload.job_type = apiJobTypeForCreate(payload.job_type);
+    payload.job_type = apiJobTypeForCreate(payload.job_type, {
+      load_type: loadTypeHint || undefined,
+    });
+  }
+  if (doorToDoor) {
+    payload.service_scope = 'DOOR_TO_DOOR';
+    const tags = Array.isArray(payload.tags) ? [...payload.tags] : [];
+    if (
+      !tags.some(
+        (t) =>
+          String(t ?? '')
+            .trim()
+            .toLowerCase()
+            .replace(/[\s-]+/g, '_') === DOOR_TO_DOOR_TAG,
+      )
+    ) {
+      tags.push(DOOR_TO_DOOR_TAG);
+    }
+    const isLcl =
+      loadTypeHint === 'LCL' ||
+      tags.some(
+        (t) =>
+          String(t ?? '')
+            .trim()
+            .toLowerCase()
+            .replace(/[\s-]+/g, '_') === 'd2d_lcl',
+      );
+    const isFcl =
+      loadTypeHint === 'FCL' ||
+      tags.some(
+        (t) =>
+          String(t ?? '')
+            .trim()
+            .toLowerCase()
+            .replace(/[\s-]+/g, '_') === 'd2d_fcl',
+      );
+    if (isLcl && !tags.includes('d2d_lcl')) tags.push('d2d_lcl');
+    if (isFcl && !isLcl && !tags.includes('d2d_fcl')) tags.push('d2d_fcl');
+    payload.tags = tags;
+    // Mapped to concrete SEA_* / AIR_* — load_type is only for DOOR_TO_DOOR_SEA alias.
+    delete (payload as Record<string, unknown>).load_type;
+    // CreateJobDto.hs_code minLength 4 / maxLength 12.
+    const hs = String(payload.hs_code ?? '').trim();
+    if (!hs || hs.length < 4) delete payload.hs_code;
+    else if (hs.length > 12) payload.hs_code = hs.slice(0, 12);
+  }
+
+  // CreateJobDto / UpdateJobDto do not whitelist currency_code (forbidNonWhitelisted).
+  // D2D customs currency lives on nested details as customs_currency.
+  stripDisallowedJobCurrencyFields(payload);
+
+  // Nested D2D child payloads — OpenAPI UpsertD2d* shapes; strip if empty.
+  const airDetails = (payload as Record<string, unknown>).d2d_air_details;
+  if (airDetails && typeof airDetails === 'object') {
+    const mapped = sanitizeD2dNestedDetails(
+      legacyAirDetailsToApi(airDetails as never) as Record<string, unknown>,
+    );
+    (payload as Record<string, unknown>).d2d_air_details = mapped;
+  } else {
+    delete (payload as Record<string, unknown>).d2d_air_details;
+  }
+  const seaDetails = (payload as Record<string, unknown>).d2d_sea_details;
+  if (seaDetails && typeof seaDetails === 'object') {
+    const mapped = sanitizeD2dNestedDetails(
+      legacySeaDetailsToApi(seaDetails as never) as Record<string, unknown>,
+    );
+    (payload as Record<string, unknown>).d2d_sea_details = mapped;
+  } else {
+    delete (payload as Record<string, unknown>).d2d_sea_details;
   }
 
   const jobType = String(payload.job_type ?? '').toUpperCase();

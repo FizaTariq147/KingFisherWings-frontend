@@ -130,6 +130,7 @@ import JobEditPage from '../features/jobs/pages/JobEditPage'
 import JobBarcodeScanPage from '../features/jobs/pages/JobBarcodeScanPage'
 import JobsOnHoldPage from '../features/jobs/pages/JobsOnHoldPage'
 import JobsClosedPage from '../features/jobs/pages/JobsClosedPage'
+import JobsCancelledPage from '../features/jobs/pages/JobsCancelledPage'
 import JobReopenRequestsPage from '../features/jobs/pages/JobReopenRequestsPage'
 import AccountsJobsPage from '../features/jobs/pages/AccountsJobsPage'
 import StaffAllJobsPage from '../features/jobs/pages/StaffAllJobsPage'
@@ -587,6 +588,7 @@ export const router = createBrowserRouter([
               { path: '/jobs/all', element: <StaffAllJobsPage /> },
               { path: '/jobs/on-hold', element: <JobsOnHoldPage /> },
               { path: '/jobs/closed', element: <JobsClosedPage /> },
+              { path: '/jobs/cancelled', element: <JobsCancelledPage /> },
               {
                 element: (
                   <ProtectedRoute requireAnyRole={[...TENANT_USER_MANAGER_ROLE_SLUGS]} />
@@ -624,6 +626,18 @@ export const router = createBrowserRouter([
               { path: '/jobs/road-freight/new', element: <JobCreatePage /> },
               { path: '/jobs/road-freight/:id/edit', element: <JobEditPage /> },
               { path: '/jobs/road-freight/:id', element: <JobDetailPage /> },
+              { path: '/jobs/courier', element: <JobListPage /> },
+              { path: '/jobs/courier/new', element: <JobCreatePage /> },
+              { path: '/jobs/courier/:id/edit', element: <JobEditPage /> },
+              { path: '/jobs/courier/:id', element: <JobDetailPage /> },
+              { path: '/jobs/door-to-door-air', element: <JobListPage /> },
+              { path: '/jobs/door-to-door-air/new', element: <JobCreatePage /> },
+              { path: '/jobs/door-to-door-air/:id/edit', element: <JobEditPage /> },
+              { path: '/jobs/door-to-door-air/:id', element: <JobDetailPage /> },
+              { path: '/jobs/door-to-door-sea', element: <JobListPage /> },
+              { path: '/jobs/door-to-door-sea/new', element: <JobCreatePage /> },
+              { path: '/jobs/door-to-door-sea/:id/edit', element: <JobEditPage /> },
+              { path: '/jobs/door-to-door-sea/:id', element: <JobDetailPage /> },
               /* BE / notifications often use bare /jobs/:id — resolve segment then redirect */
               { path: '/jobs/:id', element: <JobDeepLinkPage /> },
             ],

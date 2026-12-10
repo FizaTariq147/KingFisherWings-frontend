@@ -48,6 +48,10 @@ export type InvoiceFormatPdfData = {
   jobNumber?: string;
   shipmentNumber?: string;
   referenceNo?: string;
+  /** Carrier / client booking reference when present on the job. */
+  bookingNo?: string;
+  /** Voyage number when distinct from vesselFlight. */
+  voyageNo?: string;
   /** House air waybill number from the open job or shipment. */
   hawbNo?: string;
   /** Master air waybill number from the open job. */

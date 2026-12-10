@@ -55,3 +55,21 @@ export function isHandoffLimitedJob(job: HandoffJob, user?: HandoffActor): boole
 export function isJobHardClosed(job: Pick<Job, 'status'> | null | undefined): boolean {
   return String(job?.status ?? '').toUpperCase() === 'CLOSED';
 }
+
+/**
+ * Staff must not work CLOSED or CANCELLED jobs until Tenant Admin unlocks
+ * (reopen / approve reopen-request). Prefer BE `actions.can_edit` when present;
+ * this is the status fallback when actions are omitted.
+ */
+export function isJobStaffLocked(
+  job: Pick<Job, 'status' | 'actions'> | null | undefined,
+): boolean {
+  if (!job) return false;
+  // Explicit BE allow wins (e.g. after approved reopen while payload is still catching up).
+  if (job.actions?.can_edit === true) return false;
+  if (job.actions?.can_edit === false) return true;
+  const status = String(job.status ?? '')
+    .trim()
+    .toUpperCase();
+  return status === 'CLOSED' || status === 'CANCELLED';
+}

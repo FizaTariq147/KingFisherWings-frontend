@@ -113,6 +113,10 @@ export type OfficialFaceData = {
   jobNumber?: string;
   referenceNo?: string;
   invoiceNumber?: string;
+  /** Carrier / client booking reference when present on the job. */
+  bookingNo?: string;
+  /** Voyage number when distinct from vesselFlight. */
+  voyageNo?: string;
   hawbNo?: string;
   hblNo?: string;
   mawbNo?: string;

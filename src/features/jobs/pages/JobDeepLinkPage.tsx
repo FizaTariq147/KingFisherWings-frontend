@@ -28,9 +28,13 @@ export default function JobDeepLinkPage() {
       try {
         const job = await jobService.getById(id);
         if (cancelled) return;
-        navigate(jobDetailPath({ id: job.id, job_type: job.job_type }, tab ? { tab } : undefined), {
-          replace: true,
-        });
+        navigate(
+          jobDetailPath(
+            { id: job.id, job_type: job.job_type, tags: job.tags },
+            tab ? { tab } : undefined,
+          ),
+          { replace: true },
+        );
       } catch {
         if (cancelled) return;
         setError('Job not found.');

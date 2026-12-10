@@ -6,6 +6,9 @@ const LABELS: Record<string, string> = {
   SEA_FCL_IMPORT: 'FCL Import',
   AIR_EXPORT: 'Air Export',
   AIR_IMPORT: 'Air Import',
+  COURIER: 'Courier',
+  DOOR_TO_DOOR_AIR: 'Door to Door Air',
+  DOOR_TO_DOOR_SEA: 'Door to Door Sea',
 };
 
 export function operationTypeLabel(code?: string | null): string | null {

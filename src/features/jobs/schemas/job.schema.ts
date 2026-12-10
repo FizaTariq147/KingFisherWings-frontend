@@ -188,6 +188,12 @@ export const createJobBaseSchema = z.object({
     .optional(),
   origin_door_address: optionalTextUndef({ max: 2000 }),
   dest_door_address: optionalTextUndef({ max: 2000 }),
+  /** Sea door-to-door FCL/LCL — CreateJobDto.load_type. */
+  load_type: z.enum(['FCL', 'LCL', 'fcl', 'lcl']).optional(),
+  /** Nested OpenAPI UpsertD2dAirDetailsDto on create. */
+  d2d_air_details: z.record(z.string(), z.unknown()).optional(),
+  /** Nested OpenAPI UpsertD2dSeaDetailsDto on create. */
+  d2d_sea_details: z.record(z.string(), z.unknown()).optional(),
   cargo_category: z
     .enum([
       'GENERAL',

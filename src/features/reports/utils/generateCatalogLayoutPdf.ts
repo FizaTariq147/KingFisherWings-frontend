@@ -500,6 +500,8 @@ export async function generateCatalogLayoutPdf(
                   billToLines: billToLines.length ? billToLines : undefined,
                   jobNumber: data.jobNumber,
                   referenceNo: data.referenceNo,
+                  bookingNo: data.bookingNo,
+                  voyageNo: data.voyageNo,
                   invoiceNumber: data.invoiceNumber,
                   hawbNo: data.hawbNo || (isBlOrAwb ? data.hblNo : undefined),
                   hblNo: data.hblNo,

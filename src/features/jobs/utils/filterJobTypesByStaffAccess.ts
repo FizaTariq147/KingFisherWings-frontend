@@ -69,7 +69,23 @@ const DEPT_JOB_TYPE_RULES: DeptAccessRule[] = [
     matrixModule: 'operations',
     matrixSubmodule: 'road_freight',
     permission: 'menu_jobs_air_export',
-    jobTypes: ['ROAD_FREIGHT'],
+    jobTypes: ['ROAD_FREIGHT', 'LAND'],
+  },
+  {
+    deptKey: 'courier',
+    matrixModule: 'operations',
+    matrixSubmodule: 'courier',
+    permission: 'menu_jobs_air_export',
+    permissionAny: ['menu_jobs_air_export'],
+    jobTypes: ['COURIER'],
+  },
+  {
+    deptKey: 'door-to-door',
+    matrixModule: 'operations',
+    matrixSubmodule: 'door_to_door',
+    permission: 'menu_jobs_air_export',
+    permissionAny: ['menu_jobs_air_export', 'menu_jobs_sea_export'],
+    jobTypes: ['DOOR_TO_DOOR_AIR', 'DOOR_TO_DOOR_SEA'],
   },
   {
     deptKey: 'customs-clearance',
@@ -153,12 +169,20 @@ function staffCanAccessDept(
     return true;
   }
 
-  const matrixOk = hasMatrixSubmoduleAccess(
-    perms,
-    rule.matrixModule,
-    rule.matrixSubmodule,
-    level,
-  );
+  const matrixOk =
+    hasMatrixSubmoduleAccess(
+      perms,
+      rule.matrixModule,
+      rule.matrixSubmodule,
+      level,
+    ) ||
+    // Courier previously lived under Road Freight — keep road_freight grants working.
+    (rule.deptKey === 'courier' &&
+      hasMatrixSubmoduleAccess(perms, 'operations', 'road_freight', level)) ||
+    // Door to Door shares Air / Sea ops grants until a dedicated matrix key is assigned.
+    (rule.deptKey === 'door-to-door' &&
+      (hasMatrixSubmoduleAccess(perms, 'operations', 'air_export', level) ||
+        hasMatrixSubmoduleAccess(perms, 'operations', 'sea_export', level)));
   if (matrixOk) {
     if (opts.unrestrictedOps) return true;
     // No explicit scope (null) → matrix alone is enough; [] stays locked above.

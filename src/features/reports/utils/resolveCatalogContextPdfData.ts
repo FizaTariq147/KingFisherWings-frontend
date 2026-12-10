@@ -258,9 +258,14 @@ export function jobRecordToFormatPdfData(job: {
     flight_date?: string | null;
     freight_type?: string | null;
   } | null;
+  booking_number?: string | null;
+  carrier_booking_ref?: string | null;
+  client_booking_no?: string | null;
   sea_fcl_details?: {
     hbl_number?: string | null;
     mbl_number?: string | null;
+    booking_number?: string | null;
+    carrier_booking_ref?: string | null;
     vessel_name?: string | null;
     voyage_number?: string | null;
     place_of_receipt?: string | null;
@@ -274,6 +279,8 @@ export function jobRecordToFormatPdfData(job: {
   sea_lcl_details?: {
     hbl_number?: string | null;
     mbl_number?: string | null;
+    booking_number?: string | null;
+    carrier_booking_ref?: string | null;
     vessel_name?: string | null;
     voyage_number?: string | null;
     place_of_receipt?: string | null;
@@ -362,6 +369,15 @@ export function jobRecordToFormatPdfData(job: {
     job.sea_fcl_details?.voyage_number,
     job.sea_lcl_details?.voyage_number,
   );
+  const bookingNo = pickTrimmed(
+    job.booking_number,
+    job.carrier_booking_ref,
+    job.client_booking_no,
+    job.sea_fcl_details?.booking_number,
+    job.sea_fcl_details?.carrier_booking_ref,
+    job.sea_lcl_details?.booking_number,
+    job.sea_lcl_details?.carrier_booking_ref,
+  );
   const flightNo = pickTrimmed(
     job.flight_number,
     job.flight_no,
@@ -426,6 +442,8 @@ export function jobRecordToFormatPdfData(job: {
     portOfDischarge: dest,
     commodity,
     vesselFlight: vesselFlight || undefined,
+    voyageNo: voyageNo || undefined,
+    bookingNo,
     carrier: carrierName,
     currencyCode: pickTrimmed(job.currency_code),
     hawbNo: pickTrimmed(job.air_details?.hawb_number, job.hawb_number, job.hawb_no),
