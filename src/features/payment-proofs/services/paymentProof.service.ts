@@ -30,6 +30,11 @@ function unwrapEntity(raw: unknown): unknown {
   return raw;
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
 export const paymentProofService = {
   async listForInvoice(invoiceId: string): Promise<PaymentProof[]> {
     const res = await withGatewayRetry(() =>
@@ -102,6 +107,32 @@ export const paymentProofService = {
         );
         throw err;
       }
+
+      // Best-effort: copy upload notes onto the posted RECEIPT narration so statements show them.
+      const notes = dto.notes?.trim();
+      if (notes && rec) {
+        const paymentId = [
+          rec.payment_id,
+          rec.gl_payment_id,
+          rec.receipt_id,
+          asRecord(rec.payment)?.id,
+          asRecord(rec.receipt)?.id,
+          asRecord(rec.gl_payment)?.id,
+        ]
+          .map((v) => (typeof v === 'string' ? v.trim() : ''))
+          .find((v) => /^[0-9a-f-]{36}$/i.test(v));
+        if (paymentId) {
+          try {
+            const { glPaymentService } = await import(
+              '@/features/glPayments/services/glPayment.service'
+            );
+            await glPaymentService.update(paymentId, { narration: notes });
+          } catch {
+            /* Posted receipts may reject PATCH — statement enrich still uses proof notes. */
+          }
+        }
+      }
+
       const proof = normalizePaymentProof(root) ?? normalizePaymentProof(rec?.proof ?? rec?.payment_proof);
       if (!proof && rec) {
         // Success may return receipt / payment envelope without a nested proof shape.
@@ -111,11 +142,12 @@ export const paymentProofService = {
           status: 'APPROVED',
           amount: dto.amount,
           paymentDate: dto.payment_date,
+          notes: dto.notes,
           raw: rec,
         };
       }
       if (!proof) throw new Error('Mark paid succeeded but response was unexpected.');
-      return proof;
+      return { ...proof, notes: proof.notes || dto.notes };
     } catch (error) {
       if (
         error &&
