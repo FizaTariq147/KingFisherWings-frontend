@@ -3,7 +3,7 @@ import type { Job } from '../types/job.types';
 import { canonicalizeJobType } from './canonicalizeJobType';
 import { effectiveListJobTypes } from './deptAccessFromStaffGrants';
 import { filterJobTypesByStaffAccess } from './filterJobTypesByStaffAccess';
-import { isHandoffLimitedJob } from './isHandoffLimitedJob';
+import { isHandoffLimitedJob, isJobStaffLocked } from './isHandoffLimitedJob';
 import { isOpsUnrestrictedUser } from './isOpsUnrestrictedUser';
 import { isTransportHandoffOnly } from './isTransportHandoffOnly';
 import { jobEditable } from './jobRoute';
@@ -96,18 +96,21 @@ export function canSeeJob(
 /**
  * Edit (and close when gated by edit): trust BE `actions.can_edit` when present;
  * else writable job type + open status.
- * CLOSED is a hard lock — all can_edit* false; use closed-overrides / reopen-request.
+ * CLOSED / CANCELLED are staff-locked until Tenant Admin allows work again
+ * (reopen / approve reopen-request). Prefer `actions.can_*` from the API —
+ * do not invent staff overrides beyond that.
  * Handoff-limited view is never full-edit (containers/trucker/port-token only).
  */
 export function canEditJob(
   job: Job,
   user?: AccessActor | null,
 ): boolean {
-  if (String(job.status ?? '').toUpperCase() === 'CLOSED') return false;
   // Tenant Admin / Branch Manager / unrestricted ops are never handoff-limited.
   if (isHandoffLimitedJob(job, user)) return false;
   if (job.actions?.can_edit === false) return false;
-  if (job.actions?.can_edit === true) return jobEditable(job.status);
+  if (job.actions?.can_edit === true) return true;
+  // No explicit actions: lock CLOSED/CANCELLED for all staff ERP work.
+  if (isJobStaffLocked(job)) return false;
   if (!jobEditable(job.status)) return false;
   return jobTypeIsWritable(job, user);
 }

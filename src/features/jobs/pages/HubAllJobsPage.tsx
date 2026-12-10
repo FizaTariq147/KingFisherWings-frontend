@@ -626,8 +626,17 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
           }}
           onConfirm={(opts) => {
             const j = confirm.job;
+            const reason = opts?.reason?.trim();
             if (confirm.action === 'cancel') {
-              return run(j, () => lifecycle.cancel.mutateAsync(j.id), 'Job cancelled.');
+              return run(
+                j,
+                () =>
+                  lifecycle.cancel.mutateAsync({
+                    id: j.id,
+                    body: reason ? { reason } : undefined,
+                  }),
+                'Job cancelled.',
+              );
             }
             if (confirm.action === 'close') {
               return run(
@@ -635,7 +644,10 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
                 () =>
                   lifecycle.close.mutateAsync({
                     id: j.id,
-                    body: opts?.force ? { force: true } : undefined,
+                    body: {
+                      ...(opts?.force ? { force: true } : {}),
+                      ...(reason ? { reason } : {}),
+                    },
                   }),
                 opts?.force ? 'Job force-closed.' : 'Job closed.',
               );

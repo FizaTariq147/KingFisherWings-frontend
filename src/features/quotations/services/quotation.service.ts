@@ -268,7 +268,6 @@ function buildListQuery(
   const copyKeys = [
     'search',
     'status',
-    'job_type',
     'incoterm',
     'created_by',
     'from_date',
@@ -277,6 +276,19 @@ function buildListQuery(
   for (const key of copyKeys) {
     const val = params[key];
     if (typeof val === 'string' && val.trim()) query[key] = val.trim();
+  }
+  // OpenAPI quotation list enum has no SEA_CONSOLIDATION / DOOR_TO_DOOR_*.
+  if (typeof params.job_type === 'string' && params.job_type.trim()) {
+    const raw = params.job_type.trim().toUpperCase().replace(/[\s-]+/g, '_');
+    if (raw === 'SEA_CONSOLIDATION' || raw === 'CONSOLIDATION') {
+      query.job_type = 'SEA_LCL_EXPORT';
+    } else if (raw === 'DOOR_TO_DOOR_AIR' || raw === 'DOOR_TO_DOOR') {
+      query.job_type = 'AIR_EXPORT';
+    } else if (raw === 'DOOR_TO_DOOR_SEA') {
+      query.job_type = 'SEA_FCL_EXPORT';
+    } else {
+      query.job_type = params.job_type.trim();
+    }
   }
   const uuidKeys = [
     'customer_id',

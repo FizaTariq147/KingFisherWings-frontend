@@ -1653,6 +1653,12 @@ export interface Job {
   expected_release_at?: string;
   resume_reason?: string;
   resumed_at?: string;
+  /** User reason from POST /jobs/:id/close (BE must persist). */
+  close_reason?: string;
+  closed_at?: string;
+  /** User reason from POST /jobs/:id/cancel (BE must persist). */
+  cancel_reason?: string;
+  cancelled_at?: string;
   /**
    * Job-level ops identity (show_all / EDI / portal).
    * BL alias prefers MBL when writing; container syncs to primary JobContainer.

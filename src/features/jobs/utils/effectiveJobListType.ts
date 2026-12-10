@@ -1,6 +1,20 @@
-import type { JobType } from '../constants/job.constants';
+import {
+  DOOR_TO_DOOR_TAG,
+  type JobType,
+} from '../constants/job.constants';
 import type { Job } from '../types/job.types';
 import { canonicalizeJobType } from './canonicalizeJobType';
+
+function hasDoorToDoorTag(tags: unknown): boolean {
+  if (!Array.isArray(tags)) return false;
+  return tags.some(
+    (t) =>
+      String(t ?? '')
+        .trim()
+        .toLowerCase()
+        .replace(/[\s-]+/g, '_') === DOOR_TO_DOOR_TAG,
+  );
+}
 
 /** Infer job_type from numbers like JOB/FI/11/26/00004 when list payload omits/mis-labels type. */
 export function inferJobTypeFromJobNumber(jobNumber?: string): JobType | undefined {
@@ -24,16 +38,40 @@ export function inferJobTypeFromJobNumber(jobNumber?: string): JobType | undefin
     return 'NVOCC_EXPORT';
   }
   if (n.includes('/CR/') || n.includes('-CR-')) return 'COURIER';
+  if (n.includes('/DDA/') || n.includes('-DDA-')) return 'DOOR_TO_DOOR_AIR';
+  if (n.includes('/DDS/') || n.includes('-DDS-')) return 'DOOR_TO_DOOR_SEA';
   return undefined;
+}
+
+function isDoorToDoorScope(scope: unknown): boolean {
+  return (
+    String(scope ?? '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_') === 'DOOR_TO_DOOR'
+  );
 }
 
 /**
  * Prefer job-number mid-code when normalize defaulted to AIR_EXPORT or type is missing.
+ * Door-to-door bookings (mapped to AIR/SEA on create) remapped via tag or service_scope.
  * Used so staff department / Active shipments filters do not drop Sea/Road rows.
  */
-export function effectiveJobListType(job: Pick<Job, 'job_type' | 'job_number'>): JobType {
+export function effectiveJobListType(
+  job: Pick<Job, 'job_type' | 'job_number' | 'tags' | 'service_scope'>,
+): JobType {
   const fromNumber = inferJobTypeFromJobNumber(job.job_number);
   const fromField = canonicalizeJobType(String(job.job_type ?? ''));
+  if (hasDoorToDoorTag(job.tags) || isDoorToDoorScope(job.service_scope)) {
+    if (
+      fromField === 'DOOR_TO_DOOR_SEA' ||
+      fromField.startsWith('SEA_') ||
+      fromNumber?.startsWith('SEA_')
+    ) {
+      return 'DOOR_TO_DOOR_SEA';
+    }
+    return 'DOOR_TO_DOOR_AIR';
+  }
   if (fromNumber && (fromField === 'AIR_EXPORT' || !job.job_type)) return fromNumber;
   if (fromNumber && fromField !== fromNumber) return fromNumber;
   return fromField;

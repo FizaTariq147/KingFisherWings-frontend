@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { appType, listShell, erpTable } from '@/lib/erpTypography';
@@ -8,8 +8,10 @@ import { PageBackLink } from '@/components/ui/PageBackLink';
 import { EmptyState, ErrorState, OperationTypeBadge } from '@/components/erp';
 import { useAuthStore } from '@/store/authStore';
 import { JobInvoiceCell } from '../components/JobTable/JobInvoiceCell';
+import { JobStaffLockedModal } from '../components/JobStaffLockedModal';
 import { jobService } from '../services/job.service';
 import { jobStatusDisplayLabel } from '../constants/job.constants';
+import type { Job } from '../types/job.types';
 import { jobDetailPath, jobDisplayNumber } from '../utils/jobRoute';
 import { getErrorMessage } from '../utils/getErrorMessage';
 
@@ -20,10 +22,16 @@ function formatWhen(value?: string): string {
   return new Date(d).toLocaleString();
 }
 
+function jobCloseReason(job: Job): string {
+  return job.close_reason?.trim() || job.cancel_reason?.trim() || '';
+}
+
 /** Dashboard header “Closed” tab — jobs with status CLOSED only. */
 export default function JobsClosedPage() {
+  const navigate = useNavigate();
   const accessToken = useAuthStore((s) => s.accessToken);
   const [page, setPage] = useState(1);
+  const [lockedJob, setLockedJob] = useState<Job | null>(null);
 
   const query = useQuery({
     queryKey: ['jobs', 'closed', page] as const,
@@ -91,26 +99,40 @@ export default function JobsClosedPage() {
                   <th className={erpTable.th}>Job</th>
                   <th className={erpTable.th}>Type</th>
                   <th className={erpTable.th}>Invoice</th>
+                  <th className={erpTable.th}>Reason</th>
                   <th className={erpTable.th}>Status</th>
                   <th className={erpTable.th}>Updated</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((job) => (
-                  <tr key={job.id} className={erpTable.tr}>
+                  <tr
+                    key={job.id}
+                    className={`${erpTable.row} cursor-pointer`}
+                    onClick={() => setLockedJob(job)}
+                  >
                     <td className={erpTable.td}>
-                      <Link
-                        to={jobDetailPath(job)}
+                      <button
+                        type="button"
                         className="font-medium text-[var(--color-primary-700)] underline-offset-2 hover:underline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLockedJob(job);
+                        }}
                       >
                         {jobDisplayNumber(job)}
-                      </Link>
+                      </button>
                     </td>
                     <td className={erpTable.td}>
                       <OperationTypeBadge code={job.job_type} />
                     </td>
                     <td className={erpTable.td}>
                       <JobInvoiceCell job={job} />
+                    </td>
+                    <td className={`${erpTable.td} max-w-[240px]`}>
+                      <span className="whitespace-normal break-words text-[12px] text-[var(--color-neutral-700)]">
+                        {jobCloseReason(job) || '—'}
+                      </span>
                     </td>
                     <td className={erpTable.td}>{jobStatusDisplayLabel(job)}</td>
                     <td className={erpTable.td}>{formatWhen(job.updated_at)}</td>
@@ -150,6 +172,18 @@ export default function JobsClosedPage() {
           </div>
         ) : null}
       </div>
+
+      <JobStaffLockedModal
+        open={Boolean(lockedJob)}
+        job={lockedJob}
+        onClose={() => setLockedJob(null)}
+        onViewReadOnly={() => {
+          if (!lockedJob) return;
+          const path = jobDetailPath(lockedJob);
+          setLockedJob(null);
+          navigate(path);
+        }}
+      />
     </div>
   );
 }

@@ -5,16 +5,30 @@ import { OperationTypeBadge } from '@/components/erp';
 import { useParties } from '@/features/parties/hooks/useParties';
 import { isUuid } from '@/lib/isUuid';
 import { erpTable, listShell } from '@/lib/erpTypography';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { JOB_TYPE_LABELS } from '../../constants/job.constants';
 import type { Job, PaginationMeta } from '../../types/job.types';
 import { jobDisplayNumber } from '../../utils/jobRoute';
 import { jobPartyLabel, jobRouteLabel, jobScheduleLabel } from '../../utils/jobDisplay';
 import { useAuth } from '@/hooks/useAuth';
 import { canEditJob } from '../../utils/canDeleteJob';
+import { isJobStaffLocked } from '../../utils/isHandoffLimitedJob';
 import { JobActionMenu } from '../JobActionMenu';
 import { JobStatusBadge } from '../JobStatusBadge';
+import { JobStaffLockedModal } from '../JobStaffLockedModal';
 import { JobInvoiceCell } from './JobInvoiceCell';
+import { cn } from '@/lib/utils';
+
+function jobListReason(job: Job): string {
+  const status = String(job.status ?? '').trim().toUpperCase();
+  if (status === 'CANCELLED') {
+    return job.cancel_reason?.trim() || job.close_reason?.trim() || '';
+  }
+  if (status === 'CLOSED') {
+    return job.close_reason?.trim() || job.cancel_reason?.trim() || '';
+  }
+  return job.close_reason?.trim() || job.cancel_reason?.trim() || '';
+}
 
 interface JobTableProps {
   jobs: Job[];
@@ -23,6 +37,8 @@ interface JobTableProps {
   onPage?: (page: number) => void;
   pendingId?: string | null;
   emptyMessage?: string;
+  /** Closed / cancelled lists — show persisted close_reason / cancel_reason. */
+  showReasonColumn?: boolean;
   onView: (j: Job) => void;
   onEdit: (j: Job) => void;
   onCancel: (j: Job) => void;
@@ -37,6 +53,7 @@ export function JobTable({
   onPage,
   pendingId,
   emptyMessage = 'No jobs found',
+  showReasonColumn = false,
   onView,
   onEdit,
   onCancel,
@@ -44,6 +61,7 @@ export function JobTable({
   onDelete,
 }: JobTableProps) {
   const { user } = useAuth();
+  const [lockedJob, setLockedJob] = useState<Job | null>(null);
   const { data: partiesResult } = useParties({
     page: 1,
     limit: 100,
@@ -58,6 +76,16 @@ export function JobTable({
     }
     return map;
   }, [partiesResult?.parties]);
+
+  const openJob = (j: Job) => {
+    if (isJobStaffLocked(j)) {
+      setLockedJob(j);
+      return;
+    }
+    onView(j);
+  };
+
+  const colCount = showReasonColumn ? 12 : 11;
 
   return (
     <div className="relative">
@@ -75,6 +103,7 @@ export function JobTable({
               <th className={erpTable.th}>Commodity</th>
               <th className={erpTable.th}>ETD / ETA</th>
               <th className={erpTable.th}>Invoice</th>
+              {showReasonColumn ? <th className={erpTable.th}>Reason</th> : null}
               <th className={erpTable.th}>Status</th>
               <th className={`${erpTable.th} w-10`}>{''}</th>
             </tr>
@@ -82,7 +111,7 @@ export function JobTable({
           <tbody>
             {jobs.length === 0 ? (
               <tr>
-                <td colSpan={11} className={`${erpTable.td} ${listShell.empty}`}>
+                <td colSpan={colCount} className={`${erpTable.td} ${listShell.empty}`}>
                   {emptyMessage}
                 </td>
               </tr>
@@ -92,14 +121,14 @@ export function JobTable({
                 return (
                   <tr
                     key={j.id}
-                    className={`${erpTable.row} cursor-pointer`}
-                    onClick={() => onView(j)}
+                    className={cn(erpTable.row, 'cursor-pointer')}
+                    onClick={() => openJob(j)}
                   >
                     <td className={erpTable.td} onClick={(e) => e.stopPropagation()}>
                       <ListRowEditButton
                         disabled={pendingId === j.id || !canEdit}
                         title={canEdit ? 'Edit job' : 'Job is not editable'}
-                        onClick={() => (canEdit ? onEdit(j) : onView(j))}
+                        onClick={() => (canEdit ? onEdit(j) : openJob(j))}
                       />
                     </td>
                     <td className={erpTable.td}>
@@ -123,6 +152,13 @@ export function JobTable({
                     <td className={erpTable.td} onClick={(e) => e.stopPropagation()}>
                       <JobInvoiceCell job={j} />
                     </td>
+                    {showReasonColumn ? (
+                      <td className={`${erpTable.td} max-w-[220px]`}>
+                        <span className="whitespace-normal break-words text-[12px] text-[var(--color-neutral-700)]">
+                          {jobListReason(j) || '—'}
+                        </span>
+                      </td>
+                    ) : null}
                     <td className={erpTable.td} onClick={(e) => e.stopPropagation()}>
                       <JobStatusBadge job={j} />
                     </td>
@@ -130,7 +166,7 @@ export function JobTable({
                       <JobActionMenu
                         job={j}
                         disabled={pendingId === j.id}
-                        onView={onView}
+                        onView={openJob}
                         onEdit={onEdit}
                         onCancel={onCancel}
                         onClose={onClose}
@@ -173,6 +209,18 @@ export function JobTable({
           </div>
         </div>
       ) : null}
+
+      <JobStaffLockedModal
+        open={Boolean(lockedJob)}
+        job={lockedJob}
+        onClose={() => setLockedJob(null)}
+        onViewReadOnly={() => {
+          if (!lockedJob) return;
+          const j = lockedJob;
+          setLockedJob(null);
+          onView(j);
+        }}
+      />
     </div>
   );
 }

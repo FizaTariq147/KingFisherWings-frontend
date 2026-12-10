@@ -18,6 +18,7 @@ describe('jobRecordToFormatPdfData (job → Reports formats)', () => {
         place_of_delivery: 'Dubai Free Zone',
         vessel_name: 'MSC LORETO',
         voyage_number: '0XYZ1',
+        booking_number: 'BK-NEST-0042',
         hbl_number: 'HBL-NEST-0042',
         mbl_number: 'MBL-NEST-0042',
         incoterms: 'FOB',
@@ -48,6 +49,8 @@ describe('jobRecordToFormatPdfData (job → Reports formats)', () => {
     expect(data.portOfDischarge).toBe('Jebel Ali');
     expect(data.vesselFlight).toMatch(/MSC LORETO/);
     expect(data.vesselFlight).toMatch(/0XYZ1/);
+    expect(data.voyageNo).toBe('0XYZ1');
+    expect(data.bookingNo).toBe('BK-NEST-0042');
     expect(data.hblNo).toBe('HBL-NEST-0042');
     expect(data.referenceNo).toBe('MBL-NEST-0042');
     expect(data.incoterm).toBe('FOB');

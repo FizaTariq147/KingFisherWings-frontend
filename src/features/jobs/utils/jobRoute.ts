@@ -1,5 +1,5 @@
 import type { JobSegmentKey, JobType } from '../constants/job.constants';
-import { JOB_SEGMENTS } from '../constants/job.constants';
+import { DOOR_TO_DOOR_TAG, JOB_SEGMENTS } from '../constants/job.constants';
 import { canonicalizeJobType } from './canonicalizeJobType';
 
 export function segmentFromPath(pathname: string): JobSegmentKey | null {
@@ -10,6 +10,9 @@ export function segmentFromPath(pathname: string): JobSegmentKey | null {
   if (pathname.startsWith('/jobs/consolidation')) return 'consolidation';
   if (pathname.startsWith('/jobs/customs-clearance')) return 'customs-clearance';
   if (pathname.startsWith('/jobs/road-freight')) return 'road-freight';
+  if (pathname.startsWith('/jobs/courier')) return 'courier';
+  if (pathname.startsWith('/jobs/door-to-door-air')) return 'door-to-door-air';
+  if (pathname.startsWith('/jobs/door-to-door-sea')) return 'door-to-door-sea';
   return null;
 }
 
@@ -17,8 +20,38 @@ export function jobRoutePrefix(segment: JobSegmentKey): string {
   return JOB_SEGMENTS[segment].routePrefix;
 }
 
-export function segmentForJobType(jobType: JobType | string): JobSegmentKey {
+function hasDoorToDoorTag(tags: unknown): boolean {
+  if (!Array.isArray(tags)) return false;
+  return tags.some(
+    (t) =>
+      String(t ?? '')
+        .trim()
+        .toLowerCase()
+        .replace(/[\s-]+/g, '_') === DOOR_TO_DOOR_TAG,
+  );
+}
+
+export function segmentForJobType(
+  jobType: JobType | string,
+  opts?: { tags?: unknown; service_scope?: unknown },
+): JobSegmentKey {
   const normalized = canonicalizeJobType(jobType);
+  const doorToDoor =
+    hasDoorToDoorTag(opts?.tags) ||
+    String(opts?.service_scope ?? '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_') === 'DOOR_TO_DOOR';
+  if (doorToDoor) {
+    if (
+      normalized === 'DOOR_TO_DOOR_SEA' ||
+      normalized.startsWith('SEA_') ||
+      normalized === 'NVOCC_EXPORT'
+    ) {
+      return 'door-to-door-sea';
+    }
+    return 'door-to-door-air';
+  }
   for (const [key, seg] of Object.entries(JOB_SEGMENTS) as Array<
     [JobSegmentKey, (typeof JOB_SEGMENTS)[JobSegmentKey]]
   >) {
@@ -27,7 +60,10 @@ export function segmentForJobType(jobType: JobType | string): JobSegmentKey {
   if (normalized === 'AIR_IMPORT') return 'air-import';
   if (normalized === 'CUSTOMS_CLEARANCE') return 'customs-clearance';
   if (normalized === 'WAREHOUSE') return 'road-freight';
-  if (normalized === 'ROAD_FREIGHT' || normalized === 'LAND' || normalized === 'COURIER') {
+  if (normalized === 'COURIER') return 'courier';
+  if (normalized === 'DOOR_TO_DOOR_AIR') return 'door-to-door-air';
+  if (normalized === 'DOOR_TO_DOOR_SEA') return 'door-to-door-sea';
+  if (normalized === 'ROAD_FREIGHT' || normalized === 'LAND') {
     return 'road-freight';
   }
   if (normalized === 'SEA_CONSOLIDATION' || normalized === 'CONSOLIDATION') {
@@ -45,11 +81,21 @@ export function segmentForJobType(jobType: JobType | string): JobSegmentKey {
 }
 
 export function jobDetailPath(
-  job: { id: string; job_type: JobType | string },
+  job: {
+    id: string;
+    job_type: JobType | string;
+    tags?: unknown;
+    service_scope?: unknown;
+  },
   opts?: { tab?: string },
 ): string {
   const jt = canonicalizeJobType(job.job_type);
-  const base = `${jobRoutePrefix(segmentForJobType(jt))}/${job.id}`;
+  const base = `${jobRoutePrefix(
+    segmentForJobType(jt, {
+      tags: job.tags,
+      service_scope: job.service_scope,
+    }),
+  )}/${job.id}`;
   // Default opens Show All on JobDetailPage; pass opts.tab for deep-links (e.g. booking_form).
   if (opts?.tab) return `${base}?tab=${encodeURIComponent(opts.tab)}`;
   return base;

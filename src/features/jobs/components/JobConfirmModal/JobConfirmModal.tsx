@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -14,6 +15,8 @@ const CONFIG: Record<
     description: (label: string) => string;
     confirmLabel: string;
     variant: 'danger' | 'primary';
+    reasonLabel: string;
+    reasonHint: string;
   }
 > = {
   cancel: {
@@ -21,6 +24,8 @@ const CONFIG: Record<
     description: (label) => `${label} will be marked CANCELLED.`,
     confirmLabel: 'Cancel job',
     variant: 'danger',
+    reasonLabel: 'Cancellation reason',
+    reasonHint: 'Required — explain why this job is being cancelled.',
   },
   close: {
     title: 'Close job?',
@@ -28,13 +33,23 @@ const CONFIG: Record<
       `${label} will be marked CLOSED. Ops-finished COMPLETED is a separate status.`,
     confirmLabel: 'Close job',
     variant: 'primary',
+    reasonLabel: 'Close reason',
+    reasonHint: 'Required — explain why this job is being closed.',
   },
   delete: {
     title: 'Delete job?',
     description: (label) => `${label} will be soft-deleted.`,
     confirmLabel: 'Delete',
     variant: 'danger',
+    reasonLabel: 'Reason',
+    reasonHint: '',
   },
+};
+
+export type JobConfirmOpts = {
+  force?: boolean;
+  /** User-entered reason for close / cancel (min 3 chars). */
+  reason?: string;
 };
 
 interface JobConfirmModalProps {
@@ -44,7 +59,7 @@ interface JobConfirmModalProps {
   isPending?: boolean;
   /** Tenant Admin / Branch Manager may force-close past checklist blockers. */
   allowForceClose?: boolean;
-  onConfirm: (opts?: { force?: boolean }) => void;
+  onConfirm: (opts?: JobConfirmOpts) => void;
   onClose: () => void;
   /** Navigate to clear a blocker (costing / vouchers / shipments). */
   onResolveBlocker?: (hint: NonNullable<JobCloseBlocker['resolveHint']>) => void;
@@ -67,10 +82,32 @@ export function JobConfirmModal({
   const checklist = checklistQuery.data;
   const blockers = checklist?.blockers ?? [];
   const blocked = action === 'close' && blockers.length > 0;
+  const needsReason = action === 'close' || action === 'cancel';
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setReason('');
+    setReasonError(null);
+  }, [open, action, job.id]);
 
   if (!open) return null;
   const cfg = CONFIG[action];
   const label = jobDisplayNumber(job);
+  const reasonOk = !needsReason || reason.trim().length >= 3;
+
+  const submit = (opts?: { force?: boolean }) => {
+    if (needsReason && reason.trim().length < 3) {
+      setReasonError('Enter at least 3 characters.');
+      return;
+    }
+    setReasonError(null);
+    onConfirm({
+      ...opts,
+      ...(needsReason ? { reason: reason.trim() } : {}),
+    });
+  };
 
   return (
     <Modal open={open} onClose={onClose} title={cfg.title}>
@@ -81,6 +118,39 @@ export function JobConfirmModal({
             {cfg.description(label)}
           </p>
         </div>
+
+        {needsReason ? (
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium text-[var(--color-neutral-800)]">
+              {cfg.reasonLabel}
+              <span className="text-[var(--color-danger-600)]"> *</span>
+            </span>
+            <textarea
+              className="min-h-[88px] w-full rounded-md border border-[var(--fresa-border,#C9D3DF)] bg-[var(--color-bg,#FFFFFF)] px-3 py-2 text-[13px] text-[var(--color-neutral-900)] outline-none focus:ring-2 focus:ring-[var(--color-primary,#2563EB)]/20"
+              value={reason}
+              onChange={(e) => {
+                setReason(e.target.value);
+                if (reasonError) setReasonError(null);
+              }}
+              placeholder={cfg.reasonHint}
+              disabled={isPending}
+              required
+              aria-invalid={Boolean(reasonError)}
+              aria-describedby={reasonError ? 'job-confirm-reason-error' : undefined}
+            />
+            {reasonError ? (
+              <p
+                id="job-confirm-reason-error"
+                role="alert"
+                className="text-[12px] text-[var(--color-danger-600)]"
+              >
+                {reasonError}
+              </p>
+            ) : (
+              <p className="text-[11px] text-[var(--color-neutral-500)]">{cfg.reasonHint}</p>
+            )}
+          </label>
+        ) : null}
 
         {action === 'close' ? (
           <div className="space-y-2 text-[13px]">
@@ -140,8 +210,8 @@ export function JobConfirmModal({
             <Button
               type="button"
               variant="danger"
-              disabled={isPending}
-              onClick={() => onConfirm({ force: true })}
+              disabled={isPending || !reasonOk}
+              onClick={() => submit({ force: true })}
             >
               {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Force close
@@ -150,12 +220,14 @@ export function JobConfirmModal({
           <Button
             type="button"
             variant={cfg.variant}
-            disabled={isPending || (action === 'close' && blocked)}
-            onClick={() => onConfirm()}
+            disabled={isPending || (action === 'close' && blocked) || !reasonOk}
+            onClick={() => submit()}
             title={
               blocked
                 ? 'Clear checklist blockers before closing'
-                : undefined
+                : !reasonOk
+                  ? 'Reason is required'
+                  : undefined
             }
           >
             {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

@@ -95,6 +95,7 @@ export default function JobListPage() {
   }, [segment, applied]);
 
   const allowedSegmentTypes = segmentConfig.jobTypes;
+  const listApiJobTypes = segmentConfig.listApiJobTypes ?? allowedSegmentTypes;
   const segmentTypeSet = useMemo(
     () => new Set<JobType>(allowedSegmentTypes),
     [allowedSegmentTypes],
@@ -102,7 +103,7 @@ export default function JobListPage() {
 
   const fullScope = useVisibleJobListScope();
   const segmentScope = useVisibleJobListScope({
-    candidates: allowedSegmentTypes,
+    candidates: [...new Set([...allowedSegmentTypes, ...listApiJobTypes])],
     fullSegmentIfAnyAccess: true,
   });
 
@@ -120,7 +121,7 @@ export default function JobListPage() {
       params.job_types = undefined;
     } else if (!applied.jobType?.trim()) {
       params.job_type = undefined;
-      params.job_types = [...allowedSegmentTypes];
+      params.job_types = [...listApiJobTypes];
     }
     if (segmentConfig.mastersOnly) {
       params.masters_only = true;
@@ -134,6 +135,7 @@ export default function JobListPage() {
   }, [
     applied,
     allowedSegmentTypes,
+    listApiJobTypes,
     currentUserId,
     fullScope.assigneeOnly,
     fullScope.assigneeUserId,
@@ -385,7 +387,11 @@ export default function JobListPage() {
               leftIcon={<Plus />}
               onClick={() => navigate(`${prefix}/new`)}
             >
-              Create
+              {segment === 'door-to-door-air'
+                ? 'New air booking'
+                : segment === 'door-to-door-sea'
+                  ? 'New sea booking'
+                  : 'Create'}
             </Button>
             <Button
               type="button"
@@ -456,6 +462,12 @@ export default function JobListPage() {
             meta={meta}
             onPage={setPage}
             pendingId={pendingId}
+            showReasonColumn={
+              applied.category === 'cancelled' ||
+              applied.category === 'closed' ||
+              String(applied.status ?? '').toUpperCase() === 'CANCELLED' ||
+              String(applied.status ?? '').toUpperCase() === 'CLOSED'
+            }
             onView={(j) => navigate(`${prefix}/${j.id}`)}
             onEdit={(j) =>
               navigate(`${prefix}/${j.id}/edit`, {
@@ -493,8 +505,17 @@ export default function JobListPage() {
           }}
           onConfirm={(opts) => {
             const j = confirm.job;
+            const reason = opts?.reason?.trim();
             if (confirm.action === 'cancel') {
-              return run(j, () => lifecycle.cancel.mutateAsync(j.id), 'Job cancelled.');
+              return run(
+                j,
+                () =>
+                  lifecycle.cancel.mutateAsync({
+                    id: j.id,
+                    body: reason ? { reason } : undefined,
+                  }),
+                'Job cancelled.',
+              );
             }
             if (confirm.action === 'close') {
               return run(
@@ -502,7 +523,10 @@ export default function JobListPage() {
                 () =>
                   lifecycle.close.mutateAsync({
                     id: j.id,
-                    body: opts?.force ? { force: true } : undefined,
+                    body: {
+                      ...(opts?.force ? { force: true } : {}),
+                      ...(reason ? { reason } : {}),
+                    },
                   }),
                 opts?.force ? 'Job force-closed.' : 'Job closed.',
               );

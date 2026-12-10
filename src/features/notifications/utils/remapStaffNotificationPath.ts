@@ -66,7 +66,6 @@ export function remapStaffNotificationPath(path: string | null | undefined): str
     '/jobs/sea-fcl-import': '/jobs/sea-import',
     '/jobs/sea-lcl-import': '/jobs/sea-import',
     '/jobs/land': '/jobs/road-freight',
-    '/jobs/courier': '/jobs/road-freight',
     '/jobs/freight': '/jobs/road-freight',
   };
   for (const [from, to] of Object.entries(legacyJobSeg)) {

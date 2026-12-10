@@ -5,6 +5,7 @@ import {
   Briefcase,
   Check,
   ChevronRight,
+  DoorOpen,
   FileClock,
   Filter,
   Gavel,
@@ -24,6 +25,7 @@ import { jobKeys } from '@/features/jobs/hooks/useJobs';
 import { jobService } from '@/features/jobs/services/job.service';
 import type { Job } from '@/features/jobs/types/job.types';
 import { isAirwayBillJobType } from '@/features/jobs/utils/jobDetailTabs';
+import { effectiveJobListType } from '@/features/jobs/utils/effectiveJobListType';
 import { jobDetailPath, jobDisplayNumber } from '@/features/jobs/utils/jobRoute';
 import { listJobContainerDisplays } from '@/features/jobs/utils/normalizeJobContainers';
 import { invoiceService } from '@/features/invoices/services/invoice.service';
@@ -69,7 +71,15 @@ type JobInvoicePresence = {
   purchaseStatus?: string;
 };
 
-type ViewKey = 'all' | 'mine' | 'customs' | 'docs' | 'air' | 'sea' | 'consol';
+type ViewKey =
+  | 'all'
+  | 'mine'
+  | 'customs'
+  | 'docs'
+  | 'air'
+  | 'sea'
+  | 'consol'
+  | 'door_to_door';
 
 /** "All jobs" = every open job in staff's granted departments (any creator). "My jobs" = own only. */
 const SAVED_VIEWS: { id: ViewKey; label: string; icon: LucideIcon }[] = [
@@ -80,6 +90,7 @@ const SAVED_VIEWS: { id: ViewKey; label: string; icon: LucideIcon }[] = [
   { id: 'air', label: 'Air freight', icon: Plane },
   { id: 'sea', label: 'Sea freight', icon: Ship },
   { id: 'consol', label: 'Consolidation', icon: Layers },
+  { id: 'door_to_door', label: 'Door to door', icon: DoorOpen },
 ];
 
 const STATUS_CHIPS: { id: ShipmentStatusChip; label: string }[] = [
@@ -114,6 +125,12 @@ function isConsolidationMaster(job: Job): boolean {
   return false;
 }
 
+/** Door-to-door bookings (FE type, tag, or service_scope) — incl. mapped AIR/SEA rows. */
+function isDoorToDoorJob(job: Job): boolean {
+  const resolved = effectiveJobListType(job);
+  return resolved === 'DOOR_TO_DOOR_AIR' || resolved === 'DOOR_TO_DOOR_SEA';
+}
+
 function matchesView(job: Job, view: ViewKey, userId?: string): boolean {
   switch (view) {
     case 'mine':
@@ -129,6 +146,8 @@ function matchesView(job: Job, view: ViewKey, userId?: string): boolean {
       return jobMode(job.job_type) === 'Sea';
     case 'consol':
       return isConsolidationMaster(job);
+    case 'door_to_door':
+      return isDoorToDoorJob(job);
     default:
       // All jobs: every in-scope department job (any creator).
       return true;
@@ -206,6 +225,7 @@ export function ActiveShipmentsPanel({
       air: catalog.filter((job) => matchesView(job, 'air')).length,
       sea: catalog.filter((job) => matchesView(job, 'sea')).length,
       consol: catalog.filter((job) => matchesView(job, 'consol')).length,
+      door_to_door: catalog.filter((job) => matchesView(job, 'door_to_door')).length,
     }),
     [catalog, userId],
   );
@@ -714,8 +734,17 @@ export function ActiveShipmentsPanel({
                 const client = jobClient(job, clientNameByJobId.get(job.id));
                 const route = routeProgressInfo(job);
                 const dept = deptForStatus(job.status);
-                const mode = jobMode(job.job_type);
-                const modeLabel = jobModeDetail(job);
+                const d2dType = isDoorToDoorJob(job) ? effectiveJobListType(job) : null;
+                const mode = d2dType
+                  ? d2dType === 'DOOR_TO_DOOR_SEA'
+                    ? 'Sea'
+                    : 'Air'
+                  : jobMode(job.job_type);
+                const modeLabel = d2dType
+                  ? d2dType === 'DOOR_TO_DOOR_SEA'
+                    ? 'Door to door sea'
+                    : 'Door to door air'
+                  : jobModeDetail(job);
                 const hints = jobMetaHints(job);
                 const visibleHints = hints.slice(0, 2);
                 const extraHints = hints.length - visibleHints.length;

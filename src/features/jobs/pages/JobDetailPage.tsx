@@ -32,6 +32,8 @@ import {
   JOB_ACTION_BUTTON_STYLE,
 } from '../components/JobActionPanelContent';
 import { JobConfirmModal } from '../components/JobConfirmModal';
+import { JobStaffLockedModal } from '../components/JobStaffLockedModal';
+import { JobD2dDetailsPanel } from '../components/door-to-door';
 import {
   defaultJobDetailTabKey,
   isJobActionPanelKey,
@@ -101,6 +103,7 @@ import {
 import {
   isHandoffLimitedJob,
   isJobHardClosed,
+  isJobStaffLocked,
 } from '../utils/isHandoffLimitedJob';
 import { isOpsUnrestrictedUser } from '../utils/isOpsUnrestrictedUser';
 import { isTransportHandoffOnly } from '../utils/isTransportHandoffOnly';
@@ -254,6 +257,7 @@ export default function JobDetailPage() {
   }, [houseJobsFromApi, job?.house_jobs, id]);
   const actions = useJobActions(id);
   const [ediOpen, setEdiOpen] = useState(false);
+  const [staffLockedNoticeOpen, setStaffLockedNoticeOpen] = useState(false);
   const jobEdiTypesQuery = useJobEdiTypes(id, ediOpen);
   const jobEdiSubmissionsQuery = useJobEdiSubmissions(id, ediOpen);
 
@@ -374,13 +378,21 @@ export default function JobDetailPage() {
   // Consolidation list may open LCL masters under /jobs/consolidation/:id — keep that segment.
   useEffect(() => {
     if (!job?.id || !isUuid(job.id)) return;
-    const expected = segmentForJobType(canonicalizeJobType(job.job_type));
+    const expected = segmentForJobType(canonicalizeJobType(job.job_type), {
+      tags: job.tags,
+    });
     const current = segmentFromPath(pathname);
     if (current === expected) return;
     if (
       current === 'consolidation' &&
       (expected === 'sea-export' || expected === 'sea-import') &&
       !job.parent_job_id
+    ) {
+      return;
+    }
+    if (
+      (current === 'door-to-door-air' || current === 'door-to-door-sea') &&
+      (expected === 'door-to-door-air' || expected === 'door-to-door-sea')
     ) {
       return;
     }
@@ -611,6 +623,16 @@ export default function JobDetailPage() {
     handoffTabOpts,
   ]);
 
+  // Closed / cancelled: show read-only notice once when the job loads (no blur).
+  // Must stay above loading/error early returns to keep hook order stable.
+  useEffect(() => {
+    if (!job?.id) {
+      setStaffLockedNoticeOpen(false);
+      return;
+    }
+    setStaffLockedNoticeOpen(isJobStaffLocked(job));
+  }, [job?.id, job?.status, job?.actions?.can_edit]);
+
   if (isLoading) {
     return <p className="text-sm text-[var(--color-neutral-400)]">Loading…</p>;
   }
@@ -632,10 +654,13 @@ export default function JobDetailPage() {
   const canDelete = !handoffLimited && canDeleteJob(job, user);
   const fclActions = job.actions;
   const hardClosed = isJobHardClosed(job);
-  // CLOSED: changeStatus must not leave CLOSED except via approved reopen.
+  const staffLocked = isJobStaffLocked(job);
+
+  // CLOSED / CANCELLED: staff must not change status until Tenant Admin unlocks
+  // (reopen / approve reopen-request). Trust BE actions.can_change_status when set.
   // Transport handoff-only keeps change-status + custom status on the handoff surface.
   const canChangeStatus =
-    !hardClosed &&
+    !staffLocked &&
     fclActions?.can_change_status !== false &&
     (!handoffLimited || transportHandoffOnly);
   const canCreateCustomStatus =
@@ -831,6 +856,7 @@ export default function JobDetailPage() {
         backLabel={`${segmentLabel} jobs`}
         banner={
           hardClosed ||
+          staffLocked ||
           handoffLimited ||
           Boolean(job.parent_job_id) ||
           actionError ||
@@ -846,6 +872,16 @@ export default function JobDetailPage() {
                   approval
                   {isTenantAdmin ? ' (or reopen directly / from the reopen inbox)' : ''}.
                   Delivery-only fields may still use Closed overrides when permitted.
+                </div>
+              ) : null}
+              {staffLocked && !hardClosed ? (
+                <div
+                  role="status"
+                  className="rounded-sm border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] text-slate-700"
+                >
+                  This job is cancelled and locked for staff. Work resumes only after Tenant Admin
+                  approves a reopen request
+                  {isTenantAdmin ? ' (or reopen directly)' : ''}.
                 </div>
               ) : null}
               {handoffLimited ? (
@@ -1055,6 +1091,7 @@ export default function JobDetailPage() {
         afterDetail={
           handoffLimited ? null : (
           <>
+            <JobD2dDetailsPanel job={job} />
             {!job.parent_job_id &&
             (String(job.job_type || '') === 'SEA_CONSOLIDATION' ||
               String(job.job_type || '') === 'SEA_LCL_EXPORT' ||
@@ -1155,6 +1192,48 @@ export default function JobDetailPage() {
                     </div>
                   ) : null}
                 </dl>
+              </div>
+            )}
+            {(job.status === 'CLOSED' ||
+              job.status === 'CANCELLED' ||
+              job.close_reason ||
+              job.cancel_reason) && (
+              <div className="rounded-sm border border-[var(--fresa-border,#C9D3DF)] bg-[var(--fresa-page-bg,#F4F6F9)] px-3 py-2 text-[13px] text-[var(--color-neutral-800)]">
+                <p className="mb-1 font-semibold text-[var(--fresa-header-text,#0A2942)]">
+                  {job.status === 'CANCELLED' || job.cancel_reason
+                    ? 'Cancellation'
+                    : 'Closure'}
+                </p>
+                <dl className="grid gap-1 sm:grid-cols-2">
+                  {(job.close_reason || job.cancel_reason) && (
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-[var(--color-neutral-500)]">
+                        Reason
+                      </dt>
+                      <dd>{job.cancel_reason || job.close_reason}</dd>
+                    </div>
+                  )}
+                  {(job.closed_at || job.cancelled_at) && (
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-[var(--color-neutral-500)]">
+                        At
+                      </dt>
+                      <dd>
+                        {(() => {
+                          const raw = job.cancelled_at || job.closed_at || '';
+                          const t = Date.parse(raw);
+                          return Number.isFinite(t) ? new Date(t).toLocaleString() : raw;
+                        })()}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                {staffLocked ? (
+                  <p className="mt-2 text-[12px] text-[var(--color-neutral-600)]">
+                    Staff edits are locked. Work resumes only after Tenant Admin approves a
+                    reopen request.
+                  </p>
+                ) : null}
               </div>
             )}
             <div className="rounded-sm bg-white px-3 py-2 text-[13px]">
@@ -1468,6 +1547,12 @@ export default function JobDetailPage() {
         }
       />
 
+      <JobStaffLockedModal
+        open={staffLockedNoticeOpen && staffLocked}
+        job={job}
+        onClose={() => setStaffLockedNoticeOpen(false)}
+      />
+
       {actionPanel ? (
         <Modal
           open
@@ -1540,12 +1625,20 @@ export default function JobDetailPage() {
             }
           }}
           onConfirm={(opts) => {
+            const reason = opts?.reason?.trim();
             if (confirm.action === 'cancel') {
-              return run(() => actions.cancel.mutateAsync(), 'Job cancelled.');
+              return run(
+                () => actions.cancel.mutateAsync(reason ? { reason } : undefined),
+                'Job cancelled.',
+              );
             }
             if (confirm.action === 'close') {
               return run(
-                () => actions.close.mutateAsync(opts?.force ? { force: true } : undefined),
+                () =>
+                  actions.close.mutateAsync({
+                    ...(opts?.force ? { force: true } : {}),
+                    ...(reason ? { reason } : {}),
+                  }),
                 opts?.force ? 'Job force-closed.' : 'Job closed.',
               );
             }

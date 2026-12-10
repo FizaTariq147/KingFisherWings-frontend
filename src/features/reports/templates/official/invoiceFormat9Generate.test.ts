@@ -176,7 +176,23 @@ describe('INVOICE_REPORT_FORMAT_9 Standard Invoice USA', () => {
         logoUrl,
         invoiceNumber: 'JOB/FE/11/26/00029',
         jobNumber: 'JOB/FE/11/26/00029',
+        bookingNo: 'BK/FE/11/26/0009',
+        referenceNo: 'MBL998877',
+        hblNo: 'HBL554433',
+        carrier: 'Live Ocean Line',
+        vesselFlight: 'LIVE VESSEL / VY09',
+        voyageNo: 'VY09',
+        placeOfReceipt: 'Jebel Ali',
+        pol: 'AEJEA',
+        portOfLoading: 'AEJEA',
+        portOfDischarge: 'USNYC',
+        placeOfDelivery: 'New York',
+        pod: 'USNYC',
+        etd: '01-DEC-2026',
+        eta: '20-DEC-2026',
+        freightTermsNote: 'PREPAID',
         currencyCode: 'AED',
+        total: '400.00',
         billToLines: ['Live Bill To LLC'],
         shipperLines: ['Live Shipper Trading LLC'],
         consigneeLines: [longConsignee],
@@ -224,14 +240,31 @@ describe('INVOICE_REPORT_FORMAT_9 Standard Invoice USA', () => {
       expect(text).toMatch(/LIVE FREIGHT HANDLING/i);
       expect(text).toMatch(/LIVE DOCUMENTATION/i);
       expect(text).toMatch(/300\.00/);
+      expect(text).toMatch(/400\.00/);
       expect(text).toMatch(/CUD89304/);
+      // Numbered USA meta slots must hydrate from job.
+      expect(text).toMatch(/BK\/FE\/11\/26\/0009/);
+      expect(text).toMatch(/MBL998877/);
+      expect(text).toMatch(/HBL554433/);
+      expect(text).toMatch(/Live Ocean Line/);
+      expect(text).toMatch(/LIVE VESSEL/);
+      expect(text).toMatch(/Jebel Ali/);
+      expect(text).toMatch(/AEJEA/);
+      expect(text).toMatch(/USNYC|New York/);
+      expect(text).toMatch(/01-DEC-2026/);
+      expect(text).toMatch(/20-DEC-2026/);
+      expect(text).toMatch(/INVOICE\s*-\s*JOB\/FE\/11\/26\/00029/i);
       expect(text).not.toMatch(/FRESA DEMO/i);
       expect(text).not.toMatch(/DELIVERY ORDER CHARGES/i);
       expect(text).not.toMatch(/THC CHARGES/i);
       expect(text).not.toMatch(/TEMU6105051/i);
       expect(text).not.toMatch(/PAHILAJRAI/i);
+      // Pin PARTICULARS total must not survive under live charges.
+      expect(text).not.toMatch(/756\.16/);
+      expect(text).not.toMatch(/Dirham\s+Seven/i);
 
-      // Consignee/Notify must stay left of Tracking Information (x≈301).
+      // Consignee/Notify must stay left of Tracking Information (x≈301)
+      // and above Terms of Freight (y≈446).
       const consigneeRuns = items.filter(
         (i) =>
           /Hassan|Ahmed|house|p33|Dubai Free|Middle East/i.test(i.str) &&
@@ -241,6 +274,7 @@ describe('INVOICE_REPORT_FORMAT_9 Standard Invoice USA', () => {
       expect(consigneeRuns.length).toBeGreaterThan(0);
       for (const run of consigneeRuns) {
         expect(run.x + run.w, run.str).toBeLessThan(298);
+        expect(run.y, run.str).toBeGreaterThan(448);
       }
 
       const trackingLabel = items.find((i) =>

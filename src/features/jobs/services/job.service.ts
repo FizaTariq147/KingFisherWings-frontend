@@ -38,6 +38,10 @@ import { jobDashboardQueryParams } from '../types/jobDashboard.types';
 import { JOB_POST_AXIOS_CONFIG } from '../utils/buildJobCreateCandidates';
 import { ensureJobBranchReady } from '../utils/ensureJobBranchReady';
 import { prepareJobPayload } from '../utils/prepareJobPayload';
+import {
+  legacyAirDetailsToApi,
+  legacySeaDetailsToApi,
+} from '../utils/toUpsertD2dDetailsDto';
 import { getErrorMessage } from '../utils/getErrorMessage';
 import { normalizeCode128Value } from '../utils/scannableBarcode';
 import {
@@ -448,6 +452,24 @@ async function listByCategorySingle(
   }
 }
 
+/**
+ * Map FE-only aliases to OpenAPI JobType enum for GET /jobs.
+ * SEA_CONSOLIDATION / DOOR_TO_DOOR_* are not in the list query enum → 400.
+ */
+function apiListJobTypeFilter(jobType: string): {
+  job_type?: string;
+  is_consolidation?: boolean;
+} {
+  const t = canonicalizeJobType(String(jobType));
+  if (t === 'ROAD_FREIGHT') return {};
+  if (t === 'SEA_CONSOLIDATION') {
+    return { job_type: 'SEA_LCL_EXPORT', is_consolidation: true };
+  }
+  if (t === 'DOOR_TO_DOOR_AIR') return { job_type: 'AIR_EXPORT' };
+  if (t === 'DOOR_TO_DOOR_SEA') return { job_type: 'SEA_FCL_EXPORT' };
+  return { job_type: t };
+}
+
 function buildListQuery(params: JobListParams): Record<string, string | number | boolean> {
   const query: Record<string, string | number | boolean> = {
     page: params.page ?? 1,
@@ -458,11 +480,11 @@ function buildListQuery(params: JobListParams): Record<string, string | number |
   if (params.status) query.status = params.status;
   if (params.category?.trim()) query.category = params.category.trim();
   // Never send job_type=ROAD_FREIGHT — backend ACL returns 403 for many roles.
-  if (
-    params.job_type &&
-    canonicalizeJobType(String(params.job_type)) !== 'ROAD_FREIGHT'
-  ) {
-    query.job_type = params.job_type;
+  // Never send FE-only enums (SEA_CONSOLIDATION / DOOR_TO_DOOR_*) — OpenAPI 400.
+  if (params.job_type) {
+    const mapped = apiListJobTypeFilter(String(params.job_type));
+    if (mapped.job_type) query.job_type = mapped.job_type;
+    if (mapped.is_consolidation === true) query.is_consolidation = true;
   }
   if (params.shipper_id) query.shipper_id = params.shipper_id;
   if (params.consignee_id) query.consignee_id = params.consignee_id;
@@ -478,6 +500,11 @@ function buildListQuery(params: JobListParams): Record<string, string | number |
   if (params.origin_port_id) query.origin_port_id = params.origin_port_id;
   if (params.dest_port_id) query.dest_port_id = params.dest_port_id;
   if (typeof params.masters_only === 'boolean') query.masters_only = params.masters_only;
+  if (
+    typeof (params as { is_consolidation?: boolean }).is_consolidation === 'boolean'
+  ) {
+    query.is_consolidation = (params as { is_consolidation?: boolean }).is_consolidation!;
+  }
   if (params.parent_job_id) query.parent_job_id = params.parent_job_id;
   if (params.date_field) query.date_field = params.date_field;
   if (params.from_date) query.from_date = params.from_date;
@@ -988,6 +1015,10 @@ function midCodeForJobType(jobType: string): string | undefined {
       return 'NV';
     case 'COURIER':
       return 'CR';
+    case 'DOOR_TO_DOOR_AIR':
+      return 'DDA';
+    case 'DOOR_TO_DOOR_SEA':
+      return 'DDS';
     default:
       return undefined;
   }
@@ -2820,9 +2851,13 @@ export const jobService = {
   async getLedger(id: string): Promise<unknown> {
     assertId(id);
     try {
-      const res = await withGatewayRetry(() => axiosInstance.get(JOB_API.ledger(id)));
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.ledger(id), { skipErrorToast: true }),
+      );
       return unwrapEntity(res.data) ?? res.data;
     } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 404) return null;
       throw formatAxiosError(error);
     }
   },
@@ -2915,6 +2950,19 @@ export const jobService = {
     };
 
     const body = prepareJobPayload(dtoWithContext);
+    // Final guard — CreateJobDto forbidNonWhitelisted rejects currency_code.
+    delete body.currency_code;
+    delete body.currencyCode;
+    delete body.currency;
+    for (const key of ['d2d_air_details', 'd2d_sea_details'] as const) {
+      const nested = body[key];
+      if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+        const bag = nested as Record<string, unknown>;
+        delete bag.currency_code;
+        delete bag.currencyCode;
+        delete bag.currency;
+      }
+    }
 
     const created = await request(
       () => axiosInstance.post(JOB_API.list, body, JOB_POST_AXIOS_CONFIG),
@@ -2955,15 +3003,43 @@ export const jobService = {
     return requestVoid(() => axiosInstance.delete(JOB_API.byId(id)));
   },
 
-  async cancel(id: string): Promise<Job> {
+  /**
+   * POST /jobs/:id/cancel — CancelJobDto `{ reason }` required (min 3).
+   */
+  async cancel(id: string, body?: { reason?: string }): Promise<Job> {
     assertId(id);
-    return request(() => axiosInstance.post(JOB_API.cancel(id)), normalizeJob);
+    const reason = String(body?.reason ?? '').trim();
+    if (reason.length < 3) {
+      throw new Error('Cancel reason is required (at least 3 characters).');
+    }
+    return request(
+      () => axiosInstance.post(JOB_API.cancel(id), { reason }),
+      normalizeJob,
+    );
   },
 
-  async close(id: string, body?: { force?: boolean }): Promise<Job> {
+  /**
+   * POST /jobs/:id/close — CloseJobDto `{ force?, reason? }`.
+   * Reason min 3 unless force-only (still send reason when provided).
+   */
+  async close(
+    id: string,
+    body?: { force?: boolean; reason?: string },
+  ): Promise<Job> {
     assertId(id);
+    const payload: Record<string, unknown> = {};
+    if (body?.force === true) payload.force = true;
+    const reason = String(body?.reason ?? '').trim();
+    if (reason) {
+      if (reason.length < 3) {
+        throw new Error('Close reason must be at least 3 characters.');
+      }
+      payload.reason = reason;
+    } else if (body?.force !== true) {
+      throw new Error('Close reason is required (at least 3 characters).');
+    }
     return request(
-      () => axiosInstance.post(JOB_API.close(id), body ?? {}),
+      () => axiosInstance.post(JOB_API.close(id), payload),
       normalizeJob,
     );
   },
@@ -4782,6 +4858,65 @@ export const jobService = {
     );
   },
 
+  /** GET /jobs/:id/d2d-air-details */
+  async getD2dAirDetails(id: string): Promise<Record<string, unknown> | null> {
+    assertId(id);
+    try {
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.d2dAirDetails(id), { skipErrorToast: true }),
+      );
+      const data = res.data;
+      if (data && typeof data === 'object') {
+        return (data as { data?: Record<string, unknown> }).data ?? (data as Record<string, unknown>);
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+
+  /** GET /jobs/:id/d2d-sea-details */
+  async getD2dSeaDetails(id: string): Promise<Record<string, unknown> | null> {
+    assertId(id);
+    try {
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.d2dSeaDetails(id), { skipErrorToast: true }),
+      );
+      const data = res.data;
+      if (data && typeof data === 'object') {
+        return (data as { data?: Record<string, unknown> }).data ?? (data as Record<string, unknown>);
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * PUT /jobs/:id/d2d-air-details — UpsertD2dAirDetailsDto (+ packages).
+   * Maps legacy nested FE shapes to the OpenAPI flat DTO when needed.
+   */
+  async upsertD2dAirDetails(id: string, dto: Record<string, unknown>): Promise<unknown> {
+    assertId(id);
+    const body = legacyAirDetailsToApi(dto as never);
+    const res = await withGatewayRetry(() =>
+      axiosInstance.put(JOB_API.d2dAirDetails(id), body),
+    );
+    return res.data ?? null;
+  },
+
+  /**
+   * PUT /jobs/:id/d2d-sea-details — UpsertD2dSeaDetailsDto (+ containers/packages).
+   */
+  async upsertD2dSeaDetails(id: string, dto: Record<string, unknown>): Promise<unknown> {
+    assertId(id);
+    const body = legacySeaDetailsToApi(dto as never);
+    const res = await withGatewayRetry(() =>
+      axiosInstance.put(JOB_API.d2dSeaDetails(id), body),
+    );
+    return res.data ?? null;
+  },
+
   async listCourierCheckpoints(id: string): Promise<unknown[]> {
     assertId(id);
     const res = await withGatewayRetry(() => axiosInstance.get(JOB_API.courierCheckpoints(id)));
@@ -5122,7 +5257,16 @@ export const jobService = {
 
   async getLclConsolidation(id: string): Promise<unknown> {
     assertId(id);
-    return request(() => axiosInstance.get(JOB_API.lclConsolidation(id)));
+    try {
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.lclConsolidation(id), { skipErrorToast: true }),
+      );
+      return unwrapEntity(res.data) ?? res.data;
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 404) return null;
+      throw formatAxiosError(error);
+    }
   },
 
   /**
@@ -5273,9 +5417,13 @@ export const jobService = {
     assertId(id);
     try {
       const { normalizeJobContainers } = await import('../utils/normalizeJobContainers');
-      const res = await withGatewayRetry(() => axiosInstance.get(JOB_API.containers(id)));
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.containers(id), { skipErrorToast: true }),
+      );
       return normalizeJobContainers(res.data);
     } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 404) return [];
       throw formatAxiosError(error);
     }
   },
@@ -5590,16 +5738,25 @@ export const jobService = {
   /**
    * GET /jobs/:id/organizations — full envelope when present so org_types /
    * available_org_types catalogs are preserved for the Party tab dropdown.
+   * Soft-empty on 400/404 — BE rejects this for some mapped / non-party jobs.
    */
   async listOrganizations(id: string): Promise<unknown> {
     assertId(id);
-    const res = await withGatewayRetry(() => axiosInstance.get(JOB_API.organizations(id)));
-    const unwrapped = unwrapEntity(res.data) ?? res.data;
-    if (unwrapped && typeof unwrapped === 'object' && !Array.isArray(unwrapped)) {
-      return unwrapped;
+    try {
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.organizations(id), { skipErrorToast: true }),
+      );
+      const unwrapped = unwrapEntity(res.data) ?? res.data;
+      if (unwrapped && typeof unwrapped === 'object' && !Array.isArray(unwrapped)) {
+        return unwrapped;
+      }
+      if (Array.isArray(unwrapped)) return unwrapped;
+      return unwrapList(res.data).items;
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 404) return [];
+      throw formatAxiosError(error);
     }
-    if (Array.isArray(unwrapped)) return unwrapped;
-    return unwrapList(res.data).items;
   },
 
   /** POST /jobs/:id/organizations */
@@ -5725,8 +5882,17 @@ export const jobService = {
 
   async listBillsOfLading(id: string): Promise<unknown[]> {
     assertId(id);
-    const res = await withGatewayRetry(() => axiosInstance.get(JOB_API.billsOfLading(id)));
-    return unwrapList(res.data).items;
+    try {
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.billsOfLading(id), { skipErrorToast: true }),
+      );
+      return unwrapList(res.data).items;
+    } catch (error) {
+      // OpenAPI: Sea FCL only — LCL / other modes return 400.
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 400 || status === 404) return [];
+      throw formatAxiosError(error);
+    }
   },
 
   async createBillOfLading(id: string, dto: CreateBillOfLadingDto): Promise<unknown> {

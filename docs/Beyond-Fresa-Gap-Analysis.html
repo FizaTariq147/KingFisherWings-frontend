@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>KingFisher Wings — Beyond Fresa Gap Analysis</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: #0f172a;
+      font-size: 10.5pt;
+      line-height: 1.35;
+      margin: 0;
+    }
+    h1 { font-size: 18pt; margin: 0 0 4pt; color: #0a2942; }
+    h2 {
+      font-size: 13pt;
+      margin: 18pt 0 6pt;
+      padding-bottom: 3pt;
+      border-bottom: 1.5pt solid #0a2942;
+      color: #0a2942;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      margin: 12pt 0 4pt;
+      color: #0f3d5c;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 6pt; }
+    .meta { color: #475569; font-size: 9.5pt; margin-bottom: 10pt; }
+    .tag {
+      display: inline-block;
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1pt 5pt;
+      border-radius: 2pt;
+      margin-right: 4pt;
+      vertical-align: middle;
+    }
+    .beyond { background: #dbeafe; color: #1e3a8a; }
+    .aligned { background: #ecfdf5; color: #065f46; }
+    .missing { background: #fee2e2; color: #991b1b; }
+    .note {
+      background: #f8fafc;
+      border-left: 3pt solid #0a2942;
+      padding: 6pt 8pt;
+      margin: 8pt 0 12pt;
+      font-size: 9.5pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6pt 0 10pt;
+      font-size: 9.2pt;
+    }
+    th, td {
+      border: 0.6pt solid #cbd5e1;
+      padding: 4pt 5pt;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #0a2942; color: #fff; font-weight: 600; }
+    tr { page-break-inside: avoid; }
+    ul { margin: 2pt 0 8pt 16pt; padding: 0; }
+    li { margin: 0 0 2pt; }
+    .section-break { page-break-before: always; }
+    .cover-box {
+      border: 1.5pt solid #0a2942;
+      padding: 14pt;
+      margin: 10pt 0 14pt;
+      background: linear-gradient(180deg, #f1f5f9 0%, #fff 100%);
+    }
+    .small { font-size: 8.5pt; color: #64748b; }
+    .count { font-weight: 700; color: #0a2942; }
+  </style>
+</head>
+<body>
+
+  <div class="cover-box">
+    <h1>Beyond Fresa — Gap &amp; Extra Feature Analysis</h1>
+    <p class="meta">
+      Companion to <em>Beyond-Fresa-Feature-Differentiation.pdf</em> (20 Oct 2026)<br />
+      Product &amp; engineering inventory | KingFisher Wings / FreightSaas frontend<br />
+      Generated from live repo modules + the published Beyond Fresa brief
+    </p>
+    <p>
+      <span class="tag missing">A · MISSING FROM BRIEF</span>
+      Differentiators present in KingFisher but not called out (or only hinted) in the Beyond Fresa PDF.
+    </p>
+    <p>
+      <span class="tag beyond">B · EXTRA VS FRESA</span>
+      Capabilities that go past classic Fresa Gold (includes items already in the Beyond PDF, restated for completeness, plus newly inventoried extras).
+    </p>
+    <p>
+      <span class="tag aligned">C · FRESA-ALIGNED UNDER-EMPHASIZED</span>
+      Classic Fresa-shaped ERP depth that the Beyond PDF deliberately skipped but that ships in KingFisher.
+    </p>
+  </div>
+
+  <div class="note">
+    <strong>How to read.</strong> Section A is the primary gap list vs the Beyond Fresa PDF.
+    Section B consolidates “extra from Fresa” (do not miss any differentiator).
+    Section C lists Fresa-parity modules so the brief is not mistaken for full product coverage.
+    Source of truth for implementation: <code>src/features/*</code>, department nav, portal/vendor nav, SuperAdmin.
+  </div>
+
+  <h2>0. What the Beyond Fresa PDF already covers</h2>
+  <p>These are <strong>not</strong> gaps — listed so nothing is double-counted as “missing”:</p>
+  <ul>
+    <li>Quote negotiation &amp; counter-offers (customer + vendor cost side)</li>
+    <li>Customer portal messages &amp; invoice disputes</li>
+    <li>Finance self-serve: invoices, remittance/payment proofs, Stripe checkout</li>
+    <li>Formal delivery acknowledgement + signature</li>
+    <li>Custom status catalogs (quotations / shipments / jobs)</li>
+    <li>Quotation-scoped booking forms + Generate Job gate</li>
+    <li>Track-by-anything + public track; typed document visibility ACL</li>
+    <li>Full vendor portal (auth, offers, costing, docs, finance, payouts, continuum)</li>
+    <li>Portal: login/invite, party users/permissions, dashboard, notifications, unit converters</li>
+    <li>Online quote / estimate / costing; shipments list/CSV; document requests (draft BL/HAWB/DO, port token)</li>
+    <li>Credit portal (CCP) summary / limits; portal tasks; portal customs clearance checklist (high level)</li>
+    <li>Staff: negotiation desk, mode booking forms, verify→approve→generate gates, pass-to-vendor</li>
+    <li>Ops continuum; closed-job overrides; SABER/RA/ISF; overseas agent; favourites; staff activity emails</li>
+    <li>Multi-tenant hierarchy SuperAdmin → Company → Tenant → Tenant Admin → staff</li>
+    <li>Exception / KPI / job-not-invoiced-DO / job-finance-by-shipment-date report packs</li>
+  </ul>
+
+  <!-- ========== A ========== -->
+  <h2 class="section-break">A. Missing from the Beyond Fresa document</h2>
+  <p class="meta">Features that exist in KingFisher Wings today but are absent or only vaguely implied in the Beyond Fresa PDF. <span class="count">Do not miss any row.</span></p>
+
+  <h3>A1. SaaS / platform (beyond “multi-tenant hierarchy” one-liner)</h3>
+  <table>
+    <thead><tr><th style="width:28%">Capability</th><th>What KingFisher has that the brief omitted</th></tr></thead>
+    <tbody>
+      <tr><td>SuperAdmin console</td><td>Companies + tenants provisioning; soft-delete/restore tenants; platform dashboard; tech logs / client-error issues</td></tr>
+      <tr><td>Enabled modules matrix</td><td>Per-tenant feature flags: operations, sales, finance, masters, admin, hr, wms, transport, nvocc, documentation, support, logistics, parties, vendor, shipments</td></tr>
+      <tr><td>Platform billing</td><td>SaaS plans, platform invoices, payments, webhooks (platform-billing) — separate from freight AR</td></tr>
+      <tr><td>Tenant subscription billing</td><td>Self-serve billing plans under Settings — tenant-platform-billing</td></tr>
+      <tr><td>Public API admin</td><td>API keys, webhooks, API usage billing</td></tr>
+      <tr><td>Quote-request integrations</td><td>WordPress KFPP, KFQA (General Trading), Generic REST bridge; CRM mirror + status push</td></tr>
+      <tr><td>Dual staff login surfaces</td><td>Tenant Admin ERP login vs Staff/User login vs SuperAdmin (role hierarchy not just listed once)</td></tr>
+      <tr><td>Tenant branding &amp; locale</td><td>Per-tenant logo/branding; locale / number-date formatting packs</td></tr>
+      <tr><td>Login security hardening</td><td>IP allowlist, MAC binding, office-hours windows; active session revoke</td></tr>
+      <tr><td>Permission matrix depth</td><td>Functional flags (salesperson / CS / ops / finance), visibility flags (sales/cost/GP/invoices/PnL/AR-AP), department-scoped visible/writable job types</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A2. Operations departments &amp; modes under-documented</h3>
+  <table>
+    <thead><tr><th style="width:28%">Capability</th><th>Gap vs Beyond PDF</th></tr></thead>
+    <tbody>
+      <tr><td>Door-to-Door product</td><td>Dedicated Air + Sea booking wizards (FCL/LCL), D2D hub mode picker, nested <code>d2d_air_details</code> / <code>d2d_sea_details</code> APIs — not mentioned at all</td></tr>
+      <tr><td>Courier as own department</td><td>First-class Courier sidebar dept (not under Road) with tracking URL templates — omitted</td></tr>
+      <tr><td>Consolidation masters</td><td>SEA_CONSOLIDATION master → child houses, proration, consol schedule — omitted as a product</td></tr>
+      <tr><td>Road Freight + Land</td><td>First-class dept; trucker / border / POD / handoff — only “land/road” booking forms are named</td></tr>
+      <tr><td>Customs Clearance staff product</td><td>Full CC job rail (Open→Docs→HS→File→Assess→Duty→Exam→Cleared→DO→Invoice→Close), HS validate, CC finance panels — PDF only mentions portal CC briefly</td></tr>
+      <tr><td>NVOCC native module</td><td>Bookings, enquiries, load list, vessel-voyage, tariffs, sea-export flowchart (CRO→port token→draft BL→original BL) — omitted</td></tr>
+      <tr><td>Transport requests department</td><td>Separate transport-requests module + handoff-limited job view for transport staff — omitted</td></tr>
+      <tr><td>Assigned jobs queue</td><td><code>/jobs/all</code> handoff-only queue for transport-granted staff — omitted</td></tr>
+      <tr><td>SERVICE_JOB / WAREHOUSE job types</td><td>Create-wizard types beyond classic air/sea — omitted</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A3. Tracking &amp; payments deeper than the brief</h3>
+  <table>
+    <thead><tr><th style="width:28%">Capability</th><th>Gap vs Beyond PDF</th></tr></thead>
+    <tbody>
+      <tr><td>Live AIS / flight enrichment</td><td>Public track polls live vessel AIS and flight (~30s) — PDF says “public track” only</td></tr>
+      <tr><td>Embeddable track widget</td><td><code>/track/widget</code> + <code>widget.js</code> for website embed — omitted</td></tr>
+      <tr><td>Public pay-by-token</td><td><code>/pay/:token</code> Stripe full/partial pay without portal login — omitted</td></tr>
+      <tr><td>Tenant Stripe admin</td><td>Online-payments settings, history, refunds in Finance — under-emphasized</td></tr>
+      <tr><td>Barcode scan ops</td><td>Camera + keyboard Code-128 job barcode scan page — omitted</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A4. Customer portal extras missing from the brief</h3>
+  <table>
+    <thead><tr><th style="width:28%">Capability</th><th>Gap vs Beyond PDF</th></tr></thead>
+    <tbody>
+      <tr><td>Debit notes</td><td>Portal debit-notes list/detail — PDF lists invoices/credit summary only</td></tr>
+      <tr><td>Credit increase requests</td><td>Structured credit-limit requests workflow — PDF says “credit summary / limits” only</td></tr>
+      <tr><td>Party KYC / verification</td><td>Customer verification gate before commercial use — omitted</td></tr>
+      <tr><td>Mandatory booking document kinds</td><td>Commercial invoice, packing list, licence, UAT tax certificate (+ optional BL/COD) — kinds not listed</td></tr>
+      <tr><td>Portal CC as full job surface</td><td>Dedicated CC jobs module (not only checklist) — brief one-liner only</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A5. Vendor portal extras missing from the brief</h3>
+  <table>
+    <thead><tr><th style="width:28%">Capability</th><th>Gap vs Beyond PDF</th></tr></thead>
+    <tbody>
+      <tr><td>Cost-only job offers states</td><td>SENT / VENDOR_REVIEW / NEGOTIATING / APPROVED / DISAPPROVED with no sell prices — deeper than “offers”</td></tr>
+      <tr><td>Vendor advances</td><td>Advance payment flows — omitted</td></tr>
+      <tr><td>Payment schedule</td><td>Vendor payment schedule — omitted</td></tr>
+      <tr><td>TDS %</td><td>Vendor TDS tooling — omitted</td></tr>
+      <tr><td>Payment requests</td><td>Vendor-side payment-request create/detail — only “payouts / proofs” named</td></tr>
+      <tr><td>Vendor KYC</td><td>Vendor verification page — omitted</td></tr>
+      <tr><td>Vendor tools</td><td>Unit converters on vendor portal — omitted</td></tr>
+      <tr><td>Vendor disputes admin</td><td>Staff vendor-disputes console — omitted</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A6. WMS, HR, CRM, GL, Documentation (entire product lines absent from Beyond PDF)</h3>
+  <table>
+    <thead><tr><th style="width:28%">Capability</th><th>Gap vs Beyond PDF</th></tr></thead>
+    <tbody>
+      <tr><td>Full WMS</td><td>Ops board, ASN yard states, GRN, GDO→customer portal GDN, stock on-hand/movements/aging/transfers, storage billing → draft invoices, valuation/free-days settings — not in Beyond PDF</td></tr>
+      <tr><td>Full HR</td><td>Employees, leave policies/calendar, timesheets→OT payroll, loans, performance cycles, HR letters, salary CSV upload — not in Beyond PDF</td></tr>
+      <tr><td>CRM / Sales depth</td><td>Call sheet, leads, follow-ups, enquiries, sales budgets, email marketing (subscribers/templates/campaigns), visiting-card AI scan, jobs-list-sales coverage, rate charges — not in Beyond PDF</td></tr>
+      <tr><td>Full GL / Accounts</td><td>COA tree, vouchers, cheques/PDC, bank reconciliation, AR/AP aging &amp; open items, TB/BS/P&amp;L/cash flow/VAT, MIS dashboard, saved reports, accounts jobs queue — not in Beyond PDF</td></tr>
+      <tr><td>GCC / India / Singapore docs product</td><td>Oman Bayan, Dubai/Oman eQO, UAE MPCI, India ICEGATE IAL, Singapore FWB/FHL, CMA CGM vessel EDI, DP World upload, closed-job DO/BL update, job download — not in Beyond PDF</td></tr>
+      <tr><td>NVOCC module</td><td>As above — full Fresa-shaped NVOCC menu omitted from differentiators brief</td></tr>
+      <tr><td>Management MIS</td><td>All Jobs-MIS, complaints, data backup export, user-wise performance, management dashboards — omitted</td></tr>
+      <tr><td>Customer Services hub</td><td>Portal inbox, sailing schedule, enquiry sheet, pricing dashboard, agent EDI, costing search — omitted as a hub</td></tr>
+      <tr><td>Report formats catalogue</td><td>Fresa format codes catalogue + measured official PDFs / parity pipeline — Beyond PDF only lists a few ops report packs</td></tr>
+      <tr><td>AWB stock</td><td>AWB stock master + low-stock report — omitted</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A7. Job / ops workflows missing from the brief</h3>
+  <table>
+    <thead><tr><th style="width:28%">Capability</th><th>Gap vs Beyond PDF</th></tr></thead>
+    <tbody>
+      <tr><td>Job reopen requests</td><td>Staff request + Tenant Admin approve/reject inbox — omitted</td></tr>
+      <tr><td>Close / cancel reason</td><td>Required reason on close/cancel; Closed &amp; Cancelled lists with Reason column — omitted</td></tr>
+      <tr><td>Staff-locked CLOSED/CANCELLED modal</td><td>Read-only / reopen gate for staff — implied by “closed overrides” but not described</td></tr>
+      <tr><td>Cutoff lanes</td><td>GREEN/AMBER/RED remaining-hours cutoffs on job ops — omitted</td></tr>
+      <tr><td>GPUM</td><td>GP% split by employee on job — omitted</td></tr>
+      <tr><td>Stuffing (FCL)</td><td>Stuffing panel on FCL jobs — omitted</td></tr>
+      <tr><td>Sea scans</td><td>Sea scans panel — omitted</td></tr>
+      <tr><td>Port token admin confirm</td><td>Customer request + admin confirm/send — PDF mentions request only at portal level</td></tr>
+      <tr><td>BL draft families</td><td>Ocean / combined / MT / multimodal / Jasper BL draft generators — omitted</td></tr>
+      <tr><td>EDI generate on job</td><td>GenerateEdiPanel on job detail — omitted</td></tr>
+      <tr><td>Air compliance staff panel</td><td>Air commercial/ops staged workflow + compliance — only “air compliance” on booking forms</td></tr>
+      <tr><td>FCL continuum rail</td><td>Dedicated FCL continuum UI beyond generic ops continuum — under-emphasized</td></tr>
+      <tr><td>Global search</td><td>Cross-module search (jobs/quotes/enquiries/shipments/parties/invoices) — omitted</td></tr>
+      <tr><td>Share-email with PDF</td><td>Shared email+PDF from entities — omitted</td></tr>
+      <tr><td>Section attachments hub</td><td>Cross-section files panel — omitted</td></tr>
+      <tr><td>On-hold / Closed / Cancelled lists</td><td>Dedicated dashboard tabs &amp; pages — omitted</td></tr>
+      <tr><td>Job create wizard drafts</td><td>Server + local create-draft autosave — omitted</td></tr>
+      <tr><td>Online Quote + service catalog + zip distance + online tariff</td><td>Commercial pricing stack beyond “online quote” one-liner</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ========== B ========== -->
+  <h2 class="section-break">B. Extra from Fresa (complete differentiator inventory)</h2>
+  <p class="meta">Everything KingFisher has that classic Fresa Gold typically does not (or only weakly has). Includes Beyond-PDF items so this section alone is a complete “extra from Fresa” checklist.</p>
+
+  <h3>B1. Already in Beyond PDF (restated — do not drop)</h3>
+  <ul>
+    <li>In-product quote negotiation with counter-offers + timeline (customer &amp; vendor)</li>
+    <li>Party-shared messages with attachments; staff inbox</li>
+    <li>Structured invoice disputes (raise / review / resolve)</li>
+    <li>Portal invoices + PDF + attachments + remittance proofs + Stripe checkout</li>
+    <li>Formal delivery acknowledgement with signature upload</li>
+    <li>Tenant custom status catalogs for quotes / shipments / jobs</li>
+    <li>Quotation-scoped booking forms; job created only on Generate Job</li>
+    <li>Track-by-anything + public track; typed docs with staff/customer/vendor visibility</li>
+    <li>Full vendor portal (not payout-only): offers, cost negotiation, jobs costing, docs, finance, payouts, continuum</li>
+    <li>Portal auth/invite/permissions/dashboard/notifications/converters</li>
+    <li>Pass-to-vendor / job offers from quotation or job</li>
+    <li>Ops continuum comments &amp; attachments</li>
+    <li>Closed-job permission-aware overrides; SABER / RA / ISF; overseas agent</li>
+    <li>Favourites; staff activity emails; cross-module notifications</li>
+    <li>Multi-tenant SuperAdmin → Company → Tenant hierarchy</li>
+    <li>Exception / KPI / DO-not-invoiced / shipment-date finance report packs</li>
+    <li>Credit portal summary; portal tasks; portal customs clearance entry point</li>
+  </ul>
+
+  <h3>B2. Extra from Fresa — not in Beyond PDF (must add to any “beat Fresa” narrative)</h3>
+  <ul>
+    <li><strong>SaaS platform:</strong> SuperAdmin, module matrix, platform billing, tenant billing, public API keys/webhooks, KFPP/KFQA/Generic quote bridges, tech logs, branding, locale, login security, session revoke</li>
+    <li><strong>Three + public surfaces:</strong> Staff ERP, Tenant Admin, SuperAdmin, Customer portal, Vendor portal, public track, public track widget, public pay link</li>
+    <li><strong>Door-to-Door:</strong> Dedicated Air/Sea wizards + BE child details APIs</li>
+    <li><strong>Courier department</strong> first-class</li>
+    <li><strong>Consolidation master/house</strong> product</li>
+    <li><strong>Customs Clearance staff rail</strong> + HS validate + portal CC jobs</li>
+    <li><strong>Transport handoff department</strong> + handoff-limited UI + assigned jobs queue</li>
+    <li><strong>Live track enrichment</strong> (AIS/flight) + embeddable widget</li>
+    <li><strong>Public Stripe pay-by-token</strong></li>
+    <li><strong>Portal debit notes + credit-limit requests + KYC</strong></li>
+    <li><strong>Vendor advances, schedule, TDS, payment requests, KYC, tools, disputes admin</strong></li>
+    <li><strong>Full WMS product</strong> (ASN/GRN/GDO/stock/storage billing)</li>
+    <li><strong>Full HR suite</strong></li>
+    <li><strong>CRM email marketing + visiting-card AI + sales budgets</strong></li>
+    <li><strong>Full GL / Accounts</strong> (vouchers, PDC, bank rec, financial statements)</li>
+    <li><strong>GCC/India/Singapore documentation &amp; EDI productization</strong></li>
+    <li><strong>NVOCC module</strong> with sea-export flowchart</li>
+    <li><strong>Job reopen requests</strong>; close/cancel reasons; locked CLOSED/CANCELLED UX</li>
+    <li><strong>Barcode scan</strong>; cutoffs; GPUM; stuffing; sea scans; BL draft families; EDI on job</li>
+    <li><strong>Online Quote + service catalog + zip distance + online tariff masters</strong></li>
+    <li><strong>Fresa report-format catalogue &amp; parity pipeline</strong> (beyond a few ops packs)</li>
+    <li><strong>Global search</strong>; share-email; section attachments; create-draft autosave</li>
+    <li><strong>Permission matrix</strong> with visibility/financial flags and department job-type scopes</li>
+  </ul>
+
+  <!-- ========== C ========== -->
+  <h2 class="section-break">C. Fresa-aligned modules under-emphasized by the Beyond PDF</h2>
+  <p class="meta">Classic Fresa Gold–shaped ERP that KingFisher also ships. The Beyond PDF focused on portals/SaaS differentiators and did not inventory these — they are still part of product completeness vs Fresa.</p>
+
+  <h3>C1. Core freight ops (parity)</h3>
+  <ul>
+    <li>Air Export / Air Import / Sea FCL+LCL Export / Sea Import job files with Show All, parties, dimensions, containers, MAWB/HAWB, costing, history, shipments, department, ex-rate, routing, customs, shipping bill/BOE, booking form, ledger</li>
+    <li>Typed document kinds matching Fresa catalogues (HAWB/MAWB, HBL/MBL, FIATA/Rider/Switch/Proxy, stuffing, VGM, CAN, DO, arrival notice, packing list, CO, job card, job PnL, e-AWB, labels, …)</li>
+    <li>Job status continuum Enquiry → Quotation → Booking → Customs → Delivered / Closed / On hold (+ catalog labels)</li>
+    <li>Path hints / generation continuum rails</li>
+    <li>Charge templates, bulk cost entry, container Excel uploads, truck position upload</li>
+    <li>AWB stock series</li>
+    <li>Consolidation master/house (also a differentiator when productized)</li>
+  </ul>
+
+  <h3>C2. Commercial, CS, Management, Masters (parity)</h3>
+  <ul>
+    <li>Quotations with PDF formats; online tariff / zip distance masters</li>
+    <li>CS: enquiry sheet, sailing schedule, agent EDI XML, shipment costing search, tracking</li>
+    <li>Management MIS: GP by salesperson/customer/origin/port; open jobs/leads/enquiries; pending claims; AR; complaints; data backup export; user-wise performance</li>
+    <li>Deep masters: ports, airlines/airports, shipping lines (SCAC + tracking URLs), charges, tariffs, HS codes, commodities, clauses, port-clause maps, containers, truckers, exchange rates, holidays, storage slabs, packs, UOM, vessels, warehouses, … (~50 resources)</li>
+    <li>Organization: profile, bank accounts, number formats, job date, costing settings</li>
+  </ul>
+
+  <h3>C3. Finance / WMS / HR / NVOCC / Docs (parity shape)</h3>
+  <ul>
+    <li>Staff finance: sale/purchase invoices, credit/debit notes, payment requests, overdue</li>
+    <li>GL: COA, vouchers, cheques/PDC, bank rec, AR/AP aging, TB/BS/P&amp;L/cash flow/VAT, MIS, saved reports</li>
+    <li>WMS: items, ASN, GRN, GDO, stock, storage billing</li>
+    <li>HR: employees, leave, timesheets, payroll, loans, evaluations, letters</li>
+    <li>NVOCC: jobs, tariffs, bookings, enquiries, load list, vessel voyage, reports</li>
+    <li>Documentation hub tiles for regional EDI and closed-job document updates</li>
+    <li>Reports catalogue of Fresa sample format codes with generate/preview</li>
+  </ul>
+
+  <!-- ========== D ========== -->
+  <h2>D. Cross-check matrix (Beyond PDF theme → KingFisher extras)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%">Beyond PDF theme</th>
+        <th>Still missing from that PDF</th>
+        <th>Extra vs Fresa (summary)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Negotiation</td>
+        <td>Vendor offer state machine; auto purchase invoice on accept</td>
+        <td>Two-sided commercial negotiation language</td>
+      </tr>
+      <tr>
+        <td>Customer portal</td>
+        <td>Debit notes; credit requests; KYC; full CC jobs; mandatory doc kinds</td>
+        <td>True self-serve commercial + finance + ops portal</td>
+      </tr>
+      <tr>
+        <td>Finance self-serve</td>
+        <td>Public pay token; tenant Stripe admin depth</td>
+        <td>Portal + public pay + remittance matching</td>
+      </tr>
+      <tr>
+        <td>Track</td>
+        <td>Live AIS/flight; embed widget; barcode scan</td>
+        <td>Public + live + embeddable track</td>
+      </tr>
+      <tr>
+        <td>Vendor portal</td>
+        <td>Advances; schedule; TDS; payment requests; KYC; tools; disputes admin</td>
+        <td>Full second portal, not payout-only</td>
+      </tr>
+      <tr>
+        <td>Admin extras</td>
+        <td>Door-to-Door; Courier; Consol; CC rail; Transport handoff; reopen; close reason; GPUM; stuffing; BL/EDI families; report catalogue</td>
+        <td>Deep ops + SaaS admin beyond Fresa shells</td>
+      </tr>
+      <tr>
+        <td>Platform</td>
+        <td>SuperAdmin depth; module matrix; platform/tenant billing; public API; quote bridges; login security</td>
+        <td>Multi-tenant SaaS product, not single-tenant ERP only</td>
+      </tr>
+      <tr>
+        <td>(Not in PDF)</td>
+        <td>WMS, HR, CRM/email marketing, full GL, GCC EDI, NVOCC flowchart, Management MIS, CS hub</td>
+        <td>Full freight ERP suites Fresa has — plus portal/SaaS extras above</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>E. Recommended update to Beyond-Fresa-Feature-Differentiation.pdf</h2>
+  <ol>
+    <li>Add a new section <strong>“9. SaaS platform &amp; SuperAdmin”</strong> (module matrix, billing, public API, integrations, security).</li>
+    <li>Add <strong>“10. Mode products”</strong>: Door-to-Door, Courier, Consolidation, Customs Clearance rail, Transport handoff.</li>
+    <li>Extend Track theme with live AIS/flight + embed widget + public pay token.</li>
+    <li>Extend Customer/Vendor portal tables with KYC, debit notes, credit requests, vendor advances/schedule/TDS.</li>
+    <li>Add an appendix <strong>“Fresa-aligned coverage”</strong> pointing at WMS/HR/GL/CRM/NVOCC/Docs so readers know the brief is differentiators-only.</li>
+    <li>Add job-lifecycle extras: reopen requests, close/cancel reasons, locked terminal statuses, barcode scan, cutoffs, GPUM.</li>
+  </ol>
+
+  <p class="small" style="margin-top:16pt">
+    Inventory basis: KingFisher Wings frontend repo (<code>departmentNav</code>, portal/vendor nav, SuperAdmin, <code>src/features/*</code> menus)
+    cross-checked against <em>Beyond-Fresa-Feature-Differentiation.pdf</em> pages 1–7.
+    This companion document lists gaps and extras; it does not claim pixel/report parity completion.
+  </p>
+
+</body>
+</html>

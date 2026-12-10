@@ -22,6 +22,8 @@ import {
   Truck,
   Warehouse,
   ClipboardCheck,
+  Bike,
+  DoorOpen,
   LogOut,
   Loader2,
   Search,
@@ -161,6 +163,9 @@ const SIDEBAR_ICON_STYLES: Record<string, NavIconStyle> = {
   '/jobs/sea-import': navStyle('#14B8A6'),
   '/jobs/consolidation': navStyle('#0EA5E9'),
   '/jobs/road-freight': navStyle('#F97316'),
+  '/jobs/courier': navStyle('#EA580C'),
+  '/jobs/door-to-door-air': navStyle('#0284C7'),
+  '/jobs/door-to-door-sea': navStyle('#0D9488'),
   '/customs-clearance': navStyle('#0F766E'),
   '/operations/shipments': navStyle('#2DD4BF'),
   '/sales/enquiries': navStyle('#A78BFA'),
@@ -381,6 +386,8 @@ const DEPT_ICONS: Record<string, LucideIcon> = {
   'sea-import': Ship,
   consolidation: Layers,
   'road-freight': Truck,
+  courier: Bike,
+  'door-to-door': DoorOpen,
   'customs-clearance': ClipboardCheck,
   nvocc: Building2,
 };
@@ -393,6 +400,8 @@ const DEPT_ICON_STYLE: Record<string, NavIconStyle> = {
   'sea-import': navStyle('#2DD4BF'),
   consolidation: navStyle('#0EA5E9'),
   'road-freight': navStyle('#F59E0B'),
+  courier: navStyle('#EA580C'),
+  'door-to-door': navStyle('#0284C7'),
   'customs-clearance': navStyle('#0F766E'),
   nvocc: navStyle('#9333EA'),
 };
@@ -437,6 +446,17 @@ const DEPT_PERMISSION: Record<
     permission: 'menu_jobs_air_export',
     matrixModule: 'operations',
     matrixSubmodule: 'road_freight',
+  },
+  courier: {
+    permission: 'menu_jobs_air_export',
+    matrixModule: 'operations',
+    matrixSubmodule: 'courier',
+  },
+  'door-to-door': {
+    permission: 'menu_jobs_air_export',
+    permissionAny: ['menu_jobs_air_export', 'menu_jobs_sea_export'],
+    matrixModule: 'operations',
+    matrixSubmodule: 'door_to_door',
   },
   'customs-clearance': {
     permission: 'menu_documentation',
@@ -797,12 +817,18 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
             return true;
           }
           const perms = authCtx?.user?.permissions ?? [];
-          const matrixOk = hasMatrixSubmoduleAccess(
-            perms,
-            item.matrixModule,
-            item.matrixSubmodule,
-            'see',
-          );
+          const matrixOk =
+            hasMatrixSubmoduleAccess(
+              perms,
+              item.matrixModule,
+              item.matrixSubmodule,
+              'see',
+            ) ||
+            (item.deptKey === 'courier' &&
+              hasMatrixSubmoduleAccess(perms, 'operations', 'road_freight', 'see')) ||
+            (item.deptKey === 'door-to-door' &&
+              (hasMatrixSubmoduleAccess(perms, 'operations', 'air_export', 'see') ||
+                hasMatrixSubmoduleAccess(perms, 'operations', 'sea_export', 'see')));
           if (matrixOk) {
             if (authCtx?.user?.unrestrictedOps) return true;
             const effectiveVisible = effectiveVisibleJobTypes(

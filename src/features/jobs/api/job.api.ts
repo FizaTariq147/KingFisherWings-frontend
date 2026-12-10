@@ -214,6 +214,10 @@ export const JOB_API = {
   importNoticeDoSend: (id: string) => `/jobs/${id}/import-notices/do/send`,
   transhipmentLink: (id: string) => `/jobs/${id}/transhipment-link`,
 
+  /** Door-to-Door child tables (proposed BE — parent is the job / d2d_bookings). */
+  d2dAirDetails: (id: string) => `/jobs/${id}/d2d-air-details`,
+  d2dSeaDetails: (id: string) => `/jobs/${id}/d2d-sea-details`,
+
   courierDetails: (id: string) => `/jobs/${id}/courier-details`,
   courierCheckpoints: (id: string) => `/jobs/${id}/courier/checkpoints`,
   courierConfirmBooking: (id: string) => `/jobs/${id}/courier/confirm-booking`,

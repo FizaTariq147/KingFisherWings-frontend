@@ -50,11 +50,12 @@ export function useJobActions(jobId: string) {
   const id = jobId;
 
   const cancel = useMutation({
-    mutationFn: () => jobService.cancel(id),
+    mutationFn: (body?: { reason?: string }) => jobService.cancel(id, body),
     onSuccess: () => invalidate(id),
   });
   const close = useMutation({
-    mutationFn: (body?: { force?: boolean }) => jobService.close(id, body),
+    mutationFn: (body?: { force?: boolean; reason?: string }) =>
+      jobService.close(id, body),
     onSuccess: () => invalidate(id),
   });
   const changeStatus = useMutation({
@@ -645,8 +646,14 @@ export function useJobLifecycleMutations() {
 
   return {
     cancel: useMutation({
-      mutationFn: (id: string) => jobService.cancel(id),
-      onSuccess: (_d, id) => invalidate(id),
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: string;
+        body?: { reason?: string };
+      }) => jobService.cancel(id, body),
+      onSuccess: (_d, { id }) => invalidate(id),
     }),
     close: useMutation({
       mutationFn: ({
@@ -654,7 +661,7 @@ export function useJobLifecycleMutations() {
         body,
       }: {
         id: string;
-        body?: { force?: boolean };
+        body?: { force?: boolean; reason?: string };
       }) => jobService.close(id, body),
       onSuccess: (_d, { id }) => invalidate(id),
     }),
