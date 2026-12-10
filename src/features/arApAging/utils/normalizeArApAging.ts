@@ -390,6 +390,64 @@ function looksLikeGenericDocLabel(value?: string): boolean {
   );
 }
 
+/** True when Description is empty or only a generic doc label like "Receipt". */
+export function isWeakStatementDescription(desc?: string | null): boolean {
+  const trimmed = String(desc ?? '').trim();
+  if (!trimmed) return true;
+  const head = trimmed.split(/[·|,—–-]/)[0]?.trim() ?? trimmed;
+  if (looksLikeGenericDocLabel(head)) return true;
+  if (/^(receipt|payment)(\s|$)/i.test(trimmed)) return true;
+  return false;
+}
+
+/**
+ * Overlay payment-proof / GL payment notes onto RECEIPT / PAYMENT statement lines
+ * so Customer statement Description shows the note entered at mark-paid upload.
+ */
+export function applyPaymentProofNotesToStatementLines(
+  lines: StatementLine[],
+  payments: Array<{
+    id?: string;
+    reference?: string;
+    notes?: string;
+    invoice_id?: string;
+  }>,
+): StatementLine[] {
+  if (!lines.length || !payments.length) return lines;
+
+  const byId = new Map<string, string>();
+  const byRef = new Map<string, string>();
+  for (const pay of payments) {
+    const notes = String(pay.notes ?? '').trim();
+    if (!notes || looksLikeGenericDocLabel(notes) || looksLikeBareStatus(notes)) continue;
+    if (pay.id?.trim()) byId.set(pay.id.trim(), notes);
+    const ref = pay.reference?.trim().toUpperCase();
+    if (ref) byRef.set(ref, notes);
+  }
+  if (!byId.size && !byRef.size) return lines;
+
+  return lines.map((line) => {
+    const type = String(line.type ?? '');
+    if (!/receipt|payment|allocation/i.test(type)) return line;
+
+    const notes =
+      (line.document_id && byId.get(String(line.document_id))) ||
+      (line.id && byId.get(String(line.id))) ||
+      (line.reference && byRef.get(String(line.reference).trim().toUpperCase())) ||
+      (line.document_number &&
+        byRef.get(String(line.document_number).trim().toUpperCase())) ||
+      undefined;
+    if (!notes) return line;
+
+    const current = String(line.description ?? '').trim();
+    if (current.toLowerCase().includes(notes.toLowerCase())) return line;
+    if (isWeakStatementDescription(current)) {
+      return { ...line, description: notes };
+    }
+    return { ...line, description: `${notes} · ${current}` };
+  });
+}
+
 /**
  * Notes from payment-proof upload (mark-paid / proof attach).
  * Prefer these on RECEIPT lines in the AR statement Description column.

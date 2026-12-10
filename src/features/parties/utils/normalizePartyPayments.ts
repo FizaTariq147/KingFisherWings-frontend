@@ -59,7 +59,14 @@ export function normalizePartyPaymentRow(raw: unknown): PartyPaymentRow | null {
       str(r.proof_file_url) ??
       str(proof?.file_url) ??
       str(proof?.fileUrl),
-    notes: str(r.notes) ?? str(r.narration),
+    notes:
+      str(r.notes) ??
+      str(r.narration) ??
+      str(r.remarks) ??
+      str(r.memo) ??
+      str(proof?.notes) ??
+      str(proof?.remarks) ??
+      str(proof?.narration),
     raw: r,
   };
 }

@@ -216,7 +216,8 @@ export function PaymentProofUploadForm({
           className="sm:col-span-2"
         />
         <Input
-          placeholder="Notes (optional)"
+          label="Notes"
+          placeholder="Shown on customer statement Description after mark paid"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           className="sm:col-span-2"
@@ -375,7 +376,8 @@ export function PortalInvoicePaymentForm({
           className="sm:col-span-2"
         />
         <Input
-          placeholder="Notes (optional)"
+          label="Notes"
+          placeholder="Shown on customer statement Description"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           className="sm:col-span-2"

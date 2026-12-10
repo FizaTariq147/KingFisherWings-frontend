@@ -4,7 +4,9 @@ import { isUuid } from '@/lib/isUuid';
 import { withGatewayRetry } from '@/lib/wakeApi';
 import { postShareEmail, type ShareEmailDto, type ShareEmailResult } from '@/features/shared/share-email';
 import { AR_AP_AGING_API } from '../api/arApAging.api';
+import { partyService } from '@/features/parties/services/party.service';
 import {
+  applyPaymentProofNotesToStatementLines,
   computeAgingTotals,
   normalizeAgingReport,
   normalizeOpenItemsReport,
@@ -20,6 +22,21 @@ import type {
   StatementReportParams,
   StatementReportResult,
 } from '../types/arApAging.types';
+
+/** Merge mark-paid / proof notes into RECEIPT Description on the customer/vendor statement. */
+async function enrichStatementDescriptions(
+  statement: StatementReportResult,
+  partyId: string,
+): Promise<StatementReportResult> {
+  try {
+    const payments = await partyService.listPayments(partyId);
+    if (!payments.length) return statement;
+    const lines = applyPaymentProofNotesToStatementLines(statement.lines ?? [], payments);
+    return { ...statement, lines };
+  } catch {
+    return statement;
+  }
+}
 
 function formatAxiosError(error: unknown): Error {
   if (error instanceof Error && !(error as { response?: unknown }).response) return error;
@@ -138,7 +155,8 @@ export const arApAgingService = {
           { params: buildQuery(params) },
         ),
       );
-      return normalizeStatementReport(data, partyId);
+      const statement = normalizeStatementReport(data, partyId);
+      return enrichStatementDescriptions(statement, partyId);
     } catch (error) {
       throw formatAxiosError(error);
     }
@@ -156,7 +174,8 @@ export const arApAgingService = {
           { params: buildQuery(params) },
         ),
       );
-      return normalizeStatementReport(data, partyId);
+      const statement = normalizeStatementReport(data, partyId);
+      return enrichStatementDescriptions(statement, partyId);
     } catch (error) {
       throw formatAxiosError(error);
     }

@@ -94,8 +94,9 @@ export function StaffMarkPaidPanel({
     <div className="space-y-3 rounded-md border border-[var(--color-neutral-200)] p-3">
       <p className="text-sm font-medium text-[var(--color-neutral-800)]">Mark paid</p>
       <p className="text-xs text-[var(--color-neutral-500)]">
-        Uploads payment proof and posts a RECEIPT. Proof alone (via payment-proofs) does not change
-        balances — use this action to settle.
+        Uploads payment proof and posts a RECEIPT. Notes entered here appear in the Customer
+        statement Description column. Proof alone (via payment-proofs) does not change balances —
+        use this action to settle.
         {remainingAmount != null && Number.isFinite(remainingAmount)
           ? ` Remaining ${remainingAmount.toLocaleString()}${currencyCode ? ` ${currencyCode}` : ''}.`
           : ''}
@@ -138,7 +139,8 @@ export function StaffMarkPaidPanel({
           className="sm:col-span-2"
         />
         <Input
-          placeholder="Notes (optional)"
+          label="Notes"
+          placeholder="Shown on customer statement Description"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           className="sm:col-span-2"
