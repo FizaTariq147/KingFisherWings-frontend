@@ -30,11 +30,20 @@ const CONFIG: Record<
   close: {
     title: 'Close job?',
     description: (label) =>
-      `${label} will be marked CLOSED. Ops-finished COMPLETED is a separate status.`,
+      `${label} will be marked CLOSED. Use Complete when ops are finished — that sets COMPLETED without closing.`,
     confirmLabel: 'Close job',
     variant: 'primary',
     reasonLabel: 'Close reason',
     reasonHint: 'Required — explain why this job is being closed.',
+  },
+  complete: {
+    title: 'Complete job?',
+    description: (label) =>
+      `${label} will be marked COMPLETED (ops finished). This does not close the job — Close is a separate step.`,
+    confirmLabel: 'Mark completed',
+    variant: 'primary',
+    reasonLabel: 'Reason',
+    reasonHint: '',
   },
   delete: {
     title: 'Delete job?',

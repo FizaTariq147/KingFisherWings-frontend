@@ -14,11 +14,28 @@ function displayName(value?: string | null): string {
   return trimmed;
 }
 
+export type JobPartyListRole = 'client' | 'customer' | 'shipper' | 'consignee';
+
 export function jobPartyLabel(
   job: Job,
-  role: 'shipper' | 'consignee',
+  role: JobPartyListRole,
   partyMap?: Map<string, string>,
 ): string {
+  if (role === 'client') {
+    const fromName = displayName(job.client_name);
+    if (fromName) return fromName;
+    if (job.client_id && partyMap?.has(job.client_id)) return partyMap.get(job.client_id)!;
+    return '—';
+  }
+  if (role === 'customer') {
+    // Deal / bill-to customer when distinct from commercial CLIENT.
+    const fromName = displayName(job.billing_party_name);
+    if (fromName) return fromName;
+    if (job.billing_party_id && partyMap?.has(job.billing_party_id)) {
+      return partyMap.get(job.billing_party_id)!;
+    }
+    return '—';
+  }
   if (role === 'shipper') {
     const fromName = displayName(job.shipper_name);
     if (fromName) return fromName;

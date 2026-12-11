@@ -1,4 +1,4 @@
-import { Ban, CheckCircle2, Eye, Pencil, Trash2, XCircle } from 'lucide-react';
+import { Archive, Ban, CheckCircle2, Eye, Pencil, Trash2, XCircle } from 'lucide-react';
 import { KebabMenu, MenuItem } from '@/components/ui/KebabMenu';
 import { useAuth } from '@/hooks/useAuth';
 import type { Job } from '../../types/job.types';
@@ -14,6 +14,9 @@ interface JobActionMenuProps {
   onView: (j: Job) => void;
   onEdit: (j: Job) => void;
   onCancel: (j: Job) => void;
+  /** Ops finished → COMPLETED (change-status). */
+  onComplete?: (j: Job) => void;
+  /** Finance/ops close → CLOSED (POST /close). */
   onClose: (j: Job) => void;
   onDelete: (j: Job) => void;
 }
@@ -24,12 +27,21 @@ export function JobActionMenu({
   onView,
   onEdit,
   onCancel,
+  onComplete,
   onClose,
   onDelete,
 }: JobActionMenuProps) {
   const { user } = useAuth();
   const editable = canEditJob(job, user);
   const canDelete = canDeleteJob(job, user);
+  // Complete → COMPLETED; not available once already completed/closed/cancelled.
+  const canComplete =
+    onComplete != null &&
+    job.actions?.can_change_status !== false &&
+    job.status !== 'COMPLETED' &&
+    job.status !== 'CLOSED' &&
+    job.status !== 'CANCELLED' &&
+    job.status !== 'ENQUIRY';
   // Close → CLOSED; allowed from any non-CLOSED/CANCELLED (incl. COMPLETED).
   const canClose =
     job.actions?.can_close === false
@@ -61,10 +73,20 @@ export function JobActionMenu({
               }}
             />
           )}
+          {canComplete && (
+            <MenuItem
+              label="Complete job"
+              icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+              onClick={() => {
+                close();
+                onComplete?.(job);
+              }}
+            />
+          )}
           {canClose && (
             <MenuItem
               label="Close job"
-              icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+              icon={<Archive className="h-3.5 w-3.5" />}
               onClick={() => {
                 close();
                 onClose(job);
@@ -93,7 +115,7 @@ export function JobActionMenu({
               }}
             />
           )}
-          {!editable && !canDelete && (
+          {!editable && !canDelete && !canComplete && !canClose && (
             <p className="px-3 py-2 text-xs text-[var(--color-neutral-400)]">
               <Ban className="inline h-3 w-3 mr-1" />
               No actions available

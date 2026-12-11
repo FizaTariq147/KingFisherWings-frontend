@@ -113,6 +113,35 @@ export const JOB_STATUSES = [
 
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
+/** True when a catalog code / label means ops-finished COMPLETED (not CLOSED). */
+export function isJobCompletedStatusCode(
+  code: string | null | undefined,
+  label?: string | null,
+): boolean {
+  const c = String(code ?? '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  if (!c) return false;
+  if (c === 'CLOSED' || c === 'CANCELLED' || c.includes('CLOSE')) return false;
+  if (c === 'COMPLETED' || c === 'COMPLETE') return true;
+  if (c.endsWith('_COMPLETED') || c.endsWith('_COMPLETE')) return true;
+  const l = String(label ?? '')
+    .trim()
+    .toUpperCase();
+  if (l === 'COMPLETED' || l === 'COMPLETE' || l === 'COMPLETED JOB') return true;
+  return false;
+}
+
+/** True when changing status should use POST /close (CLOSED), not change-status. */
+export function isJobClosedStatusCode(code: string | null | undefined): boolean {
+  const c = String(code ?? '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  return c === 'CLOSED' || c === 'CLOSE';
+}
+
 export const CONTAINER_STATUSES = [
   'EMPTY',
   'STUFFED',

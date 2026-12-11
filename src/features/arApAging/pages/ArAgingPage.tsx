@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { appType } from '@/lib/erpTypography';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { isUuid } from '@/lib/isUuid';
+import { useAuth } from '@/hooks/useAuth';
+import { resolveAccountsArApVisibility } from '@/features/chartOfAccounts/utils/accountsArApVisibility';
 import { AgingFilters } from '../components/AgingFilters';
 import { AgingTable } from '../components/AgingTable';
 import { useArAging } from '../hooks/useArApAging';
@@ -16,10 +18,20 @@ function todayIsoDate() {
 
 export default function ArAgingPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const [asOf, setAsOf] = useState(todayIsoDate);
   const [partyId, setPartyId] = useState(() => searchParams.get('party_id') ?? '');
   const [companyId, setCompanyId] = useState(() => searchParams.get('company_id') ?? '');
+
+  // Purchase-invoice / cost-only staff belong on AP, not AR.
+  useEffect(() => {
+    const { canSeeAr, canSeeAp } = resolveAccountsArApVisibility(user);
+    if (!canSeeAr && canSeeAp) {
+      const qs = searchParams.toString();
+      navigate(`/gl/ap/aging${qs ? `?${qs}` : ''}`, { replace: true });
+    }
+  }, [user, searchParams, navigate]);
 
   const filtersValid =
     (!partyId.trim() || isUuid(partyId.trim())) &&

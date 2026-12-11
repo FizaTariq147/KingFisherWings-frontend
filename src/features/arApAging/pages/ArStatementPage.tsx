@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { appType } from '@/lib/erpTypography';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Download, Mail, RefreshCw } from 'lucide-react';
@@ -9,6 +9,10 @@ import {
   formatShareEmailSuccess,
   ShareEmailModal,
 } from '@/features/shared/share-email';
+import { resolveAccountsArApVisibility } from '@/features/chartOfAccounts/utils/accountsArApVisibility';
+import { isApPartyType } from '@/features/parties/constants/party.constants';
+import { useParty } from '@/features/parties/hooks/useParties';
+import { useAuth } from '@/hooks/useAuth';
 import { AR_AGING_ROUTE } from '../api/arApAging.api';
 import { AgingFilters } from '../components/AgingFilters';
 import { PartyOpeningBalanceModal } from '../components/PartyOpeningBalanceModal';
@@ -28,6 +32,7 @@ function formatMoney(amount: number | undefined, currency?: string) {
 
 export default function ArStatementPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { partyId = '' } = useParams<{ partyId: string }>();
   const [searchParams] = useSearchParams();
   const [asOf, setAsOf] = useState(searchParams.get('as_of') ?? '');
@@ -41,6 +46,24 @@ export default function ArStatementPage() {
 
   const partyValid = isUuid(partyId);
   const filtersValid = !companyId.trim() || isUuid(companyId.trim());
+  const { data: partyMeta } = useParty(partyValid ? partyId : '');
+
+  // Purchase-invoice / cost-only staff, or vendor parties → AP statement.
+  useEffect(() => {
+    const qs = searchParams.toString();
+    const { canSeeAr, canSeeAp } = resolveAccountsArApVisibility(user);
+    if (!canSeeAr && canSeeAp) {
+      if (partyValid) {
+        navigate(`/gl/ap/statement/${partyId}${qs ? `?${qs}` : ''}`, { replace: true });
+      } else {
+        navigate(`/gl/ap/aging${qs ? `?${qs}` : ''}`, { replace: true });
+      }
+      return;
+    }
+    if (!partyValid || !partyMeta) return;
+    if (!isApPartyType(partyMeta.party_type)) return;
+    navigate(`/gl/ap/statement/${partyId}${qs ? `?${qs}` : ''}`, { replace: true });
+  }, [user, partyValid, partyMeta, partyId, searchParams, navigate]);
 
   const params = useMemo(
     () => ({
