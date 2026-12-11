@@ -32,6 +32,26 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Delivery Order Format-15 truncation fix (2026-12-11):** Measured pin had only hbl/consignee slots and clipped marks/cargo. Fix: dedicated `generateDeliveryOrderFormat15Pdf` matching Fresa fg_delivery_order_format15 sample UI/colors — letterhead, DELIVERY ORDER title, Date/No, TO + authorize line, vessel meta, Marks|Packages|Cargo Description table with growing cells, NOTE, RELEASED TO / authorised signatory, print footer. Measured drawer excluded. Vitest generateDeliveryOrderFormat15Pdf. Not `accepted`.
+- **Delivery Order Air Jasper truncation fix (2026-12-11):** Measured pin had almost empty slots and clipped Deliver To / goods. Fix: dedicated `generateDeliveryOrderAirJasperPdf` matching Fresa sample UI/colors — black-line portrait face, DELIVERY ORDER title box, ATTENTION/DO/DATE, flight table, HAWB|MAWB|PCS block, growing DESCRIPTION/REMARKS rows, ORIGINAL+DUPLICATE pages with vertical watermark, signature + print footer. Measured drawer excluded. Vitest generateDeliveryOrderAirJasperPdf. Not `accepted`.
+- **Cargo Arrival Notice Air Without Charges truncation fix (2026-12-11):** Measured pin truncated title/parties and goods headers. Fix: dedicated `generateCargoArrivalNoticeAirWithoutChargesPdf` matching Fresa sample UI/colors — cyan title + cyan 6-col goods headers (Description/Pkgs/Volume/Net/Gross/Volume Weight), paired meta growing cells, no charges table, terms, navy|orange|red footer. Measured drawer excluded. Vitest generateCargoArrivalNoticeAirWithoutChargesPdf. Not `accepted`.
+- **Cargo Arrival Notice Air truncation fix (2026-12-11):** Measured pin truncated title/parties and collapsed goods/charges cells. Fix: dedicated `generateCargoArrivalNoticeAirPdf` matching Fresa sample UI/colors — cyan title `CARGO ARRIVAL NOTICE / HAWB`, paired Client|Shipper / Consignee|Notify1 / Job|MAWB meta with growing cells, goods + 11-col charges tables, terms, navy|orange|red footer. Table headers use the same cyan as the title tab; meta + table detail rows get a light panel fill. Measured drawer excluded. Vitest generateCargoArrivalNoticeAirPdf. Not `accepted`.
+- **Air Shipment Profit & Loss dynamic face (2026-12-11):** Measured pin truncated Client/Shipper emails and collapsed P&L columns. Fix: dedicated `generateAirShipmentProfitAndLossPdf` matching Fresa reference — cyan title `SHIPMENT PROFIT AND LOSS / SHIPMENT NO`, paired meta rows with growing cells, cargo table, 7-col P&L charges + Net/Tax/Gross, Sale/Cost org, navy|orange|red footer. Measured drawer excluded. Vitest generateAirShipmentProfitAndLossPdf. Not `accepted`.
+- **Barcode AWB dynamic face (2026-12-11):** Measured face was branding-only (empty body) on landscape 1012×400. Fix: dedicated `generateBarcodeAwbPdf` matching Fresa sticker — letterhead, carrier name, dual Code128 + human-readable MAWB, bordered grid (AIRWAY BILL NO / DESTINATION / PIECES / WEIGHT / HAWB / ORIGIN + PRODUCT CODE), print footer. Measured drawer excluded. Vitest generateBarcodeAwbPdf. Not `accepted`.
+- **Booking Confirmation Air truncation fix (2026-12-11):** Measured pin clipped blue title to `BOOKING CONFIRMA` and sliced Actual Consignment cell values. Fix: dedicated `generateBookingConfirmationAirPdf` matched to Fresa reference — cyan title `BOOKING CONFIRMATION - Shipment No - …`, paired left|right meta rows on light panel with vertical divider + right-aligned labels, cyan table headers (black text), underlined section/terms titles, two-line terms body, navy|orange|red footer, growing cells. Measured drawer excluded. Vitest generateBookingConfirmationAirPdf. Not `accepted`.
+- **Cargo Manifest Air LC Jasper truncation fix (2026-12-11):** Measured pin clipped consolidator/shipper/notify into fixed cells. Fix: dedicated `generateCargoManifestAirLcJasperPdf` keeps sample UI (underlined title, DE-CONSOLIDATOR, MAWB|JOB row, NOTIFY PARTY / WT IN KGS columns) with growing meta/table cells + padding so text is not truncated. Page outer border + header letterhead/title box; MAWB|JOB as two cells so the vertical divider paints. Measured drawer excluded. Vitest generateCargoManifestAirLcJasperPdf. Not `accepted`.
+- **Cargo Manifest Air Jasper dynamic face (2026-12-11):** Measured pin used a tiny logo (~54×40) and clipped shipper/consignee/goods in fixed slots. Fix: dedicated `generateCargoManifestAirJasperPdf` (portrait A4, larger logo ≤140×62, `AIR CARGO MANIFEST` title, Owner/POL/Consolidator/MAWB | Flight/POU/Delivery/Job meta grids, 7-col cargo table with dynamic row heights + totals, simple footer). Measured drawer excluded. Vitest generateCargoManifestAirJasperPdf. Not `accepted`.
+- **Cargo Manifest Air House dynamic face (2026-12-11):** Measured pin truncated parties/meta and fixed goods cells. Fix: dedicated `generateCargoManifestAirHousePdf` (portrait A4, blue `AIR CARGO MANIFEST / HAWB NO` title, Shipper/Consignee | Delivery Agent/Notify, booking/routing meta grids with growing cells, goods table Pkgs/G.Weight/V.Weight, remarks/terms, navy|orange|red footer). Measured drawer excluded. Vitest generateCargoManifestAirHousePdf. Not `accepted`.
+- **Cargo Manifest Format-2…21 removed from catalogue (2026-12-11):** Hide `CARGO_MANIFEST_REPORT_FORMAT_2`…`_21` via `shouldExposeCargoManifestReportFormatInCatalogue` (seaDocsExtra, otherReports, dashboard registry). Base `CARGO_MANIFEST_REPORT_FORMAT` and Import Cargo Manifest remain. Vitest cargoManifestReportFormatCatalog.
+- **Rider Sheet Export Manifest dynamic face (2026-12-11):** Measured pin clipped company address and fixed container cells. Fix: dedicated `generateRiderSheetExportManifestPdf` (portrait A4, blue title with job no, meta fields, container table with dynamic row heights, page border, navy|orange|red footer). Measured drawer excluded. Vitest generateRiderSheetExportManifestPdf. Not `accepted`.
+- **Import Cargo Manifest dynamic face (2026-12-11):** Measured pin sliced cargo rows across pages, clipped Shipper/Consignee/commodity, and left broken table borders. Fix: dedicated `generateImportCargoManifestPdf` (landscape, cyan title, meta grid, routing + container tables, cargo table with whole-row page breaks + dynamic heights, navy|orange|red footer). Measured drawer excluded. Vitest generateImportCargoManifestPdf. Not `accepted`.
+- **Groupage Imports pin bypass harden (2026-12-11):** Measured pin still clipped parties/charges when aliases (`…_REPORT_20FORMAT`) or measured fall-through applied. Fix: alias match in `isFreightManifestGroupageImportsCode`, exclude dedicated freight faces from measured drawer, widen Parties/Charges columns, letterhead no logo/contact collide, container header+value strip with intact borders, larger cell padding/line-height. Not `accepted`.
+- **Air Freight ATD Confirmation dynamic face (2026-12-11):** Measured pin wiped the cyan title (white branding rect) and clipped Client/Consignee/POD in fixed slots. Fix: dedicated `generateAirFreightAtdConfirmationPdf` (portrait A4, page border, full cyan title with shipment no, 2-col bordered grid with dynamic row heights, navy|orange|red footer). Vitest generateAirFreightAtdConfirmationPdf. Not `accepted`.
+- **Shipment Freight Manifest dynamic face (2026-12-11):** Measured pin clipped Shipper/Consignee/Notify and collapsed marks/goods. Fix: dedicated `generateShipmentFreightManifestPdf` (landscape, page border, blue `FREIGHT MANIFEST / BL No` title, meta grid, 8-col cargo table with dynamic row heights, charges table Charge/Currency/FCY Amount, navy|orange|red footer). Vitest generateShipmentFreightManifestPdf. Not `accepted`.
+- **Freight Manifest Groupage Imports LCL chrome (2026-12-11):** Page border box (navy), cyan|navy|orange|red header accent strip, orange-bordered title/table headers with cyan/red side caps, accent-bordered container strip, navy|orange|red colorful footer bar. Not `accepted`.
+- **Freight Manifest Groupage Imports LCL dynamic face (2026-12-11):** Measured/pin redraw overlapped Shipper/Consignee and Charges cells with broken vertical borders. Fix: dedicated `generateFreightManifestGroupageImportsPdf` (landscape, blue title `FREIGHT MANIFEST / MBL No`, meta grid, container strip, 9-col table with dynamic row heights + Charges, continuation pages). Consolidation masters reuse house-job tableRows hydrate. Vitest generateFreightManifestGroupageImportsPdf. Not `accepted`.
+- **Freight Manifest LCL Exports vs Fresa sample (2026-12-11):** Dynamic face aligned to pin: page outer border; letterhead logo + full company info (name/address/phone/email); grey FREIGHT MANIFEST title + grey table header fills; Delivery Agent | voyage meta | POR/POL/POD/POF with boxed Container No./Seal No.; table BL No.…Remarks; freight in Commodity; totals; Printed By/Date (Powered By KingFisher). Vitest generateFreightManifestLclExportsPdf. Not `accepted`.
+- **Format-7 Simple Invoice Bill To empty + charge wipe eating totals (2026-12-10):** Live Format-7 from job/invoice: Bill To blank (pin splits `Bill T`+`o` so `Bill\s*To` never matched; demo dropped with no restamp); charge footer missed glyph-split `erms`/`Sub T`/`Dirham…` and fell back to `headerY-220`, wiping amount-in-words + subtotal; Qty matched Unit column so description ran into Currency. Fix: `stampInvoiceFormat7PartyBlock`; charge footer includes Dirham/Sub T/erms + last pin charge Y; Unit≠Qty; `descRightEdge` at Unit; Format-7 totals restamp; Bill T sample wipe. Vitest Format-7 + Format-3/9. Not `accepted`.
 - **Invoice charges compact + cargo columns + value clip (2026-12-10):** Summary Invoice (Format-3) and peers: empty pin charge rows stayed after wipe because grid was restroked full-height; container Pcs/Weight landed wrong when Weight/Volume headers were glyph-split; cargo wipe `band.bottom-28` ate Remarks; meta values could mid-word clip via `drawSafeText` boxWidth after wrap. Fix: restroke charge grid only for used live rows; cargo columns from pin values + split W/V headers; multi-container tight leading with Remarks restamp; min wipeW 72 + no post-wrap boxWidth slice; Vessel/Flight split-label match. Vitest Format-3 compact + Format-3/9. Not `accepted`.
 - **Format-9 USA missing meta / truncated PARTICULARS / title box / Consignee (2026-12-09):** Standard Invoice USA (and peers with numbered labels) left Booking/BL/HBL/Carrier/Vessel/ETD/ports empty because `stampInvoiceLabeledValue` required `^Place of Receipt` and missed `11.Place of Receipt`; charge wipe stopped above Total so pin `756.16` survived under live Ocean Freight; title wipe nicked the INVOICE hairline box; Consignee wrapped into Terms of Freight. Fix: optional `\d+.` label match for all invoice stamps; Booking/BL/HBL/File/Carrier/Origin Vessel/Final Dest/Voyage/ETD/ETA/Terms stamps + `bookingNo`/`voyageNo` from job; wipe through Total + restamp live total + restroke charge grid; title wipe inside hairlines + restroke; Consignee floor pad + more wrap rows. Vitest Format-9 job-bound + Format-3 + jobFields. Not `accepted`.
 - **Job → Reports /dashboard live formats + Edit values (2026-12-09):** Job Reports dashboard dropped `families` on format open/Back (unfiltered list); quotation family omitted; AN/DO/HAWB/HBL had hydrate but no Edit values. Fix: `catalogFamiliesForJobType` includes quotation; default job families when bare `job_id`; `reportContextQuery` keeps families/context/layouts/return_to; format Back restores filter; AN/DO/HAWB use `useCatalogFormatLayoutPdf` + Edit values; HBL Edit values + regenerate. Vitest dashboard href + families. Not `accepted`.
@@ -339,6 +359,94 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 - `defaultPdfStyle` is not a field on `OrganizationProfile` or `Company`, and `reports.engine` is not a stored setting. The four Generate PDF screens call `generateInvoicePdf` (quotation and credit/debit notes through their mappers). Treating a missing value as classic matches current behavior. A stored per-company style needs a backend column that this repo cannot name. Do not invent the column.
 
 ## Verification log
+
+### 2026-12-11 — Delivery Order Format-15 truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateDeliveryOrderFormat15Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Delivery Order Air Jasper truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateDeliveryOrderAirJasperPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Cargo Arrival Notice Air Without Charges truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeAirWithoutChargesPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Cargo Arrival Notice Air truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeAirPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Air Shipment Profit & Loss dynamic face (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateAirShipmentProfitAndLossPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Barcode AWB dynamic face (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateBarcodeAwbPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Booking Confirmation Air truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateBookingConfirmationAirPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Cargo Manifest Air LC Jasper truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoManifestAirLcJasperPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Cargo Manifest Air Jasper dynamic face (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoManifestAirJasperPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-11 — Cargo Manifest Air House dynamic face (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoManifestAirHousePdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-10 — Format-7 Bill To + charge wipe bounds (not accepted)
+
+```
+npx vitest run src/features/reports/templates/official/invoiceFormat7Generate.test.ts src/features/reports/templates/official/invoiceFormat3CompactCharges.test.ts src/features/reports/templates/official/invoiceFormat9Generate.test.ts
+Test Files  3 passed (3)
+Tests  5 passed (5)
+```
 
 ### 2026-12-10 — Invoice compact charges + cargo columns (not accepted)
 

@@ -7852,6 +7852,8 @@ function drawFacePage(
       if (/^INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM$/i.test(face.code)) {
         stampInvoiceFormat19Messrs(page, fonts, face, data);
       }
+      // Format-7: pin "Bill T"+"o" never matches Bill\s*To — dedicated party block.
+      stampInvoiceFormat7PartyBlock(page, fonts, face, data);
     }
     // Format-9 USA numbered "22.Shipper/Bill To" — Bill To wins when present,
     // else live shipper/org (never leave pin FRESA DEMO in the cell).
@@ -10194,7 +10196,7 @@ function isInvoiceSampleNearLabel(
 ): boolean {
   // Format-14 "CUSTOMER ID" is a meta-grid label — never a party header.
   const partyHeader =
-    /^(?:\d+\.?\s*)?(Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Bill\s*To|Client|Customer(?!\s*ID))\b/i.test(
+    /^(?:\d+\.?\s*)?(Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Bill\s*To|Bill\s*T|Client|Customer(?!\s*ID))\b/i.test(
       labelText,
     );
   // Bill To / Customer / Shipper-Bill To pin wraps name + addr + Phone + GSTIN.
@@ -10267,9 +10269,11 @@ function collectInvoiceSampleValueRuns(
   // Entity-bound (finance → invoice → format): drop pin samples for the full
   // meta grid, not only parties / Invoice No / Job No — otherwise NHAVA SHEVA /
   // JEBEL ALI / NORTHERN GENERAL / pin narration stay as dummy data.
+  // Format-7 pin splits "Bill T" + "o" — treat "Bill T" as a party label so
+  // demo party values are collected/wiped before the Format-7 party restamp.
   const labelRe = opts?.partiesOnly
-    ? /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*)\b/i
-    : /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL(?:\s*\/\s*AWB)?|Shipment\s*No|Payable\s*to|Due\s*Date|Place of Receipt|Place of Delivery|Port of Loading|Port of Discharge|Vessel|Voyage|Flight|ETD|ETA|Currency|INCO|Narration|Remarks|Reference|BOE|IGM|PO\s*No|Exchange|Tracking|Description\s*of\s*Packages|Booking\s*No|BL\s*No|HBL\s*No|File\s*No|Carrier|Origin Vessel|Final Dest)\b/i;
+    ? /^(?:\d+\.?\s*)?(Bill\s*To|Bill\s*T|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*)\b/i
+    : /^(?:\d+\.?\s*)?(Bill\s*To|Bill\s*T|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL(?:\s*\/\s*AWB)?|Shipment\s*No|Payable\s*to|Due\s*Date|Place of Receipt|Place of Delivery|Port of Loading|Port of Discharge|Vessel|Voyage|Flight|ETD|ETA|Currency|INCO|Narration|Remarks|Reference|BOE|IGM|PO\s*No|Exchange|Tracking|Description\s*of\s*Packages|Booking\s*No|BL\s*No|HBL\s*No|File\s*No|Carrier|Origin Vessel|Final Dest)\b/i;
   const labels = facePage.texts.filter(
     (run) => labelRe.test(String(run[0] || '')) && (run[1] || 0) < face.widthPt * 0.92,
   );
@@ -10534,6 +10538,60 @@ function stampInvoiceFormat12PartyBlock(
     const raw = fitted[i];
     if (!raw) continue;
     drawSafeText(page, fonts, raw, x, y, size, i === 0, rgb(0.05, 0.05, 0.08), 'left', maxW);
+  }
+}
+
+/**
+ * Format-7 Simple Invoice: pin splits "Bill T" + "o" so `Bill\s*To` never matches
+ * and live Bill To is never stamped (demo dropped → empty cell). Wipe the party
+ * value column and restamp billToLines at pin baselines.
+ */
+function stampInvoiceFormat7PartyBlock(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE$/i.test(face.code)) return;
+  const lines = (
+    data.billToLines?.length
+      ? data.billToLines
+      : data.consigneeLines?.length
+        ? data.consigneeLines
+        : []
+  )
+    .map((line) => String(line || '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  if (!lines.length) return;
+  const x = 133.6;
+  const size = 7.9;
+  const maxW = 210;
+  const pinYs = [703.8, 694.7, 685.7, 676.6];
+  // Full wipe of pin party column (name/address/phone/credit).
+  page.drawRectangle({
+    x: x - 1,
+    y: 674,
+    width: maxW + 4,
+    height: 36,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+  const fitted = lines.slice(0, pinYs.length);
+  for (let i = 0; i < fitted.length; i += 1) {
+    const y = pinYs[i]!;
+    const raw = fitted[i]!;
+    drawSafeText(
+      page,
+      fonts,
+      raw,
+      x,
+      y,
+      size,
+      i === 0,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      maxW,
+    );
   }
 }
 
@@ -10968,11 +11026,15 @@ type InvoiceMeasuredChargeBand = {
   headerY: number;
   headerX: number;
   sacX?: number;
+  /** Format-7 "Unit" column (PER / SHIPMENT) — distinct from Qty. */
+  unitX?: number;
   qtyX?: number;
   rateX?: number;
   totalX?: number;
   taxX?: number;
   currencyX?: number;
+  exRateX?: number;
+  fcyX?: number;
   /** Right edge for amount figures (pin amounts are right-aligned). */
   amountRightX?: number;
   descX: number;
@@ -11125,8 +11187,12 @@ function resolveInvoiceMeasuredChargeBand(
   const findCol = (re: RegExp) =>
     nearHeader.find((run) => re.test(String(run[0] || '').trim()));
   const sacCol = findCol(/^SAC/i);
+  // Format-7 has both Unit and Qty — never treat Unit as Qty (that jammed qty
+  // into the PER/SHIPMENT column and widened description into Currency).
+  const unitCol = findCol(/^(?:\d+\.?\s*)?Unit$/i);
   const qtyCol =
-    findCol(/^(?:\d+\.?\s*)?(Qty|QUANTITY|Unit)$/i) || findCol(/^Qty$/i);
+    findCol(/^(?:\d+\.?\s*)?(Qty|QUANTITY)$/i) ||
+    (!unitCol ? findCol(/^(?:\d+\.?\s*)?Unit$/i) : undefined);
   const amountCols = nearHeader
     .filter((run) =>
       /^(?:\d+\.?\s*)?(Amount|AMOUNT|Total\s*\(?\s*AED|Total\s*AED|Curr\.?\s*Amount)/i.test(
@@ -11151,39 +11217,74 @@ function resolveInvoiceMeasuredChargeBand(
   const taxCol = findCol(/^Tax(?:\s*Amount)?$/i) || findCol(/^Tax$/i);
   const currencyCol =
     findCol(/^(?:\d+\.?\s*)?(Currency|Curr\.?)$/i) || findCol(/^Currency$/i);
+  const exRateCol = findCol(/^(?:Ex\.?\s*Rate|Exchange\s*Rate)$/i);
+  const fcyCol = findCol(/^(?:FCY(?:\s*Amount)?|Foreign(?:\s*Amount)?)$/i);
 
+  // Include glyph-split footers (Format-7 "erms…", "Sub T"/"otal", Dirham words)
+  // so the charge wipe stops above amount-in-words / subtotal instead of
+  // falling back to headerY-220 and erasing the totals band.
   const footerCandidates = texts
     .filter((run) => {
       const y = run[2] || 0;
       if (y >= headerY - 8) return false;
-      return /^(?:\d+\.?\s*)?(Terms|Bank Details|Beneficiary|Container No\.?|Total(?:\s*Amount)?|Payment shall|Telex|THANK)/i.test(
-        String(run[0] || '').trim(),
-      );
+      const raw = String(run[0] || '').trim();
+      return /^(?:\d+\.?\s*)?(Terms|erms\b|Bank Details|Beneficiary|Container No\.?|Total(?:\s*Amount)?|Sub\s*T|otal\s*:?|Payment shall|Telex|THANK|Dirham|US\s*Dollar|Rupees?)\b/i.test(
+        raw,
+      ) || /(?:Fils|Cents)?\s*Only$/i.test(raw);
     })
     .sort((a, b) => (b[2] || 0) - (a[2] || 0));
-  const footerRun = footerCandidates[0];
-  const footerY = footerRun?.[2] ?? Math.max(120, headerY - 220);
-  const footerIsTotal = /^(?:\d+\.?\s*)?Total\b/i.test(
+  // Prefer the highest footer still below the last pin charge data row.
+  const pinDataFloor = texts
+    .filter((run) => {
+      const y = run[2] || 0;
+      const x = run[1] || 0;
+      const s = String(run[0] || '').trim();
+      return (
+        y < headerY - 12 &&
+        y > headerY - 160 &&
+        x < 200 &&
+        s.length > 3 &&
+        /CHARGES|FREIGHT|FEE|HANDLING|THC|DOCUMENT|DELIVER|OCEAN|AIR/i.test(s)
+      );
+    })
+    .map((run) => run[2] || 0);
+  const lastPinChargeY = pinDataFloor.length
+    ? Math.min(...pinDataFloor)
+    : headerY - 90;
+  const footerRun =
+    footerCandidates.find((run) => (run[2] || 0) < lastPinChargeY - 4) ||
+    footerCandidates[0];
+  const footerY = footerRun?.[2] ?? Math.max(120, lastPinChargeY - 18);
+  const footerIsTotal = /^(?:\d+\.?\s*)?(Total|Sub\s*T|otal)\b/i.test(
+    String(footerRun?.[0] || '').trim(),
+  );
+  const footerIsWords = /Dirham|Dollar|Rupee|Only$/i.test(
     String(footerRun?.[0] || '').trim(),
   );
   // When the footer is the Total row, wipe through its pin amount (Format-9
-  // left 756.16 below PARTICULARS). Otherwise stay above Terms/Bank/Telex.
+  // left 756.16 below PARTICULARS). Amount-in-words / Sub total stay ABOVE the
+  // wipe (Format-7). Otherwise stay above Terms/Bank/Telex.
   const bottom = footerIsTotal
     ? Math.max(80, footerY - 14)
-    : footerY + 10;
+    : footerIsWords
+      ? Math.max(80, footerY + 6)
+      : footerY + 10;
   // Stay clear of Charges / Currency / Amount header baselines (pad wipe would
   // otherwise nibble headers and look like a broken table).
   const top = headerY - 10;
   if (top <= bottom + 8) return null;
 
   const sacX = sacCol?.[1];
+  const unitX = unitCol?.[1];
   const qtyX = qtyCol?.[1];
   const currencyX = currencyCol?.[1];
   const rateX = rateCol?.[1];
   const totalX = totalCol?.[1];
-  // Format-3 Summary has no SAC/Qty — descriptions run to Currency / Amount.
-  // Format-9 PARTICULARS: desc runs left to Currency @~256.
-  const descRightEdge = sacX ?? currencyX ?? qtyX ?? rateX ?? totalX ?? headerX + 180;
+  const exRateX = exRateCol?.[1];
+  const fcyX = fcyCol?.[1];
+  // Description ends at Unit (Format-7) or SAC/Qty/Currency — never at Amount.
+  const descRightEdge =
+    unitX ?? sacX ?? qtyX ?? rateX ?? currencyX ?? totalX ?? headerX + 180;
   const pinDescRuns = texts.filter((run) => {
     const y = run[2] || 0;
     const x = run[1] || 0;
@@ -11238,11 +11339,14 @@ function resolveInvoiceMeasuredChargeBand(
     headerY,
     headerX,
     sacX,
+    unitX,
     qtyX,
     rateX,
     totalX,
     taxX: taxCol?.[1],
     currencyX,
+    exRateX,
+    fcyX,
     amountRightX,
     descX,
     descMaxW,
@@ -11649,11 +11753,14 @@ function stampInvoiceMeasuredCharges(
     bottom: bandBottom,
     headerY,
     sacX,
+    unitX,
     qtyX,
     rateX,
     totalX,
     taxX,
     currencyX,
+    exRateX,
+    fcyX,
     amountRightX,
     descX,
     descMaxW,
@@ -11741,10 +11848,44 @@ function stampInvoiceMeasuredCharges(
         drawSafeText(page, fonts, v, colX, numY, drawSize, false, inkColor, 'left', colW);
       };
       stampNum(line.sac, sacX, 36);
+      // Format-7 Unit column — only when the charge line carries an explicit unit.
+      if (unitX != null) {
+        const explicitUnit = String((line as { unit?: string }).unit || '').trim();
+        if (explicitUnit) {
+          const unitMaxW = Math.max(28, (qtyX ?? unitX + 50) - unitX - 4);
+          const unitLines = wrapTextToWidth(
+            fonts.latin,
+            explicitUnit,
+            drawSize,
+            unitMaxW,
+            2,
+          );
+          unitLines.forEach((part, index) => {
+            drawSafeText(
+              page,
+              fonts,
+              part,
+              unitX,
+              numY - index * Math.max(drawSize + 0.4, 8),
+              drawSize,
+              false,
+              inkColor,
+              'left',
+              unitMaxW,
+            );
+          });
+        }
+      }
       stampNum(line.qty, qtyX, 28);
       // Only when a real Rate / Amount/Qty column exists (not the sole Amount col).
       stampNum(line.rate, rateX, 48);
       stampNum(data.currencyCode || data.currency || line.currency, currencyX, 36);
+      stampNum(
+        (line as { exchangeRate?: string }).exchangeRate,
+        exRateX,
+        36,
+      );
+      stampNum((line as { fcyAmount?: string }).fcyAmount, fcyX, 48);
       stampNum(line.taxAmount, taxX, 48);
       if (totalX != null && String(line.amount || '').trim()) {
         const amt = String(line.amount || '').trim();
@@ -11778,6 +11919,49 @@ function stampInvoiceMeasuredCharges(
 
   // Restamp Total row (Format-9 pin left 756.16 / AED after wipe).
   stampInvoiceMeasuredChargeTotal(page, fonts, facePage, face, data, band, drawSize, inkColor);
+  // Format-7: pin amount-in-words / Sub total sit below the charge wipe — restamp
+  // live total figures so the band is not left blank after demo Dirham skip.
+  stampInvoiceFormat7TotalsBand(page, fonts, facePage, face, data, drawSize, inkColor);
+}
+
+/** Format-7 Sub total / grand-total amount cells under the charges grid. */
+function stampInvoiceFormat7TotalsBand(
+  page: PDFPage,
+  fonts: FaceFonts,
+  facePage: OfficialMeasuredFace['pages'][number],
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+  drawSize: number,
+  inkColor: ReturnType<typeof rgb>,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE$/i.test(face.code)) return;
+  const liveTotal = invoiceLiveChargeTotal(data);
+  if (!liveTotal) return;
+  const amountAnchors = facePage.texts
+    .filter((run) => {
+      const y = run[2] || 0;
+      const x = run[1] || 0;
+      const s = String(run[0] || '').trim();
+      return y < 500 && y > 420 && x > 500 && /^\d[\d,]*\.?\d*$/.test(s);
+    })
+    .sort((a, b) => (b[2] || 0) - (a[2] || 0));
+  const targets: Array<{ x: number; y: number }> = amountAnchors
+    .slice(0, 2)
+    .map((run) => ({ x: run[1] || 546.7, y: run[2] || 0 }));
+  if (!targets.length) {
+    targets.push({ x: 546.7, y: 484.4 }, { x: 546.7, y: 430.7 });
+  }
+  for (const { x, y } of targets) {
+    page.drawRectangle({
+      x: x - 2,
+      y: y - 1.5,
+      width: 48,
+      height: drawSize + 3,
+      color: rgb(1, 1, 1),
+      borderWidth: 0,
+    });
+    drawSafeText(page, fonts, liveTotal, x, y, drawSize, true, inkColor, 'left', 48);
+  }
 }
 
 /** Match invoice labels with optional "12." / "12 " numeric prefixes (Format-9 USA). */

@@ -17,24 +17,29 @@ type Props = {
 export function OtherReportsFormatAutoPdf({ code, context, autoOpen = true }: Props) {
   const spec = getOtherReportsFormatSpec(code);
   const layout = getOtherReportsFormatUiLayout(code);
-  const preview: InvoiceFormatPreview | undefined = layout
-    ? {
-        code: layout.code,
-        formatNumber: layout.formatNumber || spec?.sortOrder || 0,
-        name: layout.name || spec?.name || layout.code,
-        samplePdfUrl: null,
-        layoutKind: 'warehouse',
-        paper: layout.paper,
-        rtl: layout.rtl,
-        sections: [],
-      }
-    : undefined;
+  // Prefer layout code; fall back to catalogue code so dedicated generators
+  // (Groupage / LCL Exports / ATD / …) still open when JSON shell is missing.
+  const resolvedCode = layout?.code || spec?.code || code;
+  const preview: InvoiceFormatPreview | undefined =
+    layout || spec || code
+      ? {
+          code: resolvedCode,
+          formatNumber: layout?.formatNumber || spec?.sortOrder || 0,
+          name: layout?.name || spec?.name || resolvedCode,
+          samplePdfUrl: null,
+          layoutKind: 'warehouse',
+          paper: layout?.paper || 'A4',
+          orientation: layout?.orientation,
+          rtl: layout?.rtl,
+          sections: [],
+        }
+      : undefined;
 
   const layoutPdf = useCatalogFormatLayoutPdf({
-    autoOpen,
+    autoOpen: autoOpen && Boolean(preview),
     preview,
     fileName: formatPdfFilename(
-      `OTHER-${layout?.formatNumber ?? 0}-${layout?.code ?? code}`,
+      `OTHER-${layout?.formatNumber ?? spec?.sortOrder ?? 0}-${resolvedCode}`,
       'other-report-format',
     ),
     title: preview?.name || spec?.name,
@@ -42,7 +47,7 @@ export function OtherReportsFormatAutoPdf({ code, context, autoOpen = true }: Pr
     formatCode: preview?.code,
   });
 
-  if (!layout || !preview) return null;
+  if (!preview) return null;
   return (
     <CatalogFormatPdfViewerShell
       layoutPdf={layoutPdf}

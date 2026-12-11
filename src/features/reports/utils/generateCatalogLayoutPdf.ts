@@ -67,6 +67,70 @@ import {
   generateDebitNoteReportFormatPdf,
   isDebitNoteReportFormatCode,
 } from './generateDebitNoteReportFormatPdf';
+import {
+  generateFreightManifestLclExportsPdf,
+  isFreightManifestLclExportsCode,
+} from './generateFreightManifestLclExportsPdf';
+import {
+  generateFreightManifestGroupageImportsPdf,
+  isFreightManifestGroupageImportsCode,
+} from './generateFreightManifestGroupageImportsPdf';
+import {
+  generateShipmentFreightManifestPdf,
+  isShipmentFreightManifestCode,
+} from './generateShipmentFreightManifestPdf';
+import {
+  generateAirFreightAtdConfirmationPdf,
+  isAirFreightAtdConfirmationCode,
+} from './generateAirFreightAtdConfirmationPdf';
+import {
+  generateImportCargoManifestPdf,
+  isImportCargoManifestCode,
+} from './generateImportCargoManifestPdf';
+import {
+  generateRiderSheetExportManifestPdf,
+  isRiderSheetExportManifestCode,
+} from './generateRiderSheetExportManifestPdf';
+import {
+  generateCargoManifestAirHousePdf,
+  isCargoManifestAirHouseCode,
+} from './generateCargoManifestAirHousePdf';
+import {
+  generateCargoManifestAirJasperPdf,
+  isCargoManifestAirJasperCode,
+} from './generateCargoManifestAirJasperPdf';
+import {
+  generateCargoManifestAirLcJasperPdf,
+  isCargoManifestAirLcJasperCode,
+} from './generateCargoManifestAirLcJasperPdf';
+import {
+  generateBookingConfirmationAirPdf,
+  isBookingConfirmationAirCode,
+} from './generateBookingConfirmationAirPdf';
+import {
+  generateBarcodeAwbPdf,
+  isBarcodeAwbCode,
+} from './generateBarcodeAwbPdf';
+import {
+  generateAirShipmentProfitAndLossPdf,
+  isAirShipmentProfitAndLossCode,
+} from './generateAirShipmentProfitAndLossPdf';
+import {
+  generateCargoArrivalNoticeAirPdf,
+  isCargoArrivalNoticeAirCode,
+} from './generateCargoArrivalNoticeAirPdf';
+import {
+  generateCargoArrivalNoticeAirWithoutChargesPdf,
+  isCargoArrivalNoticeAirWithoutChargesCode,
+} from './generateCargoArrivalNoticeAirWithoutChargesPdf';
+import {
+  generateDeliveryOrderAirJasperPdf,
+  isDeliveryOrderAirJasperCode,
+} from './generateDeliveryOrderAirJasperPdf';
+import {
+  generateDeliveryOrderFormat15Pdf,
+  isDeliveryOrderFormat15Code,
+} from './generateDeliveryOrderFormat15Pdf';
 
 /**
  * Arrival Confirmation / Information measured faces shred title + meta.
@@ -316,6 +380,374 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Freight Manifest LCL Exports: dynamic landscape face (larger logo, page-1
+  // job meta only, Charges column next to Volume). Skips pin/measured redraw.
+  if (isFreightManifestLclExportsCode(code)) {
+    const blob = await generateFreightManifestLclExportsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 10,
+          name: 'Freight Manifest LCL Exports Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Freight Manifest Groupage Imports LCL: dynamic landscape face with blue
+  // title, meta grid, container strip, and growing table rows (fixes pin overlap).
+  if (isFreightManifestGroupageImportsCode(code)) {
+    const blob = await generateFreightManifestGroupageImportsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 3,
+          name: 'Freight Manifest For Groupage Imports LCL Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Shipment Freight Manifest: dynamic landscape face (cargo + charges tables,
+  // growing party/goods cells — skips measured pin truncate/overlap).
+  if (isShipmentFreightManifestCode(code)) {
+    const blob = await generateShipmentFreightManifestPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 48,
+          name: 'Shipment Freight Manifest Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Air Freight ATD Confirmation: dynamic portrait grid (growing party cells,
+  // full cyan title — skips measured branding wipe / fixed-slot clip).
+  if (isAirFreightAtdConfirmationCode(code)) {
+    const blob = await generateAirFreightAtdConfirmationPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 42,
+          name: 'Air Freight ATD Confirmation Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Import Cargo Manifest: dynamic landscape face (routing + container + cargo
+  // tables with whole-row page breaks — skips measured mid-row slice/overlap).
+  if (isImportCargoManifestCode(code)) {
+    const blob = await generateImportCargoManifestPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 15,
+          name: 'Import Cargo Manifest Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Rider Sheet for Export Manifest: dynamic portrait face (meta + container
+  // table with growing rows — skips measured letterhead clip).
+  if (isRiderSheetExportManifestCode(code)) {
+    const blob = await generateRiderSheetExportManifestPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 18,
+          name: 'Rider Sheet For Export Manifest Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Air Shipment Profit & Loss: dynamic portrait face (paired parties, cargo +
+  // P&L tables with growing cells — skips measured pin truncate/overlap).
+  if (isAirShipmentProfitAndLossCode(code)) {
+    const blob = await generateAirShipmentProfitAndLossPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 49,
+          name: 'Air Shipment Profit And Loss Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice Air: dynamic portrait face (cyan HAWB title, paired
+  // parties/meta, goods + charges tables — skips measured pin truncate).
+  if (isCargoArrivalNoticeAirCode(code)) {
+    const blob = await generateCargoArrivalNoticeAirPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 12,
+          name: 'Cargo Arrival Notice Air Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice Air Without Charges: same chrome, 6-col goods, no
+  // charges — skips measured pin truncate.
+  if (isCargoArrivalNoticeAirWithoutChargesCode(code)) {
+    const blob = await generateCargoArrivalNoticeAirWithoutChargesPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 20,
+          name: 'Cargo Arrival Notice Air Without Charges Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Order Air Jasper: dynamic black-line face (ORIGINAL+DUPLICATE) with
+  // growing cells — skips measured pin / template-v2 truncate.
+  if (isDeliveryOrderAirJasperCode(code)) {
+    const blob = await generateDeliveryOrderAirJasperPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 14,
+          name: 'Delivery Order AIR Jasper Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Order Format-15: dynamic sea DO (vessel meta + marks/packages/cargo
+  // table with growing cells — skips measured pin truncate).
+  if (isDeliveryOrderFormat15Code(code)) {
+    const blob = await generateDeliveryOrderFormat15Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 28,
+          name: 'Delivery Order Report Format-15',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Barcode AWB: landscape sticker with dual Code128 + info grid (measured
+  // face had branding only / empty body).
+  if (isBarcodeAwbCode(code)) {
+    const blob = await generateBarcodeAwbPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 43,
+          name: 'Barcode AWB Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Booking Confirmation Air: same sample UI/colors with growing cells so
+  // title + consignments are not truncated (skips measured pin).
+  if (isBookingConfirmationAirCode(code)) {
+    const blob = await generateBookingConfirmationAirPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 44,
+          name: 'Booking Confirmation Air Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Manifest Air House: dynamic portrait face (HAWB title, party/meta
+  // grids, goods table with growing cells — skips measured pin truncate).
+  if (isCargoManifestAirHouseCode(code)) {
+    const blob = await generateCargoManifestAirHousePdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 45,
+          name: 'Cargo Manifest Air House Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Manifest Air Jasper: dynamic portrait face (larger logo, meta grid,
+  // 7-col cargo table with growing cells — skips measured pin truncate).
+  if (isCargoManifestAirJasperCode(code)) {
+    const blob = await generateCargoManifestAirJasperPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 46,
+          name: 'Cargo Manifest Air Jasper Report format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Manifest Air LC Jasper: same sample UI with growing cells so
+  // shipper/notify/consolidator text is not truncated (skips measured pin).
+  if (isCargoManifestAirLcJasperCode(code)) {
+    const blob = await generateCargoManifestAirLcJasperPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 47,
+          name: 'Cargo Manifest Air LC Jasper Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // Arrival Confirmation Format-1 / RPM REF 732 → pin 152 HTML shell (skip shredded measured).
   if (!allowSample && prefersArrivalConfirmationHtmlShell(code)) {
     const htmlShell = await generateArrivalConfirmationHtmlShellPdf(code, data, options);
@@ -378,12 +810,30 @@ export async function generateCatalogLayoutPdf(
   // Measured Fresa faces first (invoices/HBL/etc.).
   // Official HAWB stays on dense React faces — measured stamp slots still collide
   // with pin labels (routing/currency/destination overlap). See PROGRESS.md.
+  // Dedicated dynamic freight faces must never fall through to measured pin
+  // (fixed slots clip Shipper/Consignee/Charges and break table borders).
   if (
     isOfficialMeasuredNativeCode(code) &&
     !prefersArrivalConfirmationHtmlShell(code) &&
     !isHblJasperPilotCode(code) &&
     !isHawbOfficialNativeCode(code) &&
-    !isReferenceAccuratePdfCode(code)
+    !isReferenceAccuratePdfCode(code) &&
+    !isFreightManifestLclExportsCode(code) &&
+    !isFreightManifestGroupageImportsCode(code) &&
+    !isShipmentFreightManifestCode(code) &&
+    !isAirFreightAtdConfirmationCode(code) &&
+    !isImportCargoManifestCode(code) &&
+    !isRiderSheetExportManifestCode(code) &&
+    !isCargoManifestAirHouseCode(code) &&
+    !isCargoManifestAirJasperCode(code) &&
+    !isCargoManifestAirLcJasperCode(code) &&
+    !isBookingConfirmationAirCode(code) &&
+    !isBarcodeAwbCode(code) &&
+    !isAirShipmentProfitAndLossCode(code) &&
+    !isCargoArrivalNoticeAirCode(code) &&
+    !isCargoArrivalNoticeAirWithoutChargesCode(code) &&
+    !isDeliveryOrderAirJasperCode(code) &&
+    !isDeliveryOrderFormat15Code(code)
   ) {
     // Generate panel / catalogue: always merge org chrome for measured faces so
     // letterhead is never blank after pin FRESA wipes (Format-10/11 Generate).
@@ -802,6 +1252,23 @@ export async function generateCatalogLayoutPdf(
 
 export function hasCatalogLayoutPdf(code: string): boolean {
   if (isOfficialMeasuredNativeCode(code)) return true;
+  if (isFreightManifestLclExportsCode(code)) return true;
+  if (isFreightManifestGroupageImportsCode(code)) return true;
+  if (isShipmentFreightManifestCode(code)) return true;
+  if (isAirFreightAtdConfirmationCode(code)) return true;
+  if (isImportCargoManifestCode(code)) return true;
+  if (isRiderSheetExportManifestCode(code)) return true;
+  if (isCargoManifestAirHouseCode(code)) return true;
+  if (isCargoManifestAirJasperCode(code)) return true;
+  if (isCargoManifestAirLcJasperCode(code)) return true;
+  if (isBookingConfirmationAirCode(code)) return true;
+  if (isBarcodeAwbCode(code)) return true;
+  if (isAirShipmentProfitAndLossCode(code)) return true;
+  if (isCargoArrivalNoticeAirCode(code)) return true;
+  if (isCargoArrivalNoticeAirWithoutChargesCode(code)) return true;
+  if (isDeliveryOrderAirJasperCode(code)) return true;
+  if (isDeliveryOrderFormat15Code(code)) return true;
+  if (isDebitNoteReportFormatCode(code)) return true;
   if (isHblFormatCode(code) && hasHblSamplePdf(code)) return true;
   if (isHawbFormatCode(code) && hasHawbSamplePdf(code)) return true;
   if (isHawbOfficialNativeCode(code)) return true;

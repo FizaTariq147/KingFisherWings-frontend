@@ -98,7 +98,10 @@ export function CatalogFormatAutoOpen({ code, context, autoOpen = true }: Props)
   if (isHblFormatCode(code) && Boolean(getHblFormatSpec(code))) {
     return <HblFormatAutoPdf code={code} context={context} autoOpen={autoOpen} />;
   }
-  if (isOtherReportsFormatCode(code) && hasOtherReportsFormatUiLayout(code)) {
+  if (
+    isOtherReportsFormatCode(code) &&
+    (hasOtherReportsFormatUiLayout(code) || hasCatalogLayoutPdf(code))
+  ) {
     return <OtherReportsFormatAutoPdf code={code} context={context} autoOpen={autoOpen} />;
   }
   if (isQuotationFormatCode(code) && hasQuotationFormatUiLayout(code)) {

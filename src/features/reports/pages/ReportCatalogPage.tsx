@@ -845,7 +845,8 @@ export default function ReportCatalogPage() {
   // HBL preview uses sample-PDF / classic family path (not JSON shell layouts).
   const hasHblLayout = isHblSelected && Boolean(getHblFormatSpec(selectedCode));
   const hasOtherReportsLayout =
-    isOtherReportsSelected && hasOtherReportsFormatUiLayout(selectedCode);
+    isOtherReportsSelected &&
+    (hasOtherReportsFormatUiLayout(selectedCode) || hasCatalogLayoutPdf(selectedCode));
   const hasQuotationLayout = isQuotationSelected && hasQuotationFormatUiLayout(selectedCode);
   const hasOpsListLayout = isOpsListSelected && hasOpsListFormatUiLayout(selectedCode);
   const hasCommercialExtraLayout =

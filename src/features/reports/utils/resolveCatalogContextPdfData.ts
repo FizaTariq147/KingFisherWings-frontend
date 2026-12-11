@@ -205,6 +205,118 @@ export function mergeJobPdfData(
   return mergePdfData(base, overlay);
 }
 
+/** Format charge lines for the Freight Manifest Charges column. */
+function formatManifestChargeLines(lines: InvoiceFormatPdfLine[]): string {
+  return lines
+    .map((line) => {
+      const desc = String(line.description || '').trim();
+      const amount = String(line.amount || '').trim();
+      const currency = String(line.currency || '').trim();
+      if (!desc && !amount) return '';
+      if (desc && amount) return `${desc} ${currency ? `${currency} ` : ''}${amount}`.trim();
+      return desc || amount;
+    })
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * Consolidation master → Freight Manifest table rows from house/child jobs.
+ * Master meta (MBL, vessel, container) stays in the header; each child is a row.
+ */
+export async function enrichFreightManifestConsolidationChildren(
+  masterJobId: string,
+  data: InvoiceFormatPdfData,
+): Promise<InvoiceFormatPdfData> {
+  if (!isEntityId(masterJobId)) return data;
+  try {
+    const master = await jobService.getById(masterJobId.trim());
+    // House jobs already map to a single row — do not re-list siblings.
+    if (master.parent_job_id?.trim()) return data;
+
+    const houses = await jobService.listHouseJobs(masterJobId.trim());
+    if (!houses.length) return data;
+
+    const limited = houses.slice(0, 40);
+    const rows: string[][] = await Promise.all(
+      limited.map(async (house) => {
+        let detail = house;
+        const needsHydrate =
+          !house.shipper_name ||
+          !house.consignee_name ||
+          house.pieces == null ||
+          !(
+            house.hbl_number ||
+            house.sea_lcl_details?.hbl_number ||
+            house.sea_fcl_details?.hbl_number ||
+            house.bl_number
+          );
+        try {
+          if (needsHydrate) {
+            detail = { ...house, ...(await jobService.getById(house.id)) };
+          }
+        } catch {
+          /* keep list stub */
+        }
+        if (!detail.cargo?.length) {
+          try {
+            const cargo = (await jobService.listCargo(house.id)) as Job['cargo'];
+            if (cargo?.length) detail = { ...detail, cargo };
+          } catch {
+            /* optional */
+          }
+        }
+
+        const mapped = jobRecordToFormatPdfData(detail);
+        let chargesText = '';
+        try {
+          const charges = await jobService.listJobCharges(house.id);
+          chargesText = formatManifestChargeLines(chargeLinesFromJobCharges(charges ?? []));
+        } catch {
+          /* optional */
+        }
+
+        const commodity = mapped.commodity
+          ? /^STC:/i.test(mapped.commodity)
+            ? mapped.commodity
+            : `STC: ${mapped.commodity}`
+          : '';
+        const freight = mapped.freightTermsNote?.trim();
+        const commodityBlock = [commodity, freight].filter(Boolean).join('\n');
+
+        return [
+          mapped.hblNo || mapped.jobNumber || '',
+          mapped.pol || mapped.portOfLoading || '',
+          mapped.pod || mapped.portOfDischarge || '',
+          (mapped.shipperLines || []).join('\n'),
+          (mapped.consigneeLines || []).join('\n'),
+          commodityBlock,
+          mapped.marks || '',
+          mapped.pieces || '',
+          mapped.grossWeight || '',
+          mapped.measurement || '',
+          chargesText,
+          mapped.jobNumber || mapped.remarks || '',
+        ];
+      }),
+    );
+
+    // If no child produced charge text, keep master sale lines on the first row.
+    if (rows.length && !rows.some((r) => r[10]?.trim()) && hasPricedLines(data.lines)) {
+      rows[0]![10] = formatManifestChargeLines(data.lines || []);
+    }
+
+    return {
+      ...data,
+      tableRows: rows,
+      // Clear single-job cargo figures so the generator prefers tableRows.
+      containerRows: undefined,
+    };
+  } catch {
+    return data;
+  }
+}
+
 /** Map a staff job into layout PDF fields (best-effort). */
 export function jobRecordToFormatPdfData(job: {
   job_number?: string | null;
@@ -1032,6 +1144,17 @@ export async function resolveCatalogContextPdfData(
   // Shipper: prefer job shipper; otherwise tenant company on the quote/invoice.
   // Never invent shipper from org for HBL/HAWB/MAWB — that lands org in the Shipper cell.
   const formatCode = (opts?.formatCode || '').toUpperCase();
+
+  // Freight Manifest (LCL Exports / Groupage Imports) from a consolidation
+  // master → one table row per house / child job under the master header meta.
+  if (
+    (formatCode === 'FREIGHT_MANIFEST_LCL_EXPORTS_REPORT_FORMAT' ||
+      formatCode === 'FREIGHT_MANIFEST_FOR_GROUPAGE_IMPORTS_LCL_REPORT_FORMAT') &&
+    jobIdsToLoad.length
+  ) {
+    data = await enrichFreightManifestConsolidationChildren(jobIdsToLoad[0]!, data);
+  }
+
   const isBlOrAwb =
     /^(HBL_|FG_HBL_|HAWB_|MAWB_|LEFTOVER_HBL)/.test(formatCode) ||
     /\bHBL\b|\bHAWB\b|\bMAWB\b/.test(formatCode);

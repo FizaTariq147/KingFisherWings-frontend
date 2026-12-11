@@ -41,6 +41,7 @@ import { listOfficialMeasuredFaces } from '../templates/official/officialFaceReg
 import { shouldExposeDebitNoteReportFormatInCatalogue } from '../utils/generateDebitNoteReportFormatPdf';
 import { shouldExposeProformaInvoiceReportFormatInCatalogue } from '../utils/proformaInvoiceReportFormatCatalog';
 import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
+import { shouldExposeCargoManifestReportFormatInCatalogue } from '../utils/cargoManifestReportFormatCatalog';
 import type { OfficialFaceFamily } from '../templates/official/officialFace.types';
 
 function reportFamilyFromMeasured(family: OfficialFaceFamily): ReportFamily {
@@ -130,8 +131,10 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     ...fromLayouts(listHawbFormatUiLayouts(), 'air_docs', ['job'], 'hawb'),
     ...fromLayouts(listHblFormatUiLayouts(), 'sea_docs', ['job'], 'hbl'),
     ...fromLayouts(
-      listOtherReportsFormatUiLayouts().filter((row) =>
-        shouldExposeMawbDraftReportFormatInCatalogue(row.code),
+      listOtherReportsFormatUiLayouts().filter(
+        (row) =>
+          shouldExposeMawbDraftReportFormatInCatalogue(row.code) &&
+          shouldExposeCargoManifestReportFormatInCatalogue(row.code),
       ),
       'other',
       ['job'],
@@ -150,8 +153,10 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
       'commercial',
     ),
     ...fromLayouts(
-      listSeaDocsExtraFormatUiLayouts().filter((row) =>
-        shouldExposeMawbDraftReportFormatInCatalogue(row.code),
+      listSeaDocsExtraFormatUiLayouts().filter(
+        (row) =>
+          shouldExposeMawbDraftReportFormatInCatalogue(row.code) &&
+          shouldExposeCargoManifestReportFormatInCatalogue(row.code),
       ),
       'sea_docs',
       ['job'],
@@ -182,6 +187,7 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     if (!shouldExposeProformaInvoiceReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeDebitNoteReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeMawbDraftReportFormatInCatalogue(face.code)) continue;
+    if (!shouldExposeCargoManifestReportFormatInCatalogue(face.code)) continue;
     const key = face.code.toUpperCase();
     if (byCode.has(key)) continue;
     const family = reportFamilyFromMeasured(face.family);
