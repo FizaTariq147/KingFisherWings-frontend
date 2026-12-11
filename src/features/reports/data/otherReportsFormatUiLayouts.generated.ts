@@ -1653,21 +1653,33 @@ export const OTHER_REPORTS_FORMAT_UI_LAYOUTS: InvoiceFormatUiLayout[] = [
         }
       ],
       "tableHeaders": [
-        "Container No.",
-        "Type",
-        "Seal",
-        "Pkgs",
-        "Weight",
-        "Volume"
+        "BL No.",
+        "Origin",
+        "Dest.",
+        "Shipper & Address",
+        "Consignee & Address",
+        "Commodity Description",
+        "Marks & No.",
+        "No. of Pcs",
+        "G.Weight",
+        "Volume",
+        "Charges",
+        "Remarks"
       ],
       "tableRows": [
         [
-          "ABCU9877666",
-          "20' DC",
-          "SL988888",
+          "PLMAAJEA00081",
+          "INMAA",
+          "AEJEA",
+          "(SH)4G LOGISTICS INDIA PVT LTD",
+          "AL NASER TRADING COMPANY LLC",
+          "STC: VALVE MATERIALS\nFREIGHT PREPAID\nALL DESTINATION\nCHARGES ARE\nCONSIGNEE ACCOUNT",
+          "4G CARGO",
           "125",
           "18,000.000",
-          "24.000"
+          "24.000",
+          "Ocean Freight USD 450.00",
+          "LCL Exports"
         ]
       ],
       "termsLines": [
