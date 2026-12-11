@@ -596,6 +596,7 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
             onView={(j) => navigate(jobDetailPath(j))}
             onEdit={(j) => navigate(`${jobDetailPath(j)}/edit`)}
             onCancel={(j) => requestConfirm('cancel', j)}
+            onComplete={(j) => requestConfirm('complete', j)}
             onClose={(j) => requestConfirm('close', j)}
             onDelete={(j) => requestConfirm('delete', j)}
           />
@@ -636,6 +637,17 @@ export default function HubAllJobsPage({ variant, backTo, title, subtitle }: Hub
                     body: reason ? { reason } : undefined,
                   }),
                 'Job cancelled.',
+              );
+            }
+            if (confirm.action === 'complete') {
+              return run(
+                j,
+                () =>
+                  lifecycle.changeStatus.mutateAsync({
+                    id: j.id,
+                    dto: { status: 'COMPLETED' },
+                  }),
+                'Job marked completed.',
               );
             }
             if (confirm.action === 'close') {

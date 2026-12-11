@@ -14,6 +14,7 @@ import type {
   PartyTransactionItem,
 } from '../../types/partyTransactionSummary.types';
 import { getErrorMessage } from '../../utils/getErrorMessage';
+import { isApPartyType, partyStatementPath } from '../../constants/party.constants';
 
 function itemLabel(item: PartyTransactionItem): string {
   const ref = item.reference?.trim();
@@ -102,6 +103,9 @@ export function PartyTransactionSummarySection({
   const [status, setStatus] = useState<string | null>(null);
 
   const currency = data?.currency_code || party.currency_code;
+  const usesAp = isApPartyType(party.party_type);
+  const statementPath = partyStatementPath(party.id, party.party_type);
+  const statementLabel = usesAp ? 'AP statement' : 'AR statement';
 
   const buckets = useMemo(
     () =>
@@ -120,16 +124,17 @@ export function PartyTransactionSummarySection({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-[var(--color-neutral-500)]">
-          Quotes, jobs, invoices, payments, and open balance for this customer.
+          Quotes, jobs, invoices, payments, and open balance for this{' '}
+          {usesAp ? 'vendor' : 'customer'}.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             size="sm"
             variant="secondary"
-            onClick={() => navigate(`/gl/ar/statement/${party.id}`)}
+            onClick={() => navigate(statementPath)}
           >
-            AR statement
+            {statementLabel}
           </Button>
           {!compact && (
             <Button
@@ -167,16 +172,17 @@ export function PartyTransactionSummarySection({
       ) : data && !data.available ? (
         <Card className="p-4 space-y-2">
           <p className="text-sm text-[var(--color-neutral-500)]">
-            Party history is temporarily unavailable. Use the customer AR statement for invoices,
-            receipts, and balance history.
+            Party history is temporarily unavailable. Use the{' '}
+            {usesAp ? 'vendor AP' : 'customer AR'} statement for invoices,{' '}
+            {usesAp ? 'payments' : 'receipts'}, and balance history.
           </p>
           <Button
             type="button"
             size="sm"
             variant="secondary"
-            onClick={() => navigate(`/gl/ar/statement/${party.id}`)}
+            onClick={() => navigate(statementPath)}
           >
-            Open AR statement
+            Open {statementLabel}
           </Button>
         </Card>
       ) : data ? (

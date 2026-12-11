@@ -6,12 +6,15 @@ import { appType, listShell, erpTable } from '@/lib/erpTypography';
 import { Button } from '@/components/ui/Button';
 import { PageBackLink } from '@/components/ui/PageBackLink';
 import { EmptyState, ErrorState, OperationTypeBadge } from '@/components/erp';
+import { useParties } from '@/features/parties/hooks/useParties';
+import { isUuid } from '@/lib/isUuid';
 import { useAuthStore } from '@/store/authStore';
 import { JobInvoiceCell } from '../components/JobTable/JobInvoiceCell';
 import { JobStaffLockedModal } from '../components/JobStaffLockedModal';
 import { jobService } from '../services/job.service';
 import { jobStatusDisplayLabel } from '../constants/job.constants';
 import type { Job } from '../types/job.types';
+import { jobPartyLabel } from '../utils/jobDisplay';
 import { jobDetailPath, jobDisplayNumber } from '../utils/jobRoute';
 import { getErrorMessage } from '../utils/getErrorMessage';
 
@@ -41,11 +44,26 @@ export default function JobsClosedPage() {
         limit: 25,
         order: 'desc',
         status: 'CLOSED',
-        // Avoid quote/recent-create hydrate injecting non-CLOSED rows into this list.
-        skip_client_hydrate: true,
+        // Allow party-name hydrate (client/shipper/…). CLOSED filter below drops any
+        // non-CLOSED rows recent-merge might inject.
       }),
     enabled: Boolean(accessToken),
   });
+
+  const { data: partiesResult } = useParties({
+    page: 1,
+    limit: 100,
+    order: 'asc',
+  });
+  const partyMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of partiesResult?.parties ?? []) {
+      if (!isUuid(p.id)) continue;
+      const label = [p.code, p.name].filter(Boolean).join(' — ');
+      if (label) map.set(p.id, label);
+    }
+    return map;
+  }, [partiesResult?.parties]);
 
   const jobs = query.data?.jobs ?? [];
   const meta = query.data?.meta;
@@ -98,6 +116,10 @@ export default function JobsClosedPage() {
                 <tr>
                   <th className={erpTable.th}>Job</th>
                   <th className={erpTable.th}>Type</th>
+                  <th className={erpTable.th}>Client</th>
+                  <th className={erpTable.th}>Customer</th>
+                  <th className={erpTable.th}>Shipper</th>
+                  <th className={erpTable.th}>Consignee</th>
                   <th className={erpTable.th}>Invoice</th>
                   <th className={erpTable.th}>Reason</th>
                   <th className={erpTable.th}>Status</th>
@@ -126,6 +148,10 @@ export default function JobsClosedPage() {
                     <td className={erpTable.td}>
                       <OperationTypeBadge code={job.job_type} />
                     </td>
+                    <td className={erpTable.td}>{jobPartyLabel(job, 'client', partyMap)}</td>
+                    <td className={erpTable.td}>{jobPartyLabel(job, 'customer', partyMap)}</td>
+                    <td className={erpTable.td}>{jobPartyLabel(job, 'shipper', partyMap)}</td>
+                    <td className={erpTable.td}>{jobPartyLabel(job, 'consignee', partyMap)}</td>
                     <td className={erpTable.td}>
                       <JobInvoiceCell job={job} />
                     </td>

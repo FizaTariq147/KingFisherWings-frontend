@@ -20,12 +20,16 @@ import { PartyVendorPermissionsSection } from '../components/PartyVendorPermissi
 import { PartyVendorUsersSection } from '../components/PartyVendorUsersSection';
 import { PartyPaymentsPanel } from '../components/PartyPaymentsPanel';
 import { StaffPartyVerificationPanel } from '@/features/party-verification/components/StaffPartyVerificationPanel';
-import { PARTY_TYPE_LABELS, type PartyType } from '../constants/party.constants';
+import {
+  isApPartyType,
+  partyStatementPath,
+  PARTY_TYPE_LABELS,
+  type PartyType,
+} from '../constants/party.constants';
 
 /** Vendor / Supplier → Vendor Portal only (switched by party type). */
 function usesVendorPortalTabs(partyType: PartyType | string): boolean {
-  const t = String(partyType).toUpperCase();
-  return t === 'SUPPLIER' || t === 'VENDOR';
+  return isApPartyType(partyType);
 }
 
 /** All other party types → Users Portal only. */
@@ -226,8 +230,8 @@ export default function PartyDetailPage() {
             variant: 'secondary',
           },
           {
-            label: 'AR statement',
-            onClick: () => navigate(`/gl/ar/statement/${id}`),
+            label: isApPartyType(party.party_type) ? 'AP statement' : 'AR statement',
+            onClick: () => navigate(partyStatementPath(id, party.party_type)),
             variant: 'secondary',
           },
           {

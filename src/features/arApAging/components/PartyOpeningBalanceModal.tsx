@@ -125,8 +125,8 @@ export function PartyOpeningBalanceModal({
             POST /gl/{kind}/opening-balance
           </code>
           . Manual invoice (default) creates a posted{' '}
-          {kind === 'ar' ? 'Customer Invoice' : 'Purchase Invoice'}; otherwise an OPENING_BALANCE
-          voucher is posted.
+          {kind === 'ar' ? 'Customer (sale) invoice' : 'Purchase invoice'}; otherwise an
+          OPENING_BALANCE voucher is posted.
         </p>
         {error ? <p className="text-sm text-[var(--color-danger-600)]">{error}</p> : null}
         {result ? (
@@ -181,7 +181,11 @@ export function PartyOpeningBalanceModal({
             checked={createInvoice}
             onChange={(e) => setCreateInvoice(e.target.checked)}
           />
-          <span>Create manual invoice (posted, job_id null)</span>
+          <span>
+            Create posted{' '}
+            {kind === 'ar' ? 'customer (sale) invoice' : 'purchase invoice'} (job_id
+            null)
+          </span>
         </label>
         <Input
           label="Link CoA (optional)"

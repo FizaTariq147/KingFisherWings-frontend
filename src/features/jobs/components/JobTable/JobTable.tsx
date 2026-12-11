@@ -42,6 +42,7 @@ interface JobTableProps {
   onView: (j: Job) => void;
   onEdit: (j: Job) => void;
   onCancel: (j: Job) => void;
+  onComplete?: (j: Job) => void;
   onClose: (j: Job) => void;
   onDelete: (j: Job) => void;
 }
@@ -57,6 +58,7 @@ export function JobTable({
   onView,
   onEdit,
   onCancel,
+  onComplete,
   onClose,
   onDelete,
 }: JobTableProps) {
@@ -85,7 +87,7 @@ export function JobTable({
     onView(j);
   };
 
-  const colCount = showReasonColumn ? 12 : 11;
+  const colCount = showReasonColumn ? 14 : 13;
 
   return (
     <div className="relative">
@@ -97,6 +99,8 @@ export function JobTable({
               <th className={`${erpTable.th} w-10`}>{''}</th>
               <th className={erpTable.th}>Job No</th>
               <th className={erpTable.th}>Department</th>
+              <th className={erpTable.th}>Client</th>
+              <th className={erpTable.th}>Customer</th>
               <th className={erpTable.th}>Shipper</th>
               <th className={erpTable.th}>Consignee</th>
               <th className={erpTable.th}>POL / POD</th>
@@ -140,6 +144,8 @@ export function JobTable({
                       <OperationTypeBadge code={j.job_type} />
                       <span className="sr-only">{JOB_TYPE_LABELS[j.job_type] ?? j.job_type}</span>
                     </td>
+                    <td className={erpTable.td}>{jobPartyLabel(j, 'client', partyMap)}</td>
+                    <td className={erpTable.td}>{jobPartyLabel(j, 'customer', partyMap)}</td>
                     <td className={erpTable.td}>{jobPartyLabel(j, 'shipper', partyMap)}</td>
                     <td className={erpTable.td}>{jobPartyLabel(j, 'consignee', partyMap)}</td>
                     <td className={erpTable.td}>{jobRouteLabel(j)}</td>
@@ -169,6 +175,7 @@ export function JobTable({
                         onView={openJob}
                         onEdit={onEdit}
                         onCancel={onCancel}
+                        onComplete={onComplete}
                         onClose={onClose}
                         onDelete={onDelete}
                       />

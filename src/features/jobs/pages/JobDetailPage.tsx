@@ -51,6 +51,9 @@ import {
   JOB_STATUS_LABELS,
   JOB_STATUSES,
   JOB_SEGMENTS,
+  isJobClosedStatusCode,
+  isJobCompletedStatusCode,
+  isPassToTransportStatus,
   jobStatusDisplayLabel,
   type JobSegmentKey,
   type JobStatus,
@@ -107,7 +110,6 @@ import {
 } from '../utils/isHandoffLimitedJob';
 import { isOpsUnrestrictedUser } from '../utils/isOpsUnrestrictedUser';
 import { isTransportHandoffOnly } from '../utils/isTransportHandoffOnly';
-import { isPassToTransportStatus } from '../constants/job.constants';
 import { useJobLookupsDropdowns } from '../hooks/useJobs';
 import { MASTER_PATHS } from '@/features/masters/api/masterPaths';
 import { useMasterOptions } from '@/features/masters/hooks/useMasterResource';
@@ -435,13 +437,40 @@ export default function JobDetailPage() {
   );
 
   // Parties tab orgs are source of truth — CLIENT ≠ CUSTOMER (deal customer).
-  const clientDisplay = useMemo(
-    () => resolveOrgPartyDisplay(clientOrg),
-    [clientOrg],
-  );
+  // Fall back through job embeds / related orgs when CLIENT row is missing (common on CLOSED).
+  const clientDisplay = useMemo(() => {
+    const fromClient = resolveOrgPartyDisplay(
+      clientOrg,
+      job?.client_name,
+      job?.client_id,
+    );
+    if (fromClient.label !== '—') return fromClient;
+    const fromCustomer = resolveOrgPartyDisplay(customerOrg);
+    if (fromCustomer.label !== '—') return fromCustomer;
+    return resolveOrgPartyDisplay(
+      billingOrg,
+      job?.billing_party_name || job?.shipper_name,
+      job?.billing_party_id || job?.shipper_id,
+    );
+  }, [
+    clientOrg,
+    customerOrg,
+    billingOrg,
+    job?.client_name,
+    job?.client_id,
+    job?.billing_party_name,
+    job?.billing_party_id,
+    job?.shipper_name,
+    job?.shipper_id,
+  ]);
   const customerDisplay = useMemo(
-    () => resolveOrgPartyDisplay(customerOrg),
-    [customerOrg],
+    () =>
+      resolveOrgPartyDisplay(
+        customerOrg,
+        job?.billing_party_name,
+        job?.billing_party_id,
+      ),
+    [customerOrg, job?.billing_party_name, job?.billing_party_id],
   );
   const shipperDisplay = useMemo(
     () => resolveOrgPartyDisplay(shipperOrg, shipperLabel, job?.shipper_id),
@@ -707,6 +736,13 @@ export default function JobDetailPage() {
     isClosedJob &&
     (fclActions?.can_edit_closed_delivery === true ||
       (hardClosed && fclActions?.can_edit_closed_delivery !== false));
+  // POST /jobs/:id/change-status → COMPLETED (ops finished; not the close checklist).
+  const canComplete =
+    !handoffLimited &&
+    fclActions?.can_change_status !== false &&
+    job.status !== 'COMPLETED' &&
+    job.status !== 'CLOSED' &&
+    job.status !== 'CANCELLED';
   // POST /jobs/:id/close → CLOSED; allowed from any non-CLOSED/CANCELLED (incl. COMPLETED).
   const canClose =
     !handoffLimited &&
@@ -938,13 +974,17 @@ export default function JobDetailPage() {
             <FresaReadonlyField label="Job No" value={jobDisplayNumber(job)} />
             <FresaReadonlyField
               label="Client"
-              value={clientDisplay.label}
+              value={clientDisplay.label !== '—' ? clientDisplay.label : undefined}
               href={clientDisplay.href}
             />
-            {customerOrg ? (
+            {customerOrg ||
+            (customerDisplay.label !== '—' &&
+              customerDisplay.label !== clientDisplay.label) ? (
               <FresaReadonlyField
                 label="Customer"
-                value={customerDisplay.label}
+                value={
+                  customerDisplay.label !== '—' ? customerDisplay.label : undefined
+                }
                 href={customerDisplay.href}
               />
             ) : null}
@@ -1469,12 +1509,23 @@ export default function JobDetailPage() {
                 Ops reports
               </Button>
             )}
-            {canClose ? (
+            {canComplete ? (
               <Button
                 size="sm"
                 type="button"
                 variant="success"
                 leftIcon={<CheckCircle2 />}
+                disabled={pending || actions.changeStatus.isPending}
+                onClick={() => requestConfirm('complete', job)}
+              >
+                Complete job
+              </Button>
+            ) : null}
+            {canClose ? (
+              <Button
+                size="sm"
+                type="button"
+                variant="secondary"
                 disabled={pending || actions.close.isPending}
                 onClick={() => requestConfirm('close', job)}
               >
@@ -1632,6 +1683,12 @@ export default function JobDetailPage() {
                 'Job cancelled.',
               );
             }
+            if (confirm.action === 'complete') {
+              return run(
+                () => actions.changeStatus.mutateAsync({ status: 'COMPLETED' }),
+                'Job marked completed.',
+              );
+            }
             if (confirm.action === 'close') {
               return run(
                 () =>
@@ -1675,7 +1732,37 @@ export default function JobDetailPage() {
                     (!(passBranchId.trim() || passBranchName.trim()) ||
                       !(passUserId.trim() || passUserName.trim())))
                 }
-                onClick={() =>
+                onClick={() => {
+                  const selected = statusCatalog.find(
+                    (o) => o.value === changeStatusValue || o.code === changeStatusValue,
+                  );
+                  const rawStatus = changeStatusValue;
+                  // Complete → COMPLETED via change-status (never the close checklist popup).
+                  if (isJobCompletedStatusCode(rawStatus, selected?.label)) {
+                    setChangeStatusOpen(false);
+                    void run(
+                      () =>
+                        actions.changeStatus.mutateAsync({
+                          status: 'COMPLETED',
+                          ...(changeStatusReason.trim()
+                            ? { reason: changeStatusReason.trim() }
+                            : {}),
+                        }),
+                      'Job marked completed.',
+                    );
+                    return;
+                  }
+                  // Closed → POST /close checklist flow (not raw change-status).
+                  if (isJobClosedStatusCode(rawStatus)) {
+                    setChangeStatusOpen(false);
+                    requestConfirm('close', job);
+                    return;
+                  }
+                  if (String(rawStatus).toUpperCase() === 'CANCELLED') {
+                    setChangeStatusOpen(false);
+                    requestConfirm('cancel', job);
+                    return;
+                  }
                   void run(async () => {
                     const result = await actions.changeStatus.mutateAsync({
                       status: changeStatusValue,
@@ -1704,8 +1791,8 @@ export default function JobDetailPage() {
                     return result;
                   }, passToTransport
                     ? 'Passed to Transport and status updated.'
-                    : `Status changed to ${changeStatusValue}.`)
-                }
+                    : `Status changed to ${changeStatusValue}.`);
+                }}
               >
                 {pending
                   ? 'Saving…'

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { appType } from '@/lib/erpTypography';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, RefreshCw } from 'lucide-react';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { PartySearchSelect } from '@/features/shared/entity-search';
 import { useAuth } from '@/hooks/useAuth';
 import { isUuid } from '@/lib/isUuid';
+import { resolveAccountsArApVisibility } from '@/features/chartOfAccounts/utils/accountsArApVisibility';
 import { useArOpenItems, useApOpenItems } from '../hooks/useArApAging';
 import { getErrorMessage } from '../utils/getErrorMessage';
 
@@ -32,6 +33,16 @@ export function GlOpenItemsPage({ kind }: GlOpenItemsPageProps) {
     if (fromQuery && isUuid(fromQuery)) return fromQuery;
     return user?.companyId?.trim() || '';
   });
+
+  // Purchase-invoice / cost-only staff → AP open items only.
+  useEffect(() => {
+    if (kind !== 'ar') return;
+    const { canSeeAr, canSeeAp } = resolveAccountsArApVisibility(user);
+    if (!canSeeAr && canSeeAp) {
+      const qs = searchParams.toString();
+      navigate(`/gl/ap/open-items${qs ? `?${qs}` : ''}`, { replace: true });
+    }
+  }, [kind, user, searchParams, navigate]);
 
   const params = useMemo(
     () => ({

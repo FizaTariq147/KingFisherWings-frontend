@@ -39,4 +39,22 @@ export const CREDIT_STATUS_LABELS: Record<CreditStatus, string> = {
   BLACKLISTED: 'Blacklisted',
 };
 
+/**
+ * Vendor / Supplier use the AP ledger (vendor statement, purchase invoices /
+ * opening balance). All other party types use AR (customer statement / invoices).
+ */
+export function isApPartyType(partyType: PartyType | string | null | undefined): boolean {
+  const t = String(partyType ?? '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  return t === 'VENDOR' || t === 'SUPPLIER';
+}
+
+export function partyStatementPath(partyId: string, partyType: PartyType | string): string {
+  return isApPartyType(partyType)
+    ? `/gl/ap/statement/${partyId}`
+    : `/gl/ar/statement/${partyId}`;
+}
+
 export const DEFAULT_PARTY_PAGE_SIZE = 20;
