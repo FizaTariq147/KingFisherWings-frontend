@@ -229,7 +229,44 @@ export const purchaseInvoiceService = {
       const res = await withGatewayRetry(() =>
         axiosInstance.get(PURCHASE_INVOICE_API.paymentProofs(id)),
       );
-      return normalizePaymentProofList(res.data);
+      const proofs = normalizePaymentProofList(res.data);
+      // Backfill notes / file URL from party PAYMENT rows when list omits them (AP statement source).
+      const missingNotes = proofs.some((p) => !String(p.notes ?? '').trim());
+      if (!missingNotes || !proofs.length) return proofs;
+      try {
+        const invoice = await this.getById(id);
+        const partyId = String(invoice.party_id ?? '').trim();
+        if (!isUuid(partyId)) return proofs;
+        const { partyService } = await import('@/features/parties/services/party.service');
+        const payments = await partyService.listPayments(partyId);
+        const byProofId = new Map<string, (typeof payments)[number]>();
+        const byInvoice = payments.filter(
+          (pay) => String(pay.invoice_id ?? '').trim() === id,
+        );
+        for (const pay of payments) {
+          const pid = String(pay.proof_id ?? '').trim();
+          if (pid) byProofId.set(pid, pay);
+        }
+        return proofs.map((proof) => {
+          if (String(proof.notes ?? '').trim() && proof.fileUrl) return proof;
+          const fromId = byProofId.get(proof.id);
+          const fromInvoice = byInvoice.find(
+            (pay) =>
+              String(pay.notes ?? '').trim() ||
+              String(pay.proof_url ?? '').trim(),
+          );
+          const match = fromId || fromInvoice;
+          if (!match) return proof;
+          return {
+            ...proof,
+            notes: proof.notes || match.notes,
+            fileUrl: proof.fileUrl || match.proof_url,
+            fileName: proof.fileName || match.proof_file_name,
+          };
+        });
+      } catch {
+        return proofs;
+      }
     } catch (error) {
       throw formatAxiosError(error);
     }
@@ -278,12 +315,19 @@ export const purchaseInvoiceService = {
     const normalizeUploaded = (data: unknown): PaymentProof => {
       const proof = normalizePaymentProof(unwrapEntity(data));
       if (!proof) throw new Error('Upload succeeded but no payment proof was returned.');
-      return proof;
+      // Keep upload notes even when the list/response payload omits them.
+      return {
+        ...proof,
+        notes: proof.notes || dto.notes?.trim() || undefined,
+        reference: proof.reference || dto.reference?.trim() || undefined,
+      };
     };
 
+    // Prefer extended (notes + reference) first so remittance notes persist like AR mark-paid.
+    // Fall back to core fields only when older DTOs reject optional keys.
     const fieldAttempts: Array<Record<string, string | undefined>> = [
-      coreFields,
       ...(dto.reference?.trim() || dto.notes?.trim() ? [extendedFields] : []),
+      coreFields,
       {
         amount_claimed: String(Math.round(dto.amount * 100) / 100),
         payment_date: paymentDate,

@@ -217,7 +217,7 @@ export function PaymentProofUploadForm({
         />
         <Input
           label="Notes"
-          placeholder="Shown on customer statement Description after mark paid"
+          placeholder="Shown with this proof on the invoice and on AR/AP statements"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           className="sm:col-span-2"

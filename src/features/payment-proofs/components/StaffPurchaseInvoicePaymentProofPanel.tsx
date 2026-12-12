@@ -158,13 +158,29 @@ export function StaffPurchaseInvoicePaymentProofPanel({
   const likelyNeedsPost =
     status === 'DRAFT' || status === 'SUBMITTED' || status === 'PENDING';
 
+  const invoiceNotes = [invoice?.remarks, invoice?.internal_notes]
+    .map((v) => String(v ?? '').trim())
+    .filter(Boolean);
+
   return (
     <div className="space-y-4">
       <p className="text-xs text-[var(--color-neutral-500)]">
-        Vendor portal and staff remittance proofs for this purchase invoice appear here. Open or
-        download the file, then approve or reject. Approve posts a GL payment — pick the bank
-        account when using bank transfer.
+        Vendor portal and staff remittance proofs for this purchase invoice appear here. Notes
+        entered with a proof appear next to Open / Download (same as AP statement), then approve
+        or reject. Approve posts a GL payment — pick the bank account when using bank transfer.
       </p>
+      {invoiceNotes.length ? (
+        <div className="rounded-sm border border-[var(--color-neutral-200)] bg-white px-3 py-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-neutral-500)]">
+            Invoice notes
+          </p>
+          {invoiceNotes.map((note) => (
+            <p key={note} className="mt-1 text-[12px] text-[var(--color-neutral-700)] whitespace-pre-wrap">
+              {note}
+            </p>
+          ))}
+        </div>
+      ) : null}
       {likelyNeedsPost ? (
         <p className="text-xs text-[var(--color-warning-700,#a16207)]">
           This purchase invoice is still {status || 'DRAFT'}. Post it first — remittance proofs
@@ -428,15 +444,29 @@ function ProofRow({
               {proof.status.replaceAll('_', ' ')}
             </Badge>
           ) : null}
+        </div>
+      </div>
+      {/* Match AR/AP statement: notes + open/download proof together */}
+      <div className="flex flex-col gap-1.5 rounded-sm border border-[var(--color-neutral-200)] bg-white px-2.5 py-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-neutral-500)]">
+          Notes &amp; proof
+        </p>
+        {proof.notes ? (
+          <p className="text-[12px] text-[var(--color-neutral-700)] whitespace-pre-wrap">
+            {proof.notes}
+          </p>
+        ) : (
+          <p className="text-[12px] text-[var(--color-neutral-400)]">No notes on this proof</p>
+        )}
+        {proof.reviewNotes ? (
+          <p className="text-[11px] text-[var(--color-neutral-500)]">
+            Review: {proof.reviewNotes}
+          </p>
+        ) : null}
+        <div className="pt-0.5">
           <PaymentProofOpenButton proof={proof} viewer="staff" showDownload />
         </div>
       </div>
-      {proof.notes ? (
-        <p className="text-xs text-[var(--color-neutral-600)]">Notes: {proof.notes}</p>
-      ) : null}
-      {proof.reviewNotes ? (
-        <p className="text-xs text-[var(--color-neutral-500)]">Review: {proof.reviewNotes}</p>
-      ) : null}
       {canApprove || canAcknowledge || canReject ? (
         <div className="space-y-2 pt-1">
           {canApprove ? (
