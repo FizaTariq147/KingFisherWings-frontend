@@ -1,1 +1,5 @@
-export { StatementTable } from './StatementTable';
+export {
+  StatementTable,
+  statementLineKey,
+  statementJobLabel,
+} from './StatementTable';

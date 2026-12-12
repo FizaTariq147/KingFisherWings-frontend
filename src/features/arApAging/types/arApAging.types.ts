@@ -42,6 +42,14 @@ export interface StatementLine {
   description?: string;
   /** Line notes / remarks from GET /gl/ar|ap/statement (notes, remarks, memo, …). */
   notes?: string;
+  /** Linked job when the document / charge carries job_id. */
+  job_id?: string;
+  /** Human job number / ref for Job column (UI + PDF). */
+  job_number?: string;
+  /** Payment-proof file linked to this statement line (mark-paid / invoice proof). */
+  proof_id?: string;
+  proof_url?: string;
+  proof_file_name?: string;
   debit?: number;
   credit?: number;
   balance?: number;

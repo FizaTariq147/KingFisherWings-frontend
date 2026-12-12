@@ -31,7 +31,6 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { useFileDownload } from '@/features/files/hooks/useFileDownload';
 import { MASTER_PATHS } from '@/features/masters/api/masterPaths';
 import { AddChargeCodeModal } from '@/features/masters/components/AddChargeCodeModal';
 import { mapChargeCodeOptions } from '@/features/masters/utils/chargeCodeDisplay';
@@ -84,8 +83,8 @@ import {
   resolveChargeSidePayStatus,
   type ChargeSidePayStatus,
 } from '../../utils/chargeSidePaymentStatus';
+import { jobService } from '../../services/job.service';
 import { normalizeJobCharges } from '../../utils/normalizeJob';
-import { resolveJobDocumentFileUrl } from '../../utils/resolveJobDocumentFileUrl';
 import { ApiDataView } from '../ApiDataView';
 import { ChargeSidePayCell } from './ChargeSidePayCell';
 import {
@@ -605,7 +604,9 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
   const mutations = useJobChargeMutations(job.id);
   const actions = useJobActions(job.id);
   const tenantId = useAuthStore((s) => s.user?.tenantId);
-  const { downloadStoredFile } = useFileDownload();
+  const [attachDownloadBusyId, setAttachDownloadBusyId] = useState<string | null>(
+    null,
+  );
   const [invoiceForm, setInvoiceForm] = useState<{
     kind: JobInvoiceFormKind;
     allowPdf?: boolean;
@@ -4407,36 +4408,50 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
           {attachListQuery.data && attachListQuery.data.length > 0 ? (
             <ul className="space-y-1 rounded-sm border border-[var(--fresa-border,#C9D3DF)] px-3 py-2">
               {attachListQuery.data.map((att, idx) => {
-                const url =
-                  resolveJobDocumentFileUrl(
-                    {
-                      file_url: att.file_url,
-                      s3_key: att.s3_key,
-                      file_name: att.file_name,
-                    },
-                    tenantId,
-                  ) || att.file_url;
+                const rowKey = att.id || `${att.file_name}-${idx}`;
+                const canDownload = Boolean(
+                  att.id || att.file_url || att.s3_key || att.download_path,
+                );
+                const busy = attachDownloadBusyId === rowKey;
                 return (
                   <li
-                    key={att.id || `${att.file_name}-${idx}`}
+                    key={rowKey}
                     className="flex items-center justify-between gap-2 text-[13px]"
                   >
                     <span className="min-w-0 truncate" title={att.file_name}>
                       {att.file_name}
                     </span>
-                    {url ? (
+                    {canDownload ? (
                       <button
                         type="button"
-                        className="shrink-0 text-xs font-medium text-[var(--fresa-header-text,#0A2942)] underline"
-                        onClick={() =>
-                          void downloadStoredFile(url, {
-                            displayName: att.file_name,
-                          })
-                        }
+                        className="shrink-0 text-xs font-medium text-[var(--fresa-header-text,#0A2942)] underline disabled:opacity-50"
+                        disabled={busy || !attachChargeId}
+                        onClick={() => {
+                          void (async () => {
+                            setAttachDownloadBusyId(rowKey);
+                            setError(null);
+                            try {
+                              await jobService.downloadChargeAttachment(
+                                job.id,
+                                attachChargeId,
+                                att,
+                                tenantId,
+                              );
+                            } catch (err) {
+                              setError(getErrorMessage(err));
+                            } finally {
+                              setAttachDownloadBusyId(null);
+                            }
+                          })();
+                        }}
                       >
-                        Download
+                        {busy ? 'Downloading…' : 'Download'}
                       </button>
-                    ) : null}
+                    ) : (
+                      <span className="shrink-0 text-[11px] text-[var(--color-neutral-400)]">
+                        No file
+                      </span>
+                    )}
                   </li>
                 );
               })}

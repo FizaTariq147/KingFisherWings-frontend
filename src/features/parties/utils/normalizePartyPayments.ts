@@ -58,7 +58,16 @@ export function normalizePartyPaymentRow(raw: unknown): PartyPaymentRow | null {
       str(r.proof_url) ??
       str(r.proof_file_url) ??
       str(proof?.file_url) ??
-      str(proof?.fileUrl),
+      str(proof?.fileUrl) ??
+      str(proof?.url) ??
+      str(proof?.download_url),
+    proof_file_name:
+      str(r.proof_file_name) ??
+      str(r.proof_filename) ??
+      str(r.file_name) ??
+      str(proof?.file_name) ??
+      str(proof?.fileName) ??
+      str(proof?.name),
     notes:
       str(r.notes) ??
       str(r.narration) ??

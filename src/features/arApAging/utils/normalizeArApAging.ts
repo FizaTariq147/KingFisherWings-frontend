@@ -416,9 +416,26 @@ export function isWeakStatementDescription(desc?: string | null): boolean {
   return false;
 }
 
+type StatementPaymentEnrichment = {
+  notes?: string;
+  proof_id?: string;
+  proof_url?: string;
+  proof_file_name?: string;
+  invoice_id?: string;
+};
+
+function usableProofNote(value?: string): string | undefined {
+  const notes = String(value ?? '').trim();
+  if (!notes || looksLikeGenericDocLabel(notes) || looksLikeBareStatus(notes)) {
+    return undefined;
+  }
+  return notes;
+}
+
 /**
- * Overlay payment-proof / GL payment notes onto RECEIPT / PAYMENT statement lines
- * so Customer statement Description shows the note entered at mark-paid upload.
+ * Overlay payment-proof / mark-paid notes + proof file onto statement lines
+ * (RECEIPT/PAYMENT by payment id/ref, and matching invoice rows by invoice_id).
+ * Notes land in the Notes column; Description still gets a readable fallback.
  */
 export function applyPaymentProofNotesToStatementLines(
   lines: StatementLine[],
@@ -427,40 +444,96 @@ export function applyPaymentProofNotesToStatementLines(
     reference?: string;
     notes?: string;
     invoice_id?: string;
+    proof_id?: string;
+    proof_url?: string;
+    proof_file_name?: string;
   }>,
 ): StatementLine[] {
   if (!lines.length || !payments.length) return lines;
 
-  const byId = new Map<string, string>();
-  const byRef = new Map<string, string>();
+  const byPaymentId = new Map<string, StatementPaymentEnrichment>();
+  const byRef = new Map<string, StatementPaymentEnrichment>();
+  const byInvoiceId = new Map<string, StatementPaymentEnrichment>();
+
   for (const pay of payments) {
-    const notes = String(pay.notes ?? '').trim();
-    if (!notes || looksLikeGenericDocLabel(notes) || looksLikeBareStatus(notes)) continue;
-    if (pay.id?.trim()) byId.set(pay.id.trim(), notes);
+    const notes = usableProofNote(pay.notes);
+    const proof_id = String(pay.proof_id ?? '').trim() || undefined;
+    const proof_url = String(pay.proof_url ?? '').trim() || undefined;
+    const proof_file_name =
+      String(pay.proof_file_name ?? '').trim() || undefined;
+    if (!notes && !proof_id && !proof_url) continue;
+    const enrichment: StatementPaymentEnrichment = {
+      notes,
+      proof_id,
+      proof_url,
+      proof_file_name,
+      invoice_id: String(pay.invoice_id ?? '').trim() || undefined,
+    };
+    if (pay.id?.trim()) byPaymentId.set(pay.id.trim(), enrichment);
     const ref = pay.reference?.trim().toUpperCase();
-    if (ref) byRef.set(ref, notes);
+    if (ref) byRef.set(ref, enrichment);
+    if (enrichment.invoice_id) byInvoiceId.set(enrichment.invoice_id, enrichment);
   }
-  if (!byId.size && !byRef.size) return lines;
+  if (!byPaymentId.size && !byRef.size && !byInvoiceId.size) return lines;
 
   return lines.map((line) => {
     const type = String(line.type ?? '');
-    if (!/receipt|payment|allocation/i.test(type)) return line;
+    const isReceiptOrPayment = /receipt|payment|allocation/i.test(type);
+    const isInvoice = /invoice|sale|purchase|ar|ap/i.test(type);
 
-    const notes =
-      (line.document_id && byId.get(String(line.document_id))) ||
-      (line.id && byId.get(String(line.id))) ||
-      (line.reference && byRef.get(String(line.reference).trim().toUpperCase())) ||
-      (line.document_number &&
-        byRef.get(String(line.document_number).trim().toUpperCase())) ||
-      undefined;
-    if (!notes) return line;
-
-    const current = String(line.description ?? '').trim();
-    if (current.toLowerCase().includes(notes.toLowerCase())) return line;
-    if (isWeakStatementDescription(current)) {
-      return { ...line, description: notes };
+    let enrichment: StatementPaymentEnrichment | undefined;
+    if (isReceiptOrPayment) {
+      enrichment =
+        (line.document_id && byPaymentId.get(String(line.document_id))) ||
+        (line.id && byPaymentId.get(String(line.id))) ||
+        (line.reference &&
+          byRef.get(String(line.reference).trim().toUpperCase())) ||
+        (line.document_number &&
+          byRef.get(String(line.document_number).trim().toUpperCase())) ||
+        undefined;
     }
-    return { ...line, description: `${notes} · ${current}` };
+    if (!enrichment && isInvoice) {
+      const invoiceKey =
+        String(line.document_id ?? '').trim() ||
+        String(line.id ?? '').trim() ||
+        '';
+      if (invoiceKey) enrichment = byInvoiceId.get(invoiceKey);
+    }
+    if (!enrichment) return line;
+
+    let next: StatementLine = { ...line };
+    if (enrichment.notes) {
+      const existingNotes = String(line.notes ?? '').trim();
+      if (!existingNotes) {
+        next = { ...next, notes: enrichment.notes };
+      } else if (
+        !existingNotes.toLowerCase().includes(enrichment.notes.toLowerCase())
+      ) {
+        next = { ...next, notes: `${existingNotes} · ${enrichment.notes}` };
+      }
+
+      const current = String(line.description ?? '').trim();
+      if (!current.toLowerCase().includes(enrichment.notes.toLowerCase())) {
+        if (isWeakStatementDescription(current)) {
+          next = { ...next, description: enrichment.notes };
+        } else if (current) {
+          // Keep description as-is when Notes column carries the mark-paid note.
+        } else {
+          next = { ...next, description: enrichment.notes };
+        }
+      }
+    }
+
+    if (enrichment.proof_id && !next.proof_id) {
+      next = { ...next, proof_id: enrichment.proof_id };
+    }
+    if (enrichment.proof_url && !next.proof_url) {
+      next = { ...next, proof_url: enrichment.proof_url };
+    }
+    if (enrichment.proof_file_name && !next.proof_file_name) {
+      next = { ...next, proof_file_name: enrichment.proof_file_name };
+    }
+    return next;
   });
 }
 
@@ -840,12 +913,130 @@ function pickStatementNotes(r: Record<string, unknown>): string | undefined {
   );
 }
 
+/** Human job refs look like JOB/AE/11/26/00024 — never treat those as UUIDs. */
+function looksLikeJobNumber(value?: string): boolean {
+  const s = String(value ?? '').trim();
+  if (!s || isLikelyUuid(s)) return false;
+  // JOB/…, JOB-…, or any slash-separated ops number
+  if (/^JOB[\s/_-]/i.test(s)) return true;
+  if (s.includes('/')) return true;
+  return false;
+}
+
+/** Pick job id / number from common AR/AP payload keys (incl. nested `job`). */
+function pickStatementJob(r: Record<string, unknown>): {
+  job_id?: string;
+  job_number?: string;
+} {
+  const nested =
+    asRecord(r.job) ??
+    asRecord(r.Job) ??
+    asRecord(r.job_detail) ??
+    asRecord(r.jobDetail);
+
+  let job_number =
+    str(r.job_number) ??
+    str(r.jobNumber) ??
+    str(r.job_no) ??
+    str(r.jobNo) ??
+    str(r.job_ref) ??
+    str(r.job_reference) ??
+    str(r.jobReference) ??
+    str(r.job_display_number) ??
+    str(r.jobDisplayNumber) ??
+    str(nested?.job_number) ??
+    str(nested?.jobNumber) ??
+    str(nested?.job_no) ??
+    str(nested?.number) ??
+    str(nested?.ref) ??
+    str(nested?.reference);
+
+  let job_id =
+    str(r.job_id) ??
+    str(r.jobId) ??
+    str(nested?.id) ??
+    str(nested?.job_id) ??
+    str(nested?.jobId);
+
+  // Some payloads put the display number in job_id / jobId.
+  if (!job_number && looksLikeJobNumber(job_id)) {
+    job_number = job_id;
+    job_id = undefined;
+  }
+  // Nested job may only expose a non-UUID code as `id`.
+  if (!job_number && looksLikeJobNumber(str(nested?.id))) {
+    job_number = str(nested?.id);
+  }
+  // Description often already embeds "Job JOB/AE/…" when API omitted job_number.
+  if (!job_number) {
+    const fromDesc = String(
+      r.description ?? r.statement_description ?? r.narration ?? '',
+    ).match(/\bJob\s+([A-Z0-9][A-Z0-9/_-]{4,})/i);
+    if (fromDesc?.[1] && !isLikelyUuid(fromDesc[1])) {
+      job_number = fromDesc[1].trim();
+    }
+  }
+
+  return {
+    job_id: job_id && isLikelyUuid(job_id) ? job_id : job_id || undefined,
+    job_number: job_number || undefined,
+  };
+}
+
+/** Pick payment-proof file refs from statement / invoice / payment payloads. */
+function pickStatementProof(r: Record<string, unknown>): {
+  proof_id?: string;
+  proof_url?: string;
+  proof_file_name?: string;
+} {
+  const nested =
+    asRecord(r.payment_proof) ??
+    asRecord(r.paymentProof) ??
+    asRecord(r.proof) ??
+    asRecord(r.latest_proof) ??
+    asRecord(r.latestProof);
+  const list =
+    (Array.isArray(r.payment_proofs) && r.payment_proofs[0]) ||
+    (Array.isArray(r.proofs) && r.proofs[0]) ||
+    null;
+  const fromList = asRecord(list);
+  const src = nested ?? fromList;
+  return {
+    proof_id:
+      str(r.proof_id) ??
+      str(r.proofId) ??
+      str(r.payment_proof_id) ??
+      str(src?.id) ??
+      undefined,
+    proof_url:
+      str(r.proof_url) ??
+      str(r.proofUrl) ??
+      str(r.proof_file_url) ??
+      str(r.file_url) ??
+      str(src?.file_url) ??
+      str(src?.fileUrl) ??
+      str(src?.url) ??
+      str(src?.download_url) ??
+      undefined,
+    proof_file_name:
+      str(r.proof_file_name) ??
+      str(r.proof_filename) ??
+      str(r.file_name) ??
+      str(src?.file_name) ??
+      str(src?.fileName) ??
+      str(src?.name) ??
+      undefined,
+  };
+}
+
 export function normalizeStatementLine(
   raw: unknown,
   side: 'AR' | 'AP' = 'AR',
 ): StatementLine | null {
   const r = asRecord(raw);
   if (!r) return null;
+  const job = pickStatementJob(r);
+  const proof = pickStatementProof(r);
   return {
     ...r,
     id: str(r.id),
@@ -868,6 +1059,11 @@ export function normalizeStatementLine(
       str(r.payment_number),
     description: buildStatementDescription(r, { side, kind: 'line' }),
     notes: pickStatementNotes(r),
+    job_id: job.job_id,
+    job_number: job.job_number,
+    proof_id: proof.proof_id,
+    proof_url: proof.proof_url,
+    proof_file_name: proof.proof_file_name,
     debit: num(r.debit) || num(r.debit_amount),
     credit: num(r.credit) || num(r.credit_amount),
     balance: num(r.balance) || num(r.running_balance),
@@ -982,6 +1178,8 @@ function linesFromInvoicesAndPayments(
           : r.proof_uploaded === true || r.has_payment_proof === true
             ? 'PROOF_UPLOADED'
             : undefined);
+    const invJob = pickStatementJob(r);
+    const invProof = pickStatementProof(r);
     events.push({
       id: str(r.id) ?? str(r.invoice_id),
       date: str(r.invoice_date) ?? str(r.date),
@@ -992,6 +1190,11 @@ function linesFromInvoicesAndPayments(
         { side, kind: 'invoice' },
       ),
       notes: pickStatementNotes(r),
+      job_id: invJob.job_id,
+      job_number: invJob.job_number,
+      proof_id: invProof.proof_id,
+      proof_url: invProof.proof_url,
+      proof_file_name: invProof.proof_file_name,
       debit,
       credit,
       document_id: str(r.id) ?? str(r.invoice_id),
@@ -1018,6 +1221,8 @@ function linesFromInvoicesAndPayments(
       (r.proof_id || r.proof_url || r.payment_proof_id || amount > 0
         ? 'PAID'
         : undefined);
+    const payJob = pickStatementJob(r);
+    const payProof = pickStatementProof(r);
     events.push({
       id: str(r.id) ?? str(r.payment_id),
       date: str(r.payment_date) ?? str(r.date) ?? str(r.paid_at),
@@ -1028,6 +1233,11 @@ function linesFromInvoicesAndPayments(
         { side, kind: 'payment' },
       ),
       notes: pickStatementNotes(r),
+      job_id: payJob.job_id,
+      job_number: payJob.job_number,
+      proof_id: payProof.proof_id,
+      proof_url: payProof.proof_url,
+      proof_file_name: payProof.proof_file_name,
       debit: side === 'AP' ? amount : 0,
       credit: side === 'AR' ? amount : 0,
       document_id: str(r.id) ?? str(r.payment_id),

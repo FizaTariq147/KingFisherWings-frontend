@@ -1571,6 +1571,9 @@ export interface JobChargeAttachment {
   visible_to_vendor?: boolean;
   downloadable_by_customer?: boolean;
   downloadable_by_vendor?: boolean;
+  /** Relative API download path when present. */
+  download_path?: string;
+  download_url?: string;
   /** True when purpose=PAYMENT_PROOF auto-ran mark-paid successfully. */
   marked_paid?: boolean;
   /** Soft warning when auto mark-paid was skipped / failed. */

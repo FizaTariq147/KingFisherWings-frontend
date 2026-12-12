@@ -2,6 +2,7 @@ import { axiosInstance } from '@/lib/axios';
 import type { ApiEnvelope } from '@/lib/apiEnvelope';
 import { isUuid } from '@/lib/isUuid';
 import { withGatewayRetry } from '@/lib/wakeApi';
+import { jobService } from '@/features/jobs/services/job.service';
 import { postShareEmail, type ShareEmailDto, type ShareEmailResult } from '@/features/shared/share-email';
 import { AR_AP_AGING_API } from '../api/arApAging.api';
 import { partyService } from '@/features/parties/services/party.service';
@@ -19,6 +20,7 @@ import type {
   AgingReportResult,
   OpenItemsParams,
   OpenItemsResult,
+  StatementLine,
   StatementReportParams,
   StatementReportResult,
 } from '../types/arApAging.types';
@@ -36,6 +38,59 @@ async function enrichStatementDescriptions(
   } catch {
     return statement;
   }
+}
+
+/**
+ * Fill Job column with human job numbers (JOB/AE/11/26/00024) when the statement
+ * payload only carried UUID job_id.
+ */
+async function enrichStatementJobNumbers(
+  statement: StatementReportResult,
+): Promise<StatementReportResult> {
+  const lines = statement.lines ?? [];
+  const missingIds = Array.from(
+    new Set(
+      lines
+        .map((line) => {
+          const number = String(line.job_number ?? '').trim();
+          if (number) return null;
+          const id = String(line.job_id ?? '').trim();
+          return id && isUuid(id) ? id : null;
+        })
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ).slice(0, 40);
+  if (!missingIds.length) return statement;
+
+  const resolved = new Map<string, string>();
+  await Promise.all(
+    missingIds.map(async (jobId) => {
+      try {
+        const job = await jobService.getById(jobId);
+        const number = String(job.job_number ?? '').trim();
+        if (number) resolved.set(jobId, number);
+      } catch {
+        /* leave blank — do not show truncated UUID */
+      }
+    }),
+  );
+  if (!resolved.size) return statement;
+
+  const nextLines: StatementLine[] = lines.map((line) => {
+    if (String(line.job_number ?? '').trim()) return line;
+    const id = String(line.job_id ?? '').trim();
+    const number = id ? resolved.get(id) : undefined;
+    return number ? { ...line, job_number: number } : line;
+  });
+  return { ...statement, lines: nextLines };
+}
+
+async function enrichStatement(
+  statement: StatementReportResult,
+  partyId: string,
+): Promise<StatementReportResult> {
+  const withNotes = await enrichStatementDescriptions(statement, partyId);
+  return enrichStatementJobNumbers(withNotes);
 }
 
 function formatAxiosError(error: unknown): Error {
@@ -166,7 +221,7 @@ export const arApAgingService = {
         ),
       );
       const statement = normalizeStatementReport(data, partyId);
-      return enrichStatementDescriptions(statement, partyId);
+      return enrichStatement(statement, partyId);
     } catch (error) {
       throw formatAxiosError(error);
     }
@@ -185,7 +240,7 @@ export const arApAgingService = {
         ),
       );
       const statement = normalizeStatementReport(data, partyId);
-      return enrichStatementDescriptions(statement, partyId);
+      return enrichStatement(statement, partyId);
     } catch (error) {
       throw formatAxiosError(error);
     }
