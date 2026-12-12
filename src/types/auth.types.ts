@@ -39,6 +39,7 @@ export type PermissionKey =
   | 'gl.view_cheques'
   | 'gl.manage_bank_recon'
   | 'gl.view_aging'
+  | 'gl.post'
   | 'gl.view_reports'
   | 'gl.view_mis'
   // Customer portal admin (Parties → )

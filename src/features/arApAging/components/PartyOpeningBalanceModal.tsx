@@ -17,12 +17,15 @@ export function PartyOpeningBalanceModal({
   onClose,
   kind,
   defaultPartyId = '',
+  companyId,
   onSuccess,
 }: {
   open: boolean;
   onClose: () => void;
   kind: 'ar' | 'ap';
   defaultPartyId?: string;
+  /** Optional company scope from statement filters. */
+  companyId?: string;
   onSuccess?: (result: OpeningBalanceResult) => void;
 }) {
   const [partyId, setPartyId] = useState(defaultPartyId);
@@ -30,8 +33,8 @@ export function PartyOpeningBalanceModal({
   const [currencyCode, setCurrencyCode] = useState('AED');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [createInvoice, setCreateInvoice] = useState(true);
-  const [linkCoa, setLinkCoa] = useState('');
-  const [remarks, setRemarks] = useState('');
+  const [linkCoa, setLinkCoa] = useState(false);
+  const [narration, setNarration] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OpeningBalanceResult | null>(null);
 
@@ -41,6 +44,13 @@ export function PartyOpeningBalanceModal({
     staleTime: 60_000,
     enabled: open,
   });
+
+  useEffect(() => {
+    if (!open) return;
+    setPartyId(defaultPartyId);
+    setError(null);
+    setResult(null);
+  }, [open, defaultPartyId]);
 
   useEffect(() => {
     if (!open || currencies.length === 0) return;
@@ -54,17 +64,20 @@ export function PartyOpeningBalanceModal({
       const n = Number(amount);
       const code = currencyCode.trim().toUpperCase();
       if (!partyId.trim()) throw new Error('Select a party.');
-      if (!Number.isFinite(n) || n === 0) throw new Error('Enter a non-zero amount.');
-      if (!date.trim()) throw new Error('Enter a transaction date.');
+      if (!Number.isFinite(n) || n <= 0) {
+        throw new Error('Enter an amount greater than zero.');
+      }
       if (code.length < 3) throw new Error('Select a currency.');
       const dto = {
         party_id: partyId.trim(),
         amount: n,
         currency_code: code,
-        date: date.trim(),
+        currency: code,
+        date: date.trim() || undefined,
         create_manual_invoice: createInvoice,
-        ...(linkCoa.trim() ? { link_coa: linkCoa.trim() } : {}),
-        ...(remarks.trim() ? { remarks: remarks.trim() } : {}),
+        link_coa: linkCoa,
+        ...(companyId?.trim() ? { company_id: companyId.trim() } : {}),
+        ...(narration.trim() ? { narration: narration.trim() } : {}),
       };
       return kind === 'ar'
         ? arApAgingService.postArOpeningBalance(dto)
@@ -126,7 +139,9 @@ export function PartyOpeningBalanceModal({
           </code>
           . Manual invoice (default) creates a posted{' '}
           {kind === 'ar' ? 'Customer (sale) invoice' : 'Purchase invoice'}; otherwise an
-          OPENING_BALANCE voucher is posted.
+          OPENING_BALANCE voucher is posted. Authorized like aging (
+          <code className="text-[10px]">gl.post</code> /{' '}
+          <code className="text-[10px]">can_see_*</code> / Tenant Admin).
         </p>
         {error ? <p className="text-sm text-[var(--color-danger-600)]">{error}</p> : null}
         {result ? (
@@ -148,6 +163,8 @@ export function PartyOpeningBalanceModal({
           <Input
             label="Amount *"
             type="number"
+            min={0.0001}
+            step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
@@ -168,7 +185,7 @@ export function PartyOpeningBalanceModal({
             </select>
           </label>
           <Input
-            label="Date *"
+            label="Date"
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
@@ -187,16 +204,24 @@ export function PartyOpeningBalanceModal({
             null)
           </span>
         </label>
+        <label className="flex items-start gap-2 text-[13px]">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={linkCoa}
+            onChange={(e) => setLinkCoa(e.target.checked)}
+          />
+          <span>
+            Also update AR/AP control account opening balance (
+            <code className="text-[10px]">link_coa</code>)
+          </span>
+        </label>
         <Input
-          label="Link CoA (optional)"
-          value={linkCoa}
-          onChange={(e) => setLinkCoa(e.target.value)}
-          placeholder="Control account id or code if supported"
-        />
-        <Input
-          label="Remarks"
-          value={remarks}
-          onChange={(e) => setRemarks(e.target.value)}
+          label="Narration"
+          value={narration}
+          onChange={(e) => setNarration(e.target.value)}
+          maxLength={500}
+          placeholder="Optional note on the invoice / voucher"
         />
       </div>
     </Modal>

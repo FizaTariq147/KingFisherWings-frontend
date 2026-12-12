@@ -9,7 +9,10 @@ import {
   formatShareEmailSuccess,
   ShareEmailModal,
 } from '@/features/shared/share-email';
-import { resolveAccountsArApVisibility } from '@/features/chartOfAccounts/utils/accountsArApVisibility';
+import {
+  canPostPartyOpeningBalance,
+  resolveAccountsArApVisibility,
+} from '@/features/chartOfAccounts/utils/accountsArApVisibility';
 import { isApPartyType } from '@/features/parties/constants/party.constants';
 import { useParty } from '@/features/parties/hooks/useParties';
 import { useAuth } from '@/hooks/useAuth';
@@ -33,6 +36,7 @@ function formatMoney(amount: number | undefined, currency?: string) {
 export default function ArStatementPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const canPostOpening = canPostPartyOpeningBalance(user, 'ar');
   const { partyId = '' } = useParams<{ partyId: string }>();
   const [searchParams] = useSearchParams();
   const [asOf, setAsOf] = useState(searchParams.get('as_of') ?? '');
@@ -146,7 +150,12 @@ export default function ArStatementPage() {
             type="button"
             variant="create"
             onClick={() => setOpeningOpen(true)}
-            disabled={!partyValid}
+            disabled={!partyValid || !canPostOpening}
+            title={
+              canPostOpening
+                ? undefined
+                : 'Needs gl.post / gl.view_aging / sale visibility (or Tenant Admin). Re-login after permissions change.'
+            }
           >
             Opening balance
           </Button>
@@ -311,6 +320,9 @@ export default function ArStatementPage() {
         open={openingOpen}
         kind="ar"
         defaultPartyId={partyId}
+        companyId={
+          companyId.trim() && isUuid(companyId.trim()) ? companyId.trim() : undefined
+        }
         onClose={() => setOpeningOpen(false)}
         onSuccess={() => void refetch()}
       />

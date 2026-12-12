@@ -57,6 +57,11 @@ function formatAxiosError(error: unknown): Error {
       `${raw} Live API authorizes aging via gl.view_aging, Tenant Admin, can_see_ar_ap, or side flags (purchase/cost → AP; sale → AR). Sign out and sign back in so /auth/me flags refresh, then retry. See docs/be-brief-gl-view-aging-permission.md.`,
     );
   }
+  if (/gl\.post\b/i.test(raw)) {
+    return new Error(
+      `${raw} Live API also authorizes opening-balance via gl.view_aging, Tenant Admin, can_see_ar_ap, or side flags (purchase/cost → AP; sale → AR). Sign out and sign back in so /auth/me flags refresh, then retry. See docs/be-brief-gl-post-opening-balance.md.`,
+    );
+  }
   return new Error(raw);
 }
 
@@ -238,16 +243,16 @@ export const arApAgingService = {
     return postShareEmail(axiosInstance, AR_AP_AGING_API.apStatementSendEmail(partyId), dto);
   },
 
-  /** POST /gl/ar/opening-balance */
+  /** POST /gl/ar/opening-balance — PartyOpeningBalanceDto. */
   async postArOpeningBalance(
     dto: import('../types/openingBalance.types').PostArApOpeningBalanceDto,
   ): Promise<import('../types/openingBalance.types').OpeningBalanceResult> {
     try {
       const { data } = await withGatewayRetry(() =>
-        axiosInstance.post(AR_AP_AGING_API.arOpeningBalance, {
-          ...dto,
-          create_manual_invoice: dto.create_manual_invoice !== false,
-        }),
+        axiosInstance.post(
+          AR_AP_AGING_API.arOpeningBalance,
+          buildPartyOpeningBalanceBody(dto),
+        ),
       );
       return normalizeOpeningBalanceResult(data);
     } catch (error) {
@@ -255,16 +260,16 @@ export const arApAgingService = {
     }
   },
 
-  /** POST /gl/ap/opening-balance */
+  /** POST /gl/ap/opening-balance — PartyOpeningBalanceDto. */
   async postApOpeningBalance(
     dto: import('../types/openingBalance.types').PostArApOpeningBalanceDto,
   ): Promise<import('../types/openingBalance.types').OpeningBalanceResult> {
     try {
       const { data } = await withGatewayRetry(() =>
-        axiosInstance.post(AR_AP_AGING_API.apOpeningBalance, {
-          ...dto,
-          create_manual_invoice: dto.create_manual_invoice !== false,
-        }),
+        axiosInstance.post(
+          AR_AP_AGING_API.apOpeningBalance,
+          buildPartyOpeningBalanceBody(dto),
+        ),
       );
       return normalizeOpeningBalanceResult(data);
     } catch (error) {
@@ -272,6 +277,26 @@ export const arApAgingService = {
     }
   },
 };
+
+/** Map FE DTO → live PartyOpeningBalanceDto (link_coa boolean, narration). */
+function buildPartyOpeningBalanceBody(
+  dto: import('../types/openingBalance.types').PostArApOpeningBalanceDto,
+): Record<string, unknown> {
+  const code = dto.currency_code.trim().toUpperCase();
+  return {
+    party_id: dto.party_id,
+    amount: dto.amount,
+    currency_code: code,
+    currency: dto.currency?.trim().toUpperCase() || code,
+    create_manual_invoice: dto.create_manual_invoice !== false,
+    link_coa: dto.link_coa === true,
+    ...(dto.date?.trim() ? { date: dto.date.trim().slice(0, 10) } : {}),
+    ...(dto.company_id?.trim() ? { company_id: dto.company_id.trim() } : {}),
+    ...(dto.narration?.trim()
+      ? { narration: dto.narration.trim().slice(0, 500) }
+      : {}),
+  };
+}
 
 function normalizeOpeningBalanceResult(
   raw: unknown,

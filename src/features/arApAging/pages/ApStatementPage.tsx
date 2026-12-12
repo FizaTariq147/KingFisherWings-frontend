@@ -5,6 +5,8 @@ import { AlertCircle, Download, Mail, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { isUuid } from '@/lib/isUuid';
+import { useAuth } from '@/hooks/useAuth';
+import { canPostPartyOpeningBalance } from '@/features/chartOfAccounts/utils/accountsArApVisibility';
 import {
   formatShareEmailSuccess,
   ShareEmailModal,
@@ -28,6 +30,8 @@ function formatMoney(amount: number | undefined, currency?: string) {
 
 export default function ApStatementPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canPostOpening = canPostPartyOpeningBalance(user, 'ap');
   const { partyId = '' } = useParams<{ partyId: string }>();
   const [searchParams] = useSearchParams();
   const [asOf, setAsOf] = useState(searchParams.get('as_of') ?? '');
@@ -127,7 +131,12 @@ export default function ApStatementPage() {
             type="button"
             variant="create"
             onClick={() => setOpeningOpen(true)}
-            disabled={!partyValid}
+            disabled={!partyValid || !canPostOpening}
+            title={
+              canPostOpening
+                ? undefined
+                : 'Needs gl.post / gl.view_aging / purchase or cost visibility (or Tenant Admin). Re-login after permissions change.'
+            }
           >
             Opening balance
           </Button>
@@ -292,6 +301,9 @@ export default function ApStatementPage() {
         open={openingOpen}
         kind="ap"
         defaultPartyId={partyId}
+        companyId={
+          companyId.trim() && isUuid(companyId.trim()) ? companyId.trim() : undefined
+        }
         onClose={() => setOpeningOpen(false)}
         onSuccess={() => void refetch()}
       />

@@ -39,6 +39,30 @@ export function canSeeFullAccountsGl(user?: Actor): boolean {
   return perms.includes('gl.manage_coa') || perms.includes('finance.accounts.view');
 }
 
+/**
+ * POST /gl/ar|ap/opening-balance — live OpenAPI auth matches aging:
+ * gl.post | gl.view_aging | Tenant Admin | can_see_ar_ap | side can_see_* flags.
+ */
+export function canPostPartyOpeningBalance(
+  user?: Actor,
+  side?: 'ar' | 'ap',
+): boolean {
+  if (actorSeesAll(user)) return true;
+  const perms = user?.permissions ?? [];
+  if (
+    perms.includes('gl.post') ||
+    perms.includes('gl.view_aging') ||
+    perms.includes('gl.manage_vouchers') ||
+    perms.includes('finance.accounts.view')
+  ) {
+    return true;
+  }
+  const { canSeeAr, canSeeAp } = resolveAccountsArApVisibility(user);
+  if (side === 'ar') return canSeeAr;
+  if (side === 'ap') return canSeeAp;
+  return canSeeAr || canSeeAp;
+}
+
 function sideResult(
   canSeeAr: boolean,
   canSeeAp: boolean,
