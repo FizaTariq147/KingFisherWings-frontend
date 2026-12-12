@@ -7,11 +7,60 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/Table';
+import { PaymentProofOpenButton } from '@/features/payment-proofs/components/PaymentProofOpenButton';
 import type { StatementLine } from '../../types/arApAging.types';
 
 interface StatementTableProps {
   lines: StatementLine[];
   currencyCode?: string;
+  /**
+   * When true, Notes are editable inputs (user-entered notes go into the PDF download).
+   * Prefill from API `line.notes` / local overrides via `notesByKey`.
+   */
+  editableNotes?: boolean;
+  /** Local note overrides keyed by `statementLineKey(line, idx)`. */
+  notesByKey?: Record<string, string>;
+  onNoteChange?: (lineKey: string, notes: string) => void;
+}
+
+export function statementLineKey(line: StatementLine, idx: number): string {
+  if (typeof line.id === 'string' && line.id.trim()) return line.id.trim();
+  const ref = String(line.reference ?? line.document_number ?? line.document_id ?? '').trim();
+  return ref ? `${ref}::${idx}` : `line-${idx}`;
+}
+
+function looksLikeJobNumberLabel(value?: string): boolean {
+  const s = String(value ?? '').trim();
+  if (!s) return false;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)) {
+    return false;
+  }
+  if (/^JOB[\s/_-]/i.test(s)) return true;
+  if (s.includes('/')) return true;
+  return false;
+}
+
+/** Display label for Job column / PDF — prefer job number (e.g. JOB/AE/11/26/00024), never truncated UUID. */
+export function statementJobLabel(line: StatementLine): string {
+  const number =
+    typeof line.job_number === 'string' && line.job_number.trim()
+      ? line.job_number.trim()
+      : '';
+  if (number) return number;
+
+  const id =
+    typeof line.job_id === 'string' && line.job_id.trim() ? line.job_id.trim() : '';
+  if (looksLikeJobNumberLabel(id)) return id;
+
+  // Fallback: parse "Job JOB/AE/…" from description when API only sent UUID job_id.
+  const desc = typeof line.description === 'string' ? line.description : '';
+  const fromDesc = desc.match(/\bJob\s+([A-Z0-9][A-Z0-9/_-]{4,})/i);
+  if (fromDesc?.[1] && looksLikeJobNumberLabel(fromDesc[1])) {
+    return fromDesc[1].trim();
+  }
+
+  // Do not show truncated UUIDs in the Job column.
+  return '';
 }
 
 function paymentStatusLabel(status?: string): string {
@@ -37,14 +86,21 @@ function paymentStatusTagClass(status?: string): string {
   return 'bg-[var(--color-neutral-50)] text-[var(--color-neutral-600)]';
 }
 
-export function StatementTable({ lines, currencyCode }: StatementTableProps) {
+export function StatementTable({
+  lines,
+  currencyCode,
+  editableNotes = false,
+  notesByKey,
+  onNoteChange,
+}: StatementTableProps) {
   return (
-    <Table className="min-w-[1080px]">
+    <Table className="min-w-[1180px]">
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead>Date</TableHead>
           <TableHead>Type</TableHead>
           <TableHead>Reference</TableHead>
+          <TableHead>Job</TableHead>
           <TableHead>Description</TableHead>
           <TableHead>Notes</TableHead>
           <TableHead>Status</TableHead>
@@ -56,7 +112,7 @@ export function StatementTable({ lines, currencyCode }: StatementTableProps) {
       <TableBody>
         {lines.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={9} className="text-center text-[var(--color-neutral-400)] py-10">
+            <TableCell colSpan={10} className="text-center text-[var(--color-neutral-400)] py-10">
               No statement lines
             </TableCell>
           </TableRow>
@@ -78,12 +134,22 @@ export function StatementTable({ lines, currencyCode }: StatementTableProps) {
               : isSaleInvoice
                 ? `/invoices/${invoiceId}`
                 : null;
-            const notes =
+            const key = statementLineKey(line, idx);
+            const apiNotes =
               typeof line.notes === 'string' && line.notes.trim()
                 ? line.notes.trim()
                 : '';
+            const notesValue =
+              notesByKey && Object.prototype.hasOwnProperty.call(notesByKey, key)
+                ? notesByKey[key] ?? ''
+                : apiNotes;
+            const jobLabel = statementJobLabel(line);
+            const jobId =
+              typeof line.job_id === 'string' && line.job_id.trim()
+                ? line.job_id.trim()
+                : undefined;
             return (
-              <TableRow key={line.id || `${line.reference}-${idx}`}>
+              <TableRow key={key}>
                 <TableCell>{line.date || '—'}</TableCell>
                 <TableCell>{line.type || '—'}</TableCell>
                 <TableCell mono>
@@ -98,9 +164,67 @@ export function StatementTable({ lines, currencyCode }: StatementTableProps) {
                     line.reference || line.document_number || '—'
                   )}
                 </TableCell>
+                <TableCell mono>
+                  {jobLabel && jobId && !looksLikeJobNumberLabel(jobId) ? (
+                    <Link
+                      to={`/jobs/${jobId}`}
+                      className="text-[var(--color-primary-600)] hover:underline"
+                      title={jobId}
+                    >
+                      {jobLabel}
+                    </Link>
+                  ) : jobLabel ? (
+                    jobLabel
+                  ) : (
+                    <span className="text-xs text-[var(--color-neutral-400)]">—</span>
+                  )}
+                </TableCell>
                 <TableCell>{line.description || '—'}</TableCell>
-                <TableCell className="max-w-[220px] whitespace-normal text-[var(--color-neutral-600)]">
-                  {notes || '—'}
+                <TableCell className="max-w-[280px] whitespace-normal text-[var(--color-neutral-600)]">
+                  <div className="flex flex-col gap-1.5">
+                    {editableNotes ? (
+                      <input
+                        type="text"
+                        className="h-8 w-full min-w-[10rem] rounded-sm border border-[var(--fresa-border,#C9D3DF)] bg-white px-2 text-[12px] text-[#334155] placeholder:text-[var(--color-neutral-400)] focus:border-[var(--color-primary-500)] focus:outline-none"
+                        value={notesValue}
+                        placeholder="Add note for PDF…"
+                        maxLength={500}
+                        onChange={(e) => onNoteChange?.(key, e.target.value)}
+                        aria-label={`Notes for ${line.reference || line.type || 'line'}`}
+                      />
+                    ) : notesValue ? (
+                      <span className="text-[12px]">{notesValue}</span>
+                    ) : null}
+                    {line.proof_url || line.proof_id ? (
+                      <PaymentProofOpenButton
+                        proof={{
+                          id: String(line.proof_id || '').trim() || 'proof',
+                          invoiceId:
+                            typeof line.document_id === 'string'
+                              ? line.document_id
+                              : undefined,
+                          fileUrl:
+                            typeof line.proof_url === 'string'
+                              ? line.proof_url
+                              : undefined,
+                          fileName:
+                            (typeof line.proof_file_name === 'string' &&
+                              line.proof_file_name) ||
+                            'invoice-proof',
+                          notes: notesValue || undefined,
+                        }}
+                        viewer="staff"
+                        showDownload
+                        invoiceId={
+                          typeof line.document_id === 'string'
+                            ? line.document_id
+                            : undefined
+                        }
+                      />
+                    ) : !editableNotes && !notesValue ? (
+                      <span className="text-xs text-[var(--color-neutral-400)]">—</span>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell>
                   {line.payment_status ? (

@@ -6,7 +6,11 @@ export interface AccountStatementPdfLine {
   date?: string;
   type?: string;
   reference?: string;
+  /** Job number / short id — shown in PDF Job column. */
+  job?: string;
   description?: string;
+  /** User / API notes — shown in PDF Notes column. */
+  notes?: string;
   debit?: number;
   credit?: number;
   balance?: number;
@@ -44,7 +48,7 @@ export interface AccountStatementPdfInput {
   company?: AccountStatementPdfCompany;
 }
 
-/** Landscape A4 — seven ledger columns need width more than height. */
+/** Landscape A4 — ledger columns need width more than height. */
 const PAGE_W = 841.89;
 const PAGE_H = 595.28;
 const MARGIN_X = 36;
@@ -74,12 +78,14 @@ const LABEL = rgb(0.5, 0.53, 0.56);
  * Amount columns sized for values like 1,234,567.89 without colliding.
  */
 const COL_SHARES = {
-  date: 0.09,
-  type: 0.12,
-  reference: 0.14,
-  description: 0.29,
-  debit: 0.12,
-  credit: 0.12,
+  date: 0.07,
+  type: 0.09,
+  reference: 0.11,
+  job: 0.09,
+  description: 0.17,
+  notes: 0.13,
+  debit: 0.11,
+  credit: 0.11,
   balance: 0.12,
 } as const;
 
@@ -225,26 +231,32 @@ type ColumnLayout = {
   dateX: number;
   typeX: number;
   referenceX: number;
+  jobX: number;
   descriptionX: number;
+  notesX: number;
   debitRight: number;
   creditRight: number;
   balanceRight: number;
   dateW: number;
   typeW: number;
   referenceW: number;
+  jobW: number;
   descriptionW: number;
+  notesW: number;
   debitW: number;
   creditW: number;
   balanceW: number;
 };
 
 function buildColumnLayout(contentW: number): ColumnLayout {
-  const gapsTotal = COL_GAP * 6;
+  const gapsTotal = COL_GAP * 8;
   const usable = Math.max(200, contentW - gapsTotal);
   const dateW = usable * COL_SHARES.date;
   const typeW = usable * COL_SHARES.type;
   const referenceW = usable * COL_SHARES.reference;
+  const jobW = usable * COL_SHARES.job;
   const descriptionW = usable * COL_SHARES.description;
+  const notesW = usable * COL_SHARES.notes;
   const debitW = usable * COL_SHARES.debit;
   const creditW = usable * COL_SHARES.credit;
   const balanceW = usable * COL_SHARES.balance;
@@ -252,7 +264,9 @@ function buildColumnLayout(contentW: number): ColumnLayout {
   const dateX = MARGIN_X;
   const typeX = dateX + dateW + COL_GAP;
   const referenceX = typeX + typeW + COL_GAP;
-  const descriptionX = referenceX + referenceW + COL_GAP;
+  const jobX = referenceX + referenceW + COL_GAP;
+  const descriptionX = jobX + jobW + COL_GAP;
+  const notesX = descriptionX + descriptionW + COL_GAP;
   const balanceRight = PAGE_W - MARGIN_X;
   const creditRight = balanceRight - balanceW - COL_GAP;
   const debitRight = creditRight - creditW - COL_GAP;
@@ -261,14 +275,18 @@ function buildColumnLayout(contentW: number): ColumnLayout {
     dateX,
     typeX,
     referenceX,
+    jobX,
     descriptionX,
+    notesX,
     debitRight,
     creditRight,
     balanceRight,
     dateW,
     typeW,
     referenceW,
+    jobW,
     descriptionW,
+    notesW,
     debitW,
     creditW,
     balanceW,
@@ -362,7 +380,9 @@ export async function generateAccountStatementPdf(
     date: formatStatementDate(line.date),
     type: formatTypeLabel(line.type),
     reference: safePdfText(line.reference || '', ''),
+    job: safePdfText(line.job || '', ''),
     description: safePdfText(line.description || '', ''),
+    notes: safePdfText(line.notes || '', ''),
     debit: money(line.debit),
     credit: money(line.credit),
     balance: money(line.balance),
@@ -462,8 +482,22 @@ export async function generateAccountStatementPdf(
       font: boldFont,
       color: headerColor,
     });
+    page.drawText(truncateToWidth(boldFont, 'Job', FONT_SIZE, col.jobW), {
+      x: col.jobX,
+      y: headerY,
+      size: FONT_SIZE,
+      font: boldFont,
+      color: headerColor,
+    });
     page.drawText(truncateToWidth(boldFont, 'Description', FONT_SIZE, col.descriptionW), {
       x: col.descriptionX,
+      y: headerY,
+      size: FONT_SIZE,
+      font: boldFont,
+      color: headerColor,
+    });
+    page.drawText(truncateToWidth(boldFont, 'Notes', FONT_SIZE, col.notesW), {
+      x: col.notesX,
       y: headerY,
       size: FONT_SIZE,
       font: boldFont,
@@ -595,12 +629,16 @@ export async function generateAccountStatementPdf(
       const dateText = truncateToWidth(bodyFont, line.date, FONT_SIZE, col.dateW);
       const typeLines = wrapText(bodyFont, line.type, FONT_SIZE, col.typeW);
       const referenceLines = wrapText(bodyFont, line.reference, FONT_SIZE, col.referenceW);
+      const jobLines = wrapText(bodyFont, line.job, FONT_SIZE, col.jobW);
       const descriptionLines = wrapText(bodyFont, line.description, FONT_SIZE, col.descriptionW);
+      const notesLines = wrapText(bodyFont, line.notes, FONT_SIZE, col.notesW);
       const rowLines = Math.max(
         1,
         typeLines.length,
         referenceLines.length,
+        jobLines.length,
         descriptionLines.length,
+        notesLines.length,
       );
       const rowH = rowLines * ROW_LINE_H + ROW_PAD;
 
@@ -624,7 +662,9 @@ export async function generateAccountStatementPdf(
       });
       drawLines(page, typeLines, col.typeX, y, FONT_SIZE, bodyFont);
       drawLines(page, referenceLines, col.referenceX, y, FONT_SIZE, bodyFont);
+      drawLines(page, jobLines, col.jobX, y, FONT_SIZE, bodyFont);
       drawLines(page, descriptionLines, col.descriptionX, y, FONT_SIZE, bodyFont);
+      drawLines(page, notesLines, col.notesX, y, FONT_SIZE, bodyFont);
 
       // Amounts clipped to their column so they never draw into the next field.
       drawRight(

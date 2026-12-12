@@ -67,6 +67,7 @@ import {
 } from '@/features/users/constants/userPermissions';
 import { filesService } from '@/features/files/services/files.service';
 import { parseFilesApiUrl } from '@/features/files/utils/parseFilesApiUrl';
+import { triggerBlobDownload } from '@/features/files/utils/triggerBlobDownload';
 import { isApiOriginUrl, isSafeHttpUrl } from '@/lib/safeHttpUrl';
 import {
   resolveJobDocumentFileUrl,
@@ -3726,20 +3727,33 @@ export const jobService = {
           const r = row as Record<string, unknown>;
           const file_name = String(r.file_name ?? r.fileName ?? r.name ?? '').trim();
           const s3_key = String(r.s3_key ?? r.s3Key ?? '').trim() || undefined;
-          let file_url = String(r.file_url ?? r.fileUrl ?? r.url ?? r.download_url ?? '').trim();
+          const attId = typeof r.id === 'string' ? r.id.trim() : '';
+          const download_url =
+            String(r.download_url ?? r.downloadUrl ?? '').trim() || undefined;
+          const download_path =
+            String(r.download_path ?? r.downloadPath ?? '').trim() ||
+            (attId
+              ? JOB_API.chargeAttachmentDownload(id, chargeId, attId)
+              : undefined);
+          let file_url = String(
+            r.file_url ?? r.fileUrl ?? r.url ?? download_url ?? '',
+          ).trim();
           if (!file_url && s3_key) {
             file_url =
               resolveJobDocumentFileUrl({ s3_key, file_name }, undefined) || s3_key;
           }
-          if (!file_name && !file_url && !s3_key) return null;
+          if (!file_url && download_path) file_url = download_path;
+          if (!file_name && !file_url && !s3_key && !attId) return null;
           const rowSide = String(r.side ?? r.Side ?? '')
             .trim()
             .toUpperCase();
           return {
-            id: typeof r.id === 'string' ? r.id : undefined,
+            id: attId || undefined,
             file_name: file_name || 'attachment',
-            file_url: file_url || s3_key || '',
+            file_url: file_url || s3_key || download_path || '',
             s3_key,
+            download_path,
+            download_url,
             file_size: Number.isFinite(Number(r.file_size ?? r.fileSize))
               ? Number(r.file_size ?? r.fileSize)
               : undefined,
@@ -3960,6 +3974,72 @@ export const jobService = {
     } catch (error) {
       throw formatAxiosError(error);
     }
+  },
+
+  /**
+   * Download a Cost/Sale charge attachment.
+   * Tries `/files/…` from s3_key, then attachment download route, then file_url.
+   */
+  async downloadChargeAttachment(
+    id: string,
+    chargeId: string,
+    attachment: Pick<
+      JobChargeAttachment,
+      | 'id'
+      | 'file_name'
+      | 'file_url'
+      | 's3_key'
+      | 'download_path'
+      | 'download_url'
+    >,
+    tenantId?: string | null,
+  ): Promise<void> {
+    assertId(id);
+    if (!isUuid(chargeId)) throw new Error('Invalid charge id.');
+    const displayName =
+      String(attachment.file_name || '').trim() || 'charge-attachment';
+    const attId = String(attachment.id ?? '').trim();
+    const downloadPath =
+      String(attachment.download_path || '').trim() ||
+      (attId ? JOB_API.chargeAttachmentDownload(id, chargeId, attId) : '');
+
+    const candidates = resolveJobDocumentFileUrlCandidates(
+      {
+        file_url: attachment.file_url,
+        s3_key: attachment.s3_key,
+        file_name: attachment.file_name,
+        download_url: attachment.download_url,
+        download_path: downloadPath || undefined,
+      },
+      tenantId,
+    );
+    if (downloadPath && !candidates.includes(downloadPath)) {
+      candidates.push(downloadPath);
+    }
+    if (attId) {
+      const alt = `/jobs/${id}/charges/${encodeURIComponent(chargeId)}/attachments/${encodeURIComponent(attId)}`;
+      if (!candidates.includes(alt)) candidates.push(alt);
+    }
+
+    const errors: string[] = [];
+    for (const url of candidates) {
+      try {
+        const blob = await fetchAcknowledgementUrlBlob(url);
+        if (!blob) continue;
+        triggerBlobDownload(blob, displayName);
+        return;
+      } catch (err) {
+        const msg =
+          err instanceof Error && err.message.trim()
+            ? err.message.trim()
+            : 'Download failed';
+        if (msg && !errors.includes(msg)) errors.push(msg);
+      }
+    }
+    throw new Error(
+      errors[0] ||
+        'Could not download charge attachment. Confirm the file URL or attachment id.',
+    );
   },
 
   /** GET /jobs/:id/close-checklist — blockers before POST /close (unless force). */

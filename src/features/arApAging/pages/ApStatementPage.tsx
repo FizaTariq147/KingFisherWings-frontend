@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { appType } from '@/lib/erpTypography';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Download, Mail, RefreshCw } from 'lucide-react';
@@ -15,10 +15,14 @@ import { AP_AGING_ROUTE } from '../api/arApAging.api';
 import { AgingFilters } from '../components/AgingFilters';
 import { PartyOpeningBalanceModal } from '../components/PartyOpeningBalanceModal';
 import { PendingJobChargesTable } from '../components/PendingJobChargesTable';
-import { StatementTable } from '../components/StatementTable';
+import {
+  StatementTable,
+  statementLineKey,
+} from '../components/StatementTable';
 import { useApStatement, useSendApStatementEmail } from '../hooks/useArApAging';
 import { downloadGlStatementPdf } from '../utils/downloadGlStatementPdf';
 import { getErrorMessage } from '../utils/getErrorMessage';
+import type { StatementLine } from '../types/arApAging.types';
 
 function formatMoney(amount: number | undefined, currency?: string) {
   if (amount == null || !Number.isFinite(amount)) return null;
@@ -41,6 +45,8 @@ export default function ApStatementPage() {
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailMessage, setEmailMessage] = useState<string | null>(null);
   const [openingOpen, setOpeningOpen] = useState(false);
+  /** User-entered Notes for PDF (keyed by statement line). */
+  const [notesByKey, setNotesByKey] = useState<Record<string, string>>({});
   const sendEmail = useSendApStatementEmail(partyId);
 
   const partyValid = isUuid(partyId);
@@ -75,6 +81,20 @@ export default function ApStatementPage() {
     return data?.closing_balance ?? data?.open_balance ?? data?.balance;
   }, [data]);
 
+  const linesForPdf = useMemo((): StatementLine[] => {
+    const lines = data?.lines ?? [];
+    return lines.map((line, idx) => {
+      const key = statementLineKey(line, idx);
+      if (!Object.prototype.hasOwnProperty.call(notesByKey, key)) return line;
+      const notes = notesByKey[key]?.trim() || undefined;
+      return { ...line, notes };
+    });
+  }, [data?.lines, notesByKey]);
+
+  useEffect(() => {
+    setNotesByKey({});
+  }, [partyId, asOf, companyId]);
+
   const handleDownloadPdf = async () => {
     if (!data) return;
     setPdfError(null);
@@ -83,6 +103,7 @@ export default function ApStatementPage() {
       await downloadGlStatementPdf(
         {
           ...data,
+          lines: linesForPdf,
           closing_balance: ledgerClosing ?? data.closing_balance,
           open_balance: ledgerClosing ?? data.open_balance,
           balance: ledgerClosing ?? data.balance,
@@ -261,7 +282,18 @@ export default function ApStatementPage() {
               ) : null}
             </div>
             <div className="overflow-x-auto">
-              <StatementTable lines={data?.lines ?? []} currencyCode={data?.currency_code} />
+              <p className="mb-2 text-[11px] text-[var(--color-neutral-500)]">
+                Edit the Notes column before Download PDF — notes are included in the statement PDF.
+              </p>
+              <StatementTable
+                lines={data?.lines ?? []}
+                currencyCode={data?.currency_code}
+                editableNotes
+                notesByKey={notesByKey}
+                onNoteChange={(key, notes) =>
+                  setNotesByKey((prev) => ({ ...prev, [key]: notes }))
+                }
+              />
             </div>
             {(data?.pending_job_charges?.length ?? 0) > 0 ? (
               <div className="space-y-2 pt-2 border-t border-[var(--color-neutral-100)]">

@@ -101,6 +101,9 @@ export const JOB_API = {
     `/jobs/${id}/containers/storage-charges/confirm-to-costing`,
   chargeAttachments: (id: string, chargeId: string) =>
     `/jobs/${id}/charges/${chargeId}/attachments`,
+  /** GET /jobs/:id/charges/:chargeId/attachments/:attachmentId/download */
+  chargeAttachmentDownload: (id: string, chargeId: string, attachmentId: string) =>
+    `/jobs/${id}/charges/${encodeURIComponent(chargeId)}/attachments/${encodeURIComponent(attachmentId)}/download`,
   /** POST /jobs/:id/charges/composite — sale+cost pair */
   chargesComposite: (id: string) => `/jobs/${id}/charges/composite`,
   /** PATCH /jobs/:id/charges/:chargeId/sale */

@@ -12,6 +12,7 @@ export interface PartyPaymentRow {
   invoice_number?: string;
   proof_id?: string;
   proof_url?: string;
+  proof_file_name?: string;
   notes?: string;
   raw?: Record<string, unknown>;
 }
