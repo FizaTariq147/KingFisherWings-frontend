@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useInvoices, useOverdueInvoices } from '@/features/invoices/hooks/useInvoices';
-import { useArAging } from '@/features/arApAging/hooks/useArApAging';
+import { useApAging, useArAging } from '@/features/arApAging/hooks/useArApAging';
 import { useCrmFollowUps, usePatchCrmFollowUp } from '@/features/crm/hooks/useCrmFollowUps';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
 import { computeAgingTotals, resolveAgingBucketValues } from '@/features/arApAging/utils/normalizeArApAging';
+import { resolveAccountsArApVisibility } from '@/features/chartOfAccounts/utils/accountsArApVisibility';
 import { isOpsUnrestrictedUser } from '@/features/jobs/utils/isOpsUnrestrictedUser';
 import { DashboardHeader, DashboardAlertPills } from '../components/DashboardHeader';
 import { DashboardKpiRow } from '../components/DashboardKpiRow';
@@ -31,9 +32,6 @@ export function DashboardPage() {
   const isAdminOps = isOpsUnrestrictedUser(user);
   // Staff: department-scoped list matching Total jobs count. Admin: All Jobs-MIS.
   const totalJobsTo = isAdminOps ? '/management/all-jobs-mis' : '/jobs/all';
-  const deliveredJobsTo = isAdminOps
-    ? '/management/all-jobs-mis?category=delivered'
-    : '/jobs/all?category=delivered';
 
   const revenueRange = useMemo(() => {
     const end = new Date();
@@ -76,7 +74,13 @@ export function DashboardPage() {
   const quoteStats = useDashboardPendingQuoteStats(period);
   const invoicesQuery = useInvoices({ page: 1, limit: 8 });
   const overdueQuery = useOverdueInvoices();
-  const agingQuery = useArAging({ as_of: range.to });
+  const { canSeeAr, canSeeAp } = useMemo(
+    () => resolveAccountsArApVisibility(user),
+    [user],
+  );
+  // GET /gl/ar/aging · GET /gl/ap/aging — only when /auth/me grants that side.
+  const agingQuery = useArAging({ as_of: range.to }, canSeeAr);
+  const apAgingQuery = useApAging({ as_of: range.to }, canSeeAp);
   const monthlySales = useCrmReportQuery('monthly_sales', revenueRange);
   const topCustomers = useCrmReportQuery('top_customers', revenueRange);
   const customerRevenue = useCrmReportQuery('customer_revenue', revenueRange);
@@ -138,9 +142,15 @@ export function DashboardPage() {
     () => computeAgingTotals(agingQuery.data),
     [agingQuery.data],
   );
+  const apAgingTotals = useMemo(
+    () => computeAgingTotals(apAgingQuery.data),
+    [apAgingQuery.data],
+  );
 
   const receivables = agingTotals.total || 0;
   const agingBars = resolveAgingBucketValues(agingTotals);
+  const payables = apAgingTotals.total || 0;
+  const payableBars = resolveAgingBucketValues(apAgingTotals);
 
   const jobBars = jobCountsData?.bars ?? [];
   const quoteBars = quoteStats.data?.bars ?? [];
@@ -166,15 +176,6 @@ export function DashboardPage() {
       oldestDays: ages.length ? Math.max(...ages) : 0,
     };
   }, [quoteStats.data]);
-
-  const deliveredJobs = jobCountsData?.delivered ?? 0;
-  const completedJobs = jobCountsData?.completed ?? 0;
-  const deliveredBars = useMemo(() => {
-    const delivered = deliveredJobs;
-    const completed = completedJobs;
-    const inProgress = jobCountsData?.inProgress ?? 0;
-    return [delivered, completed, inProgress].filter((v) => v > 0);
-  }, [deliveredJobs, completedJobs, jobCountsData?.inProgress]);
 
   const agingReport = agingQuery.data
     ? { ...agingQuery.data, totals: agingTotals }
@@ -225,15 +226,20 @@ export function DashboardPage() {
             (agingTotals.days_over_90 || 0)
           }
           agingBars={agingBars}
-          deliveredJobs={deliveredJobs}
-          completedJobs={completedJobs}
-          deliveredBars={deliveredBars}
+          payables={payables}
+          payablesCurrency={apAgingTotals.currency_code}
+          payablesOverdue30={
+            (apAgingTotals.days_31_60 || 0) +
+            (apAgingTotals.days_61_90 || 0) +
+            (apAgingTotals.days_over_90 || 0)
+          }
+          payableBars={payableBars}
           loadingJobs={jobCountsLoading}
           loadingQuotes={quoteStats.isLoading}
           loadingReceivables={agingQuery.isLoading}
-          loadingDelivered={jobCountsLoading}
+          loadingPayables={apAgingQuery.isLoading}
           totalJobsTo={totalJobsTo}
-          deliveredJobsTo={deliveredJobsTo}
+          payablesTo="/gl/ap/aging"
         />
 
         <ActiveShipmentsPanel

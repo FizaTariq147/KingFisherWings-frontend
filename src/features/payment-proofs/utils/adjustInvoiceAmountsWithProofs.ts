@@ -98,8 +98,11 @@ export function resolveInvoiceDisplayStatus(
 /**
  * Customer-facing paid / remaining: pending payment proofs adjust paid immediately
  * so a partial claim reduces remaining while finance review is still open.
- * Acknowledged proofs are assumed to already be in invoice.paid_amount when that
- * field is present; if paid_amount is missing, acknowledged amounts are included.
+ *
+ * Confirmed paid prefers invoice.paid_amount. When that lags behind already-
+ * acknowledged / posted proofs (portal RECEIPT already applied), use the greater
+ * of paid_amount and acknowledged proof sum so Details and Mark paid remaining
+ * stay aligned with real settlements.
  */
 export function adjustInvoiceAmountsWithProofs(
   invoice: InvoiceAmountBasis,
@@ -120,7 +123,7 @@ export function adjustInvoiceAmountsWithProofs(
 
   const confirmedPaid =
     backendPaid != null
-      ? backendPaid
+      ? Math.max(backendPaid, acknowledgedAmount)
       : acknowledgedAmount > 0
         ? acknowledgedAmount
         : 0;
@@ -139,6 +142,21 @@ export function adjustInvoiceAmountsWithProofs(
     remainingAmount = Math.max(0, invoice.outstandingBalance - pendingProofAmount);
   } else {
     remainingAmount = 0;
+  }
+
+  // When BE outstanding_balance is present and matches total − paid, prefer it
+  // (avoids float drift). Never prefer a stale outstanding that is higher than
+  // recomputed remaining after proofs.
+  if (
+    total != null &&
+    invoice.outstandingBalance != null &&
+    Number.isFinite(invoice.outstandingBalance)
+  ) {
+    const beOutstanding = Math.max(0, invoice.outstandingBalance - pendingProofAmount);
+    if (beOutstanding <= remainingAmount + MONEY_EPS) {
+      remainingAmount = beOutstanding;
+      paidAmount = Math.max(0, total - remainingAmount);
+    }
   }
 
   const base = {

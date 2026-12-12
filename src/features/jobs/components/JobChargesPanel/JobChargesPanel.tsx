@@ -38,6 +38,7 @@ import { mapChargeCodeOptions } from '@/features/masters/utils/chargeCodeDisplay
 import { SearchableSelect } from '@/features/masters/components/SearchableSelect';
 import { useMasterOptions } from '@/features/masters/hooks/useMasterResource';
 import { useParties } from '@/features/parties/hooks/useParties';
+import { pickValidatedUploadFile, PAYMENT_PROOF_UPLOAD_OPTIONS } from '@/lib/fileUploadValidation';
 import { JobSearchSelect, ShipmentSearchSelect } from '@/features/shared/entity-search';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/store/authStore';
@@ -79,9 +80,14 @@ import type {
 } from '../../types/job.types';
 import { getErrorMessage } from '../../utils/getErrorMessage';
 import { jobDisplayNumber } from '../../utils/jobRoute';
+import {
+  resolveChargeSidePayStatus,
+  type ChargeSidePayStatus,
+} from '../../utils/chargeSidePaymentStatus';
 import { normalizeJobCharges } from '../../utils/normalizeJob';
 import { resolveJobDocumentFileUrl } from '../../utils/resolveJobDocumentFileUrl';
 import { ApiDataView } from '../ApiDataView';
+import { ChargeSidePayCell } from './ChargeSidePayCell';
 import {
   JobInvoiceFormModal,
   type JobInvoiceFormKind,
@@ -949,6 +955,29 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
   const [attachDownloadCustomer, setAttachDownloadCustomer] = useState(false);
   const [attachDownloadVendor, setAttachDownloadVendor] = useState(false);
   const [attachModalOpen, setAttachModalOpen] = useState(false);
+  /** Manual / post-mark-paid overrides until BE charge side payment_status refreshes. */
+  const [sidePayOverrides, setSidePayOverrides] = useState<
+    Record<
+      string,
+      {
+        SALE?: ChargeSidePayStatus;
+        COST?: ChargeSidePayStatus;
+        SALE_PAID?: number;
+        COST_PAID?: number;
+      }
+    >
+  >({});
+  const [markPaidModal, setMarkPaidModal] = useState<{
+    chargeId: string;
+    chargeName: string;
+    side: 'SALE' | 'COST';
+    amount: number;
+  } | null>(null);
+  const [markPaidFile, setMarkPaidFile] = useState<File | null>(null);
+  const [markPaidAmount, setMarkPaidAmount] = useState('');
+  const [markPaidDate, setMarkPaidDate] = useState('');
+  const [markPaidReference, setMarkPaidReference] = useState('');
+  const [markPaidNotes, setMarkPaidNotes] = useState('');
   /** Per-side paperclip badges — never mirror line attachment_count onto both sides. */
   const [sideAttachCounts, setSideAttachCounts] = useState<SideAttachCounts>(() =>
     readSideAttachCounts(job.id),
@@ -1192,6 +1221,20 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
           bumpSideAttachCount(chargeId, attachSide);
         }
         setMsg(attachmentSuccessMessage(attachSide, result));
+        if (
+          result?.marked_paid &&
+          (attachSide === 'SALE' || attachSide === 'COST')
+        ) {
+          const paidKey = attachSide === 'SALE' ? 'SALE_PAID' : 'COST_PAID';
+          setSidePayOverrides((prev) => ({
+            ...prev,
+            [chargeId]: {
+              ...prev[chargeId],
+              [attachSide]: 'PAID',
+              [paidKey]: undefined,
+            },
+          }));
+        }
         setAttachPickFile(null);
         setAttachModalOpen(false);
         onChanged?.();
@@ -1222,7 +1265,89 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
         bumpSideAttachCount(chargeId, attachSide);
       }
       setMsg(attachmentSuccessMessage(attachSide, result));
+      if (
+        result?.marked_paid &&
+        (attachSide === 'SALE' || attachSide === 'COST')
+      ) {
+        setSidePayOverrides((prev) => ({
+          ...prev,
+          [chargeId]: { ...prev[chargeId], [attachSide]: 'PAID' },
+        }));
+      }
       setAttachModalOpen(false);
+      onChanged?.();
+      void chargesQuery.refetch();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  };
+
+  const closeMarkPaidModal = () => {
+    setMarkPaidModal(null);
+    setMarkPaidFile(null);
+    setMarkPaidAmount('');
+    setMarkPaidDate('');
+    setMarkPaidReference('');
+    setMarkPaidNotes('');
+  };
+
+  const submitChargeMarkPaid = async () => {
+    if (!markPaidModal) return;
+    if (!markPaidFile) {
+      setError('Payment proof file is required to mark paid.');
+      return;
+    }
+    const amountRaw = markPaidAmount.trim();
+    const amount =
+      amountRaw === ''
+        ? markPaidModal.amount
+        : Number(amountRaw);
+    if (!Number.isFinite(amount) || amount < 0) {
+      setError('Enter a valid payment amount.');
+      return;
+    }
+    setError(null);
+    setMsg(null);
+    try {
+      await mutations.markPaid.mutateAsync({
+        chargeId: markPaidModal.chargeId,
+        file: markPaidFile,
+        dto: {
+          side: markPaidModal.side,
+          amount,
+          payment_date: markPaidDate.trim() || undefined,
+          reference: markPaidReference.trim() || undefined,
+          notes: markPaidNotes.trim() || undefined,
+        },
+      });
+      const side = markPaidModal.side;
+      const chargeId = markPaidModal.chargeId;
+      const total = markPaidModal.amount;
+      const prevPaid =
+        side === 'SALE'
+          ? sidePayOverrides[chargeId]?.SALE_PAID
+          : sidePayOverrides[chargeId]?.COST_PAID;
+      const cumulative =
+        (typeof prevPaid === 'number' && Number.isFinite(prevPaid) ? prevPaid : 0) +
+        amount;
+      const nextStatus: ChargeSidePayStatus =
+        total > 0 && cumulative + 0.009 < total ? 'PARTIALLY_PAID' : 'PAID';
+      const paidKey = side === 'SALE' ? 'SALE_PAID' : 'COST_PAID';
+      setSidePayOverrides((prev) => ({
+        ...prev,
+        [chargeId]: {
+          ...prev[chargeId],
+          [side]: nextStatus,
+          [paidKey]:
+            total > 0 ? Math.min(cumulative, total) : cumulative,
+        },
+      }));
+      setMsg(
+        `${side === 'COST' ? 'Cost' : 'Sale'} marked ${
+          nextStatus === 'PARTIALLY_PAID' ? 'partially paid' : 'paid'
+        }.`,
+      );
+      closeMarkPaidModal();
       onChanged?.();
       void chargesQuery.refetch();
     } catch (err) {
@@ -2067,7 +2192,7 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
                 : `No charges for filter “${gridFilter}”.`}
             </p>
           ) : (
-            <table className="w-full min-w-[1280px] border-collapse text-left text-[13px]">
+            <table className="w-full min-w-[1480px] border-collapse text-left text-[13px]">
               <thead>
                 <tr>
                   <th className={COSTING_TH}>Line No.</th>
@@ -2079,11 +2204,13 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
                     Lines
                   </th>
                   <th className={SALE_TH}>Sale Amount</th>
+                  <th className={SALE_TH}>Sale Paid</th>
                   <th className={SALE_TH}>Sale Tax</th>
                   <th className={SALE_TH}>Dr / Cr</th>
                   <th className={`${SALE_TH} w-10`} aria-label="Sale edit" />
                   <th className={`${SALE_TH} w-10`} aria-label="Sale attachments" />
                   <th className={COST_TH}>Cost Amount</th>
+                  <th className={COST_TH}>Cost Paid</th>
                   <th className={COST_TH}>Cost Tax</th>
                   <th className={COST_TH}>Dr / Cr</th>
                   <th className={`${COST_TH} w-10`} aria-label="Cost edit" />
@@ -2160,6 +2287,85 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
                       {showSaleSide ? (saleAmt ?? '—') : '—'}
                     </td>
                     <td className={SALE_TD}>
+                      {showSaleSide ? (
+                        <ChargeSidePayCell
+                          tone="sale"
+                          status={resolveChargeSidePayStatus(
+                            c.sale,
+                            typeof saleAmt === 'number' ? saleAmt : Number(saleAmt),
+                            sidePayOverrides[c.id]?.SALE,
+                          )}
+                          totalAmount={
+                            typeof saleAmt === 'number'
+                              ? saleAmt
+                              : Number(saleAmt)
+                          }
+                          paidAmount={
+                            sidePayOverrides[c.id]?.SALE_PAID ??
+                            c.sale?.paid_amount
+                          }
+                          disabled={
+                            mutations.markPaid.isPending ||
+                            mutations.markUnpaid.isPending
+                          }
+                          onMarkUnpaid={() => {
+                            void (async () => {
+                              setError(null);
+                              setMsg(null);
+                              try {
+                                await mutations.markUnpaid.mutateAsync({
+                                  chargeId: c.id,
+                                  dto: { side: 'SALE' },
+                                });
+                                setSidePayOverrides((prev) => ({
+                                  ...prev,
+                                  [c.id]: {
+                                    ...prev[c.id],
+                                    SALE: 'UNPAID',
+                                    SALE_PAID: 0,
+                                  },
+                                }));
+                                setMsg('Sale marked unpaid.');
+                                onChanged?.();
+                                void chargesQuery.refetch();
+                              } catch (err) {
+                                setError(getErrorMessage(err));
+                              }
+                            })();
+                          }}
+                          onMarkPaid={() => {
+                            const amt =
+                              typeof saleAmt === 'number'
+                                ? saleAmt
+                                : Number(saleAmt);
+                            const already =
+                              sidePayOverrides[c.id]?.SALE_PAID ??
+                              c.sale?.paid_amount ??
+                              0;
+                            const remaining =
+                              Number.isFinite(amt) && amt > 0
+                                ? Math.max(0, amt - (Number(already) || 0))
+                                : 0;
+                            setMarkPaidModal({
+                              chargeId: c.id,
+                              chargeName: c.description || c.charge_code || c.id,
+                              side: 'SALE',
+                              amount: Number.isFinite(amt) ? amt : 0,
+                            });
+                            setMarkPaidFile(null);
+                            setMarkPaidAmount(
+                              remaining > 0 ? String(remaining) : '',
+                            );
+                            setMarkPaidDate(new Date().toISOString().slice(0, 10));
+                            setMarkPaidReference('');
+                            setMarkPaidNotes('');
+                          }}
+                        />
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className={SALE_TD}>
                       {showSaleSide
                         ? (c.sale_tax_amount ?? c.sale?.tax_amount ?? '—')
                         : '—'}
@@ -2201,6 +2407,85 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
                     </td>
                     <td className={COST_TD}>
                       {showCostSide ? (costAmt ?? '—') : '—'}
+                    </td>
+                    <td className={COST_TD}>
+                      {showCostSide ? (
+                        <ChargeSidePayCell
+                          tone="cost"
+                          status={resolveChargeSidePayStatus(
+                            c.cost,
+                            typeof costAmt === 'number' ? costAmt : Number(costAmt),
+                            sidePayOverrides[c.id]?.COST,
+                          )}
+                          totalAmount={
+                            typeof costAmt === 'number'
+                              ? costAmt
+                              : Number(costAmt)
+                          }
+                          paidAmount={
+                            sidePayOverrides[c.id]?.COST_PAID ??
+                            c.cost?.paid_amount
+                          }
+                          disabled={
+                            mutations.markPaid.isPending ||
+                            mutations.markUnpaid.isPending
+                          }
+                          onMarkUnpaid={() => {
+                            void (async () => {
+                              setError(null);
+                              setMsg(null);
+                              try {
+                                await mutations.markUnpaid.mutateAsync({
+                                  chargeId: c.id,
+                                  dto: { side: 'COST' },
+                                });
+                                setSidePayOverrides((prev) => ({
+                                  ...prev,
+                                  [c.id]: {
+                                    ...prev[c.id],
+                                    COST: 'UNPAID',
+                                    COST_PAID: 0,
+                                  },
+                                }));
+                                setMsg('Cost marked unpaid.');
+                                onChanged?.();
+                                void chargesQuery.refetch();
+                              } catch (err) {
+                                setError(getErrorMessage(err));
+                              }
+                            })();
+                          }}
+                          onMarkPaid={() => {
+                            const amt =
+                              typeof costAmt === 'number'
+                                ? costAmt
+                                : Number(costAmt);
+                            const already =
+                              sidePayOverrides[c.id]?.COST_PAID ??
+                              c.cost?.paid_amount ??
+                              0;
+                            const remaining =
+                              Number.isFinite(amt) && amt > 0
+                                ? Math.max(0, amt - (Number(already) || 0))
+                                : 0;
+                            setMarkPaidModal({
+                              chargeId: c.id,
+                              chargeName: c.description || c.charge_code || c.id,
+                              side: 'COST',
+                              amount: Number.isFinite(amt) ? amt : 0,
+                            });
+                            setMarkPaidFile(null);
+                            setMarkPaidAmount(
+                              remaining > 0 ? String(remaining) : '',
+                            );
+                            setMarkPaidDate(new Date().toISOString().slice(0, 10));
+                            setMarkPaidReference('');
+                            setMarkPaidNotes('');
+                          }}
+                        />
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td className={COST_TD}>
                       {showCostSide
@@ -2327,10 +2612,14 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
             </Button>
             {chargesHistoryQuery.isLoading || chargesHistoryQuery.isFetching ? (
               <p className="text-sm text-[var(--color-neutral-400)]">Loading history…</p>
+            ) : chargesHistoryQuery.isError ? (
+              <p className="text-sm text-[var(--color-danger-600)]">
+                {getErrorMessage(chargesHistoryQuery.error)}
+              </p>
             ) : (
               <ApiDataView
                 data={chargesHistoryQuery.data}
-                emptyLabel="No history."
+                emptyLabel="No costing history rows returned. If Lines shows a count, backend must populate GET /jobs/:id/charges/history."
               />
             )}
           </div>
@@ -4196,6 +4485,105 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
             onChange={(e) => setAttachFileUrl(e.target.value)}
           />
         </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(markPaidModal)}
+        onClose={closeMarkPaidModal}
+        title={`Mark ${markPaidModal?.side === 'COST' ? 'cost' : 'sale'} paid`}
+        size="md"
+        footer={
+          <>
+            <Button type="button" variant="danger" onClick={closeMarkPaidModal}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="create"
+              disabled={
+                !markPaidFile ||
+                mutations.markPaid.isPending ||
+                !markPaidModal?.chargeId
+              }
+              onClick={() => void submitChargeMarkPaid()}
+            >
+              Mark paid
+            </Button>
+          </>
+        }
+      >
+        {markPaidModal ? (
+          <div className="grid gap-3">
+            <Input
+              label="Charge"
+              value={markPaidModal.chargeName}
+              readOnly
+            />
+            <p className="text-[12px] text-[var(--color-neutral-600)]">
+              Side: <strong>{markPaidModal.side}</strong>
+              {markPaidModal.amount > 0
+                ? ` · Line amount ${markPaidModal.amount}`
+                : null}
+            </p>
+            <Input
+              label="Amount paid"
+              type="number"
+              min={0}
+              step="0.01"
+              value={markPaidAmount}
+              onChange={(e) => setMarkPaidAmount(e.target.value)}
+            />
+            <Input
+              label="Payment date"
+              type="date"
+              value={markPaidDate}
+              onChange={(e) => setMarkPaidDate(e.target.value)}
+            />
+            <Input
+              label="Reference"
+              value={markPaidReference}
+              onChange={(e) => setMarkPaidReference(e.target.value)}
+            />
+            <Input
+              label="Notes"
+              value={markPaidNotes}
+              onChange={(e) => setMarkPaidNotes(e.target.value)}
+            />
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-[var(--color-neutral-600)]">
+                Payment proof (required)
+              </span>
+              <input
+                type="file"
+                accept={PAYMENT_PROOF_UPLOAD_OPTIONS.accept}
+                className="block w-full text-[13px] file:mr-2 file:rounded-sm file:border-0 file:bg-[var(--color-primary,#0A2942)] file:px-2 file:py-1 file:text-xs file:font-medium file:text-white"
+                onChange={(e) => {
+                  const { file, error: fileError } = pickValidatedUploadFile(
+                    e.target.files,
+                    PAYMENT_PROOF_UPLOAD_OPTIONS,
+                  );
+                  e.target.value = '';
+                  if (fileError) {
+                    setError(fileError);
+                    setMarkPaidFile(null);
+                    return;
+                  }
+                  setError(null);
+                  setMarkPaidFile(file);
+                }}
+              />
+              {markPaidFile ? (
+                <span className="text-[12px] text-[var(--color-neutral-600)]">
+                  {markPaidFile.name}
+                </span>
+              ) : (
+                <span className="text-[12px] text-[var(--color-neutral-400)]">
+                  PDF or image proof required by mark-paid API
+                </span>
+              )}
+            </label>
+          </div>
+        ) : null}
       </Modal>
 
       <JobInvoiceFormModal

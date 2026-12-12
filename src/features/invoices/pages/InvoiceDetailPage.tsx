@@ -160,6 +160,8 @@ export default function InvoiceDetailPage() {
   const editable = invoice.status === 'DRAFT';
   const canPost = invoice.status === 'DRAFT';
   const canCancel = !['CANCELLED', 'VOID', 'PAID'].includes(invoice.status);
+  /** DELETE /invoices/:id — OpenAPI: Soft-delete a draft invoice. */
+  const canDelete = invoice.status === 'DRAFT';
   const invoiceNumber = invoiceDisplayNumber(invoice);
   const pdfFileName = formatPdfFilename(invoiceNumber, 'invoice');
   const companyMatch =
@@ -359,7 +361,7 @@ export default function InvoiceDetailPage() {
           },
         ]
       : []),
-    ...(editable
+    ...(canDelete
       ? [
           {
             label: 'Delete',
@@ -570,7 +572,14 @@ export default function InvoiceDetailPage() {
                   <CardHeader>
                     <CardTitle>Online payments</CardTitle>
                   </CardHeader>
-                  <InvoiceOnlinePaymentsPanel invoiceId={id} />
+                  <InvoiceOnlinePaymentsPanel
+                    invoiceId={id}
+                    invoicePaidAmount={amounts.paidAmount}
+                    invoiceRemainingAmount={amounts.remainingAmount}
+                    invoiceTotalAmount={amounts.totalAmount}
+                    invoiceStatus={amounts.displayStatus}
+                    currencyCode={invoice.currency_code}
+                  />
                 </Card>
                 <InvoiceLinesEditor
                   invoiceId={id}

@@ -62,7 +62,11 @@ export default function ApStatementPage() {
     if (lines.length) {
       const last = lines[lines.length - 1]?.balance;
       if (last != null && Number.isFinite(last)) return last;
-      return lines.reduce((sum, line) => sum + (line.debit ?? 0) - (line.credit ?? 0), 0);
+      // AP payable: credit − debit → positive = we owe vendor.
+      return lines.reduce(
+        (sum, line) => sum + (line.credit ?? 0) - (line.debit ?? 0),
+        0,
+      );
     }
     return data?.closing_balance ?? data?.open_balance ?? data?.balance;
   }, [data]);

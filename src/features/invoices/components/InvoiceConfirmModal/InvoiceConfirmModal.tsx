@@ -37,7 +37,7 @@ const COPY: Record<
     variant: 'danger',
   },
   delete: {
-    title: 'Delete draft invoice?',
+    title: 'Delete invoice?',
     confirmLabel: 'Delete',
     variant: 'danger',
   },

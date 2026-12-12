@@ -85,6 +85,39 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
+/** Normalize GET /jobs/:id/charges/history (and per-charge history) to a row array. */
+function unwrapChargesHistoryList(raw: unknown): unknown[] {
+  const { items } = unwrapList(raw);
+  if (items.length > 0) return items;
+  if (Array.isArray(raw)) return raw;
+  const entity = unwrapEntity(raw);
+  if (Array.isArray(entity)) return entity;
+  const rec = asRecord(entity) ?? asRecord(raw);
+  if (!rec) return [];
+  for (const key of [
+    'history',
+    'revisions',
+    'events',
+    'entries',
+    'changes',
+    'items',
+    'rows',
+    'lines',
+    'data',
+  ]) {
+    const v = rec[key];
+    if (Array.isArray(v)) return v;
+  }
+  const nested = asRecord(rec.data);
+  if (nested) {
+    for (const key of ['items', 'history', 'revisions', 'events', 'entries', 'rows']) {
+      const v = nested[key];
+      if (Array.isArray(v)) return v;
+    }
+  }
+  return [];
+}
+
 function jobDetailTabLabelSafe(key: string): string {
   try {
     return jobDetailTabLabel(key);
@@ -4071,15 +4104,29 @@ export const jobService = {
   },
 
   /** GET /jobs/:id/charges/history */
-  async listChargesHistory(id: string): Promise<unknown> {
+  async listChargesHistory(id: string): Promise<unknown[]> {
     assertId(id);
-    return request(() => axiosInstance.get(JOB_API.chargesHistory(id)));
+    try {
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.chargesHistory(id)),
+      );
+      return unwrapChargesHistoryList(res.data);
+    } catch (error) {
+      throw formatAxiosError(error);
+    }
   },
 
   /** GET /jobs/:id/charges/:chargeId/history */
-  async listChargeHistory(id: string, chargeId: string): Promise<unknown> {
+  async listChargeHistory(id: string, chargeId: string): Promise<unknown[]> {
     assertId(id);
-    return request(() => axiosInstance.get(JOB_API.chargeHistory(id, chargeId)));
+    try {
+      const res = await withGatewayRetry(() =>
+        axiosInstance.get(JOB_API.chargeHistory(id, chargeId)),
+      );
+      return unwrapChargesHistoryList(res.data);
+    } catch (error) {
+      throw formatAxiosError(error);
+    }
   },
 
   /**
@@ -6041,6 +6088,33 @@ export const jobService = {
         file,
         fields,
       ),
+    );
+  },
+
+  /**
+   * POST /jobs/:id/charges/:chargeId/mark-unpaid — cancels linked RECEIPT/PAYMENT.
+   * OpenAPI has no body; send `side` as query (+ optional JSON notes) so SALE vs COST is explicit.
+   */
+  async markChargeUnpaid(
+    id: string,
+    chargeId: string,
+    dto: { side?: 'SALE' | 'COST'; notes?: string } = {},
+  ): Promise<unknown> {
+    assertId(id);
+    if (!chargeId?.trim()) throw new Error('Charge id is required.');
+    const params: Record<string, string> = {};
+    if (dto.side === 'SALE' || dto.side === 'COST') params.side = dto.side;
+    const body =
+      dto.notes?.trim() || dto.side
+        ? {
+            ...(dto.side ? { side: dto.side } : {}),
+            ...(dto.notes?.trim() ? { notes: dto.notes.trim() } : {}),
+          }
+        : undefined;
+    return request(() =>
+      axiosInstance.post(JOB_API.chargeMarkUnpaid(id, chargeId), body ?? {}, {
+        params,
+      }),
     );
   },
 

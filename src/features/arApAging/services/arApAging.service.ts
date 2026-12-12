@@ -41,7 +41,7 @@ async function enrichStatementDescriptions(
 function formatAxiosError(error: unknown): Error {
   if (error instanceof Error && !(error as { response?: unknown }).response) return error;
   const axiosErr = error as {
-    response?: { data?: { message?: string | string[]; error?: string } };
+    response?: { data?: { message?: string | string[]; error?: string }; status?: number };
     message?: string;
   };
   const data = axiosErr.response?.data;
@@ -52,6 +52,11 @@ function formatAxiosError(error: unknown): Error {
     (typeof data?.error === 'string' ? data.error : undefined) ||
     axiosErr.message ||
     'Request failed';
+  if (/gl\.view_aging/i.test(raw)) {
+    return new Error(
+      `${raw} Live API authorizes aging via gl.view_aging, Tenant Admin, can_see_ar_ap, or side flags (purchase/cost → AP; sale → AR). Sign out and sign back in so /auth/me flags refresh, then retry. See docs/be-brief-gl-view-aging-permission.md.`,
+    );
+  }
   return new Error(raw);
 }
 

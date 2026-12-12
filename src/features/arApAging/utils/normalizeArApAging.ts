@@ -166,8 +166,24 @@ export function normalizeAgingLine(raw: unknown): AgingLine | null {
 }
 
 /**
- * Align a party aging row to statement ledger closing (Σ debit − credit).
- * Keeps bucket proportions; used when GET /gl/ar/aging understates vs statement.
+ * Running-balance delta for one statement line.
+ * AR (receivable): debit − credit → positive = customer owes us.
+ * AP (payable): credit − debit → positive = we owe the vendor.
+ * Debit/Credit columns stay in double-entry form; only the Balance sign flips for AP UX.
+ */
+export function statementBalanceDelta(
+  line: Pick<StatementLine, 'debit' | 'credit'>,
+  side: 'AR' | 'AP',
+): number {
+  const debit = line.debit ?? 0;
+  const credit = line.credit ?? 0;
+  return side === 'AP' ? credit - debit : debit - credit;
+}
+
+/**
+ * Align a party aging row to statement ledger closing.
+ * AR: Σ debit − credit; AP: Σ credit − debit (positive = amount owed).
+ * Keeps bucket proportions; used when aging understates vs statement.
  */
 export function scaleAgingLineToClosing(line: AgingLine, closing: number): AgingLine {
   if (!Number.isFinite(closing)) return line;
@@ -810,6 +826,20 @@ function normalizeArPaymentStatus(raw: unknown): string | undefined {
   return s;
 }
 
+/** Pick statement line notes from common AR/AP payload keys. */
+function pickStatementNotes(r: Record<string, unknown>): string | undefined {
+  return (
+    str(r.notes) ??
+    str(r.note) ??
+    str(r.remarks) ??
+    str(r.remark) ??
+    str(r.memo) ??
+    str(r.comment) ??
+    str(r.line_notes) ??
+    str(r.narrative)
+  );
+}
+
 export function normalizeStatementLine(
   raw: unknown,
   side: 'AR' | 'AP' = 'AR',
@@ -837,6 +867,7 @@ export function normalizeStatementLine(
       str(r.invoice_number) ??
       str(r.payment_number),
     description: buildStatementDescription(r, { side, kind: 'line' }),
+    notes: pickStatementNotes(r),
     debit: num(r.debit) || num(r.debit_amount),
     credit: num(r.credit) || num(r.credit_amount),
     balance: num(r.balance) || num(r.running_balance),
@@ -960,6 +991,7 @@ function linesFromInvoicesAndPayments(
         { ...r, type, invoice_type: type },
         { side, kind: 'invoice' },
       ),
+      notes: pickStatementNotes(r),
       debit,
       credit,
       document_id: str(r.id) ?? str(r.invoice_id),
@@ -995,6 +1027,7 @@ function linesFromInvoicesAndPayments(
         { ...r, type, payment_type: type },
         { side, kind: 'payment' },
       ),
+      notes: pickStatementNotes(r),
       debit: side === 'AP' ? amount : 0,
       credit: side === 'AR' ? amount : 0,
       document_id: str(r.id) ?? str(r.payment_id),
@@ -1008,7 +1041,7 @@ function linesFromInvoicesAndPayments(
 
   let running = 0;
   return events.map((line) => {
-    running += (line.debit ?? 0) - (line.credit ?? 0);
+    running += statementBalanceDelta(line, side);
     return { ...line, balance: running };
   });
 }
@@ -1090,19 +1123,23 @@ export function normalizeStatementReport(raw: unknown, partyId?: string) {
     num(root.opening_balance) || num(summary?.opening_balance) || undefined;
 
   /**
-   * Ledger closing must match the grid: opening (if not already a line) + Σ(debit − credit).
-   * Trust the statement lines (e.g. ABDO **114,193**), not API `invoice_balance` /
-   * aging Total from stale balance_due (**99,193**), and never fold in pending_costing
-   * (**127,193**). Pending uninvoiced charges stay in `pending_costing` only.
+   * Ledger closing must match the grid: opening (if not already a line) + running deltas.
+   * Trust the statement lines, not API `invoice_balance` / aging Total from stale
+   * balance_due, and never fold in pending_costing. Pending uninvoiced charges stay
+   * in `pending_costing` only.
+   *
+   * Opening for AP is “amount we owe” (positive). If the API still sends a credit-
+   * signed negative opening, flip it so the Balance column matches payables UX.
    */
   const openingEmbedded = lines.some((line) => {
     const blob = `${line.description ?? ''} ${line.type ?? ''} ${line.reference ?? ''}`;
     return /opening\s*balance/i.test(blob);
   });
-  const runStart = openingEmbedded ? 0 : opening_balance ?? 0;
+  let runStart = openingEmbedded ? 0 : opening_balance ?? 0;
+  if (side === 'AP' && runStart < 0) runStart = Math.abs(runStart);
   let running = runStart;
   const balancedLines = lines.map((line) => {
-    running += (line.debit ?? 0) - (line.credit ?? 0);
+    running += statementBalanceDelta(line, side);
     return { ...line, balance: running };
   });
   const ledgerClosing = balancedLines.length ? running : runStart;
@@ -1130,12 +1167,152 @@ export function normalizeStatementReport(raw: unknown, partyId?: string) {
   };
 }
 
+/** Coerce API date fields (string | Date | { date } | epoch) to YYYY-MM-DD when possible. */
+function pickOpenItemDate(
+  ...candidates: unknown[]
+): string | undefined {
+  for (const value of candidates) {
+    if (value == null || value === '') continue;
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      // Epoch ms / seconds — only treat as date if in a plausible range
+      const ms = value > 1e12 ? value : value > 1e9 ? value * 1000 : NaN;
+      if (Number.isFinite(ms)) {
+        const iso = new Date(ms).toISOString();
+        if (iso) return iso.slice(0, 10);
+      }
+      continue;
+    }
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      return value.toISOString().slice(0, 10);
+    }
+    const rec = asRecord(value);
+    if (rec) {
+      const nested =
+        pickOpenItemDate(
+          rec.date,
+          rec.value,
+          rec.due_date,
+          rec.dueDate,
+          rec.invoice_date,
+          rec.invoiceDate,
+        ) ?? undefined;
+      if (nested) return nested;
+      continue;
+    }
+    const s = String(value).trim();
+    if (!s || /^\[object /i.test(s)) continue;
+    // ISO / date-like → prefer calendar day
+    const isoDay = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (isoDay) return isoDay[1];
+    const parsed = Date.parse(s);
+    if (Number.isFinite(parsed)) return new Date(parsed).toISOString().slice(0, 10);
+    // Already a display date (e.g. 12-Dec-2026)
+    if (/[a-zA-Z]/.test(s) || /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}$/.test(s)) {
+      return s.slice(0, 32);
+    }
+  }
+  return undefined;
+}
+
+function firstFiniteAmount(
+  r: Record<string, unknown>,
+  keys: string[],
+): number | undefined {
+  for (const key of keys) {
+    if (!(key in r) || r[key] == null || r[key] === '') continue;
+    const n = Number(r[key]);
+    if (Number.isFinite(n)) return n;
+  }
+  return undefined;
+}
+
+function addDaysIso(isoDay: string, days: number): string | undefined {
+  const t = Date.parse(`${isoDay}T00:00:00.000Z`);
+  if (!Number.isFinite(t) || !Number.isFinite(days)) return undefined;
+  return new Date(t + days * 86400000).toISOString().slice(0, 10);
+}
+
 function normalizeOpenItemLine(raw: unknown): import('../types/arApAging.types').OpenItemLine | null {
   const r = asRecord(raw);
   if (!r) return null;
-  const id = str(r.id) ?? str(r.invoice_id) ?? str(r.document_id);
+  const nestedInvoice =
+    asRecord(r.invoice) ??
+    asRecord(r.document) ??
+    asRecord(r.sale_invoice) ??
+    asRecord(r.purchase_invoice) ??
+    asRecord(r.customer_invoice) ??
+    asRecord(r.vendor_invoice);
+  const id =
+    str(r.id) ??
+    str(r.invoice_id) ??
+    str(r.document_id) ??
+    str(nestedInvoice?.id) ??
+    str(nestedInvoice?.invoice_id);
   if (!id) return null;
   const party = asRecord(r.party) ?? asRecord(r.customer) ?? asRecord(r.vendor);
+
+  const invoiceDate = pickOpenItemDate(
+    r.invoice_date,
+    r.invoiceDate,
+    r.date,
+    r.document_date,
+    r.documentDate,
+    r.posting_date,
+    r.postingDate,
+    nestedInvoice?.invoice_date,
+    nestedInvoice?.invoiceDate,
+    nestedInvoice?.date,
+  );
+
+  const dueDateDirect = pickOpenItemDate(
+    r.due_date,
+    r.dueDate,
+    r.DueDate,
+    r.payment_due_date,
+    r.paymentDueDate,
+    r.due_on,
+    r.dueOn,
+    r.maturity_date,
+    r.maturityDate,
+    r.payment_date_due,
+    // Some payloads put a date string on `due` (not days-overdue)
+    typeof r.due === 'string' || r.due instanceof Date || asRecord(r.due)
+      ? r.due
+      : undefined,
+    nestedInvoice?.due_date,
+    nestedInvoice?.dueDate,
+    nestedInvoice?.payment_due_date,
+    nestedInvoice?.paymentDueDate,
+  );
+
+  const termsDays =
+    firstFiniteAmount(r, [
+      'payment_terms_days',
+      'paymentTermsDays',
+      'terms_days',
+      'credit_days',
+      'creditDays',
+      'due_days',
+      'dueDays',
+    ]) ??
+    (nestedInvoice
+      ? firstFiniteAmount(nestedInvoice, [
+          'payment_terms_days',
+          'paymentTermsDays',
+          'terms_days',
+          'credit_days',
+          'creditDays',
+        ])
+      : undefined);
+
+  const dueDate =
+    dueDateDirect ??
+    (invoiceDate && termsDays != null && termsDays >= 0
+      ? addDaysIso(invoiceDate, termsDays)
+      : undefined) ??
+    // Last resort: many open-item payloads omit due_date and only send invoice_date
+    invoiceDate;
+
   return {
     id,
     number:
@@ -1143,6 +1320,9 @@ function normalizeOpenItemLine(raw: unknown): import('../types/arApAging.types')
       str(r.number) ??
       str(r.document_number) ??
       str(r.ref) ??
+      str(r.reference) ??
+      str(nestedInvoice?.invoice_number) ??
+      str(nestedInvoice?.number) ??
       id,
     partyId: str(r.party_id) ?? str(r.partyId) ?? str(party?.id),
     partyName:
@@ -1151,29 +1331,64 @@ function normalizeOpenItemLine(raw: unknown): import('../types/arApAging.types')
       str(r.customer_name) ??
       str(r.vendor_name) ??
       str(party?.name),
-    invoiceDate: str(r.invoice_date) ?? str(r.invoiceDate) ?? str(r.date),
-    dueDate: str(r.due_date) ?? str(r.dueDate),
-    currencyCode: (str(r.currency_code) ?? str(r.currencyCode) ?? str(r.currency))?.toUpperCase(),
-    status: str(r.status),
-    totalAmount:
-      num(r.total_amount) ||
-      num(r.totalAmount) ||
-      num(r.total) ||
-      undefined,
-    paidAmount:
-      num(r.amount_paid) ||
-      num(r.paid_amount) ||
-      num(r.paidAmount) ||
-      num(r.paid) ||
-      undefined,
-    balanceDue:
-      num(r.balance_due) ||
-      num(r.balanceDue) ||
-      num(r.outstanding_balance) ||
-      num(r.outstandingBalance) ||
-      num(r.balance) ||
-      num(r.pending) ||
-      undefined,
+    invoiceDate,
+    dueDate,
+    currencyCode: (
+      str(r.currency_code) ??
+      str(r.currencyCode) ??
+      str(r.currency) ??
+      str(nestedInvoice?.currency_code) ??
+      str(nestedInvoice?.currency)
+    )?.toUpperCase(),
+    status: str(r.status) ?? str(r.payment_status) ?? str(nestedInvoice?.status),
+    totalAmount: firstFiniteAmount(r, [
+      'total_amount',
+      'totalAmount',
+      'total',
+      'invoice_amount',
+      'invoiceAmount',
+      'gross_amount',
+      'grossAmount',
+      'amount',
+    ]) ??
+      (nestedInvoice
+        ? firstFiniteAmount(nestedInvoice, [
+            'total_amount',
+            'totalAmount',
+            'total',
+            'amount',
+          ])
+        : undefined),
+    paidAmount: firstFiniteAmount(r, [
+      'amount_paid',
+      'paid_amount',
+      'paidAmount',
+      'paid',
+      'receipts_total',
+      'receiptsTotal',
+      'allocated_amount',
+      'allocatedAmount',
+    ]),
+    balanceDue: firstFiniteAmount(r, [
+      'balance_due',
+      'balanceDue',
+      'outstanding_balance',
+      'outstandingBalance',
+      'outstanding',
+      'open_amount',
+      'openAmount',
+      'amount_due',
+      'amountDue',
+      'remaining',
+      'remaining_amount',
+      'remainingAmount',
+      'pending',
+      'pending_amount',
+      'pendingAmount',
+      'unpaid_amount',
+      'unpaidAmount',
+      'balance',
+    ]),
     raw: r,
   };
 }

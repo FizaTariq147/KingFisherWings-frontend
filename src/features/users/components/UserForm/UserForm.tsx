@@ -59,10 +59,17 @@ interface UserFormProps {
 
 function formatFlagLabel(key: string) {
   if (key === 'can_see_sales') return 'Can see sales (job costing sale side)';
-  if (key === 'can_see_cost') return 'Can see cost (job costing cost side)';
+  if (key === 'can_see_cost')
+    return 'Can see cost (job costing cost side; Accounts → Vendor AP Aging / open items only)';
   if (key === 'can_see_sale_invoices') return 'Can see sale invoices (customer invoices + debit notes)';
   if (key === 'can_see_purchase_invoices')
-    return 'Can see purchase invoices (purchase invoices + credit notes)';
+    return 'Can see purchase invoices (vendor invoices + credit notes; Accounts → Vendor AP tiles only — not Chart of Accounts)';
+  if (key === 'can_see_ar_ap')
+    return 'Can see AR/AP aging (Accounts aging/open items; purchase-only stays Vendor AP)';
+  if (key === 'can_see_payments')
+    return 'Can see payments (Accounts → Payments AR/AP tile; needs gl.manage_payments to post)';
+  if (key === 'can_see_bank_balances')
+    return 'Can see bank balances (Accounts → Cheques / PDC / bank reconciliation)';
   if (key === 'can_see_invoices') return 'Can see invoices (legacy — prefer sale/purchase flags)';
   return key
     .replace(/^can_see_/, 'Can see ')

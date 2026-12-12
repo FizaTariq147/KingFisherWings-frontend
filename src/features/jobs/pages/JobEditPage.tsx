@@ -82,8 +82,17 @@ export default function JobEditPage() {
     );
   }
 
+  const statusUpper = String(job.status ?? '').trim().toUpperCase();
+  // OpenAPI PATCH /jobs/:id — not allowed once COMPLETED, CLOSED, or CANCELLED.
+  // COMPLETED stays workable on job detail (change-status, charges, …); header PATCH is blocked.
+  const patchBlockedByStatus =
+    statusUpper === 'COMPLETED' ||
+    statusUpper === 'CLOSED' ||
+    statusUpper === 'CANCELLED';
+
   if (
     isJobHardClosed(job) ||
+    patchBlockedByStatus ||
     isHandoffLimitedJob(job, user) ||
     !canEditJob(job, user)
   ) {
@@ -92,8 +101,12 @@ export default function JobEditPage() {
       <div className="space-y-3">
         <FormPageHeader title="Edit job" onBack={goBack} backLabel="Back to job" />
         <p className="text-sm text-[var(--color-danger-600)]">
-          {isJobHardClosed(job)
+          {isJobHardClosed(job) || statusUpper === 'CLOSED'
             ? 'Job is closed. Request reopen and wait for Tenant Admin approval before editing.'
+            : statusUpper === 'COMPLETED'
+              ? 'Completed jobs stay workable on the job detail (status, charges, docs). Header PATCH /jobs/:id is not allowed — use change-status or reopen if you need a full header edit.'
+              : statusUpper === 'CANCELLED'
+                ? 'Cancelled jobs are read-only until reopened.'
             : isHandoffLimitedJob(job, user)
               ? 'Handoff-limited view — full edit is not available. Use containers, assign trucker, or port token on the job detail.'
               : 'You do not have permission to edit this job.'}

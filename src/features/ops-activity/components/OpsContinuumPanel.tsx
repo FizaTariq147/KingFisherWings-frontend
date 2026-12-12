@@ -22,6 +22,10 @@ import {
   resolveOpsContinuumEntity,
   type OpsLifecycleLinks,
 } from '../utils/resolveOpsContinuumEntity';
+import {
+  OpsDeleteConfirmModal,
+  type OpsDeleteKind,
+} from './OpsDeleteConfirmModal';
 
 const TABS: { key: OpsContinuumTab; label: string }[] = [
   { key: 'comments', label: 'Comments' },
@@ -176,6 +180,11 @@ export function OpsContinuumPanel({
   const [complaintBody, setComplaintBody] = useState('');
   const [attachName, setAttachName] = useState('');
   const [attachUrl, setAttachUrl] = useState('');
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    kind: OpsDeleteKind;
+    id: string;
+    label: string;
+  } | null>(null);
 
   const commentsQ = useOpsComments(hostEntityType, hostEntityId, tab === 'comments');
   const followUpsQ = useOpsFollowUps(hostEntityType, hostEntityId, tab === 'follow-ups');
@@ -219,6 +228,45 @@ export function OpsContinuumPanel({
       setError(getErrorMessage(err));
     }
   };
+
+  const deletePending =
+    mutations.deleteAttachment.isPending ||
+    mutations.deleteLink.isPending ||
+    mutations.deleteReference.isPending;
+
+  const confirmDelete = () => {
+    if (!deleteConfirm) return;
+    const { kind, id } = deleteConfirm;
+    const success =
+      kind === 'attachment'
+        ? 'Attachment deleted.'
+        : kind === 'link'
+          ? 'Link deleted.'
+          : 'Reference deleted.';
+    const mutate =
+      kind === 'attachment'
+        ? () => mutations.deleteAttachment.mutateAsync(id)
+        : kind === 'link'
+          ? () => mutations.deleteLink.mutateAsync(id)
+          : () => mutations.deleteReference.mutateAsync(id);
+    void run(async () => {
+      await mutate();
+      setDeleteConfirm(null);
+    }, success);
+  };
+
+  const deleteModal = (
+    <OpsDeleteConfirmModal
+      open={Boolean(deleteConfirm)}
+      kind={deleteConfirm?.kind ?? 'attachment'}
+      label={deleteConfirm?.label ?? ''}
+      isPending={deletePending}
+      onClose={() => {
+        if (!deletePending) setDeleteConfirm(null);
+      }}
+      onConfirm={confirmDelete}
+    />
+  );
 
   const body = (
       <div className={`space-y-3 ${compact ? '' : 'px-4 pb-4'}`}>
@@ -463,6 +511,21 @@ export function OpsContinuumPanel({
                       >
                         Link
                       </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="danger"
+                        disabled={mutations.deleteAttachment.isPending}
+                        onClick={() =>
+                          setDeleteConfirm({
+                            kind: 'attachment',
+                            id,
+                            label: name !== '—' ? name : 'Attachment',
+                          })
+                        }
+                      >
+                        Delete
+                      </Button>
                     </div>
                   </li>
                 );
@@ -530,25 +593,54 @@ export function OpsContinuumPanel({
               loading={referencesQ.isLoading}
               empty="No references."
               rows={references}
-              render={(row, i) => (
-                <li
-                  key={rowId(row, i)}
-                  className="rounded-sm bg-white px-3 py-2 text-sm"
-                >
-                  <span className="font-medium">
-                    {cell(row, 'ref_type', 'reference_type', 'type', 'label')}
-                  </span>
-                  <span className="ml-2 text-[var(--color-neutral-600)]">
-                    {cell(
-                      row,
-                      'ref_value',
-                      'reference_no',
-                      'value',
-                      'reference_number',
-                    )}
-                  </span>
-                </li>
-              )}
+              render={(row, i) => {
+                const id = rowId(row, i);
+                const typeLabel = cell(
+                  row,
+                  'ref_type',
+                  'reference_type',
+                  'type',
+                  'label',
+                );
+                const valueLabel = cell(
+                  row,
+                  'ref_value',
+                  'reference_no',
+                  'value',
+                  'reference_number',
+                );
+                return (
+                  <li
+                    key={id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-white px-3 py-2 text-sm"
+                  >
+                    <div>
+                      <span className="font-medium">{typeLabel}</span>
+                      <span className="ml-2 text-[var(--color-neutral-600)]">
+                        {valueLabel}
+                      </span>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="danger"
+                      disabled={mutations.deleteReference.isPending}
+                      onClick={() =>
+                        setDeleteConfirm({
+                          kind: 'reference',
+                          id,
+                          label:
+                            typeLabel !== '—' || valueLabel !== '—'
+                              ? `${typeLabel}: ${valueLabel}`
+                              : 'Reference',
+                        })
+                      }
+                    >
+                      Delete
+                    </Button>
+                  </li>
+                );
+              }}
             />
             <div className="grid gap-2 sm:grid-cols-3">
               <Input
@@ -712,25 +804,42 @@ export function OpsContinuumPanel({
               empty="No links."
               rows={links}
               render={(row, i) => {
+                const id = rowId(row, i);
+                const title = cell(row, 'title', 'label', 'link_type');
                 const url = cell(row, 'url', 'href', 'link');
                 return (
                   <li
-                    key={rowId(row, i)}
-                    className="rounded-sm bg-white px-3 py-2 text-sm"
+                    key={id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-white px-3 py-2 text-sm"
                   >
-                    <p className="font-medium">
-                      {cell(row, 'title', 'label', 'link_type')}
-                    </p>
-                    {url !== '—' ? (
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[12px] text-[var(--color-primary-700)] hover:underline"
-                      >
-                        {url}
-                      </a>
-                    ) : null}
+                    <div className="min-w-0">
+                      <p className="font-medium">{title}</p>
+                      {url !== '—' ? (
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[12px] text-[var(--color-primary-700)] hover:underline break-all"
+                        >
+                          {url}
+                        </a>
+                      ) : null}
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="danger"
+                      disabled={mutations.deleteLink.isPending}
+                      onClick={() =>
+                        setDeleteConfirm({
+                          kind: 'link',
+                          id,
+                          label: title !== '—' ? title : 'Link',
+                        })
+                      }
+                    >
+                      Delete
+                    </Button>
                   </li>
                 );
               }}
@@ -940,7 +1049,12 @@ export function OpsContinuumPanel({
   );
 
   if (compact || hideTabBar) {
-    return <div className={className}>{body}</div>;
+    return (
+      <div className={className}>
+        {body}
+        {deleteModal}
+      </div>
+    );
   }
 
   return (
@@ -949,6 +1063,7 @@ export function OpsContinuumPanel({
         <CardTitle>Ops continuum</CardTitle>
       </CardHeader>
       {body}
+      {deleteModal}
     </Card>
   );
 }

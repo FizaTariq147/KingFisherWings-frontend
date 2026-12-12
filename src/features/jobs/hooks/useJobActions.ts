@@ -766,6 +766,21 @@ export function useJobChargeMutations(jobId: string) {
         void queryClient.invalidateQueries({ queryKey: ['tenant', 'parties'] });
       },
     }),
+    /** POST /jobs/:id/charges/:chargeId/mark-unpaid — cancels linked RECEIPT/PAYMENT. */
+    markUnpaid: useMutation({
+      mutationFn: ({
+        chargeId,
+        dto,
+      }: {
+        chargeId: string;
+        dto?: { side?: 'SALE' | 'COST'; notes?: string };
+      }) => jobService.markChargeUnpaid(jobId, chargeId, dto ?? {}),
+      onSuccess: () => {
+        after();
+        void queryClient.invalidateQueries({ queryKey: ['tenant', 'ar-ap'] });
+        void queryClient.invalidateQueries({ queryKey: ['tenant', 'parties'] });
+      },
+    }),
   };
 }
 

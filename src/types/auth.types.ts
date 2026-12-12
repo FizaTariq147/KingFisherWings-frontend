@@ -38,6 +38,7 @@ export type PermissionKey =
   | 'gl.manage_cheques'
   | 'gl.view_cheques'
   | 'gl.manage_bank_recon'
+  | 'gl.view_aging'
   | 'gl.view_reports'
   | 'gl.view_mis'
   // Customer portal admin (Parties → )
@@ -152,6 +153,15 @@ export interface AuthUser {
    */
   canSeeSaleInvoices?: boolean
   canSeePurchaseInvoices?: boolean
+  /**
+   * Accounts AR/AP aging visibility from GET /auth/me (`can_see_ar_ap`).
+   * Opens Accounts hub + aging/open-items; scoped by sale vs purchase flags when set.
+   */
+  canSeeArAp?: boolean
+  /** GET /auth/me `can_see_payments` — Payments (AR/AP) tile (not full COA). */
+  canSeePayments?: boolean
+  /** GET /auth/me `can_see_bank_balances` — Cheques / PDC / bank reconciliation tiles. */
+  canSeeBankBalances?: boolean
 }
 
 // Decoded JWT payload shape from NestJS backend

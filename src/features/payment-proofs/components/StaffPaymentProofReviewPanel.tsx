@@ -174,9 +174,12 @@ function ProofRow({
   const linked = Boolean(proof.linkedPaymentId);
   const rejected = s === 'REJECTED';
   const pendingReview = s === 'SUBMITTED' || s === 'PENDING';
+  const alreadyReviewed =
+    s === 'ACKNOWLEDGED' || s === 'APPROVED' || s === 'ACCEPTED' || s === 'POSTED';
   const canApprove = canReview && pendingReview && !linked;
   /** Acknowledge is mainly for portal-posted payments (no-op on amounts). */
-  const canAcknowledge = canReview && linked && !rejected;
+  const canAcknowledge = canReview && linked && !rejected && !alreadyReviewed;
+  /** Reject still allowed after ack when a linked RECEIPT can be reversed. */
   const canReject = canReview && !rejected && (pendingReview || linked);
 
   return (

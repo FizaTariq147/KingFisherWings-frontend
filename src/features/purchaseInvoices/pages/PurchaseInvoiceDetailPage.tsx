@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DetailPageTemplate } from '@/components/templates/DetailPageTemplate';
+import { Button } from '@/components/ui/Button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
 import {
   Table,
   TableBody,
@@ -23,6 +25,7 @@ import {
   type PurchaseInvoiceType,
 } from '../constants/purchaseInvoice.constants';
 import {
+  useDeletePurchaseInvoice,
   usePostPurchaseInvoice,
   usePurchaseInvoice,
   usePurchaseInvoicePaymentProofs,
@@ -46,9 +49,11 @@ export default function PurchaseInvoiceDetailPage() {
   const { data: proofs = [] } = usePurchaseInvoicePaymentProofs(id);
   const { data: linkedJob } = useJob(invoice?.job_id || '');
   const post = usePostPurchaseInvoice(id);
+  const remove = useDeletePurchaseInvoice();
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const amounts = useMemo(() => {
     if (!invoice) return null;
@@ -87,6 +92,8 @@ export default function PurchaseInvoiceDetailPage() {
   const displayStatus = amounts?.displayStatus || invoice.status;
   const canPost = invoice.status === 'DRAFT' || invoice.status === 'SUBMITTED';
   const editable = invoice.status === 'DRAFT';
+  /** DELETE /purchase-invoices/:id — OpenAPI: Soft-delete a draft purchase invoice. */
+  const canDelete = invoice.status === 'DRAFT';
   const displayPaid =
     amounts != null ? amounts.paidAmount : invoice.paid_amount != null ? Number(invoice.paid_amount) : undefined;
   const displayBalance =
@@ -131,6 +138,15 @@ export default function PurchaseInvoiceDetailPage() {
                 'Purchase invoice posted. It will appear on the vendor portal for this party.',
               ),
             variant: 'primary' as const,
+          },
+        ]
+      : []),
+    ...(canDelete
+      ? [
+          {
+            label: 'Delete',
+            onClick: () => setConfirmDelete(true),
+            variant: 'danger' as const,
           },
         ]
       : []),
@@ -336,6 +352,47 @@ export default function PurchaseInvoiceDetailPage() {
           },
         ]}
       />
+
+      <Modal
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title="Delete purchase invoice?"
+        size="sm"
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={pending || remove.isPending}
+              onClick={() => setConfirmDelete(false)}
+            >
+              Close
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={pending || remove.isPending}
+              onClick={() => {
+                setConfirmDelete(false);
+                void run(async () => {
+                  await remove.mutateAsync(id);
+                  navigate(PURCHASE_INVOICE_ROUTE_PREFIX);
+                });
+              }}
+            >
+              Delete
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-[var(--color-neutral-700)]">
+          Soft-delete draft{' '}
+          <span className="font-medium text-[var(--color-neutral-900)]">
+            {purchaseInvoiceDisplayNumber(invoice)}
+          </span>{' '}
+          (DELETE /purchase-invoices/:id).
+        </p>
+      </Modal>
     </>
   );
 }

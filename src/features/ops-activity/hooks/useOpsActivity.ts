@@ -211,9 +211,19 @@ export function useOpsActivityMutations(
           attachmentId,
         ),
     }),
+    deleteAttachment: useMutation({
+      mutationFn: (attachmentId: string) =>
+        opsActivityService.deleteAttachment(entityType, entityId, attachmentId),
+      onSuccess: () => invalidate('attachments'),
+    }),
     addReference: useMutation({
       mutationFn: (body: Record<string, unknown>) =>
         opsActivityService.addReference(entityType, entityId, body),
+      onSuccess: () => invalidate('references'),
+    }),
+    deleteReference: useMutation({
+      mutationFn: (referenceId: string) =>
+        opsActivityService.deleteReference(entityType, entityId, referenceId),
       onSuccess: () => invalidate('references'),
     }),
     addTag: useMutation({
@@ -229,6 +239,11 @@ export function useOpsActivityMutations(
     addLink: useMutation({
       mutationFn: (body: Record<string, unknown>) =>
         opsActivityService.addLink(entityType, entityId, body),
+      onSuccess: () => invalidate('links'),
+    }),
+    deleteLink: useMutation({
+      mutationFn: (linkId: string) =>
+        opsActivityService.deleteLink(entityType, entityId, linkId),
       onSuccess: () => invalidate('links'),
     }),
     toggleLike: useMutation({

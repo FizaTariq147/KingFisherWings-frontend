@@ -7,6 +7,7 @@ import {
   Clock3,
   FileClock,
   Lock,
+  PackageCheck,
   PauseCircle,
   PlayCircle,
   Receipt,
@@ -149,6 +150,14 @@ export function DashboardAlertPills({
       icon: CheckCircle2,
       tone: 'bg-[var(--dash-tone-success-bg)] text-[var(--dash-tone-success-text)]',
       count: n('completed'),
+    },
+    {
+      key: 'delivered',
+      label: 'Delivered',
+      to: jobsPath('?category=delivered'),
+      icon: PackageCheck,
+      tone: 'bg-[var(--dash-tone-success-bg)] text-[var(--dash-tone-success-text)]',
+      count: n('delivered'),
     },
     {
       key: 'closed',

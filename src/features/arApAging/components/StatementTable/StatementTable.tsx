@@ -39,13 +39,14 @@ function paymentStatusTagClass(status?: string): string {
 
 export function StatementTable({ lines, currencyCode }: StatementTableProps) {
   return (
-    <Table className="min-w-[980px]">
+    <Table className="min-w-[1080px]">
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead>Date</TableHead>
           <TableHead>Type</TableHead>
           <TableHead>Reference</TableHead>
           <TableHead>Description</TableHead>
+          <TableHead>Notes</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Debit</TableHead>
           <TableHead>Credit</TableHead>
@@ -55,7 +56,7 @@ export function StatementTable({ lines, currencyCode }: StatementTableProps) {
       <TableBody>
         {lines.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={8} className="text-center text-[var(--color-neutral-400)] py-10">
+            <TableCell colSpan={9} className="text-center text-[var(--color-neutral-400)] py-10">
               No statement lines
             </TableCell>
           </TableRow>
@@ -65,17 +66,30 @@ export function StatementTable({ lines, currencyCode }: StatementTableProps) {
               typeof line.document_id === 'string' && line.document_id
                 ? line.document_id
                 : undefined;
-            const isInvoice =
+            const typeBlob = String(line.type ?? line.reference ?? '');
+            const isPurchaseInvoice =
+              Boolean(invoiceId) && /purchase/i.test(typeBlob);
+            const isSaleInvoice =
               Boolean(invoiceId) &&
-              /invoice|sale|ar/i.test(String(line.type ?? line.reference ?? ''));
+              !isPurchaseInvoice &&
+              /invoice|sale|ar/i.test(typeBlob);
+            const invoiceHref = isPurchaseInvoice
+              ? `/purchase-invoices/${invoiceId}`
+              : isSaleInvoice
+                ? `/invoices/${invoiceId}`
+                : null;
+            const notes =
+              typeof line.notes === 'string' && line.notes.trim()
+                ? line.notes.trim()
+                : '';
             return (
               <TableRow key={line.id || `${line.reference}-${idx}`}>
                 <TableCell>{line.date || '—'}</TableCell>
                 <TableCell>{line.type || '—'}</TableCell>
                 <TableCell mono>
-                  {isInvoice && invoiceId ? (
+                  {invoiceHref && invoiceId ? (
                     <Link
-                      to={`/invoices/${invoiceId}`}
+                      to={invoiceHref}
                       className="text-[var(--color-primary-600)] hover:underline"
                     >
                       {line.reference || line.document_number || invoiceId.slice(0, 8)}
@@ -85,6 +99,9 @@ export function StatementTable({ lines, currencyCode }: StatementTableProps) {
                   )}
                 </TableCell>
                 <TableCell>{line.description || '—'}</TableCell>
+                <TableCell className="max-w-[220px] whitespace-normal text-[var(--color-neutral-600)]">
+                  {notes || '—'}
+                </TableCell>
                 <TableCell>
                   {line.payment_status ? (
                     <span
