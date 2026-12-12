@@ -4,7 +4,9 @@ import { useAuthStore } from '@/store/authStore';
 import { invoiceKeys } from '@/features/invoices/hooks/useInvoices';
 import { purchaseInvoiceKeys } from '@/features/purchaseInvoices/hooks/usePurchaseInvoices';
 import { glPaymentKeys } from '@/features/glPayments/hooks/useGlPayments';
+import { onlinePaymentsKeys } from '@/features/online-payments/hooks/useOnlinePayments';
 import { paymentProofService } from '../services/paymentProof.service';
+import { arApAgingKeys } from '@/features/arApAging/hooks/useArApAging';
 import type {
   ApprovePaymentProofDto,
   MarkInvoicePaidDto,
@@ -53,6 +55,20 @@ export function useUploadPurchaseInvoicePaymentProof(invoiceId: string) {
   });
 }
 
+function invalidateInvoicePaymentViews(qc: ReturnType<typeof useQueryClient>, invoiceId: string) {
+  void qc.invalidateQueries({ queryKey: paymentProofKeys.invoice(invoiceId) });
+  void qc.invalidateQueries({ queryKey: invoiceKeys.detail(invoiceId) });
+  void qc.invalidateQueries({ queryKey: invoiceKeys.all });
+  void qc.invalidateQueries({ queryKey: glPaymentKeys.all });
+  // Keep Details Paid/Balance and Online "Payment status" in sync after mark-paid / review.
+  void qc.invalidateQueries({ queryKey: onlinePaymentsKeys.invoicePaymentStatus(invoiceId) });
+  void qc.invalidateQueries({ queryKey: onlinePaymentsKeys.invoicePayments(invoiceId) });
+  void qc.invalidateQueries({
+    queryKey: onlinePaymentsKeys.invoiceHistory(invoiceId, { page: 1, limit: 20 }),
+  });
+  void qc.invalidateQueries({ queryKey: arApAgingKeys.all });
+}
+
 /** POST /invoices/:id/mark-paid — proof file required; posts RECEIPT. */
 export function useMarkInvoicePaid(invoiceId: string) {
   const qc = useQueryClient();
@@ -60,11 +76,7 @@ export function useMarkInvoicePaid(invoiceId: string) {
     mutationFn: ({ file, dto }: { file: File; dto?: MarkInvoicePaidDto }) =>
       paymentProofService.markPaid(invoiceId, file, dto ?? {}),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: paymentProofKeys.invoice(invoiceId) });
-      void qc.invalidateQueries({ queryKey: invoiceKeys.detail(invoiceId) });
-      void qc.invalidateQueries({ queryKey: invoiceKeys.all });
-      void qc.invalidateQueries({ queryKey: glPaymentKeys.all });
-      void qc.invalidateQueries({ queryKey: ['tenant', 'ar-ap'] });
+      invalidateInvoicePaymentViews(qc, invoiceId);
     },
   });
 }
@@ -77,12 +89,11 @@ export function useReviewPaymentProof(invoiceId: string, kind: 'invoice' | 'purc
       void qc.invalidateQueries({ queryKey: purchaseInvoiceKeys.paymentProofs(invoiceId) });
       void qc.invalidateQueries({ queryKey: purchaseInvoiceKeys.detail(invoiceId) });
       void qc.invalidateQueries({ queryKey: purchaseInvoiceKeys.all });
+      void qc.invalidateQueries({ queryKey: glPaymentKeys.all });
+      void qc.invalidateQueries({ queryKey: arApAgingKeys.all });
     } else {
-      void qc.invalidateQueries({ queryKey: paymentProofKeys.invoice(invoiceId) });
-      void qc.invalidateQueries({ queryKey: invoiceKeys.detail(invoiceId) });
-      void qc.invalidateQueries({ queryKey: invoiceKeys.all });
+      invalidateInvoicePaymentViews(qc, invoiceId);
     }
-    void qc.invalidateQueries({ queryKey: glPaymentKeys.all });
   };
   return {
     /** Marks reviewed only — does not post payment to the invoice. */

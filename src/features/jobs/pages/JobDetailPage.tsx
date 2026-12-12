@@ -725,10 +725,9 @@ export default function JobDetailPage() {
     (fclActions?.can_request_reopen === true ||
       (fclActions?.can_request_reopen !== false &&
         (fclActions?.can_reopen === true || hardClosed || job.status === 'COMPLETED' || job.status === 'CANCELLED' || job.status === 'DELIVERED')));
+  // Hard-closed only — COMPLETED/DELIVERED remain normal editable jobs.
   const isClosedJob =
-    job.status === 'COMPLETED' ||
     job.status === 'CLOSED' ||
-    job.status === 'DELIVERED' ||
     Boolean((job as { is_closed?: boolean }).is_closed);
   /** PATCH closed-overrides — allowlisted delivery fields while CLOSED (+ permission). */
   const canEditClosedDelivery =
@@ -797,6 +796,14 @@ export default function JobDetailPage() {
     }
   };
 
+  // OpenAPI PATCH /jobs/:id blocks COMPLETED/CLOSED/CANCELLED — hide header Edit there.
+  const canPatchJobHeader =
+    editable &&
+    job.status !== 'COMPLETED' &&
+    job.status !== 'CLOSED' &&
+    job.status !== 'CANCELLED' &&
+    job.status !== 'DELIVERED';
+
   const headerActions = [
     {
       label: 'Create',
@@ -804,7 +811,7 @@ export default function JobDetailPage() {
       onClick: () => navigate(`${prefix}/new`),
       variant: 'create' as const,
     },
-    ...(editable
+    ...(canPatchJobHeader
       ? [
           {
             label: 'Edit',

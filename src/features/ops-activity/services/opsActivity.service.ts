@@ -132,6 +132,16 @@ export const opsActivityService = {
     return unwrap(res.data);
   },
 
+  /**
+   * DELETE /ops/:type/:id/attachments/:attachmentId
+   * OpenAPI: OpsActivityController_removeAttachment (soft-delete).
+   */
+  async deleteAttachment(entityType: string, entityId: string, attachmentId: string) {
+    await withGatewayRetry(() =>
+      axiosInstance.delete(OPS_ACTIVITY_API.attachment(entityType, entityId, attachmentId)),
+    );
+  },
+
   async listComplaints(entityType: string, entityId: string, params?: Record<string, unknown>) {
     const res = await withGatewayRetry(() =>
       axiosInstance.get(OPS_ACTIVITY_API.complaints(entityType, entityId), { params }),
@@ -229,6 +239,13 @@ export const opsActivityService = {
     return unwrap(res.data);
   },
 
+  /** DELETE /ops/:type/:id/links/:linkId — OpenAPI: OpsActivityController_removeLink. */
+  async deleteLink(entityType: string, entityId: string, linkId: string) {
+    await withGatewayRetry(() =>
+      axiosInstance.delete(OPS_ACTIVITY_API.link(entityType, entityId, linkId)),
+    );
+  },
+
   async listReferences(entityType: string, entityId: string, params?: Record<string, unknown>) {
     const res = await withGatewayRetry(() =>
       axiosInstance.get(OPS_ACTIVITY_API.references(entityType, entityId), { params }),
@@ -245,6 +262,16 @@ export const opsActivityService = {
       ),
     );
     return unwrap(res.data);
+  },
+
+  /**
+   * DELETE /ops/:type/:id/references/:referenceId
+   * OpenAPI: OpsActivityController_removeReference (soft-delete).
+   */
+  async deleteReference(entityType: string, entityId: string, referenceId: string) {
+    await withGatewayRetry(() =>
+      axiosInstance.delete(OPS_ACTIVITY_API.reference(entityType, entityId, referenceId)),
+    );
   },
 
   async listTags(entityType: string, entityId: string, params?: Record<string, unknown>) {

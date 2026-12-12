@@ -336,6 +336,31 @@ function normalizeChargeSide(
       (Array.isArray(raw.attachments) ? raw.attachments.length : undefined),
     voucher_no:
       pickString(raw, 'voucher_no', 'voucherNo', 'voucher_number') || undefined,
+    payment_status:
+      pickString(
+        raw,
+        'payment_status',
+        'paymentStatus',
+        'paid_status',
+        'paidStatus',
+        'ar_status',
+        'ap_status',
+      ) || undefined,
+    paid_amount: num(
+      raw.paid_amount ?? raw.paidAmount ?? raw.amount_paid ?? raw.amountPaid,
+    ),
+    outstanding_amount: num(
+      raw.outstanding_amount ??
+        raw.outstandingAmount ??
+        raw.balance_due ??
+        raw.balanceDue ??
+        raw.remaining_amount ??
+        raw.remainingAmount,
+    ),
+    marked_paid:
+      raw.marked_paid === undefined && raw.markedPaid === undefined
+        ? undefined
+        : bool(raw.marked_paid ?? raw.markedPaid),
   };
 }
 

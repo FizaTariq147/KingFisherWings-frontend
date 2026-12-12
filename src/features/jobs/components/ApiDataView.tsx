@@ -78,11 +78,33 @@ function unwrapList(raw: unknown): unknown[] {
     'lines',
     'charges',
     'history',
+    'revisions',
+    'events',
+    'entries',
+    'changes',
+    'audit',
+    'audit_log',
     'containers',
     'portions',
     'split_portions',
   ]) {
     if (Array.isArray(rec[key])) return rec[key] as unknown[];
+  }
+  // Nested { data: { items|history|…: [] } } wrappers
+  const nested = asRecord(rec.data);
+  if (nested) {
+    for (const key of [
+      'items',
+      'results',
+      'rows',
+      'lines',
+      'history',
+      'revisions',
+      'events',
+      'entries',
+    ]) {
+      if (Array.isArray(nested[key])) return nested[key] as unknown[];
+    }
   }
   return [];
 }
@@ -95,6 +117,15 @@ function preferredColumns(rows: Record<string, unknown>[]): string[] {
     'charge',
     'charge_code',
     'description',
+    'side',
+    'field',
+    'field_name',
+    'old_value',
+    'new_value',
+    'previous_value',
+    'changed_at',
+    'changed_by_name',
+    'changed_by',
     'consignee_id',
     'packages',
     'gross_weight',
@@ -139,17 +170,27 @@ function preferredColumns(rows: Record<string, unknown>[]): string[] {
   for (const row of rows) {
     for (const key of Object.keys(row)) {
       const lower = key.toLowerCase();
-      if (SKIP_KEYS.has(key) || lower === 'id' || lower.endsWith('_id') || lower.endsWith('_uuid')) {
+      if (SKIP_KEYS.has(key) || lower === 'id' || lower.endsWith('_uuid')) {
+        continue;
+      }
+      // Keep charge_id / line references out of generic UUID hide for history
+      if (lower.endsWith('_id') && lower !== 'charge_id' && lower !== 'line_id') {
         continue;
       }
       if (typeof row[key] === 'object') continue;
-      if (typeof row[key] === 'string' && isUuid(String(row[key]).trim())) continue;
+      if (
+        typeof row[key] === 'string' &&
+        isUuid(String(row[key]).trim()) &&
+        lower !== 'charge_id'
+      ) {
+        continue;
+      }
       present.add(key);
     }
   }
   const cols = preferred.filter((k) => present.has(k));
-  if (cols.length > 0) return cols.slice(0, 8);
-  return [...present].slice(0, 8);
+  if (cols.length > 0) return cols.slice(0, 10);
+  return [...present].slice(0, 10);
 }
 
 interface ApiDataViewProps {
@@ -186,7 +227,35 @@ export function ApiDataView({
     }
   }
 
+  // Empty array / empty list envelope → emptyLabel (never a lone "—").
+  if (Array.isArray(data) && data.length === 0) {
+    return <p className="text-sm text-[var(--color-neutral-400)]">{emptyLabel}</p>;
+  }
+
   const list = unwrapList(data);
+  const recProbe = asRecord(data);
+  const listEnvelopeKeys = [
+    'items',
+    'data',
+    'results',
+    'rows',
+    'lines',
+    'charges',
+    'history',
+    'revisions',
+    'events',
+    'entries',
+  ] as const;
+  const isEmptyListEnvelope =
+    list.length === 0 &&
+    Boolean(
+      recProbe &&
+        listEnvelopeKeys.some((k) => Array.isArray(recProbe[k])),
+    );
+  if (isEmptyListEnvelope) {
+    return <p className="text-sm text-[var(--color-neutral-400)]">{emptyLabel}</p>;
+  }
+
   if (list.length > 0) {
     const rows = list
       .map((item) => asRecord(item))
@@ -231,7 +300,7 @@ export function ApiDataView({
 
   const rec = asRecord(data);
   if (!rec) {
-    return <p className="text-sm text-[#334155]">{formatCell(data)}</p>;
+    return <p className="text-sm text-[var(--color-neutral-400)]">{emptyLabel}</p>;
   }
 
   const entries = Object.entries(rec).filter(([key, value]) => {

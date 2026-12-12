@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { pickValidatedUploadFile, PAYMENT_PROOF_UPLOAD_OPTIONS } from '@/lib/fileUploadValidation';
@@ -21,6 +21,11 @@ function todayLocalYmd(): string {
   return `${y}-${m}-${day}`;
 }
 
+function formatRemainingAmount(remaining?: number): string {
+  if (remaining == null || !Number.isFinite(remaining) || remaining <= 0) return '';
+  return String(Math.round(remaining * 100) / 100);
+}
+
 /**
  * Staff mark-paid: POST /invoices/:id/mark-paid (multipart).
  * Proof file is mandatory — without it the line stays unpaid. Posts RECEIPT.
@@ -33,15 +38,18 @@ export function StaffMarkPaidPanel({
 }: StaffMarkPaidPanelProps) {
   const markPaid = useMarkInvoicePaid(invoiceId);
   const [file, setFile] = useState<File | null>(null);
-  const [amount, setAmount] = useState(
-    remainingAmount != null && remainingAmount > 0 ? String(remainingAmount) : '',
-  );
+  const [amount, setAmount] = useState(() => formatRemainingAmount(remainingAmount));
   const [paymentDate, setPaymentDate] = useState(todayLocalYmd());
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [needsInvoiceJobId, setNeedsInvoiceJobId] = useState<string | null>(null);
+
+  // Keep Amount aligned with live remaining after invoice/proofs refetch (avoid stale 240 vs remaining 100).
+  useEffect(() => {
+    setAmount(formatRemainingAmount(remainingAmount));
+  }, [remainingAmount]);
 
   const submit = async () => {
     setError(null);
@@ -52,33 +60,47 @@ export function StaffMarkPaidPanel({
       return;
     }
     const amountValue = amount.trim() ? Number(amount.trim()) : undefined;
-    if (amountValue != null && (!Number.isFinite(amountValue) || amountValue <= 0)) {
+    if (amountValue == null) {
+      setError('Enter the amount to apply.');
+      return;
+    }
+    if (!Number.isFinite(amountValue) || amountValue <= 0) {
       setError('Amount must be a positive number.');
       return;
     }
     if (
-      amountValue != null &&
       remainingAmount != null &&
       Number.isFinite(remainingAmount) &&
       amountValue > remainingAmount + 0.0001
     ) {
-      setError(`Amount cannot exceed the remaining balance (${remainingAmount}).`);
+      setError(
+        `Amount cannot exceed the remaining balance (${remainingAmount.toLocaleString()}${currencyCode ? ` ${currencyCode}` : ''}).`,
+      );
       return;
     }
     try {
       await markPaid.mutateAsync({
         file,
         dto: {
-          ...(amountValue != null ? { amount: amountValue } : {}),
+          amount: amountValue,
           ...(paymentDate.trim() ? { payment_date: paymentDate.trim().slice(0, 10) } : {}),
           ...(reference.trim() ? { reference: reference.trim() } : {}),
           ...(notes.trim() ? { notes: notes.trim() } : {}),
         },
       });
-      setMessage('Marked paid — proof saved and RECEIPT posted.');
+      const remainingAfter =
+        remainingAmount != null && Number.isFinite(remainingAmount)
+          ? Math.max(0, Math.round((remainingAmount - amountValue) * 100) / 100)
+          : null;
+      setMessage(
+        remainingAfter != null
+          ? `Marked paid — proof saved and RECEIPT posted. Balance due is now ${remainingAfter.toLocaleString()}${currencyCode ? ` ${currencyCode}` : ''}.`
+          : 'Marked paid — proof saved and RECEIPT posted.',
+      );
       setFile(null);
       setReference('');
       setNotes('');
+      setAmount(remainingAfter != null && remainingAfter > 0 ? String(remainingAfter) : '');
     } catch (err) {
       const needs = err as MarkPaidNeedsInvoiceError;
       if (needs?.code === 'needs_invoice') {

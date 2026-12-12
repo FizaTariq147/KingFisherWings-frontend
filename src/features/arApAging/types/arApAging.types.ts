@@ -40,6 +40,8 @@ export interface StatementLine {
   type?: string;
   reference?: string;
   description?: string;
+  /** Line notes / remarks from GET /gl/ar|ap/statement (notes, remarks, memo, …). */
+  notes?: string;
   debit?: number;
   credit?: number;
   balance?: number;

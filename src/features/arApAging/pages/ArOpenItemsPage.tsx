@@ -185,8 +185,12 @@ export function GlOpenItemsPage({ kind }: GlOpenItemsPageProps) {
                           {item.number || item.id}
                         </Link>
                       </td>
-                      <td className="py-2 pr-3 text-[var(--color-neutral-600)]">
-                        {item.dueDate ? item.dueDate.slice(0, 10) : '—'}
+                      <td className="py-2 pr-3 text-[var(--color-neutral-600)] tabular-nums">
+                        {item.dueDate
+                          ? item.dueDate.slice(0, 10)
+                          : item.invoiceDate
+                            ? item.invoiceDate.slice(0, 10)
+                            : '—'}
                       </td>
                       <td className="py-2 pr-3 text-right tabular-nums">
                         {formatMoney(item.totalAmount, item.currencyCode)}

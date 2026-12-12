@@ -467,6 +467,13 @@ function normalizeAuthUser(raw: unknown, accessToken?: string | null): AuthUser 
     'can_see_purchase_invoices',
     'canSeePurchaseInvoices',
   )
+  const canSeeArAp = pickOptionalBool(record, 'can_see_ar_ap', 'canSeeArAp')
+  const canSeePayments = pickOptionalBool(record, 'can_see_payments', 'canSeePayments')
+  const canSeeBankBalances = pickOptionalBool(
+    record,
+    'can_see_bank_balances',
+    'canSeeBankBalances',
+  )
 
   return {
     id: id || email,
@@ -490,6 +497,9 @@ function normalizeAuthUser(raw: unknown, accessToken?: string | null): AuthUser 
     ...(canSeeCost !== undefined ? { canSeeCost } : {}),
     ...(canSeeSaleInvoices !== undefined ? { canSeeSaleInvoices } : {}),
     ...(canSeePurchaseInvoices !== undefined ? { canSeePurchaseInvoices } : {}),
+    ...(canSeeArAp !== undefined ? { canSeeArAp } : {}),
+    ...(canSeePayments !== undefined ? { canSeePayments } : {}),
+    ...(canSeeBankBalances !== undefined ? { canSeeBankBalances } : {}),
   }
 }
 

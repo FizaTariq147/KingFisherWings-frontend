@@ -131,6 +131,8 @@ export function jobRefLabel(opts: {
   });
 }
 
+/** True when status alone does not block job edits. COMPLETED stays workable. */
 export function jobEditable(status: string): boolean {
-  return status !== 'COMPLETED' && status !== 'CLOSED' && status !== 'CANCELLED';
+  const s = String(status ?? '').trim().toUpperCase();
+  return s !== 'CLOSED' && s !== 'CANCELLED';
 }

@@ -692,6 +692,12 @@ export interface JobChargeSideView {
   /** Per-side attachment count (sale vs cost). Do not fall back to line total. */
   attachment_count?: number;
   voucher_no?: string;
+  /** UNPAID | PARTIALLY_PAID | PAID when BE sends it on sale/cost side. */
+  payment_status?: string;
+  paid_amount?: number;
+  outstanding_amount?: number;
+  /** True when PAYMENT_PROOF auto mark-paid succeeded for this side. */
+  marked_paid?: boolean;
 }
 
 export interface JobCharge {

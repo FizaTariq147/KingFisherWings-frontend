@@ -19,9 +19,22 @@ import {
 
 type InvoiceOnlinePaymentsPanelProps = {
   invoiceId: string;
+  /** Keep Payment status aligned with Details (paid / remaining from invoice + proofs). */
+  invoicePaidAmount?: number;
+  invoiceRemainingAmount?: number;
+  invoiceTotalAmount?: number;
+  invoiceStatus?: string;
+  currencyCode?: string;
 };
 
-export function InvoiceOnlinePaymentsPanel({ invoiceId }: InvoiceOnlinePaymentsPanelProps) {
+export function InvoiceOnlinePaymentsPanel({
+  invoiceId,
+  invoicePaidAmount,
+  invoiceRemainingAmount,
+  invoiceTotalAmount,
+  invoiceStatus,
+  currencyCode,
+}: InvoiceOnlinePaymentsPanelProps) {
   const paymentStatus = useInvoiceOnlinePaymentStatus(invoiceId);
   const payments = useInvoiceOnlinePayments(invoiceId);
   const paymentLinks = useInvoicePaymentLinks(invoiceId);
@@ -175,6 +188,40 @@ export function InvoiceOnlinePaymentsPanel({ invoiceId }: InvoiceOnlinePaymentsP
 
       <div className="border-t pt-3 space-y-2">
         <p className="text-xs font-medium text-[var(--color-neutral-500)]">Payment status</p>
+        {invoicePaidAmount != null || invoiceRemainingAmount != null ? (
+          <dl className="grid grid-cols-2 gap-2 rounded-md border border-[var(--color-neutral-100)] bg-[var(--color-neutral-50)] px-3 py-2 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-[11px] text-[var(--color-neutral-500)]">Status</dt>
+              <dd className="font-medium text-[var(--color-neutral-800)]">
+                {invoiceStatus?.replaceAll('_', ' ') || paymentStatus.data?.status || '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-[var(--color-neutral-500)]">Total</dt>
+              <dd className="font-medium tabular-nums text-[var(--color-neutral-800)]">
+                {invoiceTotalAmount != null
+                  ? `${currencyCode || ''} ${invoiceTotalAmount.toLocaleString()}`.trim()
+                  : '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-[var(--color-neutral-500)]">Amount paid</dt>
+              <dd className="font-medium tabular-nums text-[var(--color-neutral-800)]">
+                {invoicePaidAmount != null
+                  ? `${currencyCode || ''} ${invoicePaidAmount.toLocaleString()}`.trim()
+                  : '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-[var(--color-neutral-500)]">Balance due</dt>
+              <dd className="font-medium tabular-nums text-[var(--color-neutral-800)]">
+                {invoiceRemainingAmount != null
+                  ? `${currencyCode || ''} ${invoiceRemainingAmount.toLocaleString()}`.trim()
+                  : '—'}
+              </dd>
+            </div>
+          </dl>
+        ) : null}
         {paymentStatus.isLoading && <p className="text-sm text-[var(--color-neutral-500)]">Loading…</p>}
         {paymentStatus.isError && (
           <PlatformBillingErrorAlert error={paymentStatus.error} onRetry={() => paymentStatus.refetch()} />

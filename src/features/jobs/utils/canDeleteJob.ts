@@ -107,10 +107,13 @@ export function canEditJob(
 ): boolean {
   // Tenant Admin / Branch Manager / unrestricted ops are never handoff-limited.
   if (isHandoffLimitedJob(job, user)) return false;
-  if (job.actions?.can_edit === false) return false;
-  if (job.actions?.can_edit === true) return true;
-  // No explicit actions: lock CLOSED/CANCELLED for all staff ERP work.
+  // COMPLETED/DELIVERED: workable even when BE still sends can_edit:false.
   if (isJobStaffLocked(job)) return false;
+  if (job.actions?.can_edit === false) {
+    const status = String(job.status ?? '').trim().toUpperCase();
+    if (status !== 'COMPLETED' && status !== 'DELIVERED') return false;
+  }
+  if (job.actions?.can_edit === true) return true;
   if (!jobEditable(job.status)) return false;
   return jobTypeIsWritable(job, user);
 }

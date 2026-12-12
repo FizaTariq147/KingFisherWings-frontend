@@ -60,16 +60,24 @@ export function isJobHardClosed(job: Pick<Job, 'status'> | null | undefined): bo
  * Staff must not work CLOSED or CANCELLED jobs until Tenant Admin unlocks
  * (reopen / approve reopen-request). Prefer BE `actions.can_edit` when present;
  * this is the status fallback when actions are omitted.
+ *
+ * COMPLETED / DELIVERED stay workable (ops finished, not hard-closed). Never treat
+ * them as staff-locked even if BE still sends `actions.can_edit: false`.
+ *
+ * BE: for COMPLETED, prefer `actions.can_edit: true` (and can_change_status) so
+ * clients that only trust the envelope stay consistent.
  */
 export function isJobStaffLocked(
   job: Pick<Job, 'status' | 'actions'> | null | undefined,
 ): boolean {
   if (!job) return false;
-  // Explicit BE allow wins (e.g. after approved reopen while payload is still catching up).
-  if (job.actions?.can_edit === true) return false;
-  if (job.actions?.can_edit === false) return true;
   const status = String(job.status ?? '')
     .trim()
     .toUpperCase();
+  // Ops-finished but still editable — never show Closed read-only lock.
+  if (status === 'COMPLETED' || status === 'DELIVERED') return false;
+  // Explicit BE allow wins (e.g. after approved reopen while payload is still catching up).
+  if (job.actions?.can_edit === true) return false;
+  if (job.actions?.can_edit === false) return true;
   return status === 'CLOSED' || status === 'CANCELLED';
 }

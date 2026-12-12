@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { DashSkeleton } from './DashCard';
-import { compactMoney, formatMoney } from '../utils/dashboardFormat';
+import { formatMoney } from '../utils/dashboardFormat';
 import { cn } from '@/lib/utils';
 import { dashType } from '@/lib/dashboardTypography';
 import { DashboardKpiMiniBars } from '@/lib/DashboardKpiMiniBars';
@@ -49,16 +49,17 @@ export function DashboardKpiRow({
   receivablesCurrency,
   overdue30,
   agingBars,
-  deliveredJobs,
-  completedJobs,
-  deliveredBars,
+  payables,
+  payablesCurrency,
+  payablesOverdue30,
+  payableBars,
   loadingJobs,
   loadingQuotes,
   loadingReceivables,
-  loadingDelivered,
+  loadingPayables,
   /** Admin → All Jobs-MIS; staff → /jobs/all (their visible departments). */
   totalJobsTo = '/jobs/all',
-  deliveredJobsTo = '/jobs/all?category=delivered',
+  payablesTo = '/gl/ap/aging',
 }: {
   /** data.job_count from GET /jobs/dashboard-counts (same as list meta.total). */
   activeJobs: number;
@@ -77,18 +78,22 @@ export function DashboardKpiRow({
   receivablesCurrency?: string;
   overdue30: number;
   agingBars: number[];
-  deliveredJobs: number;
-  completedJobs: number;
-  deliveredBars: number[];
+  /** Vendor payables total from GET /gl/ap/aging. */
+  payables: number;
+  payablesCurrency?: string;
+  payablesOverdue30: number;
+  payableBars: number[];
   loadingJobs: boolean;
   loadingQuotes: boolean;
   loadingReceivables: boolean;
-  loadingDelivered: boolean;
+  loadingPayables: boolean;
   totalJobsTo?: string;
-  deliveredJobsTo?: string;
+  payablesTo?: string;
 }) {
   const overdueShare =
     receivables > 0 ? Math.round((overdue30 / receivables) * 100) : 0;
+  const payableOverdueShare =
+    payables > 0 ? Math.round((payablesOverdue30 / payables) * 100) : 0;
   const openLabel =
     typeof openJobs === 'number' && Number.isFinite(openJobs)
       ? `${openJobs} open`
@@ -139,19 +144,18 @@ export function DashboardKpiRow({
         loading={loadingReceivables}
       />
       <KpiCard
-        to={deliveredJobsTo}
-        label="Delivered jobs"
-        value={loadingDelivered ? null : String(deliveredJobs)}
-        unit="delivered"
-        caption={
-          completedJobs > 0
-            ? `${completedJobs} completed alongside delivered`
-            : 'Jobs marked delivered'
+        to={payablesTo}
+        label="Payable"
+        value={
+          loadingPayables ? null : formatMoney(payables, payablesCurrency)
         }
-        badge={deliveredJobs > 0 ? `${deliveredJobs}` : null}
-        bars={deliveredBars}
+        unit="outstanding"
+        caption={`${formatMoney(payablesOverdue30, payablesCurrency)} overdue past 30 days`}
+        badge={payableOverdueShare > 0 ? `-${payableOverdueShare}%` : null}
+        badgeTone="warning"
+        bars={payableBars}
         theme={KPI_THEMES.delivered}
-        loading={loadingDelivered}
+        loading={loadingPayables}
       />
     </div>
   );

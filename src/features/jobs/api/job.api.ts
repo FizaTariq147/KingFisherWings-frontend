@@ -343,6 +343,9 @@ export const JOB_API = {
   /** POST multipart — proof required; creates/posts invoice then RECEIPT/PAYMENT. */
   chargeMarkPaid: (id: string, chargeId: string) =>
     `/jobs/${id}/charges/${encodeURIComponent(chargeId)}/mark-paid`,
+  /** POST — cancels linked RECEIPT/PAYMENT on the charge invoice (OpenAPI: markChargeUnpaid). */
+  chargeMarkUnpaid: (id: string, chargeId: string) =>
+    `/jobs/${id}/charges/${encodeURIComponent(chargeId)}/mark-unpaid`,
   pnl: (id: string) => `/jobs/${id}/pnl`,
 
   deposits: (id: string) => `/jobs/${id}/deposits`,

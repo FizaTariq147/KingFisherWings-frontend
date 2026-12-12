@@ -78,7 +78,8 @@ export function isMenuPermissionKey(key: string): boolean {
  * - CS → Customers (+ Vendors)
  *
  * Visibility flags: payments / AR-AP / bank → Accounts; mgmt reports → Reports.
- * `can_see_invoices` / purchase-invoice flags alone do NOT open Finance or Accounts.
+ * Purchase invoices / cost open Accounts with Vendor AP tiles only (not full COA/vouchers).
+ * Sale/purchase invoice flags alone do NOT open Finance.
  */
 export function menuKeysFromStaffAccess(record: Record<string, unknown>): PermissionKey[] {
   const keys = new Set<PermissionKey>();
@@ -120,15 +121,30 @@ export function menuKeysFromStaffAccess(record: Record<string, unknown>): Permis
     keys.add('menu_vendors');
   }
 
-  // Accounts (GL / AR-AP / bank) is separate from Finance invoices.
+  // Accounts (GL / AR-AP / bank) — UserResponse flags from GET /auth/me.
+  // Live aging APIs also accept these flags (or gl.view_aging / Tenant Admin).
+  // can_see_ar_ap / purchase / cost → Accounts AP/AR tiles (not full COA).
   if (
     readTruthyFlag(record, 'can_see_payments') ||
     readTruthyFlag(record, 'can_see_ar_ap') ||
-    readTruthyFlag(record, 'can_see_bank_balances')
+    readTruthyFlag(record, 'can_see_bank_balances') ||
+    readTruthyFlag(record, 'can_see_purchase_invoices') ||
+    readTruthyFlag(record, 'can_see_cost')
   ) {
     keys.add('menu_accounts');
     // Accounts aggregate jobs (GET /jobs/accounts) — classic permission.
     keys.add('jobs.accounts.view');
+  }
+
+  // Bridge gl.view_aging for FE UX when BE authorizes via can_see_* flags.
+  if (
+    readTruthyFlag(record, 'can_see_ar_ap') ||
+    readTruthyFlag(record, 'can_see_purchase_invoices') ||
+    readTruthyFlag(record, 'can_see_cost') ||
+    readTruthyFlag(record, 'can_see_sale_invoices') ||
+    readTruthyFlag(record, 'can_see_sales')
+  ) {
+    keys.add('gl.view_aging');
   }
 
   if (readTruthyFlag(record, 'can_see_mgmt_reports')) {
