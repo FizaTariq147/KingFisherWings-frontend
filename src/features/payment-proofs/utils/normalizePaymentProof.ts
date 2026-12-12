@@ -26,8 +26,25 @@ export function normalizePaymentProof(raw: unknown): PaymentProof | null {
     currencyCode: pickString(record.currency_code, record.currencyCode, record.currency) || undefined,
     paymentDate: pickString(record.payment_date, record.paymentDate) || undefined,
     reference: pickString(record.reference, record.reference_number, record.bank_reference) || undefined,
-    notes: pickString(record.notes, record.remarks) || undefined,
-    reviewNotes: pickString(record.review_notes, record.reviewNotes) || undefined,
+    notes:
+      pickString(
+        record.notes,
+        record.note,
+        record.remarks,
+        record.remark,
+        record.memo,
+        record.narration,
+        record.comment,
+        record.proof_notes,
+        record.proofNotes,
+      ) || undefined,
+    reviewNotes:
+      pickString(
+        record.review_notes,
+        record.reviewNotes,
+        record.review_note,
+        record.reviewNote,
+      ) || undefined,
     fileName: pickString(
       record.file_name,
       record.fileName,
