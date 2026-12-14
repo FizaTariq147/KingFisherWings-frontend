@@ -44,4 +44,15 @@ describe('allowClientLayoutGenerate', () => {
       }),
     ).toBe(true);
   });
+
+  it('prefers dedicated client faces even when pack is ready', () => {
+    expect(
+      allowClientLayoutGenerate({
+        packReady: true,
+        templateActive: true,
+        entityBound: false,
+        dedicatedClientFace: true,
+      }),
+    ).toBe(true);
+  });
 });

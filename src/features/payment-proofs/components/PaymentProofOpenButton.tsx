@@ -20,20 +20,21 @@ type PaymentProofOpenButtonProps = {
   size?: 'sm' | 'md';
   /** Portal scoped file path needs the invoice id. */
   invoiceId?: string;
-  /** Show an explicit Download control next to Open (purchase-invoice / staff review). */
+  /** Show Download next to Open (default true for invoice payment proofs). */
   showDownload?: boolean;
 };
 
 /**
  * Opens payment proof inline (PDF modal / image modal) so browsers do not block pop-ups.
  * Prefers GET /payment-proofs/{id}/file so absolute storage URLs are not required.
+ * Always offers Download beside Open unless `showDownload={false}`.
  */
 export function PaymentProofOpenButton({
   proof,
   viewer,
   size = 'sm',
   invoiceId,
-  showDownload = false,
+  showDownload = true,
 }: PaymentProofOpenButtonProps) {
   const pdfViewer = usePdfViewer();
   const [pending, setPending] = useState(false);

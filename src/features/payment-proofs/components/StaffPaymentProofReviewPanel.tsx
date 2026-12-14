@@ -203,7 +203,7 @@ function ProofRow({
               {proof.status.replaceAll('_', ' ')}
             </Badge>
           ) : null}
-          <PaymentProofOpenButton proof={proof} viewer="staff" />
+          <PaymentProofOpenButton proof={proof} viewer="staff" showDownload />
         </div>
       </div>
       {linked ? (

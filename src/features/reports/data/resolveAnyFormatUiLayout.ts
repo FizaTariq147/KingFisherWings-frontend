@@ -42,6 +42,7 @@ import { shouldExposeDebitNoteReportFormatInCatalogue } from '../utils/generateD
 import { shouldExposeProformaInvoiceReportFormatInCatalogue } from '../utils/proformaInvoiceReportFormatCatalog';
 import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
 import { shouldExposeCargoManifestReportFormatInCatalogue } from '../utils/cargoManifestReportFormatCatalog';
+import { shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue } from '../utils/arrivalNoticeSeaMeasuredDuplicateCatalog';
 import type { OfficialFaceFamily } from '../templates/official/officialFace.types';
 
 function reportFamilyFromMeasured(family: OfficialFaceFamily): ReportFamily {
@@ -188,6 +189,7 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     if (!shouldExposeDebitNoteReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeMawbDraftReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeCargoManifestReportFormatInCatalogue(face.code)) continue;
+    if (!shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(face.code)) continue;
     const key = face.code.toUpperCase();
     if (byCode.has(key)) continue;
     const family = reportFamilyFromMeasured(face.family);

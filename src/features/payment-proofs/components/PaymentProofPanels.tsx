@@ -449,7 +449,7 @@ export function PaymentProofList({
                 {downloadingProofId === proof.id ? 'Downloading…' : 'Download'}
               </Button>
             ) : (
-              <PaymentProofOpenButton proof={proof} viewer={viewer} />
+              <PaymentProofOpenButton proof={proof} viewer={viewer} showDownload />
             )}
             {onSendEmail ? (
               <Button
