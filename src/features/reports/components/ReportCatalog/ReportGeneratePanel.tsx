@@ -31,6 +31,7 @@ import { overlayHtmlPilotPayload } from '../../utils/htmlPilotPayload';
 import {
   generateCatalogLayoutPdf,
   hasCatalogLayoutPdf,
+  prefersDedicatedClientPdfOverPack,
 } from '../../utils/generateCatalogLayoutPdf';
 import { isReferenceAccuratePdfCode } from '../../templates/referenceAccurate';
 import { isOfficialMeasuredNativeCode } from '../../templates/official';
@@ -292,6 +293,7 @@ export function ReportGeneratePanel({
     const contextIds = mergeReportContextIds(context, params);
     const entityBound = hasReportEntityContext(contextIds);
     const packReady = isReportPackReady(resolved);
+    const dedicatedClientFace = prefersDedicatedClientPdfOverPack(resolved.code);
 
     if (format === 'PDF' && isClientFlowInvoiceCode(resolved.code)) {
       setClientGenerating(true);
@@ -504,6 +506,13 @@ export function ReportGeneratePanel({
     // Phase 3: Generate never short-circuits to Fresa sample PDFs.
     // Official samples remain available via catalogue browse (reference only).
 
+    // Dedicated dynamic faces (SEA Without Charges, etc.) must never hit the
+    // shared sea.arrival_notice pack — that pack clips titles to "CARGO ARRIV".
+    if (format === 'PDF' && dedicatedClientFace && hasLayout) {
+      await runClientSamplePdf();
+      return;
+    }
+
     // Product path: backend pack when ready (or bindable). Client shells only if pack unavailable.
     let workingPackReady = packReady;
     if (!detailFailed) {
@@ -532,12 +541,14 @@ export function ReportGeneratePanel({
           }
         }
         workingPackReady = isReportPackReady(working);
-        // Measured pin faces brand logo/company via client slots. Shared packs
-        // wipe Fresa letterhead and leave the header empty (Format-11 Generate).
-        if (
-          workingPackReady &&
-          !(format === 'PDF' && isOfficialMeasuredNativeCode(resolved.code))
-        ) {
+        // Measured pin + dedicated dynamic faces brand via client pdf-lib.
+        // Shared packs (e.g. sea.arrival_notice) wipe letterhead / clip titles
+        // and collapse distinct formats (Format-11 + Arrival Notice Generate).
+        const preferClientOverPack =
+          format === 'PDF' &&
+          (isOfficialMeasuredNativeCode(resolved.code) ||
+            prefersDedicatedClientPdfOverPack(resolved.code));
+        if (workingPackReady && !preferClientOverPack) {
           await runLiveGenerate(working);
           return;
         }
@@ -548,6 +559,7 @@ export function ReportGeneratePanel({
           entityBound,
           hasOfficialSample: hasOfficialSamplePdf(resolved.code),
           measuredNative: isOfficialMeasuredNativeCode(resolved.code),
+          dedicatedClientFace: prefersDedicatedClientPdfOverPack(resolved.code),
         });
         if (canClient && format === 'PDF' && (isInvoiceFormatPdf || hasLayout)) {
           await runClientSamplePdf();
@@ -571,6 +583,7 @@ export function ReportGeneratePanel({
         entityBound,
         hasOfficialSample: hasOfficialSamplePdf(resolved.code),
         measuredNative: isOfficialMeasuredNativeCode(resolved.code),
+        dedicatedClientFace: prefersDedicatedClientPdfOverPack(resolved.code),
       });
 
     if (preferClientSample) {
@@ -682,6 +695,7 @@ export function ReportGeneratePanel({
   const entityBoundForUi = hasReportEntityContext(mergeReportContextIds(context, params));
   const officialSampleForUi = hasOfficialSamplePdf(resolved.code);
   const measuredNative = isOfficialMeasuredNativeCode(resolved.code);
+  const dedicatedClientFace = prefersDedicatedClientPdfOverPack(resolved.code);
   const canClientLayoutPdf =
     format === 'PDF' &&
     (isInvoiceReportFormatCode(resolved.code) ||
@@ -694,6 +708,7 @@ export function ReportGeneratePanel({
       entityBound: entityBoundForUi,
       hasOfficialSample: officialSampleForUi,
       measuredNative,
+      dedicatedClientFace,
     });
   const flowClientPdf = format === 'PDF' && isClientFlowInvoiceCode(resolved.code);
   const v2HardBlocked =
@@ -721,7 +736,8 @@ export function ReportGeneratePanel({
     entityBound: entityBoundForUi,
     preferOfficialSample: false,
     isSharedLayout: Boolean(sharedLayout?.isSharedLayout),
-    usingBackendPack: packReadyForGenerate && entityBoundForUi,
+    usingBackendPack:
+      packReadyForGenerate && entityBoundForUi && !dedicatedClientFace && !measuredNative,
     isNativePilot: formatStatus.id === 'native_layout',
   });
 
@@ -797,6 +813,7 @@ export function ReportGeneratePanel({
         entityBound: entityBoundForUi,
         hasOfficialSample: officialSampleForUi,
         measuredNative,
+        dedicatedClientFace,
       }) ? (
         <InvoiceFormatAutoPdf
           code={resolved.code}

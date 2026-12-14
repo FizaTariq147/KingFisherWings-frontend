@@ -64,6 +64,8 @@ const ROW_PAD = 4;
 const ROW_LINE_H = 10;
 const FONT_SIZE = 8;
 const MAX_CELL_LINES = 2;
+/** Notes column — show full user sentences (wrap many lines; avoid … truncation). */
+const MAX_NOTES_LINES = 12;
 /** WinAnsi-safe ellipsis (StandardFonts cannot encode U+2026). */
 const ELLIPSIS = '...';
 const ACCENT = NAVY;
@@ -79,13 +81,13 @@ const LABEL = rgb(0.5, 0.53, 0.56);
  */
 const COL_SHARES = {
   date: 0.07,
-  type: 0.09,
-  reference: 0.11,
-  job: 0.09,
-  description: 0.17,
-  notes: 0.13,
-  debit: 0.11,
-  credit: 0.11,
+  type: 0.08,
+  reference: 0.1,
+  job: 0.08,
+  description: 0.15,
+  notes: 0.2,
+  debit: 0.1,
+  credit: 0.1,
   balance: 0.12,
 } as const;
 
@@ -631,7 +633,13 @@ export async function generateAccountStatementPdf(
       const referenceLines = wrapText(bodyFont, line.reference, FONT_SIZE, col.referenceW);
       const jobLines = wrapText(bodyFont, line.job, FONT_SIZE, col.jobW);
       const descriptionLines = wrapText(bodyFont, line.description, FONT_SIZE, col.descriptionW);
-      const notesLines = wrapText(bodyFont, line.notes, FONT_SIZE, col.notesW);
+      const notesLines = wrapText(
+        bodyFont,
+        line.notes,
+        FONT_SIZE,
+        col.notesW,
+        MAX_NOTES_LINES,
+      );
       const rowLines = Math.max(
         1,
         typeLines.length,

@@ -180,20 +180,22 @@ export function StatementTable({
                   )}
                 </TableCell>
                 <TableCell>{line.description || '—'}</TableCell>
-                <TableCell className="max-w-[280px] whitespace-normal text-[var(--color-neutral-600)]">
+                <TableCell className="min-w-[16rem] max-w-[22rem] whitespace-normal break-words text-[var(--color-neutral-600)]">
                   <div className="flex flex-col gap-1.5">
                     {editableNotes ? (
-                      <input
-                        type="text"
-                        className="h-8 w-full min-w-[10rem] rounded-sm border border-[var(--fresa-border,#C9D3DF)] bg-white px-2 text-[12px] text-[#334155] placeholder:text-[var(--color-neutral-400)] focus:border-[var(--color-primary-500)] focus:outline-none"
+                      <textarea
+                        className="min-h-[4.5rem] w-full min-w-[14rem] resize-y rounded-sm border border-[var(--fresa-border,#C9D3DF)] bg-white px-2 py-1.5 text-[12px] leading-snug text-[#334155] placeholder:text-[var(--color-neutral-400)] focus:border-[var(--color-primary-500)] focus:outline-none"
                         value={notesValue}
-                        placeholder="Add note for PDF…"
-                        maxLength={500}
+                        placeholder="Add full note for statement / PDF…"
+                        maxLength={2000}
+                        rows={3}
                         onChange={(e) => onNoteChange?.(key, e.target.value)}
                         aria-label={`Notes for ${line.reference || line.type || 'line'}`}
                       />
                     ) : notesValue ? (
-                      <span className="text-[12px]">{notesValue}</span>
+                      <span className="whitespace-pre-wrap break-words text-[12px] leading-snug">
+                        {notesValue}
+                      </span>
                     ) : null}
                     {line.proof_url || line.proof_id ? (
                       <PaymentProofOpenButton

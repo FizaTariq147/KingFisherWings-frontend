@@ -32,6 +32,23 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Hide repetitive SEA RPM REF measured faces (2026-12-14):** Removed from dashboard/catalogue listing: `CARGO_ARRIVAL_NOTICE_SEA_FORMAT1_RPM_REF_446`, `CARGO_ARRIVAL_NOTICE_SEA_FORMAT2_RPM_REF_592`, `CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_27`, `SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420`, `SEA_ARRIVAL_NOTICE_LCL_VIETNAM_RPM_REF_422` (duplicates of SEA Format-1 / Format-2 / base SEA / FCL Vietnam Format-10 / LCL Vietnam). Specs stay on disk; filter via `shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue` in `listAllRegisteredFormatCatalogEntries`. Vitest arrivalNoticeSeaMeasuredDuplicateCatalog. Not `accepted`.
+- **FG Cargo Arrival Notice SEA Format3 rpm_ref_1322 dynamic (2026-12-14):** Measured pin was fixed-slot (not dynamic). Fix: route `FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT3_RPM_REF_1322` through Without Charges dedicated face — same navy HBL title, Client|Shipper|Consignee|Agent, 6-col goods, short terms, growing wrap cells (no layout redesign). Vitest generateCargoArrivalNoticeSeaWithoutChargesPdf. Not `accepted`.
+- **FG Cargo Arrival Notice SEA rpm_ref_1172 typography/dynamic (2026-12-14):** Measured pin had regular-looking labels and clipped goods. Fix: route `FG_CARGO_ARRIVAL_NOTICE_SEA` + `FG_CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_1172` through Format-3 dedicated face — plain HBL title, bold labels (Client|Shipper|Consignee|Notify1|Forwarder + meta), growing wrap cells; Format-3 layout unchanged. Vitest generateCargoArrivalNoticeSeaFormat3Pdf. Not `accepted`.
+- **SEA Arrival Notice FCL Vietnam (Format-10 / rpm_ref_420) truncation fix (2026-12-14):** Measured pin clipped bilingual title (`ARRIV AL`) and DETAIL CARGO. Fix: dedicated `generateCargoArrivalNoticeSeaFormat10Pdf` aligned to rpm_ref_420 — navy white title, bold bilingual meta, mid-blue DETAIL CARGO band, CONT/SEAL…VOL…BILL'S STATUS + container details + charges banner + USD/VND charges, navy|orange|red footer, Arimo, growing wrap cells. Matcher includes `SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420` (hidden as catalogue duplicate of Format-10). Vitest generateCargoArrivalNoticeSeaFormat10Pdf. Not `accepted`.
+- **SEA Arrival Notice LCL Vietnam truncation fix (2026-12-14):** Measured pin clipped bilingual title (`ARRIV AL`) and DETAIL CARGO headers. Fix: dedicated `generateSeaArrivalNoticeLclVietnamPdf` matching rpm_ref_422 — navy white `ARRIVAL NOTICE (THÔNG BÁO HÀNG ĐẾN)`, bold bilingual meta, mid-blue DETAIL CARGO band, LCL cargo headers (`A PART OF CONT/SEAL`…`WAREHOUSE`…`BILL'S STATUS`), USD/VND charges + TOTAL, navy|orange|red footer, Arimo, growing wrap cells. Catalogue keeps `SEA_ARRIVAL_NOTICE_LCL_VIETNAM`; hides RPM_REF_422. Vitest generateSeaArrivalNoticeLclVietnamPdf. Not `accepted`.
+- **Cargo Arrival Notice Report Format-1 (FORMAT-1 JASPER) dynamic face (2026-12-14):** Catalogue auto-open used html2canvas JSON shell — header/footer clipped and cells not truly dynamic. Fix: dedicated `generateCargoArrivalNoticeReportFormat1Pdf` — org letterhead + FORMAT-1 JASPER badge + navy `ARRIVAL NOTICE` band, letter To/Dear/Attention, 3-col Shipper|Consignee|Notify1, growing meta/cargo/charges, terms, Yours faithfully + navy|orange|red footer (no Fresa). Pack/measured skipped. Vitest generateCargoArrivalNoticeReportFormat1Pdf. Leaves `ARRIVAL_NOTICE_REPORT_FORMAT_1_CARGO_ARRIVAL_NOTICE_JASPER` on referenceAccurate. Not `accepted`.
+- **Cargo Arrival Notice SEA Without Charges Generate-panel pack bypass (2026-12-14):** PdfReadyModal still showed truncated `CARGO ARRIV` / spaced Terms because pack-ready Generate took shared `sea.arrival_notice` Puppeteer pack instead of the dedicated client face. Fix: `prefersDedicatedClientPdfOverPack` + `allowClientLayoutGenerate({ dedicatedClientFace })`; ReportGeneratePanel skips `runLiveGenerate` for dedicated dynamic faces (same class as measured-native Format-11). Hardened 2026-12-14: Generate short-circuits to `runClientSamplePdf` before pack bind; `useCatalogFormatLayoutPdf` prefers dedicated/`hasCatalogLayoutPdf` over JSON pin shells; matcher includes `…_RPM_REF_251`; DEV `tryMeasuredSpecPdf` skipped for dedicated faces. Vitest clientLayoutFallback + prefersDedicatedClientPdfOverPack + catalog integration. Not `accepted`.
+- **Cargo Arrival Notice SEA Without Charges (rpm_ref_251) truncation fix (2026-12-14):** Measured pin clipped HBL title/Client parties. Fix: dedicated `generateCargoArrivalNoticeSeaWithoutChargesPdf` matching rpm_ref_251 — navy white title `CARGO ARRIVAL NOTICE / HBL No. - …`, bold Client|Shipper + Consignee|Notify1 + meta (Shipment/CFS/Freight/Line), 8-col goods only, Terms & Conditions, plain footer, growing wrap cells. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaWithoutChargesPdf. Not `accepted`.
+- **Cargo Arrival Notice SEA Without Charges Format-1 truncation fix (2026-12-14):** Measured pin clipped title/parties. Fix: dedicated `generateCargoArrivalNoticeSeaWithoutChargesFormat1Pdf` matching rpm_ref_447 — navy white title `CARGO ARRIVAL NOTICE`, bold Shipper|Consignee + Notify1 + meta (PP/CC), 8-col goods only (no charges), clearance note + 6 terms, plain footer, growing wrap cells. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaWithoutChargesFormat1Pdf. Not `accepted`.
+- **Cargo Arrival Notice SEA Format-2 truncation fix (2026-12-14):** Measured pin clipped Consignee/Shipper and goods/terms. Fix: dedicated `generateCargoArrivalNoticeSeaFormat2Pdf` matching rpm_ref_592 — navy white title `CARGO ARRIVAL NOTICE`, bold Consignee|Shipper + meta (IGM|Line/Subline), 8-col goods + 11-col charges, multi-page terms (no Fresa/Polestar identity), growing wrap cells. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat2Pdf. Not `accepted`.
+- **Cargo Arrival Notice SEA Format-1 truncation fix (2026-12-14):** Measured pin clipped title/parties/terms. Fix: dedicated `generateCargoArrivalNoticeSeaFormat1Pdf` matching rpm_ref_446 — navy white title `CARGO ARRIVAL NOTICE`, bold Shipper|Consignee + Notify1 + meta, 8-col goods + 11-col charges, clearance note + 6 terms, plain footer, growing wrap cells. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat1Pdf. Not `accepted`.
+- **Cargo Arrival Notice SEA Format-3 truncation fix (2026-12-14):** Measured pin truncated title to `CARGO`, clipped goods/terms with letter-spacing artifacts. Fix: dedicated `generateCargoArrivalNoticeSeaFormat3Pdf` matching rpm_ref_1376 — navy white title `CARGO ARRIVAL NOTICE`, bold Client|Consignee + Notify1|Forwarder + meta, 8-col goods + container summary + 11-col charges, multi-page terms (no Fresa/Polestar identity), growing wrap cells. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat3Pdf. Not `accepted`.
+- **Arrival Notice Format-10 SEA FCL Vietnam truncation fix (2026-12-14):** Measured pin clipped bilingual labels / MBL-HBL / parties. Fix: dedicated `generateCargoArrivalNoticeSeaFormat10Pdf` matching Fresa format-10 — cyan `ARRIVAL NOTICE (THÔNG BÁO HÀNG ĐẾN)`, bold bilingual meta (Messrs/Attn/Shipper + POL|Vessel + POD|ETA + JOB|MBL/HBL), DETAIL CARGO + container details + USD/VND charges, Arimo for Vietnamese, growing wrap cells, plain footer. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat10Pdf. Not `accepted`.
+- **Arrival Notice Format-9 SEA Without Charges truncation fix (2026-12-14):** Measured pin clipped Client/Consignee/Shipper and title. Fix: dedicated `generateCargoArrivalNoticeSeaFormat9Pdf` matching Fresa format-9 — cyan title `CARGO ARRIVAL NOTICE / HBL No. - …`, bold Client|Shipper + Consignee|Notify1 + meta (Freight + Line/Subline), 8-col goods only (no charges), remarks, Terms & Conditions, navy|orange|red footer. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat9Pdf. Not `accepted`.
+- **Arrival Notice Format-8 SEA Without Charges truncation fix (2026-12-14):** Measured pin clipped Shipper/Consignee/Notify1. Fix: dedicated `generateCargoArrivalNoticeSeaFormat8Pdf` matching Fresa format-8 — cyan title, bold Shipper|Consignee + Notify1 + meta (PP/CC), 8-col goods only (no charges), remarks, clearance note + terms, navy|orange|red footer. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat8Pdf. Not `accepted`.
+- **Arrival Notice Format-7 SEA truncation fix (2026-12-14):** Measured pin clipped Shipper/Consignee/Notify1 and table headers. Fix: dedicated `generateCargoArrivalNoticeSeaFormat7Pdf` matching Fresa format-7 — cyan title, bold Shipper|Consignee + Notify1 + meta (growing cells), 8-col container + 11-col charges, amount in words, clearance note + terms, navy|orange|red footer. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat7Pdf. Not `accepted`.
+- **Arrival Notice Format-6 SEA truncation fix (2026-12-14):** Measured pin clipped Consignee/Shipper addresses and table headers. Fix: dedicated `generateCargoArrivalNoticeSeaFormat6Pdf` matching Fresa format-6 sample — cyan `CARGO ARRIVAL NOTICE` title, bold Consignee|Shipper + meta labels with growing cells, 8-col container + 11-col charges tables (cyan headers), amount in words, terms, navy|orange|red footer. Measured drawer excluded. Vitest generateCargoArrivalNoticeSeaFormat6Pdf. Not `accepted`.
 - **Delivery Order Format-15 truncation fix (2026-12-11):** Measured pin had only hbl/consignee slots and clipped marks/cargo. Fix: dedicated `generateDeliveryOrderFormat15Pdf` matching Fresa fg_delivery_order_format15 sample UI/colors — letterhead, DELIVERY ORDER title, Date/No, TO + authorize line, vessel meta, Marks|Packages|Cargo Description table with growing cells, NOTE, RELEASED TO / authorised signatory, print footer. Measured drawer excluded. Vitest generateDeliveryOrderFormat15Pdf. Not `accepted`.
 - **Delivery Order Air Jasper truncation fix (2026-12-11):** Measured pin had almost empty slots and clipped Deliver To / goods. Fix: dedicated `generateDeliveryOrderAirJasperPdf` matching Fresa sample UI/colors — black-line portrait face, DELIVERY ORDER title box, ATTENTION/DO/DATE, flight table, HAWB|MAWB|PCS block, growing DESCRIPTION/REMARKS rows, ORIGINAL+DUPLICATE pages with vertical watermark, signature + print footer. Measured drawer excluded. Vitest generateDeliveryOrderAirJasperPdf. Not `accepted`.
 - **Cargo Arrival Notice Air Without Charges truncation fix (2026-12-11):** Measured pin truncated title/parties and goods headers. Fix: dedicated `generateCargoArrivalNoticeAirWithoutChargesPdf` matching Fresa sample UI/colors — cyan title + cyan 6-col goods headers (Description/Pkgs/Volume/Net/Gross/Volume Weight), paired meta growing cells, no charges table, terms, navy|orange|red footer. Measured drawer excluded. Vitest generateCargoArrivalNoticeAirWithoutChargesPdf. Not `accepted`.
@@ -359,6 +376,133 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 - `defaultPdfStyle` is not a field on `OrganizationProfile` or `Company`, and `reports.engine` is not a stored setting. The four Generate PDF screens call `generateInvoicePdf` (quotation and credit/debit notes through their mappers). Treating a missing value as classic matches current behavior. A stored per-company style needs a backend column that this repo cannot name. Do not invent the column.
 
 ## Verification log
+
+### 2026-12-14 — FG Cargo Arrival Notice SEA Format3 rpm_ref_1322 dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaWithoutChargesPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 4 passed — 1322 dynamic wrap, Agent + 6-col goods
+```
+
+### 2026-12-14 — FG Cargo Arrival Notice SEA rpm_ref_1172 typography/dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat3Pdf.test.ts --reporter=verbose
+# 1 file / 4 tests passed — HBL title, bold labels, Client|Shipper, growing cells
+```
+
+### 2026-12-14 — SEA Arrival Notice FCL Vietnam (Format-10 / rpm_ref_420) truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat10Pdf.test.ts src/features/reports/utils/arrivalNoticeSeaMeasuredDuplicateCatalog.test.ts src/features/reports/utils/generateSeaArrivalNoticeLclVietnamPdf.test.ts --reporter=verbose
+# 3 files / 8 tests passed — navy bilingual title, FCL cargo + charges, RPM_REF_420 hidden; LCL still distinct
+```
+
+### 2026-12-14 — SEA Arrival Notice LCL Vietnam truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateSeaArrivalNoticeLclVietnamPdf.test.ts src/features/reports/utils/arrivalNoticeSeaMeasuredDuplicateCatalog.test.ts src/features/reports/utils/prefersDedicatedClientPdfOverPack.test.ts --reporter=verbose
+# 3 files / 9 tests passed — navy bilingual title, LCL cargo headers, RPM_REF_422 hidden from catalogue
+```
+
+### 2026-12-14 — Cargo Arrival Notice Report Format-1 dynamic face (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeReportFormat1Pdf.test.ts src/features/reports/utils/prefersDedicatedClientPdfOverPack.test.ts --reporter=verbose
+```
+
+### 2026-12-14 — SEA Without Charges Generate/auto-open hardening (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaWithoutChargesPdf.test.ts src/features/reports/utils/prefersDedicatedClientPdfOverPack.test.ts src/features/reports/utils/generateCatalogLayoutPdf.withoutCharges.integration.test.ts src/features/reports/utils/clientLayoutFallback.test.ts --reporter=verbose
+# 4 files / 11 tests passed — full "CARGO ARRIVAL NOTICE" title via generateCatalogLayoutPdf; RPM_REF_251 matcher; pack bypass
+```
+
+### 2026-12-14 — Dedicated client faces prefer Generate over shared pack (not accepted)
+
+```
+npx vitest run src/features/reports/utils/clientLayoutFallback.test.ts src/features/reports/utils/prefersDedicatedClientPdfOverPack.test.ts src/features/reports/utils/generateCargoArrivalNoticeSeaWithoutChargesPdf.test.ts --reporter=verbose
+```
+
+### 2026-12-14 — Cargo Arrival Notice SEA Without Charges (rpm_ref_251) truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaWithoutChargesPdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Cargo Arrival Notice SEA Without Charges Format-1 truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaWithoutChargesFormat1Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Cargo Arrival Notice SEA Format-2 truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat2Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Cargo Arrival Notice SEA Format-1 truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat1Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Cargo Arrival Notice SEA Format-3 truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat3Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Arrival Notice Format-10 SEA FCL Vietnam truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat10Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Arrival Notice Format-9 SEA Without Charges truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat9Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Arrival Notice Format-8 SEA Without Charges truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat8Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Arrival Notice Format-7 SEA truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat7Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
+
+### 2026-12-14 — Arrival Notice Format-6 SEA truncation fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateCargoArrivalNoticeSeaFormat6Pdf.test.ts --reporter=verbose
+Test Files  1 passed (1)
+Tests  3 passed (3)
+```
 
 ### 2026-12-11 — Delivery Order Format-15 truncation fix (not accepted)
 

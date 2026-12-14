@@ -131,6 +131,54 @@ import {
   generateDeliveryOrderFormat15Pdf,
   isDeliveryOrderFormat15Code,
 } from './generateDeliveryOrderFormat15Pdf';
+import {
+  generateCargoArrivalNoticeSeaFormat6Pdf,
+  isCargoArrivalNoticeSeaFormat6Code,
+} from './generateCargoArrivalNoticeSeaFormat6Pdf';
+import {
+  generateCargoArrivalNoticeSeaFormat7Pdf,
+  isCargoArrivalNoticeSeaFormat7Code,
+} from './generateCargoArrivalNoticeSeaFormat7Pdf';
+import {
+  generateCargoArrivalNoticeSeaFormat8Pdf,
+  isCargoArrivalNoticeSeaFormat8Code,
+} from './generateCargoArrivalNoticeSeaFormat8Pdf';
+import {
+  generateCargoArrivalNoticeSeaFormat9Pdf,
+  isCargoArrivalNoticeSeaFormat9Code,
+} from './generateCargoArrivalNoticeSeaFormat9Pdf';
+import {
+  generateCargoArrivalNoticeSeaFormat10Pdf,
+  isCargoArrivalNoticeSeaFormat10Code,
+} from './generateCargoArrivalNoticeSeaFormat10Pdf';
+import {
+  generateSeaArrivalNoticeLclVietnamPdf,
+  isSeaArrivalNoticeLclVietnamCode,
+} from './generateSeaArrivalNoticeLclVietnamPdf';
+import {
+  generateCargoArrivalNoticeSeaFormat3Pdf,
+  isCargoArrivalNoticeSeaFormat3Code,
+} from './generateCargoArrivalNoticeSeaFormat3Pdf';
+import {
+  generateCargoArrivalNoticeSeaFormat1Pdf,
+  isCargoArrivalNoticeSeaFormat1Code,
+} from './generateCargoArrivalNoticeSeaFormat1Pdf';
+import {
+  generateCargoArrivalNoticeSeaFormat2Pdf,
+  isCargoArrivalNoticeSeaFormat2Code,
+} from './generateCargoArrivalNoticeSeaFormat2Pdf';
+import {
+  generateCargoArrivalNoticeSeaWithoutChargesFormat1Pdf,
+  isCargoArrivalNoticeSeaWithoutChargesFormat1Code,
+} from './generateCargoArrivalNoticeSeaWithoutChargesFormat1Pdf';
+import {
+  generateCargoArrivalNoticeSeaWithoutChargesPdf,
+  isCargoArrivalNoticeSeaWithoutChargesCode,
+} from './generateCargoArrivalNoticeSeaWithoutChargesPdf';
+import {
+  generateCargoArrivalNoticeReportFormat1Pdf,
+  isCargoArrivalNoticeReportFormat1Code,
+} from './generateCargoArrivalNoticeReportFormat1Pdf';
 
 /**
  * Arrival Confirmation / Information measured faces shred title + meta.
@@ -610,6 +658,286 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Cargo Arrival Notice Report Format-1 (FORMAT-1 JASPER JSON shell): org
+  // letterhead + colorful footer, letter body, 3-col parties, growing cells.
+  if (isCargoArrivalNoticeReportFormat1Code(code)) {
+    const blob = await generateCargoArrivalNoticeReportFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 1,
+          name: 'Cargo Arrival Notice Report Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Without Charges (rpm_ref_251): HBL title,
+  // Client|Shipper + Consignee|Notify1, goods only.
+  if (isCargoArrivalNoticeSeaWithoutChargesCode(code)) {
+    const blob = await generateCargoArrivalNoticeSeaWithoutChargesPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 30,
+          name: 'Cargo Arrival Notice –Sea Without Charges',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Without Charges Format-1: navy title, Shipper|
+  // Consignee + Notify1, goods only, PP/CC, short terms.
+  if (isCargoArrivalNoticeSeaWithoutChargesFormat1Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaWithoutChargesFormat1Pdf(
+      code,
+      data,
+      { logoUrl: options.logoUrl || data.logoUrl },
+    );
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 27,
+          name: 'Cargo Arrival Notice SEA Without Charges Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-2: navy title, Consignee|Shipper, goods +
+  // charges, multi-page terms (skips measured pin truncate).
+  if (isCargoArrivalNoticeSeaFormat2Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat2Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 24,
+          name: 'Cargo Arrival Notice SEA Format-2',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-1: navy title, Shipper|Consignee + Notify1,
+  // goods + charges, short terms (skips measured pin truncate).
+  if (isCargoArrivalNoticeSeaFormat1Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 26,
+          name: 'Cargo Arrival Notice SEA Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-3 / FG SEA rpm_ref_1172: bold labels,
+  // growing wrap cells (skips measured pin truncate).
+  if (isCargoArrivalNoticeSeaFormat3Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat3Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const is1172 = /RPM_REF_1172|FG_CARGO_ARRIVAL_NOTICE_SEA$/i.test(code);
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: is1172 ? 23 : 25,
+          name: is1172
+            ? 'FG Cargo Arrival Notice SEA'
+            : 'Cargo Arrival Notice SEA Format-3',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-6: dynamic face (Consignee|Shipper, container
+  // + charges tables, bold labels — skips measured pin truncate).
+  if (isCargoArrivalNoticeSeaFormat6Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat6Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 6,
+          name: 'Arrival Notice Report Format-6 Cargo Arrival Notice SEA',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-7: Shipper|Consignee + Notify1, same tables.
+  if (isCargoArrivalNoticeSeaFormat7Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat7Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 7,
+          name: 'Arrival Notice Report Format-7 Cargo Arrival Notice SEA',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-8 Without Charges: same parties/goods, no
+  // charges table — PP/CC label, bold growing cells.
+  if (isCargoArrivalNoticeSeaFormat8Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat8Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 8,
+          name: 'Arrival Notice Report Format-8 Cargo Arrival Notice SEA Without Charges',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-9 Without Charges: Client|Shipper,
+  // Consignee|Notify1, HBL in title, goods only.
+  if (isCargoArrivalNoticeSeaFormat9Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat9Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 9,
+          name: 'Arrival Notice Report Format-9 Cargo Arrival Notice SEA Without Charges',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Arrival Notice SEA Format-10 FCL Vietnam: bilingual labels, cargo +
+  // charges (USD/VND), growing wrap cells.
+  if (isCargoArrivalNoticeSeaFormat10Code(code)) {
+    const blob = await generateCargoArrivalNoticeSeaFormat10Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 10,
+          name: 'Arrival Notice Report Format-10 SEA Arrival Notice FCL Vietnam',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // SEA Arrival Notice LCL Vietnam (rpm_ref_422): navy bilingual title, LCL
+  // cargo headers (WAREHOUSE), growing wrap cells — skips measured pin truncate.
+  if (isSeaArrivalNoticeLclVietnamCode(code)) {
+    const blob = await generateSeaArrivalNoticeLclVietnamPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 28,
+          name: 'SEA Arrival Notice LCL Vietnam',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // Delivery Order Format-15: dynamic sea DO (vessel meta + marks/packages/cargo
   // table with growing cells — skips measured pin truncate).
   if (isDeliveryOrderFormat15Code(code)) {
@@ -755,12 +1083,14 @@ export async function generateCatalogLayoutPdf(
   }
 
   // Pinned spec geometry for every code that has reports/specs/<code>.json.
-  // Dedicated faces keep their own measured drawers.
+  // Dedicated faces keep their own measured drawers — never DEV measured pin
+  // (fixed slots clip "CARGO ARRIVAL NOTICE" → "CARGO ARRIV", "Terms" → "T erms").
   const dedicatedFace =
     isReferenceAccuratePdfCode(code) ||
     isOfficialMeasuredNativeCode(code) ||
     isHblJasperPilotCode(code) ||
-    isHawbOfficialNativeCode(code);
+    isHawbOfficialNativeCode(code) ||
+    prefersDedicatedClientPdfOverPack(code);
   if (!allowSample && !dedicatedFace && !prefersArrivalConfirmationHtmlShell(code)) {
     const measured = await tryMeasuredSpecPdf(code, data);
     if (measured) return { blob: measured, preview: enrichmentPreviewMeta(code) };
@@ -833,7 +1163,18 @@ export async function generateCatalogLayoutPdf(
     !isCargoArrivalNoticeAirCode(code) &&
     !isCargoArrivalNoticeAirWithoutChargesCode(code) &&
     !isDeliveryOrderAirJasperCode(code) &&
-    !isDeliveryOrderFormat15Code(code)
+    !isDeliveryOrderFormat15Code(code) &&
+    !isCargoArrivalNoticeSeaFormat1Code(code) &&
+    !isCargoArrivalNoticeSeaWithoutChargesCode(code) &&
+    !isCargoArrivalNoticeSeaWithoutChargesFormat1Code(code) &&
+    !isCargoArrivalNoticeReportFormat1Code(code) &&
+    !isCargoArrivalNoticeSeaFormat2Code(code) &&
+    !isCargoArrivalNoticeSeaFormat3Code(code) &&
+    !isCargoArrivalNoticeSeaFormat6Code(code) &&
+    !isCargoArrivalNoticeSeaFormat7Code(code) &&
+    !isCargoArrivalNoticeSeaFormat8Code(code) &&
+    !isCargoArrivalNoticeSeaFormat9Code(code) &&
+    !isCargoArrivalNoticeSeaFormat10Code(code)
   ) {
     // Generate panel / catalogue: always merge org chrome for measured faces so
     // letterhead is never blank after pin FRESA wipes (Format-10/11 Generate).
@@ -1250,8 +1591,11 @@ export async function generateCatalogLayoutPdf(
   return { blob, preview };
 }
 
-export function hasCatalogLayoutPdf(code: string): boolean {
-  if (isOfficialMeasuredNativeCode(code)) return true;
+/**
+ * Dedicated pdf-lib faces that must win over a shared backend pack
+ * (e.g. sea.arrival_notice). Packs clip titles/labels and collapse formats.
+ */
+export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isFreightManifestLclExportsCode(code)) return true;
   if (isFreightManifestGroupageImportsCode(code)) return true;
   if (isShipmentFreightManifestCode(code)) return true;
@@ -1268,7 +1612,25 @@ export function hasCatalogLayoutPdf(code: string): boolean {
   if (isCargoArrivalNoticeAirWithoutChargesCode(code)) return true;
   if (isDeliveryOrderAirJasperCode(code)) return true;
   if (isDeliveryOrderFormat15Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat1Code(code)) return true;
+  if (isCargoArrivalNoticeSeaWithoutChargesCode(code)) return true;
+  if (isCargoArrivalNoticeSeaWithoutChargesFormat1Code(code)) return true;
+  if (isCargoArrivalNoticeReportFormat1Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat2Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat3Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat6Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat7Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat8Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat9Code(code)) return true;
+  if (isCargoArrivalNoticeSeaFormat10Code(code)) return true;
+  if (isSeaArrivalNoticeLclVietnamCode(code)) return true;
   if (isDebitNoteReportFormatCode(code)) return true;
+  return false;
+}
+
+export function hasCatalogLayoutPdf(code: string): boolean {
+  if (isOfficialMeasuredNativeCode(code)) return true;
+  if (prefersDedicatedClientPdfOverPack(code)) return true;
   if (isHblFormatCode(code) && hasHblSamplePdf(code)) return true;
   if (isHawbFormatCode(code) && hasHawbSamplePdf(code)) return true;
   if (isHawbOfficialNativeCode(code)) return true;
@@ -1281,6 +1643,7 @@ export function hasFreightnestGeneratePath(code: string): boolean {
   if (isHblJasperPilotCode(code)) return true;
   if (isHawbOfficialNativeCode(code)) return true;
   if (isOfficialMeasuredNativeCode(code)) return true;
+  if (prefersDedicatedClientPdfOverPack(code)) return true;
   if (supportsTemplateV2(code)) return true;
   if (resolveAnyFormatUiLayout(code)) return true;
   if (isHblFormatCode(code)) return true; // classic family

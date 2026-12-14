@@ -7,6 +7,8 @@ import type { InvoiceFormatPreview } from '../types/invoiceFormatPreview.types';
 import { generateInvoiceFormatLayoutPdf } from '../utils/generateInvoiceFormatLayoutPdf';
 import {
   generateCatalogLayoutPdf,
+  hasCatalogLayoutPdf,
+  prefersDedicatedClientPdfOverPack,
   type GenerateCatalogLayoutPdfOptions,
 } from '../utils/generateCatalogLayoutPdf';
 import {
@@ -115,7 +117,11 @@ export function useCatalogFormatLayoutPdf({
         logoUrl: dataOverrides?.logoUrl || data.logoUrl || orgChrome.logoUrl,
       };
       setLastData(merged);
+      // Dedicated pdf-lib faces (Arrival Notice SEA Without Charges, etc.) must
+      // never fall through to JSON pin shells that clip titles to "CARGO ARRIV".
       const preferCatalog =
+        prefersDedicatedClientPdfOverPack(previewCode) ||
+        hasCatalogLayoutPdf(previewCode) ||
         supportsTemplateV2(previewCode) ||
         merged.entityBound ||
         isOfficialMeasuredNativeCode(previewCode) ||
@@ -126,7 +132,8 @@ export function useCatalogFormatLayoutPdf({
           logoUrl: orgChrome.logoUrl,
           preferTemplateV2:
             catalogGenerateOptions?.preferTemplateV2 ??
-            (!isOfficialMeasuredNativeCode(previewCode) &&
+            (!prefersDedicatedClientPdfOverPack(previewCode) &&
+              !isOfficialMeasuredNativeCode(previewCode) &&
               !isReferenceAccuratePdfCode(previewCode)),
           preferHawbOfficial:
             catalogGenerateOptions?.preferHawbOfficial ??
