@@ -93,6 +93,32 @@ import {
   resolveArrivalConfirmationFamilyVariant,
 } from './generateArrivalConfirmationFamilyPdf';
 import {
+  generateFgArrivalInformationPdf,
+  isFgArrivalInformationCode,
+} from './generateFgArrivalInformationPdf';
+import {
+  generateFgConsignmentDeliveryNoteFamilyPdf,
+  isFgConsignmentDeliveryNoteFamilyCode,
+  resolveFgConsignmentDeliveryNoteVariant,
+} from './generateFgConsignmentDeliveryNoteFamilyPdf';
+import {
+  generateFgDeliveryNocLetterPdf,
+  isFgDeliveryNocLetterCode,
+} from './generateFgDeliveryNocLetterPdf';
+import {
+  generateFgDeliveryNotePdf,
+  isFgDeliveryNoteCode,
+} from './generateFgDeliveryNotePdf';
+import {
+  generateFgDeliveryNoteFormatFamilyPdf,
+  isFgDeliveryNoteFormatFamilyCode,
+  resolveFgDeliveryNoteFormatVariant,
+} from './generateFgDeliveryNoteFormatFamilyPdf';
+import {
+  generateFgNoticeOfDeliveryPdf,
+  isFgNoticeOfDeliveryCode,
+} from './generateFgNoticeOfDeliveryPdf';
+import {
   generateCargoManifestReportFormatPdf,
   isCargoManifestReportFormatBaseCode,
 } from './generateCargoManifestReportFormatPdf';
@@ -100,6 +126,64 @@ import {
   generateCartingConfirmationReportFormatPdf,
   isCartingConfirmationReportFormatCode,
 } from './generateCartingConfirmationReportFormatPdf';
+import {
+  generateConsolIgmFillingLetterJasperPdf,
+  isConsolIgmFillingLetterJasperCode,
+} from './generateConsolIgmFillingLetterJasperPdf';
+import {
+  generateContainerMovementFacilitationCellNotePdf,
+  isContainerMovementFacilitationCellNoteCode,
+} from './generateContainerMovementFacilitationCellNotePdf';
+import { generateContainerVgmFormPdf, isContainerVgmFormCode } from './generateContainerVgmFormPdf';
+import {
+  generateDeliveryConfirmationOsaPdf,
+  isDeliveryConfirmationOsaCode,
+} from './generateDeliveryConfirmationOsaPdf';
+import {
+  generateDeliveryConfirmationReportFormatPdf,
+  isDeliveryConfirmationReportFormatCode,
+} from './generateDeliveryConfirmationReportFormatPdf';
+import {
+  generateExchangeLetterToCarrierAgentPdf,
+  isExchangeLetterToCarrierAgentCode,
+} from './generateExchangeLetterToCarrierAgentPdf';
+import {
+  generateFcrDocumentReportFormatPdf,
+  isFcrDocumentReportFormatCode,
+} from './generateFcrDocumentReportFormatPdf';
+import {
+  generateImportSecurityFillingJasperAmsPdf,
+  isImportSecurityFillingJasperAmsCode,
+} from './generateImportSecurityFillingJasperAmsPdf';
+import {
+  generateImportTallySheetReportFormatPdf,
+  isImportTallySheetReportFormatCode,
+} from './generateImportTallySheetReportFormatPdf';
+import {
+  generateIsfFilingDocumentFamilyPdf,
+  isIsfFilingDocumentFamilyCode,
+  resolveIsfFilingDocumentVariant,
+} from './generateIsfFilingDocumentFamilyPdf';
+import {
+  generateLetterOfGuaranteeReportFormatPdf,
+  isLetterOfGuaranteeReportFormatCode,
+} from './generateLetterOfGuaranteeReportFormatPdf';
+import {
+  generatePickupConfirmationReportFormatPdf,
+  isPickupConfirmationReportFormatCode,
+} from './generatePickupConfirmationReportFormatPdf';
+import {
+  generatePrealertUsaJasperReportFormatPdf,
+  isPrealertUsaJasperReportFormatCode,
+} from './generatePrealertUsaJasperReportFormatPdf';
+import {
+  generateProofOfDeliveryReportFormatPdf,
+  isProofOfDeliveryReportFormatCode,
+} from './generateProofOfDeliveryReportFormatPdf';
+import {
+  generateSailingConfirmationReportFormatPdf,
+  isSailingConfirmationReportFormatCode,
+} from './generateSailingConfirmationReportFormatPdf';
 import {
   generateRiderSheetExportManifestPdf,
   isRiderSheetExportManifestCode,
@@ -272,15 +356,12 @@ import {
 } from './generateCargoArrivalNoticeReportFormat1Pdf';
 
 /**
- * FG Arrival Information measured faces shred title + meta; keep the
- * html2canvas JSON shell for the FG variant only. Arrival Confirmation
- * (Format-1 / Report Format) and Arrival Information have dedicated pdf-lib
- * faces (`generateArrivalConfirmationFamilyPdf`) that must win — never shell.
+ * Arrival Confirmation / Information (incl. FG) use dedicated pdf-lib faces.
+ * Never prefer the html2canvas JSON shell for these codes.
  */
 function prefersArrivalHtmlShell(code: string): boolean {
-  const c = code.trim().toUpperCase();
-  if (isArrivalConfirmationFamilyCode(c)) return false;
-  return c === 'FG_ARRIVAL_INFORMATION' || c === 'FG_ARRIVAL_INFORMATION_RPM_REF_871';
+  void code;
+  return false;
 }
 
 /** @deprecated Use prefersArrivalHtmlShell */
@@ -889,6 +970,144 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // FG Arrival Information: navy title + 2×2 parties + Booking No meta + cargo.
+  if (isFgArrivalInformationCode(code)) {
+    const blob = await generateFgArrivalInformationPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 15,
+          name: 'FG Arrival Information',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Consignment Delivery Note (+ Format-1): growing shipper/consignee/cargo + clauses.
+  if (isFgConsignmentDeliveryNoteFamilyCode(code)) {
+    const blob = await generateFgConsignmentDeliveryNoteFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveFgConsignmentDeliveryNoteVariant(code);
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: variant === 'format1' ? 10 : 9,
+          name:
+            variant === 'format1'
+              ? 'FG Consignment Delivery Note Format-1'
+              : 'FG Consignment Delivery Note',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery NOC Letter: confirmation band + growing parties/meta (pin 1320).
+  if (isFgDeliveryNocLetterCode(code)) {
+    const blob = await generateFgDeliveryNocLetterPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 11,
+          name: 'FG Delivery NOC Letter',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Note: Date/Job/M/S + growing cargo + acknowledgement (pin 1276).
+  if (isFgDeliveryNoteCode(code)) {
+    const blob = await generateFgDeliveryNotePdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 6,
+          name: 'FG Delivery Note',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Note Format-1 + Format UK: growing parties/cargo (pins 1337/1305).
+  if (isFgDeliveryNoteFormatFamilyCode(code)) {
+    const blob = await generateFgDeliveryNoteFormatFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveFgDeliveryNoteFormatVariant(code);
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: variant === 'uk' ? 8 : 7,
+          name:
+            variant === 'uk' ? 'FG Delivery Note Format UK' : 'FG Delivery Note Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Notice Of Delivery: Shipper/Consignee/Notify + growing cargo (pin 905).
+  if (isFgNoticeOfDeliveryCode(code)) {
+    const blob = await generateFgNoticeOfDeliveryPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 38,
+          name: 'FG Notice Of Delivery',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // Cargo Manifest Report Format (base only, landscape): org letterhead, meta
   // grid, orange-header cargo table with growing cells + page breaks.
   if (isCargoManifestReportFormatBaseCode(code)) {
@@ -925,6 +1144,343 @@ export async function generateCatalogLayoutPdf(
           code,
           formatNumber: 22,
           name: 'Carting Confirmation Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Consol IGM Filling Letter Jasper: customs letter with growing consignee
+  // table (skips html2canvas / measured shred).
+  if (isConsolIgmFillingLetterJasperCode(code)) {
+    const blob = await generateConsolIgmFillingLetterJasperPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 12,
+          name: 'Consol IGM Filling Letter Jasper Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Container Movement Facilitation Cell Note: full (never shredded) title
+  // band + nine-column table whose consignee address grows.
+  if (isContainerMovementFacilitationCellNoteCode(code)) {
+    const blob = await generateContainerMovementFacilitationCellNotePdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 13,
+          name: 'Container Movement Facilitation Cell Note Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Container VGM Form: Sr.No | Details | Particulars (rows 1*–16), no
+  // company branding, signature & seal block.
+  if (isContainerVgmFormCode(code)) {
+    const blob = await generateContainerVgmFormPdf(code, data);
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 23,
+          name: 'Container VGM Form Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Confirmation OSA (and catalogue-hidden RPM REF 733): growing
+  // party/meta blocks — never the shredded measured pin.
+  if (isDeliveryConfirmationOsaCode(code)) {
+    const blob = await generateDeliveryConfirmationOsaPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 2,
+          name: 'Delivery Confirmation OSA Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Confirmation Report Format: Client|Notify + Dear Sir letter
+  // (skips shredded measured / html2canvas path).
+  if (isDeliveryConfirmationReportFormatCode(code)) {
+    const blob = await generateDeliveryConfirmationReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 1,
+          name: 'Delivery Confirmation Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Exchange Letter To Carrier Agent: blue EXCHANGE LETTER band + DO request letter.
+  if (isExchangeLetterToCarrierAgentCode(code)) {
+    const blob = await generateExchangeLetterToCarrierAgentPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 14,
+          name: 'Exchange Letter To Carrier Agent Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FCR Document: Forwarders Cargo Receipt with growing party/cargo cells.
+  if (isFcrDocumentReportFormatCode(code)) {
+    const blob = await generateFcrDocumentReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 25,
+          name: 'FCR Document Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Import Security Filling Jasper AMS: ISF (10+2) form with growing parties/cargo.
+  if (isImportSecurityFillingJasperAmsCode(code)) {
+    const blob = await generateImportSecurityFillingJasperAmsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 26,
+          name: 'Import Security Filling Jasper AMS Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Import Tally Sheet: meta grid + growing BL/marks/remarks table.
+  if (isImportTallySheetReportFormatCode(code)) {
+    const blob = await generateImportTallySheetReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 16,
+          name: 'Import Tally Sheet Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // ISF Filing Document (+ Format-1): ISF (10+2) form with growing parties/cargo.
+  if (isIsfFilingDocumentFamilyCode(code)) {
+    const blob = await generateIsfFilingDocumentFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveIsfFilingDocumentVariant(code);
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: variant === 'format1' ? 271 : 27,
+          name:
+            variant === 'format1'
+              ? 'ISF Filing Document Report Format 1'
+              : 'ISF Filing Document Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Letter Of Guarantee: indemnity letter + growing cargo description.
+  if (isLetterOfGuaranteeReportFormatCode(code)) {
+    const blob = await generateLetterOfGuaranteeReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 17,
+          name: 'Letter Of Guarantee Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Pickup Confirmation: Shipper|Consignee + routing + wrapping container desc.
+  if (isPickupConfirmationReportFormatCode(code)) {
+    const blob = await generatePickupConfirmationReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 29,
+          name: 'Pickup Confirmation Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Prealert USA Jasper: PRE ALERT form with growing parties/commodity.
+  if (isPrealertUsaJasperReportFormatCode(code)) {
+    const blob = await generatePrealertUsaJasperReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 31,
+          name: 'Prealert USA Jasper Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Proof Of Delivery: Client|Notify + growing cargo description (pin + RPM aliases).
+  if (isProofOfDeliveryReportFormatCode(code)) {
+    const blob = await generateProofOfDeliveryReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 39,
+          name: 'Proof Of Delivery Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Sailing Confirmation: title band + growing meta + wrapping sailing letter.
+  if (isSailingConfirmationReportFormatCode(code)) {
+    const blob = await generateSailingConfirmationReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 12,
+          name: 'Sailing Confirmation Report Format',
           samplePdfUrl: null,
           layoutKind: 'generic',
           paper: 'A4',
@@ -2307,8 +2863,29 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isDeliveryOrderFormat15Code(code)) return true;
   if (isFgArrivalNoticeFamilyCode(code)) return true;
   if (isArrivalConfirmationFamilyCode(code)) return true;
+  if (isFgArrivalInformationCode(code)) return true;
+  if (isFgConsignmentDeliveryNoteFamilyCode(code)) return true;
+  if (isFgDeliveryNocLetterCode(code)) return true;
+  if (isFgDeliveryNoteCode(code)) return true;
+  if (isFgDeliveryNoteFormatFamilyCode(code)) return true;
+  if (isFgNoticeOfDeliveryCode(code)) return true;
   if (isCargoManifestReportFormatBaseCode(code)) return true;
   if (isCartingConfirmationReportFormatCode(code)) return true;
+  if (isConsolIgmFillingLetterJasperCode(code)) return true;
+  if (isContainerMovementFacilitationCellNoteCode(code)) return true;
+  if (isContainerVgmFormCode(code)) return true;
+  if (isDeliveryConfirmationOsaCode(code)) return true;
+  if (isDeliveryConfirmationReportFormatCode(code)) return true;
+  if (isExchangeLetterToCarrierAgentCode(code)) return true;
+  if (isFcrDocumentReportFormatCode(code)) return true;
+  if (isImportSecurityFillingJasperAmsCode(code)) return true;
+  if (isImportTallySheetReportFormatCode(code)) return true;
+  if (isIsfFilingDocumentFamilyCode(code)) return true;
+  if (isLetterOfGuaranteeReportFormatCode(code)) return true;
+  if (isPickupConfirmationReportFormatCode(code)) return true;
+  if (isPrealertUsaJasperReportFormatCode(code)) return true;
+  if (isProofOfDeliveryReportFormatCode(code)) return true;
+  if (isSailingConfirmationReportFormatCode(code)) return true;
   if (isExportContainerReleaseOrderFormat1Code(code)) return true;
   if (isFgCargoArrivalNoticeCode(code)) return true;
   if (isCargoArrivalNoticeSeaFormat1Code(code)) return true;
