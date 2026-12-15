@@ -488,6 +488,9 @@ export function normalizeJobCharge(raw: unknown): JobCharge | null {
     is_provisional: bool(
       r.is_provisional ?? r.isProvisional ?? chargeSec?.is_provisional,
     ),
+    is_reimbursable: bool(
+      r.is_reimbursable ?? r.isReimbursable ?? chargeSec?.is_reimbursable,
+    ),
     party_id:
       pickString(r, 'party_id', 'partyId') ||
       saleWithAttach?.bill_to ||
@@ -1547,6 +1550,84 @@ export function normalizeJob(raw: unknown): Job | null {
             pickString(seaLcl, 'linked_export_job_id', 'linkedExportJobId') || undefined,
         }
       : undefined,
+    service_job_details: (() => {
+      const srv = asRecord(r.service_job_details ?? r.serviceJobDetails ?? r.service_details);
+      if (!srv) return undefined;
+      const tasksRaw = srv.warehouse_tasks ?? srv.warehouseTasks;
+      const warehouse_tasks = Array.isArray(tasksRaw)
+        ? tasksRaw.map((t) => String(t).trim()).filter(Boolean)
+        : undefined;
+      return {
+        service_category: pickString(srv, 'service_category', 'serviceCategory', 'category'),
+        job_date: pickString(srv, 'job_date', 'jobDate'),
+        linked_freight_job_id: pickString(
+          srv,
+          'linked_freight_job_id',
+          'linkedFreightJobId',
+          'linked_job_id',
+        ),
+        clearance_type: pickString(srv, 'clearance_type', 'clearanceType'),
+        port_location: pickString(srv, 'port_location', 'portLocation'),
+        carrier_document_ref: pickString(
+          srv,
+          'carrier_document_ref',
+          'carrierDocumentRef',
+        ),
+        customs_gd_number: pickString(srv, 'customs_gd_number', 'customsGdNumber', 'gd_number'),
+        gd_filing_date: pickString(srv, 'gd_filing_date', 'gdFilingDate'),
+        clearance_date: pickString(srv, 'clearance_date', 'clearanceDate'),
+        clearing_agent_vendor_id: pickString(
+          srv,
+          'clearing_agent_vendor_id',
+          'clearingAgentVendorId',
+        ),
+        pickup_address: pickString(srv, 'pickup_address', 'pickupAddress'),
+        pickup_city: pickString(srv, 'pickup_city', 'pickupCity'),
+        pickup_contact: pickString(srv, 'pickup_contact', 'pickupContact'),
+        dropoff_address: pickString(srv, 'dropoff_address', 'dropoffAddress'),
+        dropoff_city: pickString(srv, 'dropoff_city', 'dropoffCity'),
+        dropoff_contact: pickString(srv, 'dropoff_contact', 'dropoffContact'),
+        vehicle_type: pickString(srv, 'vehicle_type', 'vehicleType'),
+        container_numbers: (() => {
+          const rawCn = srv.container_numbers ?? srv.containerNumbers;
+          if (Array.isArray(rawCn)) {
+            const joined = rawCn.map((x) => String(x).trim()).filter(Boolean).join(', ');
+            return joined || undefined;
+          }
+          return pickString(srv, 'container_numbers', 'containerNumbers') || undefined;
+        })(),
+        transporter_vendor_id: pickString(
+          srv,
+          'transporter_vendor_id',
+          'transporterVendorId',
+        ),
+        vehicle_reg_no: pickString(srv, 'vehicle_reg_no', 'vehicleRegNo'),
+        driver_contact: pickString(srv, 'driver_contact', 'driverContact'),
+        pickup_date: pickString(srv, 'pickup_date', 'pickupDate'),
+        delivery_date: pickString(srv, 'delivery_date', 'deliveryDate'),
+        warehouse_facility: pickString(srv, 'warehouse_facility', 'warehouseFacility'),
+        storage_in_date: pickString(srv, 'storage_in_date', 'storageInDate'),
+        expected_out_date: pickString(srv, 'expected_out_date', 'expectedOutDate'),
+        space_volume: num(srv.space_volume ?? srv.spaceVolume),
+        space_unit: pickString(srv, 'space_unit', 'spaceUnit'),
+        warehouse_tasks,
+        document_certificate_type: pickString(
+          srv,
+          'document_certificate_type',
+          'documentCertificateType',
+        ),
+        issuing_authority: pickString(srv, 'issuing_authority', 'issuingAuthority'),
+        issuing_vendor_id: pickString(srv, 'issuing_vendor_id', 'issuingVendorId'),
+        certificate_reference: pickString(
+          srv,
+          'certificate_reference',
+          'certificateReference',
+        ),
+        submission_date: pickString(srv, 'submission_date', 'submissionDate'),
+        issue_date: pickString(srv, 'issue_date', 'issueDate'),
+        package_type: pickString(srv, 'package_type', 'packageType'),
+      };
+    })(),
     courier_details: courier
       ? {
           courier_vendor_id:

@@ -431,7 +431,29 @@ export function resolveJobDetailTabs(
     ];
   }
 
-  if (!apiTabs?.length) return [];
+  if (!apiTabs?.length) {
+    // SERVICE_JOB: BE may omit detail tabs until fully seeded — keep core ops surface.
+    // Other job types stay API-driven only (no silent fallback).
+    const jt = String(job.job_type || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_');
+    if (jt === 'SERVICE_JOB' || jt === 'SERVICE') {
+      const canViewCosting = job.actions?.can_view_costing !== false;
+      const fallback: JobDetailTab[] = [
+        { key: 'show_all', label: jobDetailTabLabel('show_all') },
+        { key: 'info', label: jobDetailTabLabel('info') },
+        { key: 'organization', label: jobDetailTabLabel('organization') },
+        ...(canViewCosting
+          ? [{ key: 'costing', label: jobDetailTabLabel('costing') }]
+          : []),
+        { key: 'history', label: jobDetailTabLabel('history') },
+        { key: 'ledger', label: jobDetailTabLabel('ledger') },
+      ];
+      return fallback;
+    }
+    return [];
+  }
 
   const canViewCosting = job.actions?.can_view_costing !== false;
 

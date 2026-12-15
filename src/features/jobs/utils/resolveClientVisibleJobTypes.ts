@@ -38,6 +38,9 @@ function mapOpsSubmoduleToJobTypes(sub: string): JobType[] {
   if (key.includes('sea_export')) return ['SEA_FCL_EXPORT', 'SEA_LCL_EXPORT'];
   if (key.includes('sea_import')) return ['SEA_FCL_IMPORT', 'SEA_LCL_IMPORT'];
   if (key.includes('customs')) return ['CUSTOMS_CLEARANCE'];
+  if (key === 'service_job' || key === 'service' || key.includes('service_job')) {
+    return ['SERVICE_JOB'];
+  }
   if (key.includes('road') || key === 'land' || key.includes('courier')) {
     return ['ROAD_FREIGHT', 'LAND', 'COURIER'];
   }

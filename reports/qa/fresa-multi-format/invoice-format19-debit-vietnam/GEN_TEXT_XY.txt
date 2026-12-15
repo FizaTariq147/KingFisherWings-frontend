@@ -29,8 +29,6 @@
  679.5  299.3 | ETD/ETA
  679.5  332.7 |  
  679.5  406.8 | :
- 679.5  409.0 |  
- 679.5  415.1 | 28-JAN-19 / 05-FEB-19
  664.8   18.9 | JOB
  664.8   34.3 |  
  664.8  125.2 | :
@@ -85,8 +83,6 @@
  619.5  544.3 | 7,000.00
  605.4   24.3 | 2
  605.4   28.7 |  
- 605.4   39.2 | TERMINAL HANDLING CHARGES 20"GP
- 605.4  188.6 |  
  605.4  241.2 | 1
  605.4  245.6 |  
  605.4  250.6 | 20' DRY CONTAINER
@@ -131,16 +127,12 @@
  562.4  285.6 | SUMMARY : $
  562.4  534.9 | 15,800.00
  545.5  351.8 | Exchange Rate
- 545.5  405.8 |  
- 545.5  466.0 | : VND 1
  535.3  351.8 | TOTAL (VND)
  535.3  401.4 |  
  535.3  466.0 | :
  535.3  468.2 |  
  535.3  472.8 | VND 15,800
  519.5   16.6 | Remarks :
- 519.5   52.6 |  
- 519.5   54.9 | 1X20: SHIPMENT TO JEBEL ALI - CMA CGM - PO NO. 9877777 DATE: 17/01/2019
  505.9   16.6 | Please pay by cash or pay at the exchange rate of VCB sold at the date of payment.
  496.9   16.6 | Freight payment by bank transfer tax rate of 0% but by cash tax rate of 10%
  487.8   16.6 | (vui lòng thanh toán bằng tiền mặt hoặc chuyển khoản vào tài khoản dưới đây theo tỷ giá bán ra của ngân hàng VCB tại thờ

@@ -96,6 +96,14 @@ const DEPT_JOB_TYPE_RULES: DeptAccessRule[] = [
     jobTypes: ['CUSTOMS_CLEARANCE'],
   },
   {
+    deptKey: 'service-job',
+    matrixModule: 'operations',
+    matrixSubmodule: 'service_job',
+    permission: 'menu_jobs_air_export',
+    permissionAny: ['menu_jobs_air_export'],
+    jobTypes: ['SERVICE_JOB'],
+  },
+  {
     deptKey: 'nvocc',
     matrixModule: 'nvocc',
     matrixSubmodule: 'module',
@@ -105,7 +113,7 @@ const DEPT_JOB_TYPE_RULES: DeptAccessRule[] = [
 ];
 
 /** Types that are not department-scoped — only shown when staff has unrestricted ops / tenant admin. */
-const UNSCOPED_WIZARD_TYPES: JobType[] = ['SERVICE_JOB', 'WAREHOUSE'];
+const UNSCOPED_WIZARD_TYPES: JobType[] = ['WAREHOUSE'];
 
 function hasPermission(
   permissions: readonly string[],
@@ -182,7 +190,15 @@ function staffCanAccessDept(
     // Door to Door shares Air / Sea ops grants until a dedicated matrix key is assigned.
     (rule.deptKey === 'door-to-door' &&
       (hasMatrixSubmoduleAccess(perms, 'operations', 'air_export', level) ||
-        hasMatrixSubmoduleAccess(perms, 'operations', 'sea_export', level)));
+        hasMatrixSubmoduleAccess(perms, 'operations', 'sea_export', level))) ||
+    // Service Job: show with other ops creates until service_job matrix is universal.
+    (rule.deptKey === 'service-job' &&
+      (hasMatrixSubmoduleAccess(perms, 'operations', 'air_export', level) ||
+        hasMatrixSubmoduleAccess(perms, 'operations', 'air_import', level) ||
+        hasMatrixSubmoduleAccess(perms, 'operations', 'sea_export', level) ||
+        hasMatrixSubmoduleAccess(perms, 'operations', 'sea_import', level) ||
+        hasMatrixSubmoduleAccess(perms, 'operations', 'road_freight', level) ||
+        hasMatrixSubmoduleAccess(perms, 'operations', 'customs_clearance', level)));
   if (matrixOk) {
     if (opts.unrestrictedOps) return true;
     // No explicit scope (null) → matrix alone is enough; [] stays locked above.
@@ -233,11 +249,37 @@ export type FilterJobTypesByStaffAccessOpts = {
    */
   unrestrictedOps?: boolean;
   isTenantAdmin?: boolean;
-  /** Super Admin Features allow-list — same gate as Sidebar `hasEnabledModule`. */
+  /** Super Admin Features allow-list - same gate as Sidebar `hasEnabledModule`. */
   isModuleEnabled?: (moduleKey: string) => boolean;
   /** Candidate list (defaults to wizard radios). */
   candidates?: readonly JobType[];
 };
+
+/**
+ * Expand /auth/me.writable_job_types so UI create aliases stay selectable.
+ * BE often omits SERVICE_JOB; keep it when staff can create other ops types.
+ * Door-to-Door is not offered on the shared Create Job grid.
+ */
+function expandWritableAllowList(writableJobTypes: readonly string[]): Set<JobType> {
+  const allow = new Set<JobType>();
+  for (const raw of writableJobTypes) {
+    const t = canonicalizeJobType(raw);
+    if (t) allow.add(t);
+    const token = String(raw ?? '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_');
+    if (token === 'SERVICE' || token === 'SERVICE_JOB') allow.add('SERVICE_JOB');
+  }
+
+  // Service Job shares the ops create surface until BE always returns SERVICE_JOB.
+  const hasOpsCreate = [...allow].some(
+    (t) => t !== 'NVOCC_EXPORT' && t !== 'NVOCC_IMPORT',
+  );
+  if (hasOpsCreate) allow.add('SERVICE_JOB');
+
+  return allow;
+}
 
 function intersectWithWritableAllowList(
   types: JobType[],
@@ -245,9 +287,7 @@ function intersectWithWritableAllowList(
 ): JobType[] {
   if (writableJobTypes === null || writableJobTypes === undefined) return types;
   if (!writableJobTypes.length) return [];
-  const allow = new Set(
-    writableJobTypes.map((t) => canonicalizeJobType(t)).filter(Boolean),
-  );
+  const allow = expandWritableAllowList(writableJobTypes);
   return types.filter((t) => allow.has(t));
 }
 

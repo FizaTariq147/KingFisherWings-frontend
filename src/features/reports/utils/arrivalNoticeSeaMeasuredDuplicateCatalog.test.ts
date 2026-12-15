@@ -6,7 +6,7 @@ import {
 import { listAllRegisteredFormatCatalogEntries } from '../data/resolveAnyFormatUiLayout';
 
 describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
-  it('hides repetitive SEA RPM REF measured faces including FCL/LCL Vietnam', () => {
+  it('hides repetitive SEA and FG Arrival Notice RPM REF measured faces', () => {
     expect(
       isArrivalNoticeSeaMeasuredDuplicateCode(
         'CARGO_ARRIVAL_NOTICE_SEA_FORMAT1_RPM_REF_446',
@@ -31,23 +31,86 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
       ),
     ).toBe(true);
     expect(
-      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
-        'CARGO_ARRIVAL_NOTICE_SEA_FORMAT1_RPM_REF_446',
-      ),
-    ).toBe(false);
+      isArrivalNoticeSeaMeasuredDuplicateCode('FG_ARRIVAL_NOTICE_RPM_REF_399'),
+    ).toBe(true);
     expect(
-      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
-        'SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420',
-      ),
-    ).toBe(false);
+      isArrivalNoticeSeaMeasuredDuplicateCode('FG_ARRIVAL_NOTICE_FORMAT2_RPM_REF_593'),
+    ).toBe(true);
     expect(
-      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
-        'SEA_ARRIVAL_NOTICE_LCL_VIETNAM_RPM_REF_422',
+      isArrivalNoticeSeaMeasuredDuplicateCode('FG_ARRIVAL_NOTICE_FORMAT3_RPM_REF_893'),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode('FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233'),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode(
+        'FG_CARGO_ARRIVAL_NOTICE_FORMAT1_RPM_REF_553',
       ),
-    ).toBe(false);
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode('FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3'),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode(
+        'FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT3_RPM_REF_1322',
+      ),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode(
+        'CARGO_ARRIVAL_NOTICE_AIR_WITHOUT_CHARGES_RPM_REF_363',
+      ),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode(
+        'CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES_RPM_REF_251',
+      ),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode(
+        'ARRIVAL_CONFIRMATION_FORMAT1_RPM_REF_732',
+      ),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode('ARRIVAL_CONFIRMATION_RPM_REF_152'),
+    ).toBe(true);
+    expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode('ARRIVAL_INFORMATION_RPM_REF_839'),
+    ).toBe(true);
     expect(
       shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
         'CARGO_ARRIVAL_NOTICE_SEA_FORMAT_1',
+      ),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue('ARRIVAL_CONFIRMATION'),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
+        'ARRIVAL_CONFIRMATION_FORMAT_1',
+      ),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue('ARRIVAL_INFORMATION'),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue('FG_ARRIVAL_NOTICE'),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue('FG_CARGO_ARRIVAL_NOTICE'),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
+        'CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3',
+      ),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
+        'CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES',
+      ),
+    ).toBe(true);
+    expect(
+      shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
+        'CARGO_ARRIVAL_NOTICE_AIR_WITHOUT_CHARGES_REPORT_FORMAT',
       ),
     ).toBe(true);
   });
@@ -61,11 +124,36 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
     expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_27')).toBe(false);
     expect(codes.has('SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420')).toBe(false);
     expect(codes.has('SEA_ARRIVAL_NOTICE_LCL_VIETNAM_RPM_REF_422')).toBe(false);
+    expect(codes.has('FG_ARRIVAL_NOTICE_RPM_REF_399')).toBe(false);
+    expect(codes.has('FG_ARRIVAL_NOTICE_FORMAT2_RPM_REF_593')).toBe(false);
+    expect(codes.has('FG_ARRIVAL_NOTICE_FORMAT3_RPM_REF_893')).toBe(false);
+    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233')).toBe(false);
+    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_FORMAT1_RPM_REF_553')).toBe(false);
+    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3')).toBe(false);
+    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT3_RPM_REF_1322')).toBe(false);
+    expect(codes.has('CARGO_ARRIVAL_NOTICE_AIR_WITHOUT_CHARGES_RPM_REF_363')).toBe(false);
+    expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES_RPM_REF_251')).toBe(false);
+    expect(codes.has('ARRIVAL_CONFIRMATION_FORMAT1_RPM_REF_732')).toBe(false);
+    expect(codes.has('ARRIVAL_CONFIRMATION_RPM_REF_152')).toBe(false);
+    expect(codes.has('ARRIVAL_INFORMATION_RPM_REF_839')).toBe(false);
     expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_FORMAT_1')).toBe(true);
+    expect(codes.has('ARRIVAL_CONFIRMATION')).toBe(true);
+    expect(codes.has('ARRIVAL_CONFIRMATION_FORMAT_1')).toBe(true);
+    expect(codes.has('ARRIVAL_INFORMATION')).toBe(true);
     expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_FORMAT_2')).toBe(true);
+    expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3')).toBe(true);
+    expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES')).toBe(true);
+    expect(codes.has('CARGO_ARRIVAL_NOTICE_AIR_WITHOUT_CHARGES_REPORT_FORMAT')).toBe(true);
     expect(codes.has('ARRIVAL_NOTICE_REPORT_FORMAT_10_SEA_ARRIVAL_NOTICE_FCL_VIETNAM')).toBe(
       true,
     );
     expect(codes.has('SEA_ARRIVAL_NOTICE_LCL_VIETNAM')).toBe(true);
+    expect(codes.has('FG_ARRIVAL_NOTICE')).toBe(true);
+    expect(codes.has('FG_ARRIVAL_NOTICE_FORMAT_2')).toBe(true);
+    expect(codes.has('FG_ARRIVAL_NOTICE_FORMAT_3')).toBe(true);
+    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE')).toBe(true);
+    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_FORMAT_1')).toBe(true);
   });
 });
+
+

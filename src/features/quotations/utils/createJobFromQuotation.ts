@@ -44,7 +44,15 @@ export async function quotationToCreateJobDto(quotation: Quotation): Promise<Cre
       : {}),
     billing_party_id: quotation.customer_id || undefined,
     ...(jobType === 'SERVICE_JOB'
-      ? {}
+      ? {
+          // No ports/containers — carry cargo summary only (OpenAPI Service Job).
+          commodity: quotation.commodity || undefined,
+          hs_code: quotation.hs_code || undefined,
+          gross_weight: quotation.gross_weight,
+          chargeable_weight: quotation.chargeable_weight,
+          volume_cbm: quotation.volume_cbm,
+          pieces: quotation.pieces,
+        }
       : {
           ...(originPort ? { origin_port_id: originPort } : {}),
           ...(destPort ? { dest_port_id: destPort } : {}),

@@ -480,14 +480,71 @@ export function JobOverviewPanel({ job }: { job: Job }) {
 
       {isService && (
         <Section title="Service job details">
+          <Row
+            label="Service category"
+            value={job.service_job_details?.service_category?.replaceAll('_', ' ')}
+          />
+          <Row label="Job date" value={job.service_job_details?.job_date} />
+          <Row
+            label="Linked freight job"
+            value={job.service_job_details?.linked_freight_job_id}
+            hideWhenEmpty
+          />
+          <Row
+            label="Clearance type"
+            value={job.service_job_details?.clearance_type?.replaceAll('_', ' ')}
+            hideWhenEmpty
+          />
+          <Row
+            label="Port / location"
+            value={job.service_job_details?.port_location?.replaceAll('_', ' ')}
+            hideWhenEmpty
+          />
+          <Row
+            label="GD number"
+            value={job.service_job_details?.customs_gd_number}
+            hideWhenEmpty
+          />
+          <Row
+            label="Pickup"
+            value={
+              [
+                job.service_job_details?.pickup_address,
+                job.service_job_details?.pickup_city,
+              ]
+                .filter(Boolean)
+                .join(', ') || undefined
+            }
+            hideWhenEmpty
+          />
+          <Row
+            label="Drop-off"
+            value={
+              [
+                job.service_job_details?.dropoff_address,
+                job.service_job_details?.dropoff_city,
+              ]
+                .filter(Boolean)
+                .join(', ') || undefined
+            }
+            hideWhenEmpty
+          />
+          <Row
+            label="Warehouse"
+            value={job.service_job_details?.warehouse_facility}
+            hideWhenEmpty
+          />
+          <Row
+            label="Certificate type"
+            value={job.service_job_details?.document_certificate_type?.replaceAll('_', ' ')}
+            hideWhenEmpty
+          />
           <Row label="Commodity" value={job.commodity} />
-          <Row label="Cargo category" value={job.cargo_category} />
-          <Row label="Service scope" value={job.service_scope} />
-          <Row label="Incoterms" value={job.incoterms} />
-          <Row label="Origin" value={labels.originLabel} />
-          <Row label="Destination" value={labels.destinationLabel} />
-          <Row label="Origin door" value={job.origin_door_address} />
-          <Row label="Dest door" value={job.dest_door_address} />
+          <Row
+            label="Package type"
+            value={job.service_job_details?.package_type?.replaceAll('_', ' ')}
+            hideWhenEmpty
+          />
           <Row label="Pieces" value={job.pieces} />
           <Row label="Gross weight" value={job.gross_weight} />
           <Row label="Volume (CBM)" value={job.volume_cbm} />

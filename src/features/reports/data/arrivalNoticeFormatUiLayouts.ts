@@ -39,6 +39,40 @@ function resolveArrivalLayoutCode(code: string): string {
   ) {
     return 'FG_ARRIVAL_INFORMATION';
   }
+  // Export Container Release Order pin (misnamed as Cargo Arrival Notice Format1).
+  if (
+    (needle === 'FG_CARGO_ARRIVAL_NOTICE_FORMAT1_RPM_REF_553' ||
+      needle === 'FG_CARGO_ARRIVAL_NOTICE_FORMAT1') &&
+    byCode.has('FG_CARGO_ARRIVAL_NOTICE_FORMAT_1')
+  ) {
+    return 'FG_CARGO_ARRIVAL_NOTICE_FORMAT_1';
+  }
+  if (
+    needle === 'FG_ARRIVAL_NOTICE_RPM_REF_399' &&
+    byCode.has('FG_ARRIVAL_NOTICE')
+  ) {
+    return 'FG_ARRIVAL_NOTICE';
+  }
+  if (
+    (needle === 'FG_ARRIVAL_NOTICE_FORMAT2_RPM_REF_593' ||
+      needle === 'FG_ARRIVAL_NOTICE_FORMAT2') &&
+    byCode.has('FG_ARRIVAL_NOTICE_FORMAT_2')
+  ) {
+    return 'FG_ARRIVAL_NOTICE_FORMAT_2';
+  }
+  if (
+    (needle === 'FG_ARRIVAL_NOTICE_FORMAT3_RPM_REF_893' ||
+      needle === 'FG_ARRIVAL_NOTICE_FORMAT3') &&
+    byCode.has('FG_ARRIVAL_NOTICE_FORMAT_3')
+  ) {
+    return 'FG_ARRIVAL_NOTICE_FORMAT_3';
+  }
+  if (
+    needle === 'FG_ARRIVALNOTICE_WITHOUT_CHG_RPM_REF_633' &&
+    byCode.has('FG_ARRIVAL_NOTICE_WITHOUT_CHARGES')
+  ) {
+    return 'FG_ARRIVAL_NOTICE_WITHOUT_CHARGES';
+  }
   if (needle === 'ARRIVAL_NOTICE_REPORT_FORMAT_1' || /^ARRIVAL_NOTICE_REPORT_FORMAT_\d+$/.test(needle)) {
     return byCode.has(ARRIVAL_FORMAT_1_SHELL) ? ARRIVAL_FORMAT_1_SHELL : needle;
   }
@@ -93,6 +127,16 @@ export function getArrivalNoticeFormatUiLayout(code: string): InvoiceFormatUiLay
       ...resolved,
       code: needle,
       name: 'ARRIVAL INFORMATION RPM REF 871',
+    };
+  }
+  if (
+    needle === 'FG_CARGO_ARRIVAL_NOTICE_FORMAT1_RPM_REF_553' ||
+    needle === 'FG_CARGO_ARRIVAL_NOTICE_FORMAT1'
+  ) {
+    return {
+      ...resolved,
+      code: needle,
+      name: 'FORMAT1 RPM REF 553',
     };
   }
   return {

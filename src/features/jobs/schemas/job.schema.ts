@@ -207,6 +207,11 @@ export const createJobBaseSchema = z.object({
       'OTHER',
     ])
     .optional(),
+  /** Customer PO / reference (Service Job header). */
+  client_reference_no: optionalTextUndef({ max: 200 }),
+  client_reference_type: optionalTextUndef({ max: 50 }),
+  /** Nested SERVICE_JOB category details. */
+  service_job_details: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const createJobSchema = createJobBaseSchema.superRefine(refineJobBusinessRules);

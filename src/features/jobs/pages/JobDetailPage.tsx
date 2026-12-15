@@ -291,8 +291,16 @@ export default function JobDetailPage() {
     job?.shipment_id && isUuid(job.shipment_id) ? job.shipment_id : undefined;
 
   const handoffLimited = isHandoffLimitedJob(job, user);
+  const isServiceJob =
+    String(job?.job_type || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_') === 'SERVICE_JOB';
+  // Local Service Jobs have no vessel/flight track — skip unless BE opts in.
   const canTracking =
-    !handoffLimited && job?.actions?.can_tracking !== false;
+    !handoffLimited &&
+    job?.actions?.can_tracking !== false &&
+    (!isServiceJob || job?.actions?.can_tracking === true);
 
   const openTrackTrace = () => {
     const params = new URLSearchParams(location.search);

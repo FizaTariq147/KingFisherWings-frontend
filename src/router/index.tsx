@@ -638,6 +638,10 @@ export const router = createBrowserRouter([
               { path: '/jobs/door-to-door-sea/new', element: <JobCreatePage /> },
               { path: '/jobs/door-to-door-sea/:id/edit', element: <JobEditPage /> },
               { path: '/jobs/door-to-door-sea/:id', element: <JobDetailPage /> },
+              { path: '/jobs/service-job', element: <JobListPage /> },
+              { path: '/jobs/service-job/new', element: <JobCreatePage /> },
+              { path: '/jobs/service-job/:id/edit', element: <JobEditPage /> },
+              { path: '/jobs/service-job/:id', element: <JobDetailPage /> },
               /* BE / notifications often use bare /jobs/:id — resolve segment then redirect */
               { path: '/jobs/:id', element: <JobDeepLinkPage /> },
             ],

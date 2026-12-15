@@ -474,6 +474,58 @@ export interface JobCourierDetail {
   linked_import_job_id?: string;
 }
 
+/**
+ * Nested SERVICE_JOB details - matches OpenAPI ServiceJobDetailsDto.
+ * Form UI may keep container_numbers as a comma-separated string; prepareJobPayload
+ * sends string[] to the API.
+ */
+export interface JobServiceJobDetail {
+  service_category?: string;
+  job_date?: string;
+  /** Optional link to an existing Air/Sea/D2D freight job. */
+  linked_freight_job_id?: string;
+  /** Customs Clearance Only */
+  clearance_type?: string;
+  port_location?: string;
+  carrier_document_ref?: string;
+  customs_gd_number?: string;
+  gd_filing_date?: string;
+  clearance_date?: string;
+  clearing_agent_vendor_id?: string;
+  /** Local Transportation / Haulage */
+  pickup_address?: string;
+  pickup_city?: string;
+  pickup_contact?: string;
+  dropoff_address?: string;
+  dropoff_city?: string;
+  dropoff_contact?: string;
+  vehicle_type?: string;
+  /** API: string[]; form edit often uses a single comma-separated string. */
+  container_numbers?: string | string[];
+  transporter_vendor_id?: string;
+  vehicle_reg_no?: string;
+  driver_contact?: string;
+  pickup_date?: string;
+  delivery_date?: string;
+  /** Warehousing & VAS */
+  warehouse_facility?: string;
+  storage_in_date?: string;
+  expected_out_date?: string;
+  /** OpenAPI types as string; numeric form values are coerced on send. */
+  space_volume?: number | string;
+  space_unit?: string;
+  warehouse_tasks?: string[];
+  /** Documentation / Inspection / Fumigation */
+  document_certificate_type?: string;
+  issuing_authority?: string;
+  issuing_vendor_id?: string;
+  certificate_reference?: string;
+  submission_date?: string;
+  issue_date?: string;
+  /** Cargo summary extras */
+  package_type?: string;
+}
+
 /** Matches Swagger UpdateLandJobDetailDto / nested land_details. */
 export interface JobLandDetail {
   trucker_id?: string;
@@ -714,6 +766,8 @@ export interface JobCharge {
   is_cost?: boolean;
   is_billable?: boolean;
   is_provisional?: boolean;
+  /** Pass-through / reimbursable (duty, port charges) - OpenAPI JobCostingChargeSectionResponseDto. */
+  is_reimbursable?: boolean;
   party_id?: string;
   party_name?: string;
   line_total?: number;
@@ -1726,6 +1780,8 @@ export interface Job {
   courier_details?: JobCourierDetail;
   land_details?: JobLandDetail;
   road_freight_details?: JobRoadFreightDetail;
+  /** Nested SERVICE_JOB category fields. */
+  service_job_details?: JobServiceJobDetail;
   service_scope?: JobServiceScope | string;
   origin_door_address?: string;
   dest_door_address?: string;
@@ -1764,6 +1820,8 @@ export interface CreateJobChargeDto {
   is_cost?: boolean;
   is_provisional?: boolean;
   is_billable?: boolean;
+  /** Pass-through / reimbursable (customs duty, port charges, etc.). */
+  is_reimbursable?: boolean;
   party_id?: string;
 }
 
@@ -1890,6 +1948,8 @@ export interface CreateJobChargesCompositeDto {
   sale?: SaleSectionDto;
   cost?: CostSectionDto;
   is_provisional?: boolean;
+  /** Pass-through / reimbursable - CompositeJobChargeDto. */
+  is_reimbursable?: boolean;
 }
 
 /** PATCH /jobs/:id/charges/:chargeId/sale | /cost */

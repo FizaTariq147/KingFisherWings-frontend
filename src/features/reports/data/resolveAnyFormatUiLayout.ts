@@ -43,6 +43,8 @@ import { shouldExposeProformaInvoiceReportFormatInCatalogue } from '../utils/pro
 import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
 import { shouldExposeCargoManifestReportFormatInCatalogue } from '../utils/cargoManifestReportFormatCatalog';
 import { shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue } from '../utils/arrivalNoticeSeaMeasuredDuplicateCatalog';
+import { shouldExposeDeliveryOrderMeasuredFaceInCatalogue } from '../utils/deliveryOrderMeasuredDuplicateCatalog';
+import { shouldExposeSeaDocsExtraFaceInCatalogue } from '../utils/seaDocsExtraDuplicateCatalog';
 import type { OfficialFaceFamily } from '../templates/official/officialFace.types';
 
 function reportFamilyFromMeasured(family: OfficialFaceFamily): ReportFamily {
@@ -127,8 +129,22 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     ...fromLayouts(listInvoiceFormatUiLayouts(), 'commercial', ['invoice'], 'invoice'),
     ...fromLayouts(listAccountsFormatUiLayouts(), 'finance', ['gl'], 'accounts'),
     ...fromLayouts(listWmsFormatUiLayouts(), 'wms', ['wms'], 'wms'),
-    ...fromLayouts(listArrivalNoticeFormatUiLayouts(), 'sea_docs', ['job'], 'arrival'),
-    ...fromLayouts(listDeliveryOrderFormatUiLayouts(), 'sea_docs', ['job'], 'delivery'),
+    ...fromLayouts(
+      listArrivalNoticeFormatUiLayouts().filter((row) =>
+        shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(row.code),
+      ),
+      'sea_docs',
+      ['job'],
+      'arrival',
+    ),
+    ...fromLayouts(
+      listDeliveryOrderFormatUiLayouts().filter((row) =>
+        shouldExposeDeliveryOrderMeasuredFaceInCatalogue(row.code),
+      ),
+      'sea_docs',
+      ['job'],
+      'delivery',
+    ),
     ...fromLayouts(listHawbFormatUiLayouts(), 'air_docs', ['job'], 'hawb'),
     ...fromLayouts(listHblFormatUiLayouts(), 'sea_docs', ['job'], 'hbl'),
     ...fromLayouts(
@@ -157,7 +173,8 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
       listSeaDocsExtraFormatUiLayouts().filter(
         (row) =>
           shouldExposeMawbDraftReportFormatInCatalogue(row.code) &&
-          shouldExposeCargoManifestReportFormatInCatalogue(row.code),
+          shouldExposeCargoManifestReportFormatInCatalogue(row.code) &&
+          shouldExposeSeaDocsExtraFaceInCatalogue(row.code),
       ),
       'sea_docs',
       ['job'],
@@ -190,6 +207,7 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     if (!shouldExposeMawbDraftReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeCargoManifestReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(face.code)) continue;
+    if (!shouldExposeDeliveryOrderMeasuredFaceInCatalogue(face.code)) continue;
     const key = face.code.toUpperCase();
     if (byCode.has(key)) continue;
     const family = reportFamilyFromMeasured(face.family);

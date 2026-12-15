@@ -3,6 +3,7 @@ import { prefersDedicatedClientPdfOverPack } from './generateCatalogLayoutPdf';
 import { CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES_CODE } from './generateCargoArrivalNoticeSeaWithoutChargesPdf';
 import { CARGO_ARRIVAL_NOTICE_REPORT_FORMAT_1_CODE } from './generateCargoArrivalNoticeReportFormat1Pdf';
 import { SEA_ARRIVAL_NOTICE_LCL_VIETNAM_CODE } from './generateSeaArrivalNoticeLclVietnamPdf';
+import { FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233_CODE } from './generateFgCargoArrivalNoticePdf';
 
 describe('prefersDedicatedClientPdfOverPack', () => {
   it('routes SEA Without Charges away from shared arrival_notice pack', () => {
@@ -29,6 +30,13 @@ describe('prefersDedicatedClientPdfOverPack', () => {
     expect(
       prefersDedicatedClientPdfOverPack('SEA_ARRIVAL_NOTICE_LCL_VIETNAM_RPM_REF_422'),
     ).toBe(true);
+  });
+
+  it('routes FG Cargo Arrival Notice rpm_ref_233 away from measured pin', () => {
+    expect(
+      prefersDedicatedClientPdfOverPack(FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233_CODE),
+    ).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('FG_CARGO_ARRIVAL_NOTICE')).toBe(true);
   });
 
   it('does not claim generic UI-layout-only codes', () => {

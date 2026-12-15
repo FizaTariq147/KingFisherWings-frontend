@@ -44,6 +44,9 @@ export const JOB_FORM_DEFAULTS: CreateJobDto = {
   origin_door_address: '',
   dest_door_address: '',
   cargo_category: undefined,
+  client_reference_no: '',
+  client_reference_type: '',
+  service_job_details: undefined,
 };
 
 const UUID_OPTIONAL_KEYS = [
@@ -121,6 +124,84 @@ function sanitizeD2dNestedDetails(
     delete mapped.cargo_ready_to;
   }
   return mapped;
+}
+
+const SERVICE_JOB_UUID_KEYS = [
+  'linked_freight_job_id',
+  'clearing_agent_vendor_id',
+  'transporter_vendor_id',
+  'issuing_vendor_id',
+] as const;
+
+const SERVICE_JOB_DATE_KEYS = [
+  'job_date',
+  'gd_filing_date',
+  'clearance_date',
+  'pickup_date',
+  'delivery_date',
+  'storage_in_date',
+  'expected_out_date',
+  'submission_date',
+  'issue_date',
+] as const;
+
+/** Align FE form bag with OpenAPI ServiceJobDetailsDto before POST/PATCH. */
+function sanitizeServiceJobDetails(raw: unknown): Record<string, unknown> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const src = raw as Record<string, unknown>;
+  const out: Record<string, unknown> = { ...src };
+
+  for (const key of SERVICE_JOB_UUID_KEYS) {
+    const v = out[key];
+    if (v == null || v === '') {
+      delete out[key];
+      continue;
+    }
+    if (typeof v === 'string' && !isUuid(v)) delete out[key];
+  }
+
+  for (const key of SERVICE_JOB_DATE_KEYS) {
+    const v = String(out[key] ?? '').trim();
+    if (!v) {
+      delete out[key];
+      continue;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}/.test(v)) delete out[key];
+    else out[key] = v.slice(0, 10);
+  }
+
+  // OpenAPI: container_numbers is string[]
+  const containers = out.container_numbers;
+  if (typeof containers === 'string') {
+    const list = containers
+      .split(/[,;\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (list.length) out.container_numbers = list;
+    else delete out.container_numbers;
+  } else if (Array.isArray(containers)) {
+    const list = containers.map((s) => String(s).trim()).filter(Boolean);
+    if (list.length) out.container_numbers = list;
+    else delete out.container_numbers;
+  } else {
+    delete out.container_numbers;
+  }
+
+  // OpenAPI: space_volume is string
+  if (out.space_volume != null && out.space_volume !== '') {
+    out.space_volume = String(out.space_volume);
+  } else {
+    delete out.space_volume;
+  }
+
+  if (Array.isArray(out.warehouse_tasks)) {
+    const tasks = out.warehouse_tasks.map((t) => String(t).trim()).filter(Boolean);
+    if (tasks.length) out.warehouse_tasks = tasks;
+    else delete out.warehouse_tasks;
+  }
+
+  const cleaned = omitEmpty(out);
+  return Object.keys(cleaned).length ? cleaned : undefined;
 }
 
 /**
@@ -273,6 +354,28 @@ export function prepareJobPayload(
     delete payload.container_count;
   }
 
+  if (jobType === 'SERVICE_JOB') {
+    delete payload.origin_port_id;
+    delete payload.dest_port_id;
+    delete payload.etd;
+    delete payload.eta;
+    delete payload.container_type_id;
+    delete payload.container_count;
+    delete payload.create_origin_port;
+    delete payload.create_dest_port;
+    delete payload.incoterms;
+    delete payload.service_scope;
+    delete payload.origin_door_address;
+    delete payload.dest_door_address;
+    delete payload.cargo_category;
+    const details = sanitizeServiceJobDetails(payload.service_job_details);
+    if (details) payload.service_job_details = details;
+    else delete payload.service_job_details;
+  } else {
+    // Do not leak service bag onto Air/Sea/etc creates.
+    delete payload.service_job_details;
+  }
+
   // Do not auto-inject billing_party_id — some tenants 500 when it duplicates shipper FK context.
 
   // Inline CreatePortDto — mutual exclusion with *_port_id (OpenAPI ValidateIf).
@@ -331,13 +434,32 @@ export function prepareMinimalJobCreatePayload(
     };
   }
 
-  // SERVICE_JOB: keep header-only fields — ports/containers from quotations often break create.
+  // SERVICE_JOB: no ports/containers; keep billing + cargo + nested service_job_details.
   if (jobType === 'SERVICE_JOB') {
     const out: Record<string, unknown> = {
       job_type: full.job_type,
       shipper_id: full.shipper_id,
     };
-    for (const key of ['company_id', 'branch_id', 'department_id', 'salesperson_id', 'notes'] as const) {
+    for (const key of [
+      'company_id',
+      'branch_id',
+      'department_id',
+      'billing_party_id',
+      'salesperson_id',
+      'ops_user_id',
+      'consignee_id',
+      'notes',
+      'customer_remarks',
+      'commodity',
+      'hs_code',
+      'pieces',
+      'gross_weight',
+      'volume_cbm',
+      'client_reference_no',
+      'client_reference_type',
+      'service_job_details',
+      'tags',
+    ] as const) {
       if (full[key] !== undefined) out[key] = full[key];
     }
     return out;
@@ -424,5 +546,8 @@ export function jobToFormValues(job: Job) {
     origin_door_address: job.origin_door_address ?? '',
     dest_door_address: job.dest_door_address ?? '',
     cargo_category: job.cargo_category ?? undefined,
+    client_reference_no: job.client_reference_no ?? '',
+    client_reference_type: job.client_reference_type ?? '',
+    service_job_details: job.service_job_details ?? undefined,
   };
 }
