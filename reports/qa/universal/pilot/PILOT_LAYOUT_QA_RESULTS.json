@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T07:46:15.210Z",
+  "generatedAt": "2026-12-15T10:13:02.795Z",
   "caveat": "Text extraction cannot detect all visual overlaps (underlays, images, same-color strokes). visualInspectionRequired=true means REVIEW, not a false PASS.",
   "results": [
     {
@@ -719,14 +719,14 @@
         {
           "severity": "warning",
           "code": "text_outside_page",
-          "message": "Text may leave page: \"15-DEC-26 12:45PM\"",
+          "message": "Text may leave page: \"15-DEC-26 03:11PM\"",
           "page": 1,
           "detail": {
             "x": 571.9,
             "y": 494,
             "w": 64.9755859375,
             "h": 7,
-            "str": "15-DEC-26 12:45PM",
+            "str": "15-DEC-26 03:11PM",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1158,14 +1158,14 @@
         {
           "severity": "warning",
           "code": "text_outside_page",
-          "message": "Text may leave page: \"15-DEC-26 12:45PM\"",
+          "message": "Text may leave page: \"15-DEC-26 03:11PM\"",
           "page": 1,
           "detail": {
             "x": 571.9,
             "y": 494,
             "w": 64.9755859375,
             "h": 7,
-            "str": "15-DEC-26 12:45PM",
+            "str": "15-DEC-26 03:11PM",
             "widthPt": 595,
             "heightPt": 842
           }

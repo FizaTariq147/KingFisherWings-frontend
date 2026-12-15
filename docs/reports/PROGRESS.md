@@ -32,6 +32,20 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Sailing Confirmation dynamic (2026-12-15):** JSON/html shell split the title band and truncated ports/letter. Fix: dedicated `generateSailingConfirmationReportFormatPdf` — org letterhead, blue `SAILING CONFIRMATION / BL NO - {hbl}` band (wraps intact), growing 2-col meta (MBL/HBL/ports/vessel…), Dear Sir sailing letter with full wrap, KingFisher footer. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateSailingConfirmationReportFormatPdf. Not `accepted`.
+- **Prealert USA Jasper + Proof Of Delivery dynamic (2026-12-15):** JSON/html shells overlapped parties and truncated commodity/description. Fix: dedicated `generatePrealertUsaJasperReportFormatPdf` (PRE ALERT title, growing TO/Broker/Shipper/Notify/Depot/Remarks + dual meta grid, TERMS, wrapping container commodity table + Total) and `generateProofOfDeliveryReportFormatPdf` (blue PROOF OF DELIVERY / HBL band, Client|Notify, Consignee|Shipper, Deliver To, meta, growing Description table, Remarks + Delivered/Received; also matches catalogue-hidden RPM 275 / RPM_SAMPLE). Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest both. Not `accepted`.
+- **Letter Of Guarantee + Pickup Confirmation dynamic (2026-12-15):** JSON/html shells overlapped To/parties and truncated cargo/description. Fix: dedicated `generateLetterOfGuaranteeReportFormatPdf` (pin title LETTER OF GURANTEE, To org, wrapping indemnity paragraphs, Vessel/Shipper meta, growing HBL/Marks/Pkgs/Description/Container table, Banker's Endorsement|Consignee) and `generatePickupConfirmationReportFormatPdf` (letterhead, blue title band, growing Shipper|Consignee, shipment meta, Routing Details + Actual Container with wrapping Description). Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest both. Not `accepted`.
+- **ISF Filing Document (+ Format-1) dynamic (2026-12-15):** JSON shell overlapped parties and truncated cargo. Fix: dedicated `generateIsfFilingDocumentFamilyPdf` — Importer Security Filing (10+2) Request Form with growing Manufacturer/Seller/Buyer/Ship To/Stuffing/Consolidator, BL/vessel meta, wrapping Description table, SENDER/ISF/RECEIVER sign-off. Matches `ISF_FILING_DOCUMENT_REPORT_FORMAT` and alias `ISF_FILING_DOCUMENT_REPORT_FORMAT_1` (same pin layout; Format-1 not separately registered in Fresa catalogue). Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateIsfFilingDocumentFamilyPdf. Not `accepted`.
+- **Import Security Filling Jasper AMS + Import Tally Sheet dynamic (2026-12-15):** JSON shells overlapped parties and truncated description/remarks. Fix: dedicated `generateImportSecurityFillingJasperAmsPdf` (ISF 10+2: Manufacturer/Seller/Buyer/Ship To/Stuffing/Consolidator growing blocks, BL/vessel meta, wrapping cargo table, SENDER/ISF/RECEIVER sign-off) and `generateImportTallySheetReportFormatPdf` (letterhead, IMPORT TALLY SHEET, 3-col meta, Container|Seal, BL/Marks/Manifested/Received/Remarks table with Total). Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest both. Not `accepted`.
+- **FG Notice Of Delivery dynamic (2026-12-15):** JSON letter shell overlapped parties and truncated cargo. Fix: dedicated `generateFgNoticeOfDeliveryPdf` (pin rpm_ref_905) — Shipper | Notice of Delivery + Booking/Truck Consignment, Consignee | org logo/chrome, Notify | Apply To, Place of Receipt|Delivery, growing Marks/Packages/Weight/Measurement table, DRAFT received block + shipper particulars/signatory. Also matches catalogue-hidden RPM 905. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateFgNoticeOfDeliveryPdf. Not `accepted`.
+- **FG Delivery Note Format-1 + Format UK dynamic (2026-12-15):** JSON shells overlapped parties and truncated Goods/cargo. Fix: dedicated `generateFgDeliveryNoteFormatFamilyPdf` — Format-1 (pin 1337: Date/Job, Delivery To|Shipper, Consignee|Notify, Delivery Advice, vessel/MBL meta, wrapping cargo table, receiver ack) and Format UK (pin 1305: Our Ref/dates/BoL grid, Collection/Delivery Note band, Collect From|Deliver To, Marks/Pkgs/Goods/Weight table, Notes, COLLECTED/DELIVERED signatures). Also match catalogue-hidden RPM 1337/1305. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateFgDeliveryNoteFormatFamilyPdf. Not `accepted`.
+- **FG Delivery NOC Letter + FG Delivery Note dynamic (2026-12-15):** JSON/html shells overlapped parties and truncated cargo. Fix: dedicated `generateFgDeliveryNocLetterPdf` (pin rpm_ref_1320 — confirmation band, Origin Agent|Client, Consignee|Shipper, Deliver To, growing 2-col meta, Remarks) and `generateFgDeliveryNotePdf` (pin rpm_ref_1276 — DELIVERY NOTE title, Date|Job, M/S, Driver/Vehicle/Contact, wrapping Qty/Type/Description/Weight/Remarks table, timing + acknowledgement signatures). Also match catalogue-hidden RPM 1320/1276. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateFgDeliveryNocLetterPdf + generateFgDeliveryNotePdf. Not `accepted`.
+- **Hide FG Arrival Information RPM 871 + FG Consignment Delivery Note dynamic (2026-12-15):** Removed catalogue listing for `FG_ARRIVAL_INFORMATION_RPM_REF_871` (duplicate of `FG_ARRIVAL_INFORMATION`) via `shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue`. FG Consignment Delivery Note + Format-1 measured/html paths overlapped shipper/consignee/cargo; fix: dedicated `generateFgConsignmentDeliveryNoteFamilyPdf` on `catalogDynamicFaceKit` — SHIPPER|title/waybill (base) or BL/Job meta (Format-1), CONSIGNEE + border-agent note, transport meta grid, growing cargo table, ADDITIONAL CLAUSES, acknowledgement (+ Format-1 signature grids), KingFisher footer; also matches hidden RPM 1379/1445. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest arrivalNoticeSeaMeasuredDuplicateCatalog + generateFgConsignmentDeliveryNoteFamilyPdf. Not `accepted`.
+- **FG Arrival Information dynamic (2026-12-15):** Was stuck on the html2canvas JSON shell (`prefersArrivalHtmlShell`), which shredded the navy title and overlapped Shipper/Consignee/Notify/cargo. Fix: dedicated `generateFgArrivalInformationPdf` on `catalogDynamicFaceKit` — org letterhead, solid navy `ARRIVAL INFORMATION` band, Shipper|Consignee / Notify Party|Agent growing rows, 2-col meta (Job/Booking/HBL/MBL/ports…), 8-col cargo with wrapping Description of Goods, KingFisher footer; also matches catalogue-hidden `FG_ARRIVAL_INFORMATION_RPM_REF_871`. Html shell preference cleared for FG. Wired early return + `prefersDedicatedClientPdfOverPack`. Layout/catalogue UI unchanged. Vitest generateFgArrivalInformationPdf. Not `accepted`.
+- **FCR Document Report Format dynamic (2026-12-15):** Measured/html path shredded titles and overlapped BENEFICIARY / cargo / signature slots. Fix: dedicated `generateFcrDocumentReportFormatPdf` on `catalogDynamicFaceKit` — `FORWARDERS CARGO RECEIPT(FCR)` title, FCR NO + org chrome, growing BENEFICIARY / CONSIGNED TO / NOTIFY / AGENT AT DESTINATION boxes, voyage/port meta grid, 4-col cargo table (description wraps), charges + RECEIVED legal, place/date of issue + AS AGENTS FOR THE CARRIER, KingFisher footer. Wired early return + `prefersDedicatedClientPdfOverPack`. Layout/catalogue UI unchanged. Vitest generateFcrDocumentReportFormatPdf. Not `accepted`.
+- **Exchange Letter To Carrier Agent dynamic (2026-12-15):** Measured/html path shredded the title band and collapsed letter paragraphs. Fix: dedicated `generateExchangeLetterToCarrierAgentPdf` on `catalogDynamicFaceKit` — org letterhead, intact blue `EXCHANGE LETTER` band, right Date, To / Ref / Bill of Lading No (wrap), consigned + DO-request + indemnity paragraphs, Sincerely / For {org}, KingFisher footer. Long BL/consignee/company wrap; no truncate/overlap. Wired early return + `prefersDedicatedClientPdfOverPack`. Layout/catalogue UI unchanged. Vitest generateExchangeLetterToCarrierAgentPdf. Not `accepted`.
+- **Delivery Confirmation Report Format dynamic (2026-12-15):** Measured/html2canvas path shredded the cyan title (`DELIVER Y CONFIRMA TION`) and overlapped Client/Notify/Consignee addresses. Fix: dedicated `generateDeliveryConfirmationReportFormatPdf` on `catalogDynamicFaceKit` — org letterhead, intact `DELIVERY CONFIRMATION / BL NO - {hbl}` band, Client|Notify, Consignee|Shipper, Deliver To, 2-col meta, wrapping Dear Sir dispatch letter, KingFisher footer; party rows grow independently. Also matches catalogue-hidden `DELIVERY_CONFIRMATION_RPM_REF_153`. Wired early return + `prefersDedicatedClientPdfOverPack`. Layout/catalogue UI unchanged. Vitest generateDeliveryConfirmationReportFormatPdf. Not `accepted`.
+- **Consol IGM Filling Letter / Container Movement Facilitation Cell Note / Container VGM Form / Delivery Confirmation OSA dynamic (2026-12-15):** These four codes went through the measured pin / html2canvas path, which shreds titles (`CONT AINER`, `DELIVER Y`) and overlaps fixed slots (OSA Client address into Consignee). Fix: four dedicated pdf-lib faces on `catalogDynamicFaceKit` (`wrapLines`, `PdfFlow`, `drawTable`, `drawPartyRow`, `drawFieldGrid`, `drawTitleBand`; added kit helper `drawContinuationHeader`). (1) `generateConsolIgmFillingLetterJasperPdf` — org letterhead, centred underlined `CONSOL IGM FILLING LETTER`, Assistant Commissioner of Customs / Nhava Sheva, boxed 2-col label|value meta grid (labels bold, rows grow), Enclosed-herewith paragraph, one `CONTAINER NO & SIZE: {container}/{type}` + 6-col table (S.No. | Consignee | HBL No. | DATE | Qty | Gr. Wt. Type; Consignee = full consignee block, grows) + Sub Total per container, three legal paragraphs, Yours Faithfully / For {org}, KingFisher footer with Page N of M. (2) `generateContainerMovementFacilitationCellNotePdf` — org letterhead, blue band with the full `CONTAINER MOVEMENT FACILITATION CELL NOTE - {job}` (word-wrapped, never clipped mid-word), 9-col table with wrapping headers and rows sized by the tallest cell (multi-line consignee), colourful footer. (3) `generateContainerVgmFormPdf` — no company branding (regulatory form), boxed `INFORMATION ABOUT VERIFIED GROSS MASS OF CONTAINER`, Sr.No | Details | Particulars rows 1*–16 from the pin, VGM breakdown (`CARGO WT / CONTAINER TARE WT / VGM WEIGHT`) wraps in its cell, `*Mandatory Fields`, Signature & Seal block + AUTH. SIGNATORY + date; one form per container when the record carries several. (4) `generateDeliveryConfirmationOsaPdf` (+ catalogue-hidden `DELIVERY_CONFIRMATION_OSA_RPM_REF_733` alias) — org letterhead, blue `DELIVERY CONFIRMATION / BL NO - {hbl}` band, Origin Agent | Client, Consignee | Shipper, Deliver To (notify lines), 2-col 21-field meta grid, full-width wrapping Remarks, colourful footer; each party block is its own growing row so no address overlaps its neighbour. Wired in `generateCatalogLayoutPdf` (early returns after Carting Confirmation, before measured/html; all four added to `prefersDedicatedClientPdfOverPack`). Layouts/catalogue UI unchanged; demo (browse) fills from the JSON demo minus Fresa-identifying text, entity-bound runs leave missing fields blank. Data gaps left blank (no model field): MBL date, IMO/Item/Call-sign/CARNO, IGM date, CSC plate weight, weighbridge, tare weight, hazardous/type (VGM shows NORMAL/NO only in browse demo), ATD/ATA, Origin Agent. Not `accepted` — no pin raster diff or sign-off.
 - **Arrival Confirmation trio + Cargo Manifest + Carting Confirmation dynamic (2026-12-15):** Arrival Confirmation / Information went through the html2canvas JSON shell (`prefersArrivalHtmlShell`), and `CARGO_MANIFEST_REPORT_FORMAT` + `CARTING_CONFIRMATION_REPORT_FORMAT` fell through to measured/html — none truly dynamic. Fix: dedicated pdf-lib faces on a new shared kit `catalogDynamicFaceKit` (full-wrap `wrapLines` on `/\s+/` with hard-break, `PdfFlow` page flow, `drawTable` that grows rows, moves whole rows to the next page with the header repeated and slices a row taller than a page line-by-line — never truncates). (1) `generateArrivalConfirmationFamilyPdf` — `ARRIVAL_CONFIRMATION_FORMAT_1` (+ RPM 152 alias; org header, cyan `ARRIVAL CONFIRMATION / BL NO - {hbl}` band, 2-col ink field grid, `Dear Sir` letter wrap, NO Shipper/Consignee per pin 152), `ARRIVAL_CONFIRMATION` (+ RPM 732 alias; Shipper|Consignee, band, grid, 8-col cargo with growing Description, Remarks), `ARRIVAL_INFORMATION` (+ RPM 839 alias; solid navy `ARRIVAL INFORMATION`, 2×2 Shipper|Consignee / Notify Party|Agent, grid, 8-col cargo, container note, full-width Terms + bank). (2) `generateCargoManifestReportFormatPdf` — base code only, landscape A4 842×595, org letterhead, `CARGO MANIFEST`, Delivery Agent | MBL/Vessel/ETD/ETA/Carrier/Job/PP-CC | POR/POL/POD/POF/Container/Seal meta, 11-col orange-header cargo table (title+meta repeat per page), Total row. (3) `generateCartingConfirmationReportFormatPdf` — pin structure (blue `Carting Confirmation` band, Shipper|Consignee, 2-col meta, Routing Details, Actual Container); JSON `agingSummary`/`usaNumberedFields` noise ignored. All use `resolveReportOrgChrome` + `embedOrganizationPdfLogo`, navy|orange|red footer `Printed By` / `Printed Date` / `Powered by KingFisher Wings   Page n of N`. Layouts/catalogue UI unchanged; no format hidden. Wired in `generateCatalogLayoutPdf` (early return next to Import Cargo Manifest, added to `prefersDedicatedClientPdfOverPack`, arrival codes removed from `prefersArrivalHtmlShell`; `FG_ARRIVAL_INFORMATION*` stays on the html shell). Entity-bound runs never leak layout demo text; browse runs scrub any Fresa-identifying demo lines. Vitest: 3 new face test files. Not `accepted`.
 - **Hide Arrival Confirmation/Information RPM REF dupes (2026-12-15):** Removed from dashboard/catalogue: `ARRIVAL_CONFIRMATION_FORMAT1_RPM_REF_732`, `ARRIVAL_CONFIRMATION_RPM_REF_152`, `ARRIVAL_INFORMATION_RPM_REF_839` (duplicates of Arrival Confirmation Format-1 / Arrival Information). Specs stay on disk; filter via `shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue`. Canonical `ARRIVAL_CONFIRMATION`, `ARRIVAL_CONFIRMATION_FORMAT_1`, `ARRIVAL_INFORMATION` kept. Vitest arrivalNoticeSeaMeasuredDuplicateCatalog. Not `accepted`.
 - **Sea Documents (Extra) DO dupes + Job Houses dynamic (2026-12-15):** Seven stray `DELIVERY_ORDER_REPORT_FORMAT_*` JSON shells (2/4/5/6/7/11/12) in `seaDocsExtraFormatUiLayouts` duplicated the Delivery Order catalogue; hidden via `shouldExposeSeaDocsExtraFaceInCatalogue` (canonical DO layouts unchanged). `JOB_HOUSES_RECORD_LIST_REPORT_FORMAT` kept and routed to dedicated `generateJobHousesRecordListPdf` — org letterhead, `JOB HOUSES / RECORD LIST / JOB NO`, field grid + 9-col house table with growing wrap, Printed By + KingFisher Wings footer; `prefersDedicatedClientPdfOverPack`. Vitest seaDocsExtraDuplicateCatalog + generateJobHousesRecordListPdf. Not `accepted`.
@@ -404,6 +418,112 @@ Three registered sea delivery-order codes (`FG_E_DELIVERY_ORDER`, `FG_E_DELIVERY
 Six registered sea delivery-order catalogue codes (`FG_DELIVERY_ORDER_SEA_FORMAT_1`, `_3`, `_5`, `_6`, `_7`, `_10`) plus RPM aliases (`FORMAT1_RPM_REF_538`, `FORMAT3_RPM_REF_560`, `FORMAT5_RPM_REF_628`, `FORMAT6_RPM_REF_668`, `FORMAT7_RPM_REF_755`, `FORMAT10_RPM_REF_1395`) now render through one dedicated pdf-lib module `src/features/reports/utils/generateFgDeliveryOrderSeaFamilyPdf.ts` (org letterhead, growing wrap cells, KingFisher Wings footer). Format-10 shares the Format-3 face (BL Status / Manifest / Dear Sir | Remarks / Terms header only). Matchers reject `DELIVERY_ORDER_REPORT_FORMAT_*`, `FG_E_DELIVERY_ORDER_SEA_FORMAT_1`, Abu Dhabi, Air, Trucker, and SEA Format-8; Format-10 is matched before Format-1 so `FORMAT_10` does not steal `FORMAT_1`. Wired in `generateCatalogLayoutPdf.ts` with `prefersDedicatedClientPdfOverPack` true for all six. Not accepted — no pin raster diff or sign-off.
 
 ## Verification log
+
+### 2026-12-15 — Sailing Confirmation dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateSailingConfirmationReportFormatPdf.test.ts --reporter=verbose
+# Sailing Confirmation dedicated face
+```
+
+### 2026-12-15 — Prealert USA Jasper + Proof Of Delivery dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generatePrealertUsaJasperReportFormatPdf.test.ts src/features/reports/utils/generateProofOfDeliveryReportFormatPdf.test.ts --reporter=verbose
+# Prealert USA Jasper + Proof Of Delivery dedicated faces
+```
+
+### 2026-12-15 — Letter Of Guarantee + Pickup Confirmation dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateLetterOfGuaranteeReportFormatPdf.test.ts src/features/reports/utils/generatePickupConfirmationReportFormatPdf.test.ts --reporter=verbose
+# Letter Of Guarantee + Pickup Confirmation dedicated faces
+```
+
+### 2026-12-15 — ISF Filing Document (+ Format-1) dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateIsfFilingDocumentFamilyPdf.test.ts --reporter=verbose
+# ISF Filing Document + Format-1 dedicated faces
+```
+
+### 2026-12-15 — Import Security Filling Jasper AMS + Import Tally Sheet dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateImportSecurityFillingJasperAmsPdf.test.ts src/features/reports/utils/generateImportTallySheetReportFormatPdf.test.ts --reporter=verbose
+# Import Security Filling Jasper AMS + Import Tally Sheet dedicated faces
+```
+
+### 2026-12-15 — FG Notice Of Delivery dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateFgNoticeOfDeliveryPdf.test.ts --reporter=verbose
+# FG Notice Of Delivery dedicated face
+```
+
+### 2026-12-15 — FG Delivery Note Format-1 + Format UK dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateFgDeliveryNoteFormatFamilyPdf.test.ts --reporter=verbose
+# FG Delivery Note Format-1 + Format UK dedicated faces
+```
+
+### 2026-12-15 — FG Delivery NOC Letter + FG Delivery Note dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateFgDeliveryNocLetterPdf.test.ts src/features/reports/utils/generateFgDeliveryNotePdf.test.ts --reporter=verbose
+# FG Delivery NOC Letter + FG Delivery Note dedicated faces
+```
+
+### 2026-12-15 — Hide RPM 871 + FG Consignment Delivery Note family dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/arrivalNoticeSeaMeasuredDuplicateCatalog.test.ts src/features/reports/utils/generateFgConsignmentDeliveryNoteFamilyPdf.test.ts --reporter=verbose
+# 871 hidden; FG Consignment Delivery Note + Format-1 dedicated faces
+```
+
+### 2026-12-15 — FG Arrival Information dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateFgArrivalInformationPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 4 passed — ARRIVAL INFORMATION intact; parties + cargo wrap
+```
+
+### 2026-12-15 — FCR Document Report Format dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateFcrDocumentReportFormatPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 4 passed — FCR title intact; long beneficiary/cargo wrap
+```
+
+### 2026-12-15 — Exchange Letter To Carrier Agent dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateExchangeLetterToCarrierAgentPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 4 passed — EXCHANGE LETTER intact; BL + consignee wrap
+```
+
+### 2026-12-15 — Delivery Confirmation Report Format dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateDeliveryConfirmationReportFormatPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 4 passed — title intact; Client|Notify parties grow; Dear Sir letter wraps
+```
+
+### 2026-12-15 — Consol IGM / Cell Note / VGM Form / Delivery Confirmation OSA dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateConsolIgmFillingLetterJasperPdf.test.ts src/features/reports/utils/generateContainerMovementFacilitationCellNotePdf.test.ts src/features/reports/utils/generateContainerVgmFormPdf.test.ts src/features/reports/utils/generateDeliveryConfirmationOsaPdf.test.ts
+# Test Files 4 passed / Tests 17 passed — matcher true/false, Blob > 800 bytes, intact titles (no CONT AINER / DELIVER Y),
+# long vessel/consignee/shipper/client/remarks/ports keep every token (hard-break only for unbreakable tokens),
+# IGM multi-container + 30-row page break with Page N of N, VGM one form per container, no Fresa/FRESA DEMO text
+npx vitest run (those 4 + Carting, Arrival Confirmation family, Booking Confirmation Air)
+# Test Files 7 passed / Tests 33 passed
+npx eslint <new faces + tests + kit + generateCatalogLayoutPdf>   # exit 0
+npx tsc -b   # no errors in the new/edited files (pre-existing unrelated errors remain in DeliveryOrder* files)
+```
+
+Visual check: rendered all four faces (browse demo + entity-bound) to PNG via pdftoppm and compared with the left panes of `reports/review/sea_docs/*.png`; no overlap/clipping observed. Related run (prefersDedicatedClientPdfOverPack + deliveryOrderMeasuredDuplicateCatalog + phase3BrandingSeparation + the 4 new tests): 31/32 passed; the one failure is phase3BrandingSeparation "org without logo" (`applyReportCompanyBrandingToPdfData`, not touched here). A full `vitest run src/features/reports` was interrupted (too slow) and not completed. Not `accepted`.
 
 ### 2026-12-15 — Arrival Confirmation trio + Cargo Manifest + Carting Confirmation dynamic (not accepted)
 

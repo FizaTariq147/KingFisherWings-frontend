@@ -77,6 +77,9 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
       isArrivalNoticeSeaMeasuredDuplicateCode('ARRIVAL_INFORMATION_RPM_REF_839'),
     ).toBe(true);
     expect(
+      isArrivalNoticeSeaMeasuredDuplicateCode('FG_ARRIVAL_INFORMATION_RPM_REF_871'),
+    ).toBe(true);
+    expect(
       shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(
         'CARGO_ARRIVAL_NOTICE_SEA_FORMAT_1',
       ),
@@ -136,6 +139,8 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
     expect(codes.has('ARRIVAL_CONFIRMATION_FORMAT1_RPM_REF_732')).toBe(false);
     expect(codes.has('ARRIVAL_CONFIRMATION_RPM_REF_152')).toBe(false);
     expect(codes.has('ARRIVAL_INFORMATION_RPM_REF_839')).toBe(false);
+    expect(codes.has('FG_ARRIVAL_INFORMATION_RPM_REF_871')).toBe(false);
+    expect(codes.has('FG_ARRIVAL_INFORMATION')).toBe(true);
     expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_FORMAT_1')).toBe(true);
     expect(codes.has('ARRIVAL_CONFIRMATION')).toBe(true);
     expect(codes.has('ARRIVAL_CONFIRMATION_FORMAT_1')).toBe(true);

@@ -110,7 +110,8 @@ describe('generateArrivalConfirmationFamilyPdf', () => {
     expect(prefersDedicatedClientPdfOverPack(ARRIVAL_CONFIRMATION_FORMAT_1_CODE)).toBe(true);
     expect(prefersDedicatedClientPdfOverPack(ARRIVAL_CONFIRMATION_CODE)).toBe(true);
     expect(prefersDedicatedClientPdfOverPack(ARRIVAL_INFORMATION_CODE)).toBe(true);
-    expect(prefersDedicatedClientPdfOverPack('FG_ARRIVAL_INFORMATION')).toBe(false);
+    // FG Arrival Information has its own dedicated face (not this family).
+    expect(prefersDedicatedClientPdfOverPack('FG_ARRIVAL_INFORMATION')).toBe(true);
   });
 
   it('returns null for unrelated codes', async () => {

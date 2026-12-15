@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T07:46:15.191Z",
+  "generatedAt": "2026-12-15T10:13:02.751Z",
   "results": [
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT",
@@ -11,7 +11,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 1484
+      "ms": 1480
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT",
@@ -19,11 +19,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT__long_party.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25292,
+      "bytes": 25291,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 610
+      "ms": 555
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT",
@@ -35,7 +35,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 225
+      "ms": 170
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT",
@@ -43,11 +43,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT__multi_cargo.pdf",
       "ok": true,
       "error": null,
-      "bytes": 23138,
+      "bytes": 23139,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 385
+      "ms": 285
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT",
@@ -59,7 +59,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 964
+      "ms": 292
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
@@ -67,11 +67,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT_1__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24570,
+      "bytes": 24571,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 368
+      "ms": 436
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
@@ -79,11 +79,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT_1__long_party.pdf",
       "ok": true,
       "error": null,
-      "bytes": 26065,
+      "bytes": 26066,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 484
+      "ms": 1106
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
@@ -91,11 +91,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT_1__minimal.pdf",
       "ok": true,
       "error": null,
-      "bytes": 22913,
+      "bytes": 22914,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 114
+      "ms": 325
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
@@ -103,11 +103,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT_1__multi_cargo.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24651,
+      "bytes": 24652,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 118
+      "ms": 467
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
@@ -115,11 +115,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT_1__large_numbers.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24232,
+      "bytes": 24233,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 92
+      "ms": 307
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_2",
@@ -131,7 +131,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 140
+      "ms": 464
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_2",
@@ -139,11 +139,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT_2__long_party.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24742,
+      "bytes": 24743,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 122
+      "ms": 559
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_2",
@@ -155,7 +155,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 115
+      "ms": 514
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_2",
@@ -163,11 +163,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_DRAFT_REPORT_FORMAT_2__multi_cargo.pdf",
       "ok": true,
       "error": null,
-      "bytes": 23617,
+      "bytes": 23618,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 93
+      "ms": 207
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_2",
@@ -179,7 +179,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 82
+      "ms": 267
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_1",
@@ -191,7 +191,7 @@
       "pageCount": 1,
       "widthPt": 737,
       "heightPt": 923,
-      "ms": 88
+      "ms": 464
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_1",
@@ -203,7 +203,7 @@
       "pageCount": 1,
       "widthPt": 737,
       "heightPt": 923,
-      "ms": 6
+      "ms": 7
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_1",
@@ -215,7 +215,7 @@
       "pageCount": 1,
       "widthPt": 737,
       "heightPt": 923,
-      "ms": 2
+      "ms": 3
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_1",
@@ -227,7 +227,7 @@
       "pageCount": 1,
       "widthPt": 737,
       "heightPt": 923,
-      "ms": 3
+      "ms": 29
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_1",
@@ -239,7 +239,7 @@
       "pageCount": 1,
       "widthPt": 737,
       "heightPt": 923,
-      "ms": 3
+      "ms": 6
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2",
@@ -247,11 +247,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 1945,
+      "bytes": 1944,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 215
+      "ms": 82
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2",
@@ -263,7 +263,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 97
+      "ms": 30
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2",
@@ -275,7 +275,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 3
+      "ms": 21
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2",
@@ -287,7 +287,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 94
+      "ms": 25
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2",
@@ -299,7 +299,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 845,
-      "ms": 4
+      "ms": 21
     },
     {
       "code": "INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA",
@@ -307,11 +307,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25111,
+      "bytes": 25248,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 596
+      "ms": 843
     },
     {
       "code": "INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA",
@@ -319,11 +319,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA__long_party.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25834,
+      "bytes": 25838,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 506
+      "ms": 346
     },
     {
       "code": "INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA",
@@ -331,11 +331,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA__minimal.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24491,
+      "bytes": 24626,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 101
+      "ms": 220
     },
     {
       "code": "INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA",
@@ -343,11 +343,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA__multi_cargo.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25181,
+      "bytes": 25313,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 91
+      "ms": 172
     },
     {
       "code": "INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA",
@@ -355,11 +355,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA__large_numbers.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24659,
+      "bytes": 24789,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 77
+      "ms": 105
     },
     {
       "code": "INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA",
@@ -367,11 +367,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25928,
+      "bytes": 25926,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 126
+      "ms": 191
     },
     {
       "code": "INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA",
@@ -379,11 +379,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA__long_party.pdf",
       "ok": true,
       "error": null,
-      "bytes": 26761,
+      "bytes": 26759,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 118
+      "ms": 368
     },
     {
       "code": "INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA",
@@ -391,11 +391,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA__minimal.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25928,
+      "bytes": 25926,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 145
+      "ms": 178
     },
     {
       "code": "INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA",
@@ -403,11 +403,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA__multi_cargo.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25928,
+      "bytes": 25926,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 176
+      "ms": 300
     },
     {
       "code": "INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA",
@@ -415,11 +415,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA__large_numbers.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25928,
+      "bytes": 25926,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 115
+      "ms": 331
     },
     {
       "code": "INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE",
@@ -431,7 +431,7 @@
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 69
+      "ms": 223
     },
     {
       "code": "INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE",
@@ -439,11 +439,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24603,
+      "bytes": 24605,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 96
+      "ms": 261
     },
     {
       "code": "INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE",
@@ -451,11 +451,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE__long_party.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25649,
+      "bytes": 25650,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 97
+      "ms": 335
     },
     {
       "code": "INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE",
@@ -463,11 +463,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE__minimal.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24139,
+      "bytes": 24138,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 117
+      "ms": 320
     },
     {
       "code": "INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE",
@@ -479,7 +479,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 78
+      "ms": 306
     },
     {
       "code": "INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE",
@@ -487,11 +487,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE__large_numbers.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24276,
+      "bytes": 24277,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 88
+      "ms": 303
     },
     {
       "code": "INVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA",
@@ -503,7 +503,7 @@
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 150
+      "ms": 141
     },
     {
       "code": "INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA",
@@ -511,11 +511,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25231,
+      "bytes": 25232,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 60
+      "ms": 393
     },
     {
       "code": "INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE",
@@ -523,11 +523,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24357,
+      "bytes": 24360,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 94
+      "ms": 218
     },
     {
       "code": "INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC",
@@ -535,11 +535,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 31447,
+      "bytes": 31449,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 140
+      "ms": 1020
     },
     {
       "code": "INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC",
@@ -547,11 +547,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC__long_party.pdf",
       "ok": true,
       "error": null,
-      "bytes": 32799,
+      "bytes": 32802,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 229
+      "ms": 550
     },
     {
       "code": "INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC",
@@ -559,11 +559,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC__minimal.pdf",
       "ok": true,
       "error": null,
-      "bytes": 31158,
+      "bytes": 31159,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 118
+      "ms": 137
     },
     {
       "code": "INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC",
@@ -575,7 +575,7 @@
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 124
+      "ms": 203
     },
     {
       "code": "INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC",
@@ -583,11 +583,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC__large_numbers.pdf",
       "ok": true,
       "error": null,
-      "bytes": 31173,
+      "bytes": 31175,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 124
+      "ms": 145
     },
     {
       "code": "INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA",
@@ -595,11 +595,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24525,
+      "bytes": 24527,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 114
+      "ms": 264
     },
     {
       "code": "INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE",
@@ -607,11 +607,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 23934,
+      "bytes": 23938,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 88
+      "ms": 134
     },
     {
       "code": "INVOICE_REPORT_FORMAT_11_STANDARD_INVOICE_LAND",
@@ -623,7 +623,7 @@
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 79
+      "ms": 310
     },
     {
       "code": "INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED",
@@ -631,11 +631,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 21942,
+      "bytes": 21944,
       "pageCount": 1,
       "widthPt": 615,
       "heightPt": 793,
-      "ms": 154
+      "ms": 320
     },
     {
       "code": "INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA",
@@ -643,11 +643,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 22047,
+      "bytes": 22050,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 166
+      "ms": 1478
     },
     {
       "code": "INVOICE_REPORT_FORMAT_14_INVOICE",
@@ -655,11 +655,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_14_INVOICE__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 26569,
+      "bytes": 26571,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 250
+      "ms": 283
     },
     {
       "code": "INVOICE_REPORT_FORMAT_15_INVOICE_FCY",
@@ -667,11 +667,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_15_INVOICE_FCY__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25762,
+      "bytes": 25763,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 164
+      "ms": 302
     },
     {
       "code": "INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED",
@@ -679,11 +679,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24698,
+      "bytes": 24699,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 337
+      "ms": 461
     },
     {
       "code": "INVOICE_REPORT_FORMAT_17_INVOICE_JASPER",
@@ -691,11 +691,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_17_INVOICE_JASPER__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25798,
+      "bytes": 25799,
       "pageCount": 1,
       "widthPt": 595,
       "heightPt": 842,
-      "ms": 142
+      "ms": 432
     },
     {
       "code": "INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE",
@@ -703,11 +703,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_18_LAND_FREIGHT_TRANSPORTATION_INVOICE__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 22927,
+      "bytes": 22931,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 112
+      "ms": 358
     },
     {
       "code": "INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM",
@@ -715,11 +715,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25506,
+      "bytes": 25504,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 138
+      "ms": 367
     },
     {
       "code": "INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA",
@@ -727,11 +727,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 25767,
+      "bytes": 25769,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 131
+      "ms": 299
     },
     {
       "code": "INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE",
@@ -739,11 +739,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24530,
+      "bytes": 24533,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 106
+      "ms": 579
     },
     {
       "code": "PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT",
@@ -751,11 +751,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 24196,
+      "bytes": 24195,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 156
+      "ms": 3185
     },
     {
       "code": "PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES",
@@ -767,7 +767,7 @@
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 141
+      "ms": 362
     },
     {
       "code": "PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES",
@@ -775,11 +775,11 @@
       "outPath": "D:/KingFisherWings-frontend/reports/qa/universal/pilot/generated/PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES__base.pdf",
       "ok": true,
       "error": null,
-      "bytes": 21001,
+      "bytes": 21135,
       "pageCount": 1,
       "widthPt": 594,
       "heightPt": 841.9,
-      "ms": 136
+      "ms": 307
     }
   ]
 }

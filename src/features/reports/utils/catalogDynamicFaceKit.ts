@@ -209,6 +209,37 @@ export function drawLetterhead(
   return Math.min(geo.top - (logo.image ? lh : 0), ry) - 8;
 }
 
+/**
+ * Slim repeating header for continuation pages: org name left, "{title}
+ * (continued)" right, cyan rule. Returns the y where body content resumes.
+ */
+export function drawContinuationHeader(
+  page: PDFPage,
+  org: OrgBlock,
+  fonts: Fonts,
+  title: string,
+  geo: { pageW: number; pageH: number; margin: number; inset: number },
+): number {
+  const { bold } = fonts;
+  const top = geo.pageH - geo.inset - 12;
+  const right = geo.pageW - geo.margin;
+  const cont = `${title} (continued)`;
+  const contW = measure(bold, cont, 8);
+  if (org.company) {
+    const nameW = Math.max(40, right - geo.margin - contW - 12);
+    const name = wrapLines(bold, org.company.toUpperCase(), 9, nameW)[0] || '';
+    page.drawText(name, { x: geo.margin, y: top - 9, size: 9, font: bold, color: NAVY });
+  }
+  page.drawText(cont, { x: right - contW, y: top - 9, size: 8, font: bold, color: INK });
+  page.drawLine({
+    start: { x: geo.margin, y: top - 16 },
+    end: { x: right, y: top - 16 },
+    thickness: 0.7,
+    color: CYAN,
+  });
+  return top - 24;
+}
+
 /** navy | orange | red bar with Printed By / date / Powered by KingFisher Wings. */
 export function drawBarFooter(
   page: PDFPage,
