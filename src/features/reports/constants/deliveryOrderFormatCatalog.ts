@@ -4,6 +4,7 @@
  */
 import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listDeliveryOrderFormatUiLayouts } from '../data/deliveryOrderFormatUiLayouts';
+import { shouldExposeDeliveryOrderMeasuredFaceInCatalogue } from '../utils/deliveryOrderMeasuredDuplicateCatalog';
 
 export const FRESA_DELIVERY_ORDER_SAMPLE_BASE =
   'https://fresatechnologies.com/wp-content/fresa-std-files/fresagold/sample_reports/';
@@ -30,7 +31,6 @@ export type DeliveryOrderFormatKind =
   | 'fg_delivery_order_air_format_2'
   | 'do_sea_format_8'
   | 'delivery_order_format_10'
-  | 'fg_delivery_order_sea_format_10'
   | 'fg_delivery_order_sea_format_3'
   | 'fg_delivery_order_sea_format_5'
   | 'fg_delivery_order_sea_format_6'
@@ -208,14 +208,6 @@ export const DELIVERY_ORDER_FORMAT_CATALOG: DeliveryOrderFormatSpec[] = [
     sortOrder: 18,
     family: 'sea_docs',
     samplePdfUrl: `${FRESA_DELIVERY_ORDER_SAMPLE_BASE}fg_delivery_order_format10_rpm_ref_835.pdf`,
-  },
-  {
-    code: 'FG_DELIVERY_ORDER_SEA_FORMAT_10',
-    name: 'FG Delivery Order SEA Format-10',
-    kind: 'fg_delivery_order_sea_format_10',
-    sortOrder: 19,
-    family: 'sea_docs',
-    samplePdfUrl: `${FRESA_DELIVERY_ORDER_SAMPLE_BASE}fg_delivery_order_sea_format10_rpm_ref_1395.pdf`,
   },
   {
     code: 'FG_DELIVERY_ORDER_SEA_FORMAT_3',
@@ -433,7 +425,9 @@ export function getDeliveryOrderFormatSpec(code: string): DeliveryOrderFormatSpe
 }
 
 export function listDeliveryOrderFormats(): DeliveryOrderFormatSpec[] {
-  return ALL_DELIVERY_FORMATS.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+  return ALL_DELIVERY_FORMATS.filter((row) =>
+    shouldExposeDeliveryOrderMeasuredFaceInCatalogue(row.code),
+  ).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
 export function resolveDeliveryOrderFormatDisplayName(code: string, fallbackName: string): string {

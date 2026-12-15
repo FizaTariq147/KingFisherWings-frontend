@@ -22,6 +22,7 @@ import {
   isRoadOrLandJobType,
   type JobType,
 } from '../../constants/job.constants';
+import { isServiceJobType } from '../../constants/serviceJob.constants';
 import { JOB_CREATE_WIZARD_STEPS } from '../../constants/jobWizard.constants';
 import { createJobSchema, updateJobSchema } from '../../schemas/job.schema';
 import type { CreateJobFormValues, UpdateJobFormValues } from '../../types/job.types';
@@ -32,6 +33,7 @@ import {
   toJobCostingPayload,
   type JobDraftChargeLine,
 } from '../job-wizard';
+import { ServiceJobDetailsFields } from '../ServiceJobDetailsFields';
 import type { JobWizardCostingPayload } from '../../types/jobWizardCosting.types';
 
 const selectClass =
@@ -150,6 +152,7 @@ export function JobForm({
   const selectedJobType = watch('job_type');
   const useAirports = isAirJobType(selectedJobType);
   const isRoadLand = isRoadOrLandJobType(selectedJobType);
+  const isService = isServiceJobType(selectedJobType);
   const { data: containers = [] } = useMasterOptions(
     'container-types',
     MASTER_PATHS['container-types'],
@@ -167,10 +170,17 @@ export function JobForm({
     party_type: 'AGENT',
     order: 'asc',
   });
+  const { data: vendorsResult } = useParties({
+    page: 1,
+    limit: 200,
+    party_type: 'VENDOR',
+    order: 'asc',
+  });
 
   const allParties = partiesResult?.parties ?? [];
   const shipperOpts = partyOptions(allParties);
   const consigneeOpts = partyOptions(allParties);
+  const vendorOpts = partyOptions(vendorsResult?.parties ?? []);
   const agentOpts = partyOptions([
     ...(agentsResult?.parties ?? []),
     ...allParties.filter((p) => p.party_type === 'OVERSEAS_AGENT'),
@@ -415,93 +425,125 @@ export function JobForm({
 
         {step === 1 ? (
           <div className="rounded-xl bg-white p-5 sm:p-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="space-y-4">
-                <Controller
-                  name="consignee_id"
-                  control={control}
-                  render={({ field }) => (
-                    <SearchableSelect
-                      name="consignee_id"
-                      label="Consignee"
-                      value={field.value ?? ''}
-                      options={consigneeOpts}
-                      onChange={field.onChange}
-                      error={fieldError('consignee_id')}
-                      placeholder="Select consignee…"
-                    />
-                  )}
-                />
-                <Controller
-                  name="agent_id"
-                  control={control}
-                  render={({ field }) => (
-                    <SearchableSelect
-                      name="agent_id"
-                      label="Agent"
-                      value={field.value ?? ''}
-                      options={agentOpts}
-                      onChange={field.onChange}
-                      error={fieldError('agent_id')}
-                      placeholder="Select agent…"
-                    />
-                  )}
-                />
-                <Input
-                  id="job-incoterms"
-                  label="Incoterms"
-                  error={fieldError('incoterms')}
-                  {...register('incoterms')}
-                  placeholder="e.g. FOB"
-                />
-              </div>
-              <div className="space-y-4">
-                {originPlaceSelect}
-                {destPlaceSelect}
-                <Input
-                  id="job-etd"
-                  type="date"
-                  label="ETD"
-                  error={fieldError('etd')}
-                  {...register('etd')}
-                />
-              </div>
-              <div className="space-y-4">
-                <Input
-                  id="job-eta"
-                  type="date"
-                  label="ETA"
-                  error={fieldError('eta')}
-                  {...register('eta')}
-                />
-                <div className="space-y-1">
-                  <label htmlFor="job-customer-remarks" className={labelClass}>
-                    Customer remarks
-                  </label>
-                  <textarea
-                    id="job-customer-remarks"
-                    className={textareaClass(Boolean(fieldError('customer_remarks')))}
-                    {...register('customer_remarks')}
+            {isService ? (
+              <ServiceJobDetailsFields
+                control={control}
+                register={register}
+                watch={watch}
+                vendorOpts={vendorOpts}
+                fieldError={fieldError}
+                showCargoSummary={false}
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="space-y-4">
+                  <Controller
+                    name="consignee_id"
+                    control={control}
+                    render={({ field }) => (
+                      <SearchableSelect
+                        name="consignee_id"
+                        label="Consignee"
+                        value={field.value ?? ''}
+                        options={consigneeOpts}
+                        onChange={field.onChange}
+                        error={fieldError('consignee_id')}
+                        placeholder="Select consignee…"
+                      />
+                    )}
                   />
-                  <FieldErrorMessage message={fieldError('customer_remarks')} />
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor="job-notes" className={labelClass}>
-                    Internal notes
-                  </label>
-                  <textarea
-                    id="job-notes"
-                    className={textareaClass(Boolean(fieldError('notes')))}
-                    {...register('notes')}
+                  <Controller
+                    name="agent_id"
+                    control={control}
+                    render={({ field }) => (
+                      <SearchableSelect
+                        name="agent_id"
+                        label="Agent"
+                        value={field.value ?? ''}
+                        options={agentOpts}
+                        onChange={field.onChange}
+                        error={fieldError('agent_id')}
+                        placeholder="Select agent…"
+                      />
+                    )}
                   />
-                  <FieldErrorMessage message={fieldError('notes')} />
+                  <Input
+                    id="job-incoterms"
+                    label="Incoterms"
+                    error={fieldError('incoterms')}
+                    {...register('incoterms')}
+                    placeholder="e.g. FOB"
+                  />
+                </div>
+                <div className="space-y-4">
+                  {originPlaceSelect}
+                  {destPlaceSelect}
+                  <Input
+                    id="job-etd"
+                    type="date"
+                    label="ETD"
+                    error={fieldError('etd')}
+                    {...register('etd')}
+                  />
+                </div>
+                <div className="space-y-4">
+                  <Input
+                    id="job-eta"
+                    type="date"
+                    label="ETA"
+                    error={fieldError('eta')}
+                    {...register('eta')}
+                  />
+                  <div className="space-y-1">
+                    <label htmlFor="job-customer-remarks" className={labelClass}>
+                      Customer remarks
+                    </label>
+                    <textarea
+                      id="job-customer-remarks"
+                      className={textareaClass(Boolean(fieldError('customer_remarks')))}
+                      {...register('customer_remarks')}
+                    />
+                    <FieldErrorMessage message={fieldError('customer_remarks')} />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="job-notes" className={labelClass}>
+                      Internal notes
+                    </label>
+                    <textarea
+                      id="job-notes"
+                      className={textareaClass(Boolean(fieldError('notes')))}
+                      {...register('notes')}
+                    />
+                    <FieldErrorMessage message={fieldError('notes')} />
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         ) : null}
 
-        {step === 2 ? (
+        {step === 2 && isService ? (
+          <div className="rounded-xl bg-white p-5 sm:p-6">
+            <h3 className="mb-4 text-sm font-semibold text-[var(--color-neutral-800)]">
+              Container / Consignment
+            </h3>
+            <ServiceJobDetailsFields
+              control={control}
+              register={register}
+              watch={watch}
+              vendorOpts={vendorOpts}
+              fieldError={fieldError}
+              showOperationalDetails={false}
+              showCargoSummary
+            />
+            <p className="mt-4 text-sm text-[var(--color-neutral-600)]">
+              Next: costing — book vendor costs and customer fees. Mark pass-through lines (duty,
+              port charges) as Reimbursable on the charge form.
+            </p>
+          </div>
+        ) : null}
+
+        {step === 2 && !isService ? (
           <div className="rounded-xl bg-white p-5 sm:p-6">
             <h3 className="mb-4 text-sm font-semibold text-[var(--color-neutral-800)]">
               {isRoadLand ? 'Road / land consignment' : 'Planned Container / Consignment'}
@@ -881,16 +923,18 @@ export function JobForm({
             render={({ field }) => (
               <SearchableSelect
                 name="shipper_id"
-                label="Shipper"
+                label={isService ? 'Customer / billing party' : 'Shipper'}
                 required
                 value={field.value ?? ''}
                 options={shipperOpts}
                 onChange={field.onChange}
                 error={fieldError('shipper_id')}
-                placeholder="Select shipper…"
+                placeholder={isService ? 'Select customer…' : 'Select shipper…'}
               />
             )}
           />
+          {!isService ? (
+            <>
           <Controller
             name="consignee_id"
             control={control}
@@ -921,168 +965,207 @@ export function JobForm({
               />
             )}
           />
-        </div>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Shipment information</CardTitle>
-        </CardHeader>
-        <div className="p-4 pt-0 grid gap-4 sm:grid-cols-2">
-          {originPlaceSelect}
-          {destPlaceSelect}
-          {isRoadLand ? (
-            <>
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--color-neutral-600)]">
-                  Service scope
-                </label>
-                <select
-                  className="h-9 w-full rounded-md border border-[var(--color-neutral-200)] px-2 text-sm"
-                  {...register('service_scope')}
-                >
-                  <option value="">—</option>
-                  <option value="DOOR_TO_DOOR">DOOR_TO_DOOR</option>
-                  <option value="DOOR_TO_PORT">DOOR_TO_PORT</option>
-                  <option value="PORT_TO_DOOR">PORT_TO_DOOR</option>
-                  <option value="PORT_TO_PORT">PORT_TO_PORT</option>
-                </select>
-                <FieldErrorMessage message={fieldError('service_scope')} />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--color-neutral-600)]">
-                  Cargo category
-                </label>
-                <select
-                  className="h-9 w-full rounded-md border border-[var(--color-neutral-200)] px-2 text-sm"
-                  {...register('cargo_category')}
-                >
-                  <option value="">—</option>
-                  <option value="GENERAL">GENERAL</option>
-                  <option value="VEHICLES">VEHICLES</option>
-                  <option value="FOOD_PERISHABLE">FOOD_PERISHABLE</option>
-                  <option value="PHARMA">PHARMA</option>
-                  <option value="CHEMICALS_DG">CHEMICALS_DG</option>
-                  <option value="PERSONAL_EFFECTS">PERSONAL_EFFECTS</option>
-                  <option value="PROJECT_OOG">PROJECT_OOG</option>
-                  <option value="LIVESTOCK">LIVESTOCK</option>
-                  <option value="OTHER">OTHER</option>
-                </select>
-                <FieldErrorMessage message={fieldError('cargo_category')} />
-              </div>
-              <Input
-                id="job-origin-door-flat"
-                label="Origin door address"
-                error={fieldError('origin_door_address')}
-                {...register('origin_door_address')}
-              />
-              <Input
-                id="job-dest-door-flat"
-                label="Dest door address"
-                error={fieldError('dest_door_address')}
-                {...register('dest_door_address')}
-              />
-              <Controller
-                name="billing_party_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchableSelect
-                    name="billing_party_id"
-                    label="Billing party (portal owner)"
-                    value={field.value ?? ''}
-                    options={shipperOpts}
-                    onChange={field.onChange}
-                    error={fieldError('billing_party_id')}
-                    placeholder="Defaults to shipper if empty…"
-                  />
-                )}
-              />
             </>
-          ) : null}
+          ) : (
+            <Controller
+              name="billing_party_id"
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  name="billing_party_id"
+                  label="Billing party (if different)"
+                  value={field.value ?? ''}
+                  options={shipperOpts}
+                  onChange={field.onChange}
+                  error={fieldError('billing_party_id')}
+                  placeholder="Same as customer if empty…"
+                />
+              )}
+            />
+          )}
         </div>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Cargo information</CardTitle>
-        </CardHeader>
-        <div className="p-4 pt-0 grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1 sm:col-span-2">
-            <label htmlFor="job-commodity" className={labelClass}>
-              Commodity
-            </label>
-            <Input id="job-commodity" error={fieldError('commodity')} {...register('commodity')} />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="job-hs-code" className={labelClass}>
-              HS code
-            </label>
-            <Input id="job-hs-code" error={fieldError('hs_code')} {...register('hs_code')} />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="job-pieces" className={labelClass}>
-              Pieces
-            </label>
-            <Input
-              id="job-pieces"
-              type="number"
-              step="1"
-              error={fieldError('pieces')}
-              {...register('pieces', {
-                setValueAs: (v) =>
-                  v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
-              })}
+      {isService ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Service job details</CardTitle>
+          </CardHeader>
+          <div className="p-4 pt-0">
+            <ServiceJobDetailsFields
+              control={control}
+              register={register}
+              watch={watch}
+              vendorOpts={vendorOpts}
+              fieldError={fieldError}
             />
           </div>
-          <div className="space-y-1">
-            <label htmlFor="job-gross-weight" className={labelClass}>
-              Gross weight (kg)
-            </label>
-            <Input
-              id="job-gross-weight"
-              type="number"
-              step="0.001"
-              error={fieldError('gross_weight')}
-              {...register('gross_weight', {
-                setValueAs: (v) =>
-                  v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
-              })}
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="job-chargeable-weight" className={labelClass}>
-              Chargeable weight
-            </label>
-            <Input
-              id="job-chargeable-weight"
-              type="number"
-              step="0.001"
-              error={fieldError('chargeable_weight')}
-              {...register('chargeable_weight', {
-                setValueAs: (v) =>
-                  v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
-              })}
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="job-volume-cbm" className={labelClass}>
-              Volume (CBM)
-            </label>
-            <Input
-              id="job-volume-cbm"
-              type="number"
-              step="0.001"
-              error={fieldError('volume_cbm')}
-              {...register('volume_cbm', {
-                setValueAs: (v) =>
-                  v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
-              })}
-            />
-          </div>
-        </div>
-      </Card>
+        </Card>
+      ) : null}
 
-      {!isRoadLand ? (
+      {!isService ? (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Shipment information</CardTitle>
+            </CardHeader>
+            <div className="p-4 pt-0 grid gap-4 sm:grid-cols-2">
+              {originPlaceSelect}
+              {destPlaceSelect}
+              {isRoadLand ? (
+                <>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-[var(--color-neutral-600)]">
+                      Service scope
+                    </label>
+                    <select
+                      className="h-9 w-full rounded-md border border-[var(--color-neutral-200)] px-2 text-sm"
+                      {...register('service_scope')}
+                    >
+                      <option value="">—</option>
+                      <option value="DOOR_TO_DOOR">DOOR_TO_DOOR</option>
+                      <option value="DOOR_TO_PORT">DOOR_TO_PORT</option>
+                      <option value="PORT_TO_DOOR">PORT_TO_DOOR</option>
+                      <option value="PORT_TO_PORT">PORT_TO_PORT</option>
+                    </select>
+                    <FieldErrorMessage message={fieldError('service_scope')} />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-[var(--color-neutral-600)]">
+                      Cargo category
+                    </label>
+                    <select
+                      className="h-9 w-full rounded-md border border-[var(--color-neutral-200)] px-2 text-sm"
+                      {...register('cargo_category')}
+                    >
+                      <option value="">—</option>
+                      <option value="GENERAL">GENERAL</option>
+                      <option value="VEHICLES">VEHICLES</option>
+                      <option value="FOOD_PERISHABLE">FOOD_PERISHABLE</option>
+                      <option value="PHARMA">PHARMA</option>
+                      <option value="CHEMICALS_DG">CHEMICALS_DG</option>
+                      <option value="PERSONAL_EFFECTS">PERSONAL_EFFECTS</option>
+                      <option value="PROJECT_OOG">PROJECT_OOG</option>
+                      <option value="LIVESTOCK">LIVESTOCK</option>
+                      <option value="OTHER">OTHER</option>
+                    </select>
+                    <FieldErrorMessage message={fieldError('cargo_category')} />
+                  </div>
+                  <Input
+                    id="job-origin-door-flat"
+                    label="Origin door address"
+                    error={fieldError('origin_door_address')}
+                    {...register('origin_door_address')}
+                  />
+                  <Input
+                    id="job-dest-door-flat"
+                    label="Dest door address"
+                    error={fieldError('dest_door_address')}
+                    {...register('dest_door_address')}
+                  />
+                  <Controller
+                    name="billing_party_id"
+                    control={control}
+                    render={({ field }) => (
+                      <SearchableSelect
+                        name="billing_party_id"
+                        label="Billing party (portal owner)"
+                        value={field.value ?? ''}
+                        options={shipperOpts}
+                        onChange={field.onChange}
+                        error={fieldError('billing_party_id')}
+                        placeholder="Defaults to shipper if empty…"
+                      />
+                    )}
+                  />
+                </>
+              ) : null}
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Cargo information</CardTitle>
+            </CardHeader>
+            <div className="p-4 pt-0 grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1 sm:col-span-2">
+                <label htmlFor="job-commodity" className={labelClass}>
+                  Commodity
+                </label>
+                <Input id="job-commodity" error={fieldError('commodity')} {...register('commodity')} />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="job-hs-code" className={labelClass}>
+                  HS code
+                </label>
+                <Input id="job-hs-code" error={fieldError('hs_code')} {...register('hs_code')} />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="job-pieces" className={labelClass}>
+                  Pieces
+                </label>
+                <Input
+                  id="job-pieces"
+                  type="number"
+                  step="1"
+                  error={fieldError('pieces')}
+                  {...register('pieces', {
+                    setValueAs: (v) =>
+                      v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
+                  })}
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="job-gross-weight" className={labelClass}>
+                  Gross weight (kg)
+                </label>
+                <Input
+                  id="job-gross-weight"
+                  type="number"
+                  step="0.001"
+                  error={fieldError('gross_weight')}
+                  {...register('gross_weight', {
+                    setValueAs: (v) =>
+                      v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
+                  })}
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="job-chargeable-weight" className={labelClass}>
+                  Chargeable weight
+                </label>
+                <Input
+                  id="job-chargeable-weight"
+                  type="number"
+                  step="0.001"
+                  error={fieldError('chargeable_weight')}
+                  {...register('chargeable_weight', {
+                    setValueAs: (v) =>
+                      v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
+                  })}
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="job-volume-cbm" className={labelClass}>
+                  Volume (CBM)
+                </label>
+                <Input
+                  id="job-volume-cbm"
+                  type="number"
+                  step="0.001"
+                  error={fieldError('volume_cbm')}
+                  {...register('volume_cbm', {
+                    setValueAs: (v) =>
+                      v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v),
+                  })}
+                />
+              </div>
+            </div>
+          </Card>
+        </>
+      ) : null}
+
+      {!isRoadLand && !isService ? (
         <Card>
           <CardHeader>
             <CardTitle>Container information</CardTitle>

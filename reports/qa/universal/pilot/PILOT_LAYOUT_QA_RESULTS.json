@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T04:56:09.283Z",
+  "generatedAt": "2026-12-15T07:46:15.210Z",
   "caveat": "Text extraction cannot detect all visual overlaps (underlays, images, same-color strokes). visualInspectionRequired=true means REVIEW, not a false PASS.",
   "results": [
     {
@@ -34,10 +34,32 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 845,
-          "textItemCount": 110
+          "textItemCount": 118
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Building 17, Floor 9, Un\" vs \"Near Interchange 7, Oppo\"",
+          "page": 1,
+          "detail": {
+            "area": 489.21289062499415,
+            "a": "Building 17, Floor 9, Unit 904-B, Indust",
+            "b": "Near Interchange 7, Opposite Warehouse C"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Building 17, Floor 9, Un\" vs \"Near Interchange 7, Oppo\"",
+          "page": 1,
+          "detail": {
+            "area": 489.21289062499415,
+            "a": "Building 17, Floor 9, Unit 904-B, Indust",
+            "b": "Near Interchange 7, Opposite Warehouse C"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -51,163 +73,16 @@
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
       "fixtureId": "base",
-      "pageCount": 9,
+      "pageCount": 1,
       "pages": [
         {
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 2,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 3,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 4,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 5,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 6,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 7,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 8,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
-        },
-        {
-          "page": 9,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 97
+          "textItemCount": 96
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 1,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 2,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 3,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 4,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 5,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 6,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 7,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 8,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"EMIRATES\" vs \"AUABP\"",
-          "page": 9,
-          "detail": {
-            "area": 16.95999999999998,
-            "a": "EMIRATES",
-            "b": "AUABP"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -221,199 +96,16 @@
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
       "fixtureId": "long_party",
-      "pageCount": 9,
+      "pageCount": 1,
       "pages": [
         {
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 2,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 3,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 4,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 5,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 6,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 7,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 8,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
-        },
-        {
-          "page": 9,
-          "widthPt": 595,
-          "heightPt": 842,
-          "textItemCount": 99
+          "textItemCount": 107
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 1,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 2,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 3,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 4,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 5,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 6,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 7,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 8,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"General merchandise STC: mixed consumer \"",
-          "page": 9,
-          "detail": {
-            "x": 353,
-            "y": 399.5,
-            "w": 246.07799999999983,
-            "h": 9,
-            "str": "General merchandise STC: mixed consumer goods CTN 1-48",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -433,7 +125,7 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 845,
-          "textItemCount": 114
+          "textItemCount": 111
         }
       ],
       "issues": [
@@ -456,10 +148,32 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 845,
-          "textItemCount": 115
+          "textItemCount": 120
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Building 17, Floor 9, Un\" vs \"Near Interchange 7, Oppo\"",
+          "page": 1,
+          "detail": {
+            "area": 489.21289062499415,
+            "a": "Building 17, Floor 9, Unit 904-B, Indust",
+            "b": "Near Interchange 7, Opposite Warehouse C"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Building 17, Floor 9, Un\" vs \"Near Interchange 7, Oppo\"",
+          "page": 1,
+          "detail": {
+            "area": 489.21289062499415,
+            "a": "Building 17, Floor 9, Unit 904-B, Indust",
+            "b": "Near Interchange 7, Opposite Warehouse C"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -479,7 +193,7 @@
           "page": 1,
           "widthPt": 737,
           "heightPt": 923,
-          "textItemCount": 35
+          "textItemCount": 33
         }
       ],
       "issues": [
@@ -547,14 +261,14 @@
           "page": 1,
           "widthPt": 737,
           "heightPt": 923,
-          "textItemCount": 38
+          "textItemCount": 41
         }
       ],
       "issues": [
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 317.9pt near slot shipper",
+          "message": "Party-like text width 285.7pt near slot shipper",
           "page": 1,
           "detail": {
             "slot": {
@@ -569,22 +283,7 @@
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 316.3pt near slot shipper",
-          "page": 1,
-          "detail": {
-            "slot": {
-              "key": "shipper",
-              "x": 33,
-              "y": 872.7,
-              "size": 10
-            },
-            "text": "Building 17, Floor 9, Unit 904-B, Industrial Area Phase 2 Ex"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "region_overflow_heuristic",
-          "message": "Party-like text width 317.9pt near slot shipper",
+          "message": "Party-like text width 285.7pt near slot shipper",
           "page": 1,
           "detail": {
             "slot": {
@@ -599,7 +298,7 @@
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 316.3pt near slot shipper",
+          "message": "Party-like text width 295.1pt near slot shipper",
           "page": 1,
           "detail": {
             "slot": {
@@ -614,7 +313,7 @@
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 316.3pt near slot shipper",
+          "message": "Party-like text width 295.1pt near slot shipper",
           "page": 1,
           "detail": {
             "slot": {
@@ -629,7 +328,22 @@
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 317.9pt near slot consignee",
+          "message": "Party-like text width 294.0pt near slot shipper",
+          "page": 1,
+          "detail": {
+            "slot": {
+              "key": "shipper",
+              "x": 33,
+              "y": 850,
+              "size": 10
+            },
+            "text": "Road Near Interchange 7, Opposite Warehouse Complex Block C,"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "region_overflow_heuristic",
+          "message": "Party-like text width 285.7pt near slot consignee",
           "page": 1,
           "detail": {
             "slot": {
@@ -644,22 +358,7 @@
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 316.3pt near slot consignee",
-          "page": 1,
-          "detail": {
-            "slot": {
-              "key": "consignee",
-              "x": 33,
-              "y": 789.7,
-              "size": 10
-            },
-            "text": "Building 17, Floor 9, Unit 904-B, Industrial Area Phase 2 Ex"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "region_overflow_heuristic",
-          "message": "Party-like text width 317.9pt near slot consignee",
+          "message": "Party-like text width 285.7pt near slot consignee",
           "page": 1,
           "detail": {
             "slot": {
@@ -674,7 +373,7 @@
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 316.3pt near slot consignee",
+          "message": "Party-like text width 295.1pt near slot consignee",
           "page": 1,
           "detail": {
             "slot": {
@@ -689,7 +388,7 @@
         {
           "severity": "warning",
           "code": "region_overflow_heuristic",
-          "message": "Party-like text width 316.3pt near slot consignee",
+          "message": "Party-like text width 295.1pt near slot consignee",
           "page": 1,
           "detail": {
             "slot": {
@@ -702,6 +401,51 @@
           }
         },
         {
+          "severity": "warning",
+          "code": "region_overflow_heuristic",
+          "message": "Party-like text width 294.0pt near slot consignee",
+          "page": 1,
+          "detail": {
+            "slot": {
+              "key": "consignee",
+              "x": 33,
+              "y": 767,
+              "size": 10
+            },
+            "text": "Road Near Interchange 7, Opposite Warehouse Complex Block C,"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "region_overflow_heuristic",
+          "message": "Party-like text width 295.1pt near slot consignee",
+          "page": 1,
+          "detail": {
+            "slot": {
+              "key": "consignee",
+              "x": 33,
+              "y": 755.7,
+              "size": 10
+            },
+            "text": "Building 17, Floor 9, Unit 904-B, Industrial Area Phase 2 Ex"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "region_overflow_heuristic",
+          "message": "Party-like text width 294.0pt near slot consignee",
+          "page": 1,
+          "detail": {
+            "slot": {
+              "key": "consignee",
+              "x": 33,
+              "y": 755.7,
+              "size": 10
+            },
+            "text": "Road Near Interchange 7, Opposite Warehouse Complex Block C,"
+          }
+        },
+        {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
           "message": "Missing images/barcodes cannot be confirmed via text extraction alone — classify REVIEW when slots expected"
@@ -720,21 +464,10 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 845,
-          "textItemCount": 29
+          "textItemCount": 28
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"AUABP\" vs \"EMIRATES\"",
-          "page": 1,
-          "detail": {
-            "area": 37.456424999999804,
-            "a": "AUABP",
-            "b": "EMIRATES"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -754,107 +487,10 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 845,
-          "textItemCount": 31
+          "textItemCount": 35
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"International Consolidat\" vs \"PHONE: +971541266616\"",
-          "page": 1,
-          "detail": {
-            "area": 26.347600000000366,
-            "a": "International Consolidated Freight Forwa",
-            "b": "PHONE: +971541266616"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"PKKHI\" vs \"EMIRATES\"",
-          "page": 1,
-          "detail": {
-            "area": 12.041864999999902,
-            "a": "PKKHI",
-            "b": "EMIRATES"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "region_overflow_heuristic",
-          "message": "Party-like text width 284.6pt near slot shipper",
-          "page": 1,
-          "detail": {
-            "slot": {
-              "key": "shipper",
-              "x": 20,
-              "y": 770.5,
-              "size": 8
-            },
-            "text": "International Consolidated Freight Forwarding And Supply Cha"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "region_overflow_heuristic",
-          "message": "Party-like text width 281.5pt near slot shipper",
-          "page": 1,
-          "detail": {
-            "slot": {
-              "key": "shipper",
-              "x": 20,
-              "y": 770.5,
-              "size": 8
-            },
-            "text": "Building 17, Floor 9, Unit 904-B, Industrial Area Phase 2 Ex"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "region_overflow_heuristic",
-          "message": "Party-like text width 284.6pt near slot consignee",
-          "page": 1,
-          "detail": {
-            "slot": {
-              "key": "consignee",
-              "x": 20,
-              "y": 700.5,
-              "size": 8
-            },
-            "text": "International Consolidated Freight Forwarding And Supply Cha"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "region_overflow_heuristic",
-          "message": "Party-like text width 281.5pt near slot consignee",
-          "page": 1,
-          "detail": {
-            "slot": {
-              "key": "consignee",
-              "x": 20,
-              "y": 700.5,
-              "size": 8
-            },
-            "text": "Building 17, Floor 9, Unit 904-B, Industrial Area Phase 2 Ex"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "region_overflow_heuristic",
-          "message": "Party-like text width 281.5pt near slot consignee",
-          "page": 1,
-          "detail": {
-            "slot": {
-              "key": "consignee",
-              "x": 20,
-              "y": 689.7,
-              "size": 8
-            },
-            "text": "Building 17, Floor 9, Unit 904-B, Industrial Area Phase 2 Ex"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -874,45 +510,19 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 165
+          "textItemCount": 88
         }
       ],
       "issues": [
         {
           "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"MAWB-PILOT-1\"",
+          "message": "Possible overlap: \"TAX INVOICE\" vs \"TAX INVOICE - INV-PILOT-\"",
           "page": 1,
           "detail": {
-            "area": 106.3474299999993,
-            "a": "MBLC9878909999 / 21-JAN-19",
-            "b": "MAWB-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
+            "area": 904.8381152343727,
+            "a": "TAX INVOICE",
+            "b": "TAX INVOICE - INV-PILOT-1001"
           }
         },
         {
@@ -921,7 +531,18 @@
           "message": "Possible overlap: \"HBL-PILOT-1\" vs \"HAWB-PILOT-1\"",
           "page": 1,
           "detail": {
-            "area": 161.03991999999963,
+            "area": 108.09846191406241,
+            "a": "HBL-PILOT-1",
+            "b": "HAWB-PILOT-1"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"HBL-PILOT-1\" vs \"HAWB-PILOT-1\"",
+          "page": 1,
+          "detail": {
+            "area": 108.09846191406241,
             "a": "HBL-PILOT-1",
             "b": "HAWB-PILOT-1"
           }
@@ -945,119 +566,41 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 163
+          "textItemCount": 88
         }
       ],
       "issues": [
         {
           "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"International Consolidated Freight Forwa\"",
-          "page": 1,
-          "detail": {
-            "x": 408.5,
-            "y": 685.7,
-            "w": 188.3675999999999,
-            "h": 7.9,
-            "str": "International Consolidated Freight Forwarding And Su",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"International Consolidated Freight Forwa\"",
-          "page": 1,
-          "detail": {
-            "x": 8,
-            "y": 811.7,
-            "w": 589.0871999999999,
-            "h": 15.8,
-            "str": "International Consolidated Freight Forwarding And Supply Chain Partners Lim",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"TAX INVOICE\" vs \"International Consolidat\"",
+          "message": "Possible overlap: \"TAX INVOICE\" vs \"TAX INVOICE - INV-PILOT-\"",
           "page": 1,
           "detail": {
-            "area": 388.5120000000012,
+            "area": 904.8381152343727,
             "a": "TAX INVOICE",
-            "b": "International Consolidated Freight Forwa"
+            "b": "TAX INVOICE - INV-PILOT-LONG-001"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Invoice No./Date\" vs \"International Consolidat\"",
+          "message": "Possible overlap: \"Suite 1204\" vs \"Freight Forwarding And\"",
           "page": 1,
           "detail": {
-            "area": 196.75897999999953,
-            "a": "Invoice No./Date",
-            "b": "International Consolidated Freight Forwa"
+            "area": 298.4282861328115,
+            "a": "Suite 1204",
+            "b": "Freight Forwarding And"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Job No.\" vs \"International Consolidat\"",
+          "message": "Possible overlap: \"+971541266616\" vs \"Freight Forwarding And\"",
           "page": 1,
           "detail": {
-            "area": 196.75897999999953,
-            "a": "Job No.",
-            "b": "International Consolidated Freight Forwa"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Suite 1204, Business Bay\" vs \"Consolidated Freight For\"",
-          "page": 1,
-          "detail": {
-            "area": 863.0544599999773,
-            "a": "Suite 1204, Business Bay Tower, Dubai, U",
-            "b": "Consolidated Freight Forwarding And Supp"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
+            "area": 309.61828124999244,
             "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"International\" vs \"International Consolidat\"",
-          "page": 1,
-          "detail": {
-            "area": 1498.089639999996,
-            "a": "International",
-            "b": "International Consolidated Freight Forwa"
+            "b": "Freight Forwarding And"
           }
         },
         {
@@ -1079,7 +622,7 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 123
+          "textItemCount": 147
         }
       ],
       "issues": [
@@ -1091,8 +634,8 @@
           "detail": {
             "x": 390.7,
             "y": 22,
-            "w": 406.8559999999996,
-            "h": 8,
+            "w": 381.448974609375,
+            "h": 7.5,
             "str": "1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.",
             "widthPt": 595,
             "heightPt": 842
@@ -1106,9 +649,9 @@
           "detail": {
             "x": 399.8,
             "y": 22,
-            "w": 420.6159999999997,
-            "h": 8,
-            "str": "2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be acc",
+            "w": 415.213623046875,
+            "h": 7.5,
+            "str": "2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1121,8 +664,8 @@
           "detail": {
             "x": 571.9,
             "y": 22,
-            "w": 41.352000000000004,
-            "h": 8,
+            "w": 38.76708984375,
+            "h": 7.5,
             "str": "Printed By :",
             "widthPt": 595,
             "heightPt": 842
@@ -1136,8 +679,8 @@
           "detail": {
             "x": 571.9,
             "y": 448.2,
-            "w": 48.91199999999998,
-            "h": 8,
+            "w": 45.85693359375,
+            "h": 7.5,
             "str": "Printed Date :",
             "widthPt": 595,
             "heightPt": 842
@@ -1151,24 +694,9 @@
           "detail": {
             "x": 559.3,
             "y": 291.8,
-            "w": 258.35200000000003,
-            "h": 8,
+            "w": 242.230224609375,
+            "h": 7.5,
             "str": "This is a computer generated document and does not require a signature",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"Created By : RAM\"",
-          "page": 1,
-          "detail": {
-            "x": 571.9,
-            "y": 236,
-            "w": 64.46399999999997,
-            "h": 8,
-            "str": "Created By : RAM",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1181,7 +709,7 @@
           "detail": {
             "x": 571.9,
             "y": 63,
-            "w": 80.63300000000001,
+            "w": 80.64697265625,
             "h": 7,
             "str": "ops@zoyan-pilot.example",
             "widthPt": 595,
@@ -1191,14 +719,14 @@
         {
           "severity": "warning",
           "code": "text_outside_page",
-          "message": "Text may leave page: \"27-NOV-26 09:55AM\"",
+          "message": "Text may leave page: \"15-DEC-26 12:45PM\"",
           "page": 1,
           "detail": {
             "x": 571.9,
             "y": 494,
-            "w": 65.35900000000004,
+            "w": 64.9755859375,
             "h": 7,
-            "str": "27-NOV-26 09:55AM",
+            "str": "15-DEC-26 12:45PM",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1211,7 +739,7 @@
           "detail": {
             "x": 571.9,
             "y": 745.8,
-            "w": 35.804999999999964,
+            "w": 35.806640625,
             "h": 7,
             "str": "Page 1 of 1",
             "widthPt": 595,
@@ -1224,7 +752,7 @@
           "message": "Possible overlap: \"Invoice No.\" vs \"Shipment No.\"",
           "page": 1,
           "detail": {
-            "area": 144.1279999999997,
+            "area": 116.3873291015625,
             "a": "Invoice No.",
             "b": "Shipment No."
           }
@@ -1235,7 +763,7 @@
           "message": "Possible overlap: \"Invoice No.\" vs \"Job No.\"",
           "page": 1,
           "detail": {
-            "area": 220.54399999999998,
+            "area": 193.8537597656251,
             "a": "Invoice No.",
             "b": "Job No."
           }
@@ -1246,9 +774,31 @@
           "message": "Possible overlap: \"Invoice No.\" vs \"MBL / MAWB No.\"",
           "page": 1,
           "detail": {
-            "area": 56.1279999999997,
+            "area": 33.8873291015625,
             "a": "Invoice No.",
             "b": "MBL / MAWB No."
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Shipment No.\" vs \"ETD\"",
+          "page": 1,
+          "detail": {
+            "area": 10.7958984375,
+            "a": "Shipment No.",
+            "b": "ETD"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Shipment No.\" vs \"Vessel / Voyage\"",
+          "page": 1,
+          "detail": {
+            "area": 93.2958984375,
+            "a": "Shipment No.",
+            "b": "Vessel / Voyage"
           }
         },
         {
@@ -1257,7 +807,7 @@
           "message": "Possible overlap: \"Shipment No.\" vs \"Job No.\"",
           "page": 1,
           "detail": {
-            "area": 132.54399999999987,
+            "area": 111.353759765625,
             "a": "Shipment No.",
             "b": "Job No."
           }
@@ -1268,7 +818,7 @@
           "message": "Possible overlap: \"Shipment No.\" vs \"MBL / MAWB No.\"",
           "page": 1,
           "detail": {
-            "area": 299.712,
+            "area": 258.2958984375,
             "a": "Shipment No.",
             "b": "MBL / MAWB No."
           }
@@ -1279,7 +829,7 @@
           "message": "Possible overlap: \"Shipment No.\" vs \"HBL / HAWB No.\"",
           "page": 1,
           "detail": {
-            "area": 211.712,
+            "area": 175.7958984375,
             "a": "Shipment No.",
             "b": "HBL / HAWB No."
           }
@@ -1287,45 +837,78 @@
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"MBLC9878909999 / 21-JAN-\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"MBLC9878909999 / 21-JAN-\"",
           "page": 1,
           "detail": {
-            "area": 708.864,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
             "b": "MBLC9878909999 / 21-JAN-19"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"CEXP190148 / 28-JAN-19\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"05-FEB-19\"",
           "page": 1,
           "detail": {
-            "area": 659.0079999999998,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
+            "area": 186.3629150390625,
+            "a": "28-JAN-19",
+            "b": "05-FEB-19"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"CEXP190148 / 28-JAN-19\"",
+          "page": 1,
+          "detail": {
+            "area": 244.1253662109375,
+            "a": "28-JAN-19",
             "b": "CEXP190148 / 28-JAN-19"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"MAAINV1900717 / 28-JAN-1\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"MAAINV1900717 / 28-JAN-1\"",
           "page": 1,
           "detail": {
-            "area": 796.864,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
             "b": "MAAINV1900717 / 28-JAN-19 (CREATED)"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"MSC MARINA / 876\"",
           "page": 1,
           "detail": {
-            "area": 62.436000000000085,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
-            "b": "TAX INVOICE"
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
+            "b": "MSC MARINA / 876"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"PLMAAJEA00080 / 23-JAN-1\"",
+          "page": 1,
+          "detail": {
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
+            "b": "PLMAAJEA00080 / 23-JAN-19"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"CFR\"",
+          "page": 1,
+          "detail": {
+            "area": 103.8629150390625,
+            "a": "28-JAN-19",
+            "b": "CFR"
           }
         },
         {
@@ -1334,9 +917,31 @@
           "message": "Possible overlap: \"Consignee\" vs \"Shipper\"",
           "page": 1,
           "detail": {
-            "area": 132.54399999999998,
+            "area": 111.38122558593761,
             "a": "Consignee",
             "b": "Shipper"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Consignee\" vs \"Currency\"",
+          "page": 1,
+          "detail": {
+            "area": 21.4453125,
+            "a": "Consignee",
+            "b": "Currency"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"05-FEB-19\"",
+          "page": 1,
+          "detail": {
+            "area": 271.9940185546875,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "05-FEB-19"
           }
         },
         {
@@ -1345,7 +950,7 @@
           "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"CEXP190148 / 28-JAN-19\"",
           "page": 1,
           "detail": {
-            "area": 571.0079999999998,
+            "area": 491.6253662109375,
             "a": "MBLC9878909999 / 21-JAN-19",
             "b": "CEXP190148 / 28-JAN-19"
           }
@@ -1356,7 +961,7 @@
           "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"MAAINV1900717 / 28-JAN-1\"",
           "page": 1,
           "detail": {
-            "area": 892.864,
+            "area": 784.86328125,
             "a": "MBLC9878909999 / 21-JAN-19",
             "b": "MAAINV1900717 / 28-JAN-19 (CREATED)"
           }
@@ -1364,139 +969,62 @@
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"MSC MARINA / 876\"",
           "page": 1,
           "detail": {
-            "area": 15.135999999999962,
+            "area": 500.1251220703125,
             "a": "MBLC9878909999 / 21-JAN-19",
-            "b": "TAX INVOICE"
+            "b": "MSC MARINA / 876"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"CEXP190148 / 28-JAN-19\" vs \"MAAINV1900717 / 28-JAN-1\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"PLMAAJEA00080 / 23-JAN-1\"",
           "page": 1,
           "detail": {
-            "area": 747.0079999999999,
-            "a": "CEXP190148 / 28-JAN-19",
-            "b": "MAAINV1900717 / 28-JAN-19 (CREATED)"
+            "area": 702.36328125,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "PLMAAJEA00080 / 23-JAN-19"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"CEXP190148 / 28-JAN-19\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"CFR\"",
           "page": 1,
           "detail": {
-            "area": 109.73600000000027,
-            "a": "CEXP190148 / 28-JAN-19",
-            "b": "TAX INVOICE"
+            "area": 115.6036376953125,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "CFR"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MAAINV1900717 / 28-JAN-1\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"FCY Amount\"",
           "page": 1,
           "detail": {
-            "area": 157.0360000000004,
-            "a": "MAAINV1900717 / 28-JAN-19 (CREATED)",
-            "b": "TAX INVOICE"
+            "area": 18.438750000000265,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "FCY Amount"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Job No.\" vs \"MBL / MAWB No.\"",
+          "message": "Possible overlap: \"ETD\" vs \"Vessel / Voyage\"",
           "page": 1,
           "detail": {
-            "area": 44.54399999999987,
-            "a": "Job No.",
-            "b": "MBL / MAWB No."
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MBL / MAWB No.\" vs \"HBL / HAWB No.\"",
-          "page": 1,
-          "detail": {
-            "area": 413.4399999999996,
-            "a": "MBL / MAWB No.",
-            "b": "HBL / HAWB No."
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"NUNGAMBAKKAM, CHENNAI, T\"",
-          "page": 1,
-          "detail": {
-            "area": 1424.256,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "NUNGAMBAKKAM, CHENNAI, TAMILNADU, INDIA,"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"Phone : N/A\"",
-          "page": 1,
-          "detail": {
-            "area": 345.0880000000002,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "Phone : N/A"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"GSTIN No. : GSTNO9876666\"",
-          "page": 1,
-          "detail": {
-            "area": 949.7600000000004,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "GSTIN No. : GSTNO9876666554"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"Credit Term : CASH\"",
-          "page": 1,
-          "detail": {
-            "area": 568.96,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "Credit Term : CASH"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"NUNGAMBAKKAM, CHENNAI, T\" vs \"Phone : N/A\"",
-          "page": 1,
-          "detail": {
-            "area": 345.0880000000002,
-            "a": "NUNGAMBAKKAM, CHENNAI, TAMILNADU, INDIA,",
-            "b": "Phone : N/A"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"NUNGAMBAKKAM, CHENNAI, T\" vs \"GSTIN No. : GSTNO9876666\"",
-          "page": 1,
-          "detail": {
-            "area": 949.7600000000004,
-            "a": "NUNGAMBAKKAM, CHENNAI, TAMILNADU, INDIA,",
-            "b": "GSTIN No. : GSTNO9876666554"
+            "area": 112.5,
+            "a": "ETD",
+            "b": "Vessel / Voyage"
           }
         },
         {
           "severity": "review",
           "code": "text_bbox_collision_capped",
-          "message": "117 possible text bbox collisions on page 1 (reported first 25) — visual review required",
+          "message": "162 possible text bbox collisions on page 1 (reported first 25) — visual review required",
           "page": 1
         },
         {
@@ -1518,7 +1046,7 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 123
+          "textItemCount": 147
         }
       ],
       "issues": [
@@ -1530,8 +1058,8 @@
           "detail": {
             "x": 390.7,
             "y": 22,
-            "w": 406.8559999999996,
-            "h": 8,
+            "w": 381.448974609375,
+            "h": 7.5,
             "str": "1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.",
             "widthPt": 595,
             "heightPt": 842
@@ -1545,9 +1073,24 @@
           "detail": {
             "x": 399.8,
             "y": 22,
-            "w": 420.6159999999997,
-            "h": 8,
-            "str": "2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be acc",
+            "w": 415.213623046875,
+            "h": 7.5,
+            "str": "2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.",
+            "widthPt": 595,
+            "heightPt": 842
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_outside_page",
+          "message": "Text may leave page: \"Beneficiary Name: International Consolid\"",
+          "page": 1,
+          "detail": {
+            "x": 417.9,
+            "y": 22,
+            "w": 451.47216796875,
+            "h": 7.5,
+            "str": "Beneficiary Name: International Consolidated Freight Forwarding And Supply Chain Partners Limited Liability Company Trading Division",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1560,8 +1103,8 @@
           "detail": {
             "x": 571.9,
             "y": 22,
-            "w": 41.352000000000004,
-            "h": 8,
+            "w": 38.76708984375,
+            "h": 7.5,
             "str": "Printed By :",
             "widthPt": 595,
             "heightPt": 842
@@ -1575,8 +1118,8 @@
           "detail": {
             "x": 571.9,
             "y": 448.2,
-            "w": 48.91199999999998,
-            "h": 8,
+            "w": 45.85693359375,
+            "h": 7.5,
             "str": "Printed Date :",
             "widthPt": 595,
             "heightPt": 842
@@ -1590,39 +1133,9 @@
           "detail": {
             "x": 559.3,
             "y": 291.8,
-            "w": 258.35200000000003,
-            "h": 8,
+            "w": 242.230224609375,
+            "h": 7.5,
             "str": "This is a computer generated document and does not require a signature",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"Created By : RAM\"",
-          "page": 1,
-          "detail": {
-            "x": 571.9,
-            "y": 236,
-            "w": 64.46399999999997,
-            "h": 8,
-            "str": "Created By : RAM",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"International Consolidated Freight Forwa\"",
-          "page": 1,
-          "detail": {
-            "x": 36,
-            "y": 200.134,
-            "w": 616.7259999999998,
-            "h": 11,
-            "str": "International Consolidated Freight Forwarding And Supply Chain Partners Limited Liability Company Trading Division",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1635,7 +1148,7 @@
           "detail": {
             "x": 571.9,
             "y": 63,
-            "w": 80.63300000000001,
+            "w": 80.64697265625,
             "h": 7,
             "str": "ops@zoyan-pilot.example",
             "widthPt": 595,
@@ -1645,14 +1158,14 @@
         {
           "severity": "warning",
           "code": "text_outside_page",
-          "message": "Text may leave page: \"27-NOV-26 09:55AM\"",
+          "message": "Text may leave page: \"15-DEC-26 12:45PM\"",
           "page": 1,
           "detail": {
             "x": 571.9,
             "y": 494,
-            "w": 65.35900000000004,
+            "w": 64.9755859375,
             "h": 7,
-            "str": "27-NOV-26 09:55AM",
+            "str": "15-DEC-26 12:45PM",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1665,24 +1178,9 @@
           "detail": {
             "x": 571.9,
             "y": 745.8,
-            "w": 35.804999999999964,
+            "w": 35.806640625,
             "h": 7,
             "str": "Page 1 of 1",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"International Consolidated Freight Forwa\"",
-          "page": 1,
-          "detail": {
-            "x": 36,
-            "y": 200.134,
-            "w": 616.7259999999998,
-            "h": 11,
-            "str": "International Consolidated Freight Forwarding And Supply Chain Partners Limited Liability Company Trading Division",
             "widthPt": 595,
             "heightPt": 842
           }
@@ -1693,7 +1191,7 @@
           "message": "Possible overlap: \"Invoice No.\" vs \"Shipment No.\"",
           "page": 1,
           "detail": {
-            "area": 144.1279999999997,
+            "area": 116.3873291015625,
             "a": "Invoice No.",
             "b": "Shipment No."
           }
@@ -1704,7 +1202,7 @@
           "message": "Possible overlap: \"Invoice No.\" vs \"Job No.\"",
           "page": 1,
           "detail": {
-            "area": 220.54399999999998,
+            "area": 193.8537597656251,
             "a": "Invoice No.",
             "b": "Job No."
           }
@@ -1715,9 +1213,31 @@
           "message": "Possible overlap: \"Invoice No.\" vs \"MBL / MAWB No.\"",
           "page": 1,
           "detail": {
-            "area": 56.1279999999997,
+            "area": 33.8873291015625,
             "a": "Invoice No.",
             "b": "MBL / MAWB No."
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Shipment No.\" vs \"ETD\"",
+          "page": 1,
+          "detail": {
+            "area": 10.7958984375,
+            "a": "Shipment No.",
+            "b": "ETD"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Shipment No.\" vs \"Vessel / Voyage\"",
+          "page": 1,
+          "detail": {
+            "area": 93.2958984375,
+            "a": "Shipment No.",
+            "b": "Vessel / Voyage"
           }
         },
         {
@@ -1726,7 +1246,7 @@
           "message": "Possible overlap: \"Shipment No.\" vs \"Job No.\"",
           "page": 1,
           "detail": {
-            "area": 132.54399999999987,
+            "area": 111.353759765625,
             "a": "Shipment No.",
             "b": "Job No."
           }
@@ -1737,7 +1257,7 @@
           "message": "Possible overlap: \"Shipment No.\" vs \"MBL / MAWB No.\"",
           "page": 1,
           "detail": {
-            "area": 299.712,
+            "area": 258.2958984375,
             "a": "Shipment No.",
             "b": "MBL / MAWB No."
           }
@@ -1748,7 +1268,7 @@
           "message": "Possible overlap: \"Shipment No.\" vs \"HBL / HAWB No.\"",
           "page": 1,
           "detail": {
-            "area": 211.712,
+            "area": 175.7958984375,
             "a": "Shipment No.",
             "b": "HBL / HAWB No."
           }
@@ -1756,45 +1276,78 @@
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"MBLC9878909999 / 21-JAN-\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"MBLC9878909999 / 21-JAN-\"",
           "page": 1,
           "detail": {
-            "area": 708.864,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
             "b": "MBLC9878909999 / 21-JAN-19"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"CEXP190148 / 28-JAN-19\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"05-FEB-19\"",
           "page": 1,
           "detail": {
-            "area": 659.0079999999998,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
+            "area": 186.3629150390625,
+            "a": "28-JAN-19",
+            "b": "05-FEB-19"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"CEXP190148 / 28-JAN-19\"",
+          "page": 1,
+          "detail": {
+            "area": 244.1253662109375,
+            "a": "28-JAN-19",
             "b": "CEXP190148 / 28-JAN-19"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"MAAINV1900717 / 28-JAN-1\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"MAAINV1900717 / 28-JAN-1\"",
           "page": 1,
           "detail": {
-            "area": 796.864,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
             "b": "MAAINV1900717 / 28-JAN-19 (CREATED)"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"B/EXP/19/0251 / 22-JAN-1\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"MSC MARINA / 876\"",
           "page": 1,
           "detail": {
-            "area": 62.436000000000085,
-            "a": "B/EXP/19/0251 / 22-JAN-19",
-            "b": "TAX INVOICE"
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
+            "b": "MSC MARINA / 876"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"PLMAAJEA00080 / 23-JAN-1\"",
+          "page": 1,
+          "detail": {
+            "area": 268.8629150390625,
+            "a": "28-JAN-19",
+            "b": "PLMAAJEA00080 / 23-JAN-19"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"28-JAN-19\" vs \"CFR\"",
+          "page": 1,
+          "detail": {
+            "area": 103.8629150390625,
+            "a": "28-JAN-19",
+            "b": "CFR"
           }
         },
         {
@@ -1803,9 +1356,31 @@
           "message": "Possible overlap: \"Consignee\" vs \"Shipper\"",
           "page": 1,
           "detail": {
-            "area": 132.54399999999998,
+            "area": 111.38122558593761,
             "a": "Consignee",
             "b": "Shipper"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Consignee\" vs \"Currency\"",
+          "page": 1,
+          "detail": {
+            "area": 21.4453125,
+            "a": "Consignee",
+            "b": "Currency"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"05-FEB-19\"",
+          "page": 1,
+          "detail": {
+            "area": 271.9940185546875,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "05-FEB-19"
           }
         },
         {
@@ -1814,7 +1389,7 @@
           "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"CEXP190148 / 28-JAN-19\"",
           "page": 1,
           "detail": {
-            "area": 571.0079999999998,
+            "area": 491.6253662109375,
             "a": "MBLC9878909999 / 21-JAN-19",
             "b": "CEXP190148 / 28-JAN-19"
           }
@@ -1825,7 +1400,7 @@
           "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"MAAINV1900717 / 28-JAN-1\"",
           "page": 1,
           "detail": {
-            "area": 892.864,
+            "area": 784.86328125,
             "a": "MBLC9878909999 / 21-JAN-19",
             "b": "MAAINV1900717 / 28-JAN-19 (CREATED)"
           }
@@ -1833,139 +1408,62 @@
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"MSC MARINA / 876\"",
           "page": 1,
           "detail": {
-            "area": 15.135999999999962,
+            "area": 500.1251220703125,
             "a": "MBLC9878909999 / 21-JAN-19",
-            "b": "TAX INVOICE"
+            "b": "MSC MARINA / 876"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"CEXP190148 / 28-JAN-19\" vs \"MAAINV1900717 / 28-JAN-1\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"PLMAAJEA00080 / 23-JAN-1\"",
           "page": 1,
           "detail": {
-            "area": 747.0079999999999,
-            "a": "CEXP190148 / 28-JAN-19",
-            "b": "MAAINV1900717 / 28-JAN-19 (CREATED)"
+            "area": 702.36328125,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "PLMAAJEA00080 / 23-JAN-19"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"CEXP190148 / 28-JAN-19\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"CFR\"",
           "page": 1,
           "detail": {
-            "area": 109.73600000000027,
-            "a": "CEXP190148 / 28-JAN-19",
-            "b": "TAX INVOICE"
+            "area": 115.6036376953125,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "CFR"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MAAINV1900717 / 28-JAN-1\" vs \"TAX INVOICE\"",
+          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"FCY Amount\"",
           "page": 1,
           "detail": {
-            "area": 157.0360000000004,
-            "a": "MAAINV1900717 / 28-JAN-19 (CREATED)",
-            "b": "TAX INVOICE"
+            "area": 18.438750000000265,
+            "a": "MBLC9878909999 / 21-JAN-19",
+            "b": "FCY Amount"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Job No.\" vs \"MBL / MAWB No.\"",
+          "message": "Possible overlap: \"ETD\" vs \"Vessel / Voyage\"",
           "page": 1,
           "detail": {
-            "area": 44.54399999999987,
-            "a": "Job No.",
-            "b": "MBL / MAWB No."
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MBL / MAWB No.\" vs \"HBL / HAWB No.\"",
-          "page": 1,
-          "detail": {
-            "area": 413.4399999999996,
-            "a": "MBL / MAWB No.",
-            "b": "HBL / HAWB No."
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"NUNGAMBAKKAM, CHENNAI, T\"",
-          "page": 1,
-          "detail": {
-            "area": 1424.256,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "NUNGAMBAKKAM, CHENNAI, TAMILNADU, INDIA,"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"Phone : N/A\"",
-          "page": 1,
-          "detail": {
-            "area": 345.0880000000002,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "Phone : N/A"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"GSTIN No. : GSTNO9876666\"",
-          "page": 1,
-          "detail": {
-            "area": 949.7600000000004,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "GSTIN No. : GSTNO9876666554"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"10, DBS CENTRE, NUNGAMBA\" vs \"Credit Term : CASH\"",
-          "page": 1,
-          "detail": {
-            "area": 568.96,
-            "a": "10, DBS CENTRE, NUNGAMBAKKAM HIGH ROAD,",
-            "b": "Credit Term : CASH"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"NUNGAMBAKKAM, CHENNAI, T\" vs \"Phone : N/A\"",
-          "page": 1,
-          "detail": {
-            "area": 345.0880000000002,
-            "a": "NUNGAMBAKKAM, CHENNAI, TAMILNADU, INDIA,",
-            "b": "Phone : N/A"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"NUNGAMBAKKAM, CHENNAI, T\" vs \"GSTIN No. : GSTNO9876666\"",
-          "page": 1,
-          "detail": {
-            "area": 949.7600000000004,
-            "a": "NUNGAMBAKKAM, CHENNAI, TAMILNADU, INDIA,",
-            "b": "GSTIN No. : GSTNO9876666554"
+            "area": 112.5,
+            "a": "ETD",
+            "b": "Vessel / Voyage"
           }
         },
         {
           "severity": "review",
           "code": "text_bbox_collision_capped",
-          "message": "115 possible text bbox collisions on page 1 (reported first 25) — visual review required",
+          "message": "162 possible text bbox collisions on page 1 (reported first 25) — visual review required",
           "page": 1
         },
         {
@@ -1987,7 +1485,7 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 89
+          "textItemCount": 77
         }
       ],
       "issues": [
@@ -2010,10 +1508,21 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 116
+          "textItemCount": 95
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"TAX INVOICE\" vs \"TAX INVOICE - INV-PILOT-\"",
+          "page": 1,
+          "detail": {
+            "area": 1252.37109375,
+            "a": "TAX INVOICE",
+            "b": "TAX INVOICE - INV-PILOT-1001"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2033,46 +1542,47 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 116
+          "textItemCount": 92
         }
       ],
       "issues": [
         {
           "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"International Consolidated Freight Forwa\"",
-          "page": 1,
-          "detail": {
-            "x": 8,
-            "y": 804,
-            "w": 590.7720000000003,
-            "h": 12,
-            "str": "International Consolidated Freight Forwarding And Supply Chain Partners Limited Liability Company Tr",
-            "widthPt": 595,
-            "heightPt": 842
-          }
-        },
-        {
-          "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Suite 1204, Business Bay\" vs \"Forwarding And Supply Ch\"",
+          "message": "Possible overlap: \"Vsl / Voyage\" vs \"International Consolidat\"",
           "page": 1,
           "detail": {
-            "area": 991.3190000000009,
-            "a": "Suite 1204, Business Bay Tower, Dubai, U",
-            "b": "Forwarding And Supply Chain Partners Lim"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"International Consolidat\" vs \"International Consolidat\"",
-          "page": 1,
-          "detail": {
-            "area": 2344.32,
-            "a": "International Consolidated Freight",
+            "area": 224.5703125,
+            "a": "Vsl / Voyage",
             "b": "International Consolidated Freight Forwa"
           }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"TAX INVOICE\" vs \"TAX INVOICE - INV-PILOT-\"",
+          "page": 1,
+          "detail": {
+            "area": 1252.37109375,
+            "a": "TAX INVOICE",
+            "b": "TAX INVOICE - INV-PILOT-LONG-001"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"Suite 1204\" vs \"Forwarding And Supply Ch\"",
+          "page": 1,
+          "detail": {
+            "area": 234.30517578125,
+            "a": "Suite 1204",
+            "b": "Forwarding And Supply Chain Partners"
+          }
+        },
+        {
+          "severity": "fail",
+          "code": "missing_required_text",
+          "message": "Missing required text: Trading Division"
         },
         {
           "severity": "review",
@@ -2081,7 +1591,9 @@
         }
       ],
       "visualInspectionRequired": true,
-      "requiredTextMissing": [],
+      "requiredTextMissing": [
+        "Trading Division"
+      ],
       "fresaIdentityHits": []
     },
     {
@@ -2093,45 +1605,30 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 158
+          "textItemCount": 112
         }
       ],
       "issues": [
         {
           "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"INVOICE\" vs \"INVOICE - INV-PILOT-1001\"",
           "page": 1,
           "detail": {
-            "x": 524.7879,
-            "y": 783.5,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
+            "area": 582.2743212890615,
+            "a": "INVOICE",
+            "b": "INVOICE - INV-PILOT-1001"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"MAWB-PILOT-1\"",
+          "message": "Possible overlap: \"HBL NO. PLMAAJEA00080 / \" vs \"HBL-PILOT-1\"",
           "page": 1,
           "detail": {
-            "area": 111.0874299999997,
-            "a": "MBLC9878909999 / 21-JAN-19",
-            "b": "MAWB-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 444.86558999999863,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
+            "area": 378.0254150390616,
+            "a": "HBL NO. PLMAAJEA00080 / JOB NO.CEXP1",
+            "b": "HBL-PILOT-1"
           }
         },
         {
@@ -2140,7 +1637,18 @@
           "message": "Possible overlap: \"HBL-PILOT-1\" vs \"HAWB-PILOT-1\"",
           "page": 1,
           "detail": {
-            "area": 152.3499199999997,
+            "area": 99.40846191406249,
+            "a": "HBL-PILOT-1",
+            "b": "HAWB-PILOT-1"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"HBL-PILOT-1\" vs \"HAWB-PILOT-1\"",
+          "page": 1,
+          "detail": {
+            "area": 99.40846191406249,
             "a": "HBL-PILOT-1",
             "b": "HAWB-PILOT-1"
           }
@@ -2164,36 +1672,10 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 137
+          "textItemCount": 75
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2213,10 +1695,21 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 98
+          "textItemCount": 62
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"LIVE BILLTO LLC Dubai, U\" vs \"LIVE BILLTO LLC\"",
+          "page": 1,
+          "detail": {
+            "area": 520.0325439453107,
+            "a": "LIVE BILLTO LLC Dubai, UAE",
+            "b": "LIVE BILLTO LLC"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2236,19 +1729,19 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 157
+          "textItemCount": 120
         }
       ],
       "issues": [
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"LIVE SHIPPER CO, Chennai\" vs \"INV-PILOT-1001\"",
+          "message": "Possible overlap: \"TAX INVOICE\" vs \"TAX INVOICE - INV-PILOT-\"",
           "page": 1,
           "detail": {
-            "area": 476.60799999999995,
-            "a": "LIVE SHIPPER CO, Chennai, India",
-            "b": "INV-PILOT-1001"
+            "area": 1252.3710937499998,
+            "a": "TAX INVOICE",
+            "b": "TAX INVOICE - INV-PILOT-1001"
           }
         },
         {
@@ -2270,57 +1763,47 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 158
+          "textItemCount": 124
         }
       ],
       "issues": [
         {
           "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"International Consolidated Freight Forwa\"",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"TAX INVOICE\" vs \"TAX INVOICE - INV-PILOT-\"",
           "page": 1,
           "detail": {
-            "x": 8,
-            "y": 804,
-            "w": 590.7720000000003,
-            "h": 12,
-            "str": "International Consolidated Freight Forwarding And Supply Chain Partners Limited Liability Company Tr",
-            "widthPt": 595,
-            "heightPt": 842
+            "area": 1252.3710937499998,
+            "a": "TAX INVOICE",
+            "b": "TAX INVOICE - INV-PILOT-LONG-001"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Suite 1204, Business Bay\" vs \"Forwarding And Supply Ch\"",
+          "message": "Possible overlap: \"ﺍﻟﻌﻤﻴﻞ\" vs \"International Consolidat\"",
           "page": 1,
           "detail": {
-            "area": 991.3190000000009,
-            "a": "Suite 1204, Business Bay Tower, Dubai, U",
-            "b": "Forwarding And Supply Chain Partners Lim"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"International Consolidat\" vs \"International Consolidat\"",
-          "page": 1,
-          "detail": {
-            "area": 2344.32,
-            "a": "International Consolidated Freight",
+            "area": 142.59199999999964,
+            "a": "ﺍﻟﻌﻤﻴﻞ",
             "b": "International Consolidated Freight Forwa"
           }
         },
         {
           "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"International Consolidat\" vs \"INV-PILOT-LONG-001\"",
+          "message": "Possible overlap: \"Suite 1204\" vs \"Forwarding And Supply Ch\"",
           "page": 1,
           "detail": {
-            "area": 643.7120000000002,
-            "a": "International Consolidated Freight Forwa",
-            "b": "INV-PILOT-LONG-001"
+            "area": 234.30517578125,
+            "a": "Suite 1204",
+            "b": "Forwarding And Supply Chain Partners"
           }
+        },
+        {
+          "severity": "fail",
+          "code": "missing_required_text",
+          "message": "Missing required text: Trading Division"
         },
         {
           "severity": "review",
@@ -2329,7 +1812,9 @@
         }
       ],
       "visualInspectionRequired": true,
-      "requiredTextMissing": [],
+      "requiredTextMissing": [
+        "Trading Division"
+      ],
       "fresaIdentityHits": []
     },
     {
@@ -2341,10 +1826,21 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 130
+          "textItemCount": 100
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"INVOICE\" vs \"INVOICE - INV-PILOT-1001\"",
+          "page": 1,
+          "detail": {
+            "area": 805.916015625,
+            "a": "INVOICE",
+            "b": "INVOICE - INV-PILOT-1001"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2364,10 +1860,32 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 105
+          "textItemCount": 92
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"INVOICE\" vs \"INVOICE - INV-PILOT-1001\"",
+          "page": 1,
+          "detail": {
+            "area": 805.916015625,
+            "a": "INVOICE",
+            "b": "INVOICE - INV-PILOT-1001"
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"MBL No. NSA.JEA.18/26917\" vs \"MAWB-PILOT-1\"",
+          "page": 1,
+          "detail": {
+            "area": 233.4375,
+            "a": "MBL No. NSA.JEA.18/26917 / HBL No.",
+            "b": "MAWB-PILOT-1"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2387,7 +1905,7 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 153
+          "textItemCount": 76
         }
       ],
       "issues": [
@@ -2410,7 +1928,7 @@
           "page": 1,
           "widthPt": 615,
           "heightPt": 793,
-          "textItemCount": 109
+          "textItemCount": 73
         }
       ],
       "issues": [
@@ -2433,10 +1951,21 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 55
+          "textItemCount": 45
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"INVOICE\" vs \"INVOICE - INV-PILOT-1001\"",
+          "page": 1,
+          "detail": {
+            "area": 1026.473847656247,
+            "a": "INVOICE",
+            "b": "INVOICE - INV-PILOT-1001"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2456,10 +1985,21 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 127
+          "textItemCount": 76
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"PLMAAJEA00080\" vs \"MAWB-PILOT-1\"",
+          "page": 1,
+          "detail": {
+            "area": 462.25,
+            "a": "PLMAAJEA00080",
+            "b": "MAWB-PILOT-1"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2479,10 +2019,21 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 86
+          "textItemCount": 81
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"PLMAAJEA00080\" vs \"MAWB-PILOT-1\"",
+          "page": 1,
+          "detail": {
+            "area": 462.25,
+            "a": "PLMAAJEA00080",
+            "b": "MAWB-PILOT-1"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2502,10 +2053,21 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 124
+          "textItemCount": 101
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"TAX INVOICE\" vs \"TAX INVOICE - INV-PILOT-\"",
+          "page": 1,
+          "detail": {
+            "area": 1252.37109375,
+            "a": "TAX INVOICE",
+            "b": "TAX INVOICE - INV-PILOT-1001"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2525,10 +2087,21 @@
           "page": 1,
           "widthPt": 595,
           "heightPt": 842,
-          "textItemCount": 101
+          "textItemCount": 76
         }
       ],
       "issues": [
+        {
+          "severity": "warning",
+          "code": "text_bbox_collision",
+          "message": "Possible overlap: \"PLMAAJEA00080\" vs \"MAWB-PILOT-1\"",
+          "page": 1,
+          "detail": {
+            "area": 462.25,
+            "a": "PLMAAJEA00080",
+            "b": "MAWB-PILOT-1"
+          }
+        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2548,56 +2121,19 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 105
+          "textItemCount": 67
         }
       ],
       "issues": [
         {
           "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"LAND_FREIGHT__TRANSPORTA\" vs \"Zoyan Logistics\"",
+          "message": "Possible overlap: \"BILL TO:-\" vs \"LIVE BILLTO LLC Dubai, U\"",
           "page": 1,
           "detail": {
-            "area": 140.38264000000098,
-            "a": "LAND_FREIGHT__TRANSPORTATION_INVOICE_MAA",
-            "b": "Zoyan Logistics"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"LAND_FREIGHT__TRANSPORTA\" vs \"Zoyan Logistics\"",
-          "page": 1,
-          "detail": {
-            "area": 79.5826400000008,
-            "a": "LAND_FREIGHT__TRANSPORTATION_INVOICE_MAA",
-            "b": "Zoyan Logistics"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
+            "area": 270.51443847656174,
+            "a": "BILL TO:-",
+            "b": "LIVE BILLTO LLC Dubai, UAE"
           }
         },
         {
@@ -2619,36 +2155,10 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 76
+          "textItemCount": 91
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2668,45 +2178,19 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 162
+          "textItemCount": 94
         }
       ],
       "issues": [
         {
           "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
           "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MBLC9878909999 / 21-JAN-\" vs \"MAWB-PILOT-1\"",
+          "message": "Possible overlap: \"HBL-PILOT-1\" vs \"HAWB-PILOT-1\"",
           "page": 1,
           "detail": {
-            "area": 115.03742999999992,
-            "a": "MBLC9878909999 / 21-JAN-19",
-            "b": "MAWB-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
+            "area": 98.61846191406231,
+            "a": "HBL-PILOT-1",
+            "b": "HAWB-PILOT-1"
           }
         },
         {
@@ -2715,7 +2199,7 @@
           "message": "Possible overlap: \"HBL-PILOT-1\" vs \"HAWB-PILOT-1\"",
           "page": 1,
           "detail": {
-            "area": 151.55991999999952,
+            "area": 98.61846191406231,
             "a": "HBL-PILOT-1",
             "b": "HAWB-PILOT-1"
           }
@@ -2739,32 +2223,10 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 77
+          "textItemCount": 64
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"Job No :\" vs \"LIVE CONSIGNEE LLC, Shar\"",
-          "page": 1,
-          "detail": {
-            "area": 232.41483999999946,
-            "a": "Job No :",
-            "b": "LIVE CONSIGNEE LLC, Sharjah, UAE"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"LIVE CONSIGNEE LLC, Shar\" vs \"JOB-PILOT-42\"",
-          "page": 1,
-          "detail": {
-            "area": 412.7173299999989,
-            "a": "LIVE CONSIGNEE LLC, Sharjah, UAE",
-            "b": "JOB-PILOT-42"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2784,91 +2246,10 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 175
+          "textItemCount": 87
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"CAE190028 / 20-FEB-19\" vs \"JOB-PILOT-42\"",
-          "page": 1,
-          "detail": {
-            "area": 389.3270099999992,
-            "a": "CAE190028 / 20-FEB-19",
-            "b": "JOB-PILOT-42"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"17623456882 / 18-FEB-19\" vs \"MAWB-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 450.7874299999987,
-            "a": "17623456882 / 18-FEB-19",
-            "b": "MAWB-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MAA/DXB/1900014 / 18-FEB\" vs \"HAWB-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 443.8599199999987,
-            "a": "MAA/DXB/1900014 / 18-FEB-19",
-            "b": "HAWB-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MAA/DXB/1900014 / 18-FEB\" vs \"HBL-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 378.01736999999895,
-            "a": "MAA/DXB/1900014 / 18-FEB-19",
-            "b": "HBL-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"HAWB-PILOT-1\" vs \"HBL-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 378.01736999999895,
-            "a": "HAWB-PILOT-1",
-            "b": "HBL-PILOT-1"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -2888,102 +2269,10 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 151
+          "textItemCount": 90
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"4G LOGISTICS INDIA PVT L\" vs \"LIVE CONSIGNEE LLC\"",
-          "page": 1,
-          "detail": {
-            "area": 658.9871899999981,
-            "a": "4G LOGISTICS INDIA PVT LTD",
-            "b": "LIVE CONSIGNEE LLC"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"CSI190007 / 10-FEB-19\" vs \"JOB-PILOT-42\"",
-          "page": 1,
-          "detail": {
-            "area": 365.0495199999991,
-            "a": "CSI190007 / 10-FEB-19",
-            "b": "JOB-PILOT-42"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"MAEU9812678888 / 05-FEB-\" vs \"MAWB-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 450.7874299999987,
-            "a": "MAEU9812678888 / 05-FEB-19",
-            "b": "MAWB-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"DMMMAA20190202 / 01-FEB-\" vs \"HAWB-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 443.8599199999987,
-            "a": "DMMMAA20190202 / 01-FEB-19",
-            "b": "HAWB-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"DMMMAA20190202 / 01-FEB-\" vs \"HBL-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 378.01736999999895,
-            "a": "DMMMAA20190202 / 01-FEB-19",
-            "b": "HBL-PILOT-1"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"HAWB-PILOT-1\" vs \"HBL-PILOT-1\"",
-          "page": 1,
-          "detail": {
-            "area": 378.01736999999895,
-            "a": "HAWB-PILOT-1",
-            "b": "HBL-PILOT-1"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",
@@ -3003,47 +2292,10 @@
           "page": 1,
           "widthPt": 594,
           "heightPt": 841.9,
-          "textItemCount": 90
+          "textItemCount": 40
         }
       ],
       "issues": [
-        {
-          "severity": "warning",
-          "code": "text_outside_page",
-          "message": "Text may leave page: \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "x": 523.6879,
-            "y": 782.3,
-            "w": 72.4509,
-            "h": 7.9,
-            "str": "https://zoyan-pilot.ex",
-            "widthPt": 594,
-            "heightPt": 841.9
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"CSI190007 / 10-FEB-19\" vs \"JOB-PILOT-42\"",
-          "page": 1,
-          "detail": {
-            "area": 412.7173299999989,
-            "a": "CSI190007 / 10-FEB-19",
-            "b": "JOB-PILOT-42"
-          }
-        },
-        {
-          "severity": "warning",
-          "code": "text_bbox_collision",
-          "message": "Possible overlap: \"+971541266616\" vs \"https://zoyan-pilot.ex\"",
-          "page": 1,
-          "detail": {
-            "area": 439.2343799999973,
-            "a": "+971541266616",
-            "b": "https://zoyan-pilot.ex"
-          }
-        },
         {
           "severity": "review",
           "code": "image_barcode_not_proven_by_text",

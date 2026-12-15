@@ -111,6 +111,10 @@ export function hasMatrixSubmoduleAccess(
     aliases.add('courier');
   }
   if (sub === 'customs_clearance') aliases.add('customs');
+  if (sub === 'service_job' || sub === 'service') {
+    aliases.add('service_job');
+    aliases.add('service');
+  }
 
   const prefixes = new Set<string>([`${mod}_module`, mod]);
   for (const alias of aliases) {

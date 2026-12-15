@@ -1,7 +1,8 @@
 {
   "byVerdict": {
-    "REVIEW_REQUIRED": 16,
-    "WARNING": 22
+    "REVIEW_REQUIRED": 15,
+    "WARNING": 21,
+    "FAIL": 2
   },
   "findingsRows": [
     {
@@ -16,47 +17,30 @@
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT",
       "fixtureId": "long_party",
-      "verdict": "REVIEW_REQUIRED",
-      "failCodes": [],
-      "warningCodes": [],
-      "visualInspectionRequired": true,
-      "visualStatus": null
-    },
-    {
-      "code": "HAWB_DRAFT_REPORT_FORMAT_1",
-      "fixtureId": "base",
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision"
       ],
       "visualInspectionRequired": true,
+      "visualStatus": null
+    },
+    {
+      "code": "HAWB_DRAFT_REPORT_FORMAT_1",
+      "fixtureId": "base",
+      "verdict": "REVIEW_REQUIRED",
+      "failCodes": [],
+      "warningCodes": [],
+      "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_1",
       "fixtureId": "long_party",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": null
     },
@@ -72,9 +56,12 @@
     {
       "code": "HAWB_DRAFT_REPORT_FORMAT_2",
       "fixtureId": "long_party",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision",
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": null
     },
@@ -106,6 +93,8 @@
         "region_overflow_heuristic",
         "region_overflow_heuristic",
         "region_overflow_heuristic",
+        "region_overflow_heuristic",
+        "region_overflow_heuristic",
         "region_overflow_heuristic"
       ],
       "visualInspectionRequired": true,
@@ -114,28 +103,18 @@
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2",
       "fixtureId": "base",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_bbox_collision"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "HAWB_ORIGINAL_PRE_PRINTED_REPORT_FORMAT_2",
       "fixtureId": "long_party",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "region_overflow_heuristic",
-        "region_overflow_heuristic",
-        "region_overflow_heuristic",
-        "region_overflow_heuristic",
-        "region_overflow_heuristic"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": null
     },
@@ -145,7 +124,6 @@
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_outside_page",
         "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision"
@@ -159,12 +137,6 @@
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_outside_page",
-        "text_outside_page",
-        "text_outside_page",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision"
@@ -178,7 +150,6 @@
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_outside_page",
         "text_outside_page",
         "text_outside_page",
         "text_outside_page",
@@ -222,8 +193,6 @@
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_outside_page",
-        "text_outside_page",
         "text_outside_page",
         "text_outside_page",
         "text_outside_page",
@@ -274,19 +243,23 @@
     {
       "code": "INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE",
       "fixtureId": "long_party",
-      "verdict": "WARNING",
-      "failCodes": [],
+      "verdict": "FAIL",
+      "failCodes": [
+        "missing_required_text"
+      ],
       "warningCodes": [
-        "text_outside_page",
+        "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision"
       ],
@@ -299,7 +272,7 @@
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_outside_page",
+        "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision"
@@ -310,21 +283,20 @@
     {
       "code": "INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA",
       "fixtureId": "base",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_outside_page",
-        "text_bbox_collision"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
@@ -342,10 +314,11 @@
     {
       "code": "INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC",
       "fixtureId": "long_party",
-      "verdict": "WARNING",
-      "failCodes": [],
+      "verdict": "FAIL",
+      "failCodes": [
+        "missing_required_text"
+      ],
       "warningCodes": [
-        "text_outside_page",
         "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision"
@@ -356,18 +329,23 @@
     {
       "code": "INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "INVOICE_REPORT_FORMAT_10_STANDARD_INVOICE",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision",
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
@@ -392,45 +370,55 @@
     {
       "code": "INVOICE_REPORT_FORMAT_13_STANDARD_INVOICE_USA",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "INVOICE_REPORT_FORMAT_14_INVOICE",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "INVOICE_REPORT_FORMAT_15_INVOICE_FCY",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "INVOICE_REPORT_FORMAT_17_INVOICE_JASPER",
       "fixtureId": "base",
-      "verdict": "REVIEW_REQUIRED",
+      "verdict": "WARNING",
       "failCodes": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "text_bbox_collision"
+      ],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
@@ -440,9 +428,6 @@
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_outside_page",
-        "text_bbox_collision",
-        "text_bbox_collision",
         "text_bbox_collision"
       ],
       "visualInspectionRequired": true,
@@ -451,12 +436,9 @@
     {
       "code": "INVOICE_REPORT_FORMAT_19_DEBIT_NOTE_VIETNAM",
       "fixtureId": "base",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_outside_page",
-        "text_bbox_collision"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
@@ -466,8 +448,6 @@
       "verdict": "WARNING",
       "failCodes": [],
       "warningCodes": [
-        "text_outside_page",
-        "text_bbox_collision",
         "text_bbox_collision",
         "text_bbox_collision"
       ],
@@ -477,60 +457,36 @@
     {
       "code": "INVOICE_REPORT_FORMAT_21_WAREHOUSE_INVOICE",
       "fixtureId": "base",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_bbox_collision",
-        "text_bbox_collision"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT",
       "fixtureId": "base",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_outside_page",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES",
       "fixtureId": "base",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_outside_page",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision",
-        "text_bbox_collision"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     },
     {
       "code": "PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES",
       "fixtureId": "base",
-      "verdict": "WARNING",
+      "verdict": "REVIEW_REQUIRED",
       "failCodes": [],
-      "warningCodes": [
-        "text_outside_page",
-        "text_bbox_collision",
-        "text_bbox_collision"
-      ],
+      "warningCodes": [],
       "visualInspectionRequired": true,
       "visualStatus": "review"
     }

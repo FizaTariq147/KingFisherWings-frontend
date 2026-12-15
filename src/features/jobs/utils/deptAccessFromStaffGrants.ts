@@ -128,6 +128,25 @@ export function deptAllowedByVisibleJobTypes(
         'custom_clearance',
         'CUSTOMS_CLEARANCE',
       ]);
+    case 'service-job':
+      return matches([
+        'service_job',
+        'service',
+        'SERVICE_JOB',
+        // Until BE lists SERVICE_JOB on /me, other ops writes open this dept.
+        'air_export',
+        'AIR_EXPORT',
+        'air_import',
+        'AIR_IMPORT',
+        'sea_export',
+        'SEA_FCL_EXPORT',
+        'sea_import',
+        'SEA_FCL_IMPORT',
+        'road_freight',
+        'ROAD_FREIGHT',
+        'customs_clearance',
+        'CUSTOMS_CLEARANCE',
+      ]);
     default:
       return true;
   }
@@ -190,6 +209,9 @@ export function deriveVisibleTokensFromOpsPermissions(
     }
     if (sub.includes('door_to_door') || sub.includes('doortodoor')) {
       out.add('door_to_door');
+    }
+    if (sub.includes('service_job') || sub === 'service') {
+      out.add('service_job');
     }
   }
   return [...out];

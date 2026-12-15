@@ -72,7 +72,7 @@ export function apiJobTypeForCreate(
 
 /**
  * Primary create-job types shown in the UI (matches legacy Create Job wizard).
- * API still accepts LAND / COURIER; those are not in the wizard radio grid.
+ * Door-to-Door Air/Sea are created from their department forms, not this grid.
  */
 export const JOB_TYPE_WIZARD_OPTIONS: JobType[] = [
   'AIR_EXPORT',
@@ -86,8 +86,6 @@ export const JOB_TYPE_WIZARD_OPTIONS: JobType[] = [
   'ROAD_FREIGHT',
   'LAND',
   'COURIER',
-  'DOOR_TO_DOOR_AIR',
-  'DOOR_TO_DOOR_SEA',
   'NVOCC_EXPORT',
   'NVOCC_IMPORT',
   'SERVICE_JOB',
@@ -232,7 +230,8 @@ export type JobSegmentKey =
   | 'road-freight'
   | 'courier'
   | 'door-to-door-air'
-  | 'door-to-door-sea';
+  | 'door-to-door-sea'
+  | 'service-job';
 
 export const JOB_SEGMENTS: Record<
   JobSegmentKey,
@@ -327,6 +326,13 @@ export const JOB_SEGMENTS: Record<
     jobTypes: ['DOOR_TO_DOOR_SEA'],
     defaultCreateType: 'DOOR_TO_DOOR_SEA',
     listApiJobTypes: ['SEA_FCL_EXPORT', 'SEA_LCL_EXPORT'],
+  },
+  'service-job': {
+    label: 'Service Job',
+    routePrefix: '/jobs/service-job',
+    permission: 'menu_jobs_air_export',
+    jobTypes: ['SERVICE_JOB'],
+    defaultCreateType: 'SERVICE_JOB',
   },
 };
 

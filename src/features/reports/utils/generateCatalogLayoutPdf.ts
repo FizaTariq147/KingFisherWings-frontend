@@ -88,9 +88,26 @@ import {
   isImportCargoManifestCode,
 } from './generateImportCargoManifestPdf';
 import {
+  generateArrivalConfirmationFamilyPdf,
+  isArrivalConfirmationFamilyCode,
+  resolveArrivalConfirmationFamilyVariant,
+} from './generateArrivalConfirmationFamilyPdf';
+import {
+  generateCargoManifestReportFormatPdf,
+  isCargoManifestReportFormatBaseCode,
+} from './generateCargoManifestReportFormatPdf';
+import {
+  generateCartingConfirmationReportFormatPdf,
+  isCartingConfirmationReportFormatCode,
+} from './generateCartingConfirmationReportFormatPdf';
+import {
   generateRiderSheetExportManifestPdf,
   isRiderSheetExportManifestCode,
 } from './generateRiderSheetExportManifestPdf';
+import {
+  generateJobHousesRecordListPdf,
+  isJobHousesRecordListCode,
+} from './generateJobHousesRecordListPdf';
 import {
   generateCargoManifestAirHousePdf,
   isCargoManifestAirHouseCode,
@@ -132,6 +149,68 @@ import {
   isDeliveryOrderFormat15Code,
 } from './generateDeliveryOrderFormat15Pdf';
 import {
+  generateDeliveryOrderFormat1Pdf,
+  isDeliveryOrderFormat1Code,
+} from './generateDeliveryOrderFormat1Pdf';
+import {
+  generateDeliveryOrderFormat17Pdf,
+  isDeliveryOrderFormat17Code,
+} from './generateDeliveryOrderFormat17Pdf';
+import {
+  generateDeliveryOrderFormat18Pdf,
+  isDeliveryOrderFormat18Code,
+} from './generateDeliveryOrderFormat18Pdf';
+import {
+  generateFgDeliveryOrderAbuDhabiPdf,
+  isFgDeliveryOrderAbuDhabiCode,
+} from './generateFgDeliveryOrderAbuDhabiPdf';
+import {
+  generateFgDeliveryOrderAirFormat1Pdf,
+  isFgDeliveryOrderAirFormat1Code,
+} from './generateFgDeliveryOrderAirFormat1Pdf';
+import {
+  generateFgDeliveryOrderAirFormat2Pdf,
+  isFgDeliveryOrderAirFormat2Code,
+} from './generateFgDeliveryOrderAirFormat2Pdf';
+import {
+  generateFgDeliveryOrderAirUsaPdf,
+  isFgDeliveryOrderAirUsaCode,
+} from './generateFgDeliveryOrderAirUsaPdf';
+import {
+  generateFgDeliveryOrderForTruckerPdf,
+  isFgDeliveryOrderForTruckerCode,
+} from './generateFgDeliveryOrderForTruckerPdf';
+import {
+  generateFgDeliveryOrderFormat8Pdf,
+  isFgDeliveryOrderFormat8Code,
+} from './generateFgDeliveryOrderFormat8Pdf';
+import {
+  generateFgDeliveryOrderFormat16Pdf,
+  isFgDeliveryOrderFormat16Code,
+} from './generateFgDeliveryOrderFormat16Pdf';
+import {
+  generateFgDeliveryOrderSeaFormat1Pdf,
+  generateFgDeliveryOrderSeaFormat3Pdf,
+  generateFgDeliveryOrderSeaFormat5Pdf,
+  generateFgDeliveryOrderSeaFormat6Pdf,
+  generateFgDeliveryOrderSeaFormat7Pdf,
+  generateFgDeliveryOrderSeaFormat10Pdf,
+  isFgDeliveryOrderSeaFormat1Code,
+  isFgDeliveryOrderSeaFormat3Code,
+  isFgDeliveryOrderSeaFormat5Code,
+  isFgDeliveryOrderSeaFormat6Code,
+  isFgDeliveryOrderSeaFormat7Code,
+  isFgDeliveryOrderSeaFormat10Code,
+} from './generateFgDeliveryOrderSeaFamilyPdf';
+import {
+  generateFgEDeliveryOrderPdf,
+  generateFgEDeliveryOrderSeaFormat1Pdf,
+  generateFgExportDeliveryOrderPdf,
+  isFgEDeliveryOrderCode,
+  isFgEDeliveryOrderSeaFormat1Code,
+  isFgExportDeliveryOrderCode,
+} from './generateFgEDeliveryOrderFamilyPdf';
+import {
   generateCargoArrivalNoticeSeaFormat6Pdf,
   isCargoArrivalNoticeSeaFormat6Code,
 } from './generateCargoArrivalNoticeSeaFormat6Pdf';
@@ -164,6 +243,18 @@ import {
   isCargoArrivalNoticeSeaFormat1Code,
 } from './generateCargoArrivalNoticeSeaFormat1Pdf';
 import {
+  generateFgCargoArrivalNoticePdf,
+  isFgCargoArrivalNoticeCode,
+} from './generateFgCargoArrivalNoticePdf';
+import {
+  generateExportContainerReleaseOrderFormat1Pdf,
+  isExportContainerReleaseOrderFormat1Code,
+} from './generateExportContainerReleaseOrderFormat1Pdf';
+import {
+  generateFgArrivalNoticeFamilyPdf,
+  isFgArrivalNoticeFamilyCode,
+} from './generateFgArrivalNoticeFamilyPdf';
+import {
   generateCargoArrivalNoticeSeaFormat2Pdf,
   isCargoArrivalNoticeSeaFormat2Code,
 } from './generateCargoArrivalNoticeSeaFormat2Pdf';
@@ -181,21 +272,15 @@ import {
 } from './generateCargoArrivalNoticeReportFormat1Pdf';
 
 /**
- * Arrival Confirmation / Information measured faces shred title + meta.
- * Prefer html2canvas JSON shells (pins 152 / 732 / 839).
+ * FG Arrival Information measured faces shred title + meta; keep the
+ * html2canvas JSON shell for the FG variant only. Arrival Confirmation
+ * (Format-1 / Report Format) and Arrival Information have dedicated pdf-lib
+ * faces (`generateArrivalConfirmationFamilyPdf`) that must win — never shell.
  */
 function prefersArrivalHtmlShell(code: string): boolean {
   const c = code.trim().toUpperCase();
-  return (
-    c === 'ARRIVAL_CONFIRMATION' ||
-    c === 'ARRIVAL_CONFIRMATION_FORMAT_1' ||
-    c === 'ARRIVAL_CONFIRMATION_FORMAT1_RPM_REF_732' ||
-    c === 'ARRIVAL_CONFIRMATION_RPM_REF_152' ||
-    c === 'ARRIVAL_INFORMATION' ||
-    c === 'ARRIVAL_INFORMATION_RPM_REF_839' ||
-    c === 'FG_ARRIVAL_INFORMATION' ||
-    c === 'FG_ARRIVAL_INFORMATION_RPM_REF_871'
-  );
+  if (isArrivalConfirmationFamilyCode(c)) return false;
+  return c === 'FG_ARRIVAL_INFORMATION' || c === 'FG_ARRIVAL_INFORMATION_RPM_REF_871';
 }
 
 /** @deprecated Use prefersArrivalHtmlShell */
@@ -566,6 +651,28 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Job Houses Record List: dynamic portrait list (org letterhead + house table).
+  if (isJobHousesRecordListCode(code)) {
+    const blob = await generateJobHousesRecordListPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 1,
+          name: 'Job Houses Record List Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // Air Shipment Profit & Loss: dynamic portrait face (paired parties, cargo +
   // P&L tables with growing cells — skips measured pin truncate/overlap).
   if (isAirShipmentProfitAndLossCode(code)) {
@@ -752,6 +859,151 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Arrival Confirmation Format-1 / Report Format + Arrival Information:
+  // dedicated pdf-lib faces with growing wrap cells (never the html2canvas
+  // JSON shell, never the measured pin).
+  if (isArrivalConfirmationFamilyCode(code)) {
+    const blob = await generateArrivalConfirmationFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveArrivalConfirmationFamilyVariant(code);
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: variant === 'format1' ? 13 : variant === 'information' ? 14 : 11,
+          name:
+            variant === 'format1'
+              ? 'Arrival Confirmation Format-1'
+              : variant === 'information'
+                ? 'Arrival Information'
+                : 'Arrival Confirmation Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Manifest Report Format (base only, landscape): org letterhead, meta
+  // grid, orange-header cargo table with growing cells + page breaks.
+  if (isCargoManifestReportFormatBaseCode(code)) {
+    const blob = await generateCargoManifestReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 1,
+          name: 'Cargo Manifest Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Carting Confirmation Report Format: Shipper|Consignee, meta grid, Routing
+  // Details + Actual Container tables with growing cells.
+  if (isCartingConfirmationReportFormatCode(code)) {
+    const blob = await generateCartingConfirmationReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 22,
+          name: 'Carting Confirmation Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Arrival Notice family (base/399, Format-2/593, Format-3/893, Without
+  // Charges/633): org letterhead + dynamic wrap + KingFisher footer.
+  if (isFgArrivalNoticeFamilyCode(code)) {
+    const blob = await generateFgArrivalNoticeFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 16,
+          name: 'FG Arrival Notice',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Export Container Release Order Format-1 / rpm_ref_553: org letterhead +
+  // CRO body + Printed By/Date/KingFisher footer (skips measured blank chrome).
+  if (isExportContainerReleaseOrderFormat1Code(code)) {
+    const blob = await generateExportContainerReleaseOrderFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 22,
+          name: 'Export Container Release Order Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Cargo Arrival Notice (rpm_ref_233): ARRIVAL NOTICE title, left parties +
+  // right meta, goods + charges with growing wrap cells.
+  if (isFgCargoArrivalNoticeCode(code)) {
+    const blob = await generateFgCargoArrivalNoticePdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 21,
+          name: 'FG Cargo Arrival Notice',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // Cargo Arrival Notice SEA Format-1: navy title, Shipper|Consignee + Notify1,
   // goods + charges, short terms (skips measured pin truncate).
   if (isCargoArrivalNoticeSeaFormat1Code(code)) {
@@ -928,6 +1180,428 @@ export async function generateCatalogLayoutPdf(
           code,
           formatNumber: 28,
           name: 'SEA Arrival Notice LCL Vietnam',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Order Format-17: cyan title, Client|Deliver To, Consignee|Shipper,
+  // 9-col cargo + truck panels, colorful footer (skips shredded measured/html2canvas).
+  if (isDeliveryOrderFormat17Code(code)) {
+    const blob = await generateDeliveryOrderFormat17Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 17,
+          name: 'Delivery Order Report Format-17',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Order Format-18: title underline, Pickup|Deliver To, Shipper|Consignee,
+  // 9-col cargo (Vol.Weight) with growing wrap (skips description spill / measured).
+  if (isDeliveryOrderFormat18Code(code)) {
+    const blob = await generateDeliveryOrderFormat18Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 18,
+          name: 'Delivery Order Report Format-18',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order Abu Dhabi: To/Consignee + D/O meta, 8-col cargo with Seal,
+  // Dear Sir letter + terms + authorised signatory (skips measured truncate).
+  if (isFgDeliveryOrderAbuDhabiCode(code)) {
+    const blob = await generateFgDeliveryOrderAbuDhabiPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 13,
+          name: 'FG Delivery Order Abu Dhabi',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order Air Format-1: TO THE MANAGER letter + 3-col cargo wrap.
+  if (isFgDeliveryOrderAirFormat1Code(code)) {
+    const blob = await generateFgDeliveryOrderAirFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 15,
+          name: 'FG Delivery Order Air Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order Air Format-2: stacked DESCRIPTION OF GOODS + release letter.
+  if (isFgDeliveryOrderAirFormat2Code(code)) {
+    const blob = await generateFgDeliveryOrderAirFormat2Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 16,
+          name: 'FG Delivery Order Air Format-2',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order Air USA: TO + Pick Up|Deliver To + 5-col cargo (2 pages).
+  if (isFgDeliveryOrderAirUsaCode(code)) {
+    const blob = await generateFgDeliveryOrderAirUsaPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 33,
+          name: 'FG Delivery Order Air USA',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order For Trucker: TRUCKER'S WORK ORDER face.
+  if (isFgDeliveryOrderForTruckerCode(code)) {
+    const blob = await generateFgDeliveryOrderForTruckerPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 34,
+          name: 'FG Delivery Order For Trucker',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order Format-8: DELIVERY ORDER / GATE PASS face.
+  if (isFgDeliveryOrderFormat8Code(code)) {
+    const blob = await generateFgDeliveryOrderFormat8Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 24,
+          name: 'FG Delivery Order Format-8',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order Format-16: Delivery Note grid face (dynamic wrap).
+  if (isFgDeliveryOrderFormat16Code(code)) {
+    const blob = await generateFgDeliveryOrderFormat16Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 29,
+          name: 'FG Delivery Order Format-16',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Export Delivery Order.
+  if (isFgExportDeliveryOrderCode(code)) {
+    const blob = await generateFgExportDeliveryOrderPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 37,
+          name: 'FG Export Delivery Order',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG E-Delivery Order SEA Format-1.
+  if (isFgEDeliveryOrderSeaFormat1Code(code)) {
+    const blob = await generateFgEDeliveryOrderSeaFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 36,
+          name: 'FG E-Delivery Order SEA Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG E-Delivery Order.
+  if (isFgEDeliveryOrderCode(code)) {
+    const blob = await generateFgEDeliveryOrderPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 35,
+          name: 'FG E-Delivery Order',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order SEA Format-10 (same face as Format-3).
+  if (isFgDeliveryOrderSeaFormat10Code(code)) {
+    const blob = await generateFgDeliveryOrderSeaFormat10Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 10,
+          name: 'FG Delivery Order SEA Format-10',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order SEA Format-7: Doha customs delivery face.
+  if (isFgDeliveryOrderSeaFormat7Code(code)) {
+    const blob = await generateFgDeliveryOrderSeaFormat7Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 7,
+          name: 'FG Delivery Order SEA Format-7',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order SEA Format-6.
+  if (isFgDeliveryOrderSeaFormat6Code(code)) {
+    const blob = await generateFgDeliveryOrderSeaFormat6Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 6,
+          name: 'FG Delivery Order SEA Format-6',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order SEA Format-5.
+  if (isFgDeliveryOrderSeaFormat5Code(code)) {
+    const blob = await generateFgDeliveryOrderSeaFormat5Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name: 'FG Delivery Order SEA Format-5',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order SEA Format-3.
+  if (isFgDeliveryOrderSeaFormat3Code(code)) {
+    const blob = await generateFgDeliveryOrderSeaFormat3Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 3,
+          name: 'FG Delivery Order SEA Format-3',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FG Delivery Order SEA Format-1.
+  if (isFgDeliveryOrderSeaFormat1Code(code)) {
+    const blob = await generateFgDeliveryOrderSeaFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 1,
+          name: 'FG Delivery Order SEA Format-1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Order Format-1: navy title, release box, Client|Consignee|Shipper,
+  // meta grid + 8-col cargo with growing wrap cells.
+  if (isDeliveryOrderFormat1Code(code)) {
+    const blob = await generateDeliveryOrderFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 1,
+          name: 'Delivery Order Report Format-1',
           samplePdfUrl: null,
           layoutKind: 'generic',
           paper: 'A4',
@@ -1611,7 +2285,32 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isCargoArrivalNoticeAirCode(code)) return true;
   if (isCargoArrivalNoticeAirWithoutChargesCode(code)) return true;
   if (isDeliveryOrderAirJasperCode(code)) return true;
+  if (isDeliveryOrderFormat1Code(code)) return true;
+  if (isDeliveryOrderFormat17Code(code)) return true;
+  if (isDeliveryOrderFormat18Code(code)) return true;
+  if (isFgDeliveryOrderAbuDhabiCode(code)) return true;
+  if (isFgDeliveryOrderAirFormat1Code(code)) return true;
+  if (isFgDeliveryOrderAirFormat2Code(code)) return true;
+  if (isFgDeliveryOrderAirUsaCode(code)) return true;
+  if (isFgDeliveryOrderForTruckerCode(code)) return true;
+  if (isFgDeliveryOrderFormat8Code(code)) return true;
+  if (isFgDeliveryOrderFormat16Code(code)) return true;
+  if (isFgExportDeliveryOrderCode(code)) return true;
+  if (isFgEDeliveryOrderSeaFormat1Code(code)) return true;
+  if (isFgEDeliveryOrderCode(code)) return true;
+  if (isFgDeliveryOrderSeaFormat10Code(code)) return true;
+  if (isFgDeliveryOrderSeaFormat7Code(code)) return true;
+  if (isFgDeliveryOrderSeaFormat6Code(code)) return true;
+  if (isFgDeliveryOrderSeaFormat5Code(code)) return true;
+  if (isFgDeliveryOrderSeaFormat3Code(code)) return true;
+  if (isFgDeliveryOrderSeaFormat1Code(code)) return true;
   if (isDeliveryOrderFormat15Code(code)) return true;
+  if (isFgArrivalNoticeFamilyCode(code)) return true;
+  if (isArrivalConfirmationFamilyCode(code)) return true;
+  if (isCargoManifestReportFormatBaseCode(code)) return true;
+  if (isCartingConfirmationReportFormatCode(code)) return true;
+  if (isExportContainerReleaseOrderFormat1Code(code)) return true;
+  if (isFgCargoArrivalNoticeCode(code)) return true;
   if (isCargoArrivalNoticeSeaFormat1Code(code)) return true;
   if (isCargoArrivalNoticeSeaWithoutChargesCode(code)) return true;
   if (isCargoArrivalNoticeSeaWithoutChargesFormat1Code(code)) return true;
@@ -1625,6 +2324,7 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isCargoArrivalNoticeSeaFormat10Code(code)) return true;
   if (isSeaArrivalNoticeLclVietnamCode(code)) return true;
   if (isDebitNoteReportFormatCode(code)) return true;
+  if (isJobHousesRecordListCode(code)) return true;
   return false;
 }
 

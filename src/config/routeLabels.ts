@@ -54,6 +54,8 @@ export const ROUTE_LABELS: Record<string, string> = {
   'sea-import':  'Sea Import',
   'road-freight': 'Road Freight',
   'customs-clearance': 'Customs Clearance',
+  'service-job': 'Service Job',
+  courier:       'Courier',
   new:           'New',
   overdue:       'Overdue',
 

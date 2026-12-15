@@ -858,6 +858,7 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
   const [ofdType, setOfdType] = useState('');
   const [chargeRemarks, setChargeRemarks] = useState('');
   const [isProvisional, setIsProvisional] = useState(false);
+  const [isReimbursable, setIsReimbursable] = useState(false);
   const [saleBillTo, setSaleBillTo] = useState('');
   const [saleAmount, setSaleAmount] = useState('');
   const [saleQty, setSaleQty] = useState('1');
@@ -1401,6 +1402,7 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
     setOfdType('');
     setChargeRemarks('');
     setIsProvisional(false);
+    setIsReimbursable(false);
     setSaleBillTo(job.billing_party_id || job.shipper_id || '');
     setSaleAmount('');
     setSaleQty('1');
@@ -1513,6 +1515,7 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
         ...(chargeRemarks.trim() ? { remarks: chargeRemarks.trim() } : {}),
       },
       is_provisional: isProvisional || undefined,
+      is_reimbursable: isReimbursable || undefined,
       ...(saleAmt != null && Number.isFinite(saleAmt)
         ? {
             sale: {
@@ -2562,8 +2565,13 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
                         '—'}
                     </td>
                     <td className={COSTING_TD}>
-                      {c.prorated_status ||
-                        (c.is_provisional ? 'PROVISIONAL' : '—')}
+                      {[
+                        c.prorated_status,
+                        c.is_provisional ? 'PROVISIONAL' : null,
+                        c.is_reimbursable ? 'REIMBURSABLE' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || '—'}
                     </td>
                     <td className={COSTING_TD}>
                       <Button
@@ -3033,6 +3041,14 @@ export function JobChargesPanel({ job, onChanged }: JobChargesPanelProps) {
                   onChange={(e) => setIsProvisional(e.target.checked)}
                 />
                 Provisional (accrued) charge
+              </label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-3">
+                <input
+                  type="checkbox"
+                  checked={isReimbursable}
+                  onChange={(e) => setIsReimbursable(e.target.checked)}
+                />
+                Reimbursable / pass-through (duty, port charges - not taxable service fee)
               </label>
             </div>
           ) : null}

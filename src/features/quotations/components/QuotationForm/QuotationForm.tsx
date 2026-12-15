@@ -174,7 +174,9 @@ export function QuotationForm({
     jtNorm === 'ROAD_FREIGHT' || jtNorm === 'LAND' || jtNorm.startsWith('ROAD');
   const isCourier = jtNorm === 'COURIER';
   const isCustoms = jtNorm === 'CUSTOMS_CLEARANCE' || jtNorm.startsWith('CUSTOMS');
-  const hideContainers = isWarehouse || isRoadLand || isCourier || isCustoms;
+  const isService = jtNorm === 'SERVICE_JOB' || jtNorm === 'SERVICE';
+  const hideContainers =
+    isWarehouse || isRoadLand || isCourier || isCustoms || isService;
   const { data: containers = [] } = useMasterOptions(
     'container-types',
     MASTER_PATHS['container-types'],
@@ -343,7 +345,12 @@ export function QuotationForm({
     </>
   );
 
-  const placeFields = (
+  const placeFields = isService ? (
+    <p className="md:col-span-2 text-xs text-[var(--color-neutral-500)]">
+      Service Job quotes skip origin/destination ports. Category details (customs, haulage,
+      warehousing, documentation) are captured on the Service Job form after approve.
+    </p>
+  ) : (
     <>
       <Controller
         name="origin_port_id"

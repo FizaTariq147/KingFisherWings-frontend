@@ -7,115 +7,43 @@
  732.0  234.3 | INVOICE - INV1800564
  706.0  100.9 | Client :
  706.0  125.5 |  
- 706.0  128.0 | Live Client LLC
+ 706.0  128.0 | Live Client LLC Client Road 1 Dubai, UAE
  706.0  363.8 | Invoice No :
  706.0  408.9 | INV1800564
- 697.0  128.0 | Client Road 1
- 688.0  128.0 | Dubai, UAE
  668.7   82.4 | Consignee :
  668.7  124.6 |  
- 668.7  192.4 | Live Consignee LLC
+ 668.7  128.1 | Live Consignee LLC
  668.7  386.7 | Date :
  668.7  407.8 |  
  668.7  408.9 | 27-NOV-18 (CREATED)
+ 668.7  411.3 | 04-DEC-26 3:10PM
  658.5   96.1 | Job No :
  658.5  125.5 |  
- 658.5  128.0 | CCDXBSI18000061
+ 658.5  129.0 | CCDXBSI18000061
  658.5  355.0 | Shipment No :
  648.4   93.0 | MBL No :
  648.4  125.9 |  
  648.4  342.7 | Place of Receipt :
  638.2   64.4 | Port of Loading :
  638.2  122.4 |  
- 638.2  128.0 | NHAVA SHEVA (JAWAHARLAL NEHRU), INDI
  638.2  337.9 | Port of Discharge :
- 638.2  403.3 |  
- 638.2  408.9 | JEBEL ALI, UAE
- 629.2  128.0 | A
  619.0   59.5 | Place of Delivery :
  619.0  123.2 |  
- 619.0  128.0 | JEBEL ALI, UAE JEBEL ALI, UAE
- 619.0  247.9 |  
  619.0  345.0 | Vessel / Voyage :
- 619.0  406.5 |  
- 619.0  408.9 | NORTHERN GENERAL / 0068
  608.8  107.1 | ETD :
- 608.8  128.0 | 12-OCT-18
- 608.8  167.5 |  
+ 608.8  127.3 |  
  608.8  388.6 | ETA :
- 608.8  408.9 | 24-OCT-18
  598.6   87.7 | Narration :
- 598.6  124.6 |  
- 598.6  128.0 | BDXBSI180115 Job No. CCDXBSI18000061 /
  598.6  352.8 | Reference No :
- 598.6  405.9 |  
- 598.6  408.9 | REFE NO. 987890/22-NOV-18
  589.6  128.0 | MBL No. NSA.JEA.18/26917 / HBL No. 500138
- 580.5  128.0 | 050266
  567.5   88.9 | Remarks : SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018
  554.0   59.1 | Container No
  554.0  105.6 |  
- 554.0  171.4 | Type
- 554.0  189.0 |  
- 554.0  240.0 | No of Pcs
- 554.0  274.2 |  
  554.0  324.8 | Gross Weight
  554.0  372.7 |  
  554.0  427.1 | Volume
  554.0  453.9 |  
  554.0  505.3 | Volume Weight
- 543.2   55.9 | TEMU6105051
- 543.2  109.0 |  
- 543.2  168.0 | 40' HC
- 543.2  191.9 |  
- 543.2  252.7 | 12
- 543.2  261.5 |  
- 543.2  331.4 | 1,116.000
- 543.2  366.5 |  
- 543.2  430.4 | 1.903
- 524.6  513.2 | Amount
- 524.6  547.1 | Amount
- 520.0  120.9 | Charges
- 520.0  150.8 |  
- 520.0  258.9 | GRN / GDN No
- 520.0  312.9 |  
- 520.0  322.7 | Client Ref No.
- 520.0  371.9 |  
- 520.0  472.9 | Qty
- 520.0  485.2 |  
- 515.5  518.4 | / Qty
- 515.5  549.9 | (AED)
- 501.4   18.9 | DELIVERY ORDER CHARGES
- 501.4  130.0 |  
- 501.4  502.9 | 1
- 501.4  507.3 |  
- 501.4  512.6 | 275.000
- 501.4  541.2 |  
- 501.4  546.5 | 275.000
- 487.3   18.9 | THC CHARGES
- 487.3   76.4 |  
- 487.3  517.0 | 50.000
- 487.3  541.2 |  
- 487.3  550.9 | 95.150
- 473.1   18.9 | DOCUMENTATION CHARGES
- 473.1  129.9 |  
- 473.1  502.9 | 1
- 473.1  507.3 |  
- 473.1  512.6 | 100.000
- 473.1  541.2 |  
- 473.1  546.5 | 100.000
- 459.0   18.9 | HANDLING CHARGES
- 459.0  101.0 |  
- 459.0  380.7 | PER SHIPMENT
- 459.0  440.0 |  
- 459.0  502.9 | 1
- 459.0  507.3 |  
- 459.0  512.6 | 250.000
- 459.0  541.2 |  
- 459.0  546.5 | 250.000
- 440.3  287.3 | Dirham Seven Hundred Fifty-Six and Sixteen Fils Only
- 440.3  491.9 |  
- 440.3  546.7 | 756.160
  427.3   16.6 | Terms and conditions
  409.2   16.6 | ELECTRONIC & WIRE TRANSFER INFORMATION
  392.3   16.6 | Zoyan Logistics

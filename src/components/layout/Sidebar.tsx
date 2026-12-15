@@ -24,6 +24,7 @@ import {
   ClipboardCheck,
   Bike,
   DoorOpen,
+  Wrench,
   LogOut,
   Loader2,
   Search,
@@ -389,6 +390,7 @@ const DEPT_ICONS: Record<string, LucideIcon> = {
   courier: Bike,
   'door-to-door': DoorOpen,
   'customs-clearance': ClipboardCheck,
+  'service-job': Wrench,
   nvocc: Building2,
 };
 
@@ -403,6 +405,7 @@ const DEPT_ICON_STYLE: Record<string, NavIconStyle> = {
   courier: navStyle('#EA580C'),
   'door-to-door': navStyle('#0284C7'),
   'customs-clearance': navStyle('#0F766E'),
+  'service-job': navStyle('#64748B'),
   nvocc: navStyle('#9333EA'),
 };
 
@@ -463,6 +466,11 @@ const DEPT_PERMISSION: Record<
     permissionAny: ['menu_documentation'],
     matrixModule: 'operations',
     matrixSubmodule: 'customs_clearance',
+  },
+  'service-job': {
+    permission: 'menu_jobs_air_export',
+    matrixModule: 'operations',
+    matrixSubmodule: 'service_job',
   },
   nvocc: { permission: 'menu_nvocc', matrixModule: 'nvocc' },
 };

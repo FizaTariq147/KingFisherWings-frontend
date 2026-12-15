@@ -32,7 +32,23 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **Arrival Confirmation trio + Cargo Manifest + Carting Confirmation dynamic (2026-12-15):** Arrival Confirmation / Information went through the html2canvas JSON shell (`prefersArrivalHtmlShell`), and `CARGO_MANIFEST_REPORT_FORMAT` + `CARTING_CONFIRMATION_REPORT_FORMAT` fell through to measured/html — none truly dynamic. Fix: dedicated pdf-lib faces on a new shared kit `catalogDynamicFaceKit` (full-wrap `wrapLines` on `/\s+/` with hard-break, `PdfFlow` page flow, `drawTable` that grows rows, moves whole rows to the next page with the header repeated and slices a row taller than a page line-by-line — never truncates). (1) `generateArrivalConfirmationFamilyPdf` — `ARRIVAL_CONFIRMATION_FORMAT_1` (+ RPM 152 alias; org header, cyan `ARRIVAL CONFIRMATION / BL NO - {hbl}` band, 2-col ink field grid, `Dear Sir` letter wrap, NO Shipper/Consignee per pin 152), `ARRIVAL_CONFIRMATION` (+ RPM 732 alias; Shipper|Consignee, band, grid, 8-col cargo with growing Description, Remarks), `ARRIVAL_INFORMATION` (+ RPM 839 alias; solid navy `ARRIVAL INFORMATION`, 2×2 Shipper|Consignee / Notify Party|Agent, grid, 8-col cargo, container note, full-width Terms + bank). (2) `generateCargoManifestReportFormatPdf` — base code only, landscape A4 842×595, org letterhead, `CARGO MANIFEST`, Delivery Agent | MBL/Vessel/ETD/ETA/Carrier/Job/PP-CC | POR/POL/POD/POF/Container/Seal meta, 11-col orange-header cargo table (title+meta repeat per page), Total row. (3) `generateCartingConfirmationReportFormatPdf` — pin structure (blue `Carting Confirmation` band, Shipper|Consignee, 2-col meta, Routing Details, Actual Container); JSON `agingSummary`/`usaNumberedFields` noise ignored. All use `resolveReportOrgChrome` + `embedOrganizationPdfLogo`, navy|orange|red footer `Printed By` / `Printed Date` / `Powered by KingFisher Wings   Page n of N`. Layouts/catalogue UI unchanged; no format hidden. Wired in `generateCatalogLayoutPdf` (early return next to Import Cargo Manifest, added to `prefersDedicatedClientPdfOverPack`, arrival codes removed from `prefersArrivalHtmlShell`; `FG_ARRIVAL_INFORMATION*` stays on the html shell). Entity-bound runs never leak layout demo text; browse runs scrub any Fresa-identifying demo lines. Vitest: 3 new face test files. Not `accepted`.
+- **Hide Arrival Confirmation/Information RPM REF dupes (2026-12-15):** Removed from dashboard/catalogue: `ARRIVAL_CONFIRMATION_FORMAT1_RPM_REF_732`, `ARRIVAL_CONFIRMATION_RPM_REF_152`, `ARRIVAL_INFORMATION_RPM_REF_839` (duplicates of Arrival Confirmation Format-1 / Arrival Information). Specs stay on disk; filter via `shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue`. Canonical `ARRIVAL_CONFIRMATION`, `ARRIVAL_CONFIRMATION_FORMAT_1`, `ARRIVAL_INFORMATION` kept. Vitest arrivalNoticeSeaMeasuredDuplicateCatalog. Not `accepted`.
+- **Sea Documents (Extra) DO dupes + Job Houses dynamic (2026-12-15):** Seven stray `DELIVERY_ORDER_REPORT_FORMAT_*` JSON shells (2/4/5/6/7/11/12) in `seaDocsExtraFormatUiLayouts` duplicated the Delivery Order catalogue; hidden via `shouldExposeSeaDocsExtraFaceInCatalogue` (canonical DO layouts unchanged). `JOB_HOUSES_RECORD_LIST_REPORT_FORMAT` kept and routed to dedicated `generateJobHousesRecordListPdf` — org letterhead, `JOB HOUSES / RECORD LIST / JOB NO`, field grid + 9-col house table with growing wrap, Printed By + KingFisher Wings footer; `prefersDedicatedClientPdfOverPack`. Vitest seaDocsExtraDuplicateCatalog + generateJobHousesRecordListPdf. Not `accepted`.
 - **Hide repetitive SEA RPM REF measured faces (2026-12-14):** Removed from dashboard/catalogue listing: `CARGO_ARRIVAL_NOTICE_SEA_FORMAT1_RPM_REF_446`, `CARGO_ARRIVAL_NOTICE_SEA_FORMAT2_RPM_REF_592`, `CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_27`, `SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420`, `SEA_ARRIVAL_NOTICE_LCL_VIETNAM_RPM_REF_422` (duplicates of SEA Format-1 / Format-2 / base SEA / FCL Vietnam Format-10 / LCL Vietnam). Specs stay on disk; filter via `shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue` in `listAllRegisteredFormatCatalogEntries`. Vitest arrivalNoticeSeaMeasuredDuplicateCatalog. Not `accepted`.
+- **FG Delivery Order Format-16 dynamic + Air USA 1-page (2026-12-15):** Air USA reduced to single page. Format-16: dedicated `generateFgDeliveryOrderFormat16Pdf` matching rpm_ref_1306 Delivery Note grid (recipient/Date/Ref, carrier/vessel/ports, FOR DELIVERY TO, Special Instruction/Remarks, BILL TO PARTY); layout unchanged, dynamic wrap. Vitest Format-16 + Air USA. Not `accepted`.
+- **FG Delivery Order Air USA / For Trucker / Format-8 dynamic (2026-12-15):** Catalogue/measured paths were not truly dynamic. Fix: dedicated `generateFgDeliveryOrderAirUsaPdf` (rpm_ref_650 — TO + Pick Up|Deliver To + 5-col cargo), `generateFgDeliveryOrderForTruckerPdf` (rpm_ref_937 — TRUCKER'S WORK ORDER), `generateFgDeliveryOrderFormat8Pdf` (rpm_ref_777 — DELIVERY ORDER / GATE PASS); org letterhead, growing wrap, Printed By footer; layouts unchanged. Vitest all three. Not `accepted`.
+- **FG Delivery Order Air Format-1 / Format-2 dynamic (2026-12-15):** Catalogue/measured path was not truly dynamic. Fix: dedicated `generateFgDeliveryOrderAirFormat1Pdf` (rpm_ref_1179 — TO THE MANAGER, 3-col Marks|Description|WT/MEAS wrap) and `generateFgDeliveryOrderAirFormat2Pdf` (rpm_ref_1471 — RELEASE VALIDITY + stacked DESCRIPTION OF GOODS wrap); org letterhead, Thanking you / As Agent, Printed By footer; layouts unchanged. Vitest both. Not `accepted`.
+- **FG Delivery Order Abu Dhabi dynamic (2026-12-15):** Catalogue/measured path truncated cargo and was not truly dynamic. Fix: dedicated `generateFgDeliveryOrderAbuDhabiPdf` matching rpm_ref_808 — org letterhead, `DELIVERY ORDER`, To/Consignee + D/O meta grid, 8-col cargo (Seal No) with growing wrap, Marks, Dear Sir letter, terms, authorised signatory, Printed By footer; layout unchanged. Vitest generateFgDeliveryOrderAbuDhabiPdf. Not `accepted`.
+- **Delivery Order Report Format-18 dynamic (2026-12-15):** Catalogue path spilled Description into Remarks and was not truly dynamic. Fix: dedicated `generateDeliveryOrderFormat18Pdf` matching rpm_ref_1505 — org letterhead, `DELIVERY ORDER -` + cyan underline, Pickup|Deliver To, Shipper|Consignee, meta, 9-col cargo (Vol.Weight) with growing wrap, truck/receive panels, Printed By footer; layout unchanged. Vitest generateDeliveryOrderFormat18Pdf. Not `accepted`.
+- **Delivery Order Report Format-17 generate/UI fix (2026-12-15):** Measured/html2canvas shredded title (`DELIVER Y ORDER`) and truncated/overlapped cells; generation unreliable. Fix: dedicated `generateDeliveryOrderFormat17Pdf` matching rpm_ref_1496 — org letterhead, cyan `DELIVERY ORDER`, Client|Deliver To, Consignee|Shipper, meta, 9-col cargo (Volume Weight) with growing wrap, truck/receive panels, navy|orange|red footer. Vitest generateDeliveryOrderFormat17Pdf. Not `accepted`.
+- **Delivery Order Report Format-1 dynamic (2026-12-15):** Catalogue html2canvas shell was not truly dynamic. Fix: dedicated `generateDeliveryOrderFormat1Pdf` — org letterhead, navy `DELIVERY ORDER` band, release box, Client|Consignee|Shipper, meta grid, 8-col cargo with growing wrap cells, terms/bank, signature row, KingFisher footer; layout unchanged. Vitest generateDeliveryOrderFormat1Pdf. Not `accepted`.
+- **Hide Delivery Order (48) RPM REF duplicates (2026-12-14):** Compared Fresa Delivery Order section vs catalogue; removed measured/alias twins that share the same sample PDF (SEA/Air Format RPM pins, confirmation OSA/153, Format 3/8–10/13–18, Vietnam D.O. 411/427, notes/NOC/consignment, trucker/e-DO/export/POD, plus `PROOF_OF_DELIVERY_RPM_SAMPLE`). Canonical `DELIVERY_ORDER_REPORT_FORMAT_*` / `FG_DELIVERY_*` kept. Filter: `shouldExposeDeliveryOrderMeasuredFaceInCatalogue` on measured + DO JSON shells. Vitest deliveryOrderMeasuredDuplicateCatalog. Not `accepted`.
+- **Hide FG SEA Format-3 + Without Charges RPM dupes (2026-12-14):** Removed from catalogue: `FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3`, `FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT3_RPM_REF_1322`, `CARGO_ARRIVAL_NOTICE_AIR_WITHOUT_CHARGES_RPM_REF_363`, `CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES_RPM_REF_251`. Kept `CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3`, `CARGO_ARRIVAL_NOTICE_*_WITHOUT_CHARGES`. JSON shells now also go through `shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue`. Vitest arrivalNoticeSeaMeasuredDuplicateCatalog. Not `accepted`.
+- **Hide FG Arrival/Cargo RPM REF duplicates (2026-12-14):** Removed from dashboard/catalogue: `FG_ARRIVAL_NOTICE_RPM_REF_399`, `FG_ARRIVAL_NOTICE_FORMAT2_RPM_REF_593`, `FG_ARRIVAL_NOTICE_FORMAT3_RPM_REF_893`, `FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233`, `FG_CARGO_ARRIVAL_NOTICE_FORMAT1_RPM_REF_553` (duplicates of FG Arrival Notice / Format-2 / Format-3 / FG Cargo / Format-1 CRO). Specs stay on disk; filter via `shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue`. Canonical `FG_ARRIVAL_NOTICE*` / `FG_CARGO_ARRIVAL_NOTICE*` kept. Vitest arrivalNoticeSeaMeasuredDuplicateCatalog. Not `accepted`.
+- **FG Arrival Notice family letterhead batch (2026-12-14):** Measured/JSON paths left blank or Fresa letterhead on FG Arrival Notice / Format-2 / Format-3 / Without Charges (+ RPM 399/593/893/633). Fix: dedicated `generateFgArrivalNoticeFamilyPdf` — org logo + company header, variant titles (`ARRIVAL NOTICE / FREIGHT BILL`, `ARRIVAL NOTICE & INVOICE`, `ARRIVAL NOTICE`), growing wrap cells, KingFisher footer; Without Charges omits charge block. FG Cargo + Format-1 CRO already had letterhead. Vitest generateFgArrivalNoticeFamilyPdf. Not `accepted`.
+- **Export Container Release Order Format1 rpm_ref_553 header/footer (2026-12-14):** Measured pin wiped Fresa letterhead and left blank header; footer was Fresa. Fix: dedicated `generateExportContainerReleaseOrderFormat1Pdf` — org logo + company header, EXPORT CONTAINER RELEASE ORDER body with growing wrap cells, Printed By/Date + Powered by KingFisher Wings + page count. Codes `FG_CARGO_ARRIVAL_NOTICE_FORMAT_1` + `FG_CARGO_ARRIVAL_NOTICE_FORMAT1_RPM_REF_553`. Vitest generateExportContainerReleaseOrderFormat1Pdf. Not `accepted`.
+- **FG Cargo Arrival Notice rpm_ref_233 dynamic (2026-12-14):** Measured pin truncated commodity/charge cells. Fix: dedicated `generateFgCargoArrivalNoticePdf` — cyan `ARRIVAL NOTICE`, left Shipper|Consignee|Notify 1 + right meta, 8-col goods (Actual Seal / Commodity Desc) + 10-col charges, growing wrap cells; layout unchanged. Matcher includes `FG_CARGO_ARRIVAL_NOTICE` + `FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233`. Vitest generateFgCargoArrivalNoticePdf. Not `accepted`.
 - **FG Cargo Arrival Notice SEA Format3 rpm_ref_1322 dynamic (2026-12-14):** Measured pin was fixed-slot (not dynamic). Fix: route `FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT3_RPM_REF_1322` through Without Charges dedicated face — same navy HBL title, Client|Shipper|Consignee|Agent, 6-col goods, short terms, growing wrap cells (no layout redesign). Vitest generateCargoArrivalNoticeSeaWithoutChargesPdf. Not `accepted`.
 - **FG Cargo Arrival Notice SEA rpm_ref_1172 typography/dynamic (2026-12-14):** Measured pin had regular-looking labels and clipped goods. Fix: route `FG_CARGO_ARRIVAL_NOTICE_SEA` + `FG_CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_1172` through Format-3 dedicated face — plain HBL title, bold labels (Client|Shipper|Consignee|Notify1|Forwarder + meta), growing wrap cells; Format-3 layout unchanged. Vitest generateCargoArrivalNoticeSeaFormat3Pdf. Not `accepted`.
 - **SEA Arrival Notice FCL Vietnam (Format-10 / rpm_ref_420) truncation fix (2026-12-14):** Measured pin clipped bilingual title (`ARRIV AL`) and DETAIL CARGO. Fix: dedicated `generateCargoArrivalNoticeSeaFormat10Pdf` aligned to rpm_ref_420 — navy white title, bold bilingual meta, mid-blue DETAIL CARGO band, CONT/SEAL…VOL…BILL'S STATUS + container details + charges banner + USD/VND charges, navy|orange|red footer, Arimo, growing wrap cells. Matcher includes `SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420` (hidden as catalogue duplicate of Format-10). Vitest generateCargoArrivalNoticeSeaFormat10Pdf. Not `accepted`.
@@ -375,7 +391,165 @@ Status: 0 accepted, 6 in progress, 846 reference only.
 - Catalogue gating defaults to soft (`VITE_REPORTS_GATE` unset). Hard gating is implemented for v2 invoice codes: they are previewed and generated only when status is `accepted`. Nothing is accepted, so hard mode withholds all 26. Browse still opens the entry and shows "format not available yet".
 - `defaultPdfStyle` is not a field on `OrganizationProfile` or `Company`, and `reports.engine` is not a stored setting. The four Generate PDF screens call `generateInvoicePdf` (quotation and credit/debit notes through their mappers). Treating a missing value as classic matches current behavior. A stored per-company style needs a backend column that this repo cannot name. Do not invent the column.
 
+## Decisions: Remove FG Delivery Order SEA Format-10 from catalogue (2026-12-15) — not accepted
+
+Removed `FG_DELIVERY_ORDER_SEA_FORMAT_10` from `deliveryOrderFormatCatalog` and added it to `deliveryOrderMeasuredDuplicateCatalog` hide set (duplicate of SEA Format-3 face). Generator may remain for RPM alias; not listed in dashboard. Vitest deliveryOrderMeasuredDuplicateCatalog. Not accepted.
+
+## Decisions: FG E-Delivery Order / E-DO SEA Format-1 / Export DO dynamic family — not accepted
+
+Three registered sea delivery-order codes (`FG_E_DELIVERY_ORDER`, `FG_E_DELIVERY_ORDER_SEA_FORMAT_1`, `FG_EXPORT_DELIVERY_ORDER`) plus RPM aliases (`FG_EDELIVERY_ORDER_RPM_REF_837`, `FG_E_DELIVERY_ORDER_SEA_FORMAT1_RPM_REF_1147`, `FG_EXPORT_DELIVERY_ORDER_RPM_REF_1209`) now render through `src/features/reports/utils/generateFgEDeliveryOrderFamilyPdf.ts` (org letterhead, SEA Format-5-style meta for E-DO variants, seal cargo table with wrap, export branch/meta/letter face, Joint Tank Services tank-return chrome on E-DO SEA Format-1, KingFisher Wings footer). Matchers require `E_`/`EDELIVERY` or export/837/1147/1209 refs and reject `FG_DELIVERY_ORDER_SEA_FORMAT_1`, `FG_DELIVERY_ORDER_SEA_FORMAT_5`, and cross-variant overlap. Wired in `generateCatalogLayoutPdf.ts` before the non-E SEA family with `prefersDedicatedClientPdfOverPack` true. Not accepted — no pin raster diff or sign-off.
+
+## Decisions: FG Delivery Order SEA Format 1/3/5/6/7/10 dynamic family — not accepted
+
+Six registered sea delivery-order catalogue codes (`FG_DELIVERY_ORDER_SEA_FORMAT_1`, `_3`, `_5`, `_6`, `_7`, `_10`) plus RPM aliases (`FORMAT1_RPM_REF_538`, `FORMAT3_RPM_REF_560`, `FORMAT5_RPM_REF_628`, `FORMAT6_RPM_REF_668`, `FORMAT7_RPM_REF_755`, `FORMAT10_RPM_REF_1395`) now render through one dedicated pdf-lib module `src/features/reports/utils/generateFgDeliveryOrderSeaFamilyPdf.ts` (org letterhead, growing wrap cells, KingFisher Wings footer). Format-10 shares the Format-3 face (BL Status / Manifest / Dear Sir | Remarks / Terms header only). Matchers reject `DELIVERY_ORDER_REPORT_FORMAT_*`, `FG_E_DELIVERY_ORDER_SEA_FORMAT_1`, Abu Dhabi, Air, Trucker, and SEA Format-8; Format-10 is matched before Format-1 so `FORMAT_10` does not steal `FORMAT_1`. Wired in `generateCatalogLayoutPdf.ts` with `prefersDedicatedClientPdfOverPack` true for all six. Not accepted — no pin raster diff or sign-off.
+
 ## Verification log
+
+### 2026-12-15 — Arrival Confirmation trio + Cargo Manifest + Carting Confirmation dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateArrivalConfirmationFamilyPdf.test.ts src/features/reports/utils/generateCargoManifestReportFormatPdf.test.ts src/features/reports/utils/generateCartingConfirmationReportFormatPdf.test.ts
+# Test Files 3 passed / Tests 19 passed — matcher true/false (FG_ARRIVAL_INFORMATION, Format-2…21 excluded), Blob returned,
+# long port/party/commodity text wraps with every token present, pdfjs text-box overlap check, multi-page header repeat,
+# row taller than a page sliced (all tokens kept), entity-bound no demo leak, browse demo has no "fresa"
+```
+
+### 2026-12-15 — Arrival Confirmation trio + Cargo Manifest + Carting Confirmation dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateArrivalConfirmationFamilyPdf.test.ts src/features/reports/utils/generateCargoManifestReportFormatPdf.test.ts src/features/reports/utils/generateCartingConfirmationReportFormatPdf.test.ts
+# Test Files 3 passed / Tests 19 passed — matcher true/false (FG_ARRIVAL_INFORMATION, Format-2…21 excluded), Blob returned,
+# long port/party/commodity text wraps with every token present, pdfjs text-box overlap check, multi-page header repeat,
+# row taller than a page sliced (all tokens kept), entity-bound no demo leak, browse demo has no "fresa"
+```
+
+### 2026-12-15 — Hide Arrival Confirmation/Information RPM REF dupes (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/arrivalNoticeSeaMeasuredDuplicateCatalog.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 2 passed — 732 / 152 / 839 hidden; ARRIVAL_CONFIRMATION* + ARRIVAL_INFORMATION kept
+```
+
+### 2026-12-15 — Sea Docs Extra DO hide + Job Houses dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/seaDocsExtraDuplicateCatalog.test.ts src/features/reports/utils/generateJobHousesRecordListPdf.test.ts --reporter=verbose
+# Test Files 2 passed / Tests 5 passed — DO 2/4/5/6/7/11/12 hidden; Job Houses matcher + generate + entityBound
+```
+
+### 2026-12-15 — Remove FG Delivery Order SEA Format-10 (not accepted)
+
+```
+npx vitest run src/features/reports/utils/deliveryOrderMeasuredDuplicateCatalog.test.ts --reporter=verbose
+# Test Files 1 passed — SEA Format-10 hidden from catalogue
+```
+
+### 2026-12-15 — FG E-Delivery Order family (E-DO / E-DO SEA Format-1 / Export DO) (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgEDeliveryOrderFamilyPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — matcher isolation + smoke all three faces + entity-bound no-leak
+```
+
+### 2026-12-15 — FG Delivery Order SEA Format 1/3/5/6/7/10 dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgDeliveryOrderSeaFamilyPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — matcher isolation + smoke generate all six SEA faces
+```
+
+### 2026-12-15 — FG Delivery Order Format-16 dynamic + Air USA 1-page (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgDeliveryOrderFormat16Pdf.test.ts src/features/reports/utils/generateFgDeliveryOrderAirUsaPdf.test.ts --reporter=verbose
+# Test Files 2 passed / Tests 6 passed — Format-16 Delivery Note + Air USA 1-page
+```
+
+### 2026-12-15 — FG Delivery Order Air USA / For Trucker / Format-8 dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgDeliveryOrderAirUsaPdf.test.ts src/features/reports/utils/generateFgDeliveryOrderForTruckerPdf.test.ts src/features/reports/utils/generateFgDeliveryOrderFormat8Pdf.test.ts --reporter=verbose
+# Test Files 3 passed / Tests 9 passed — Air USA, Trucker WO, Format-8 gate pass, no demo leak
+```
+
+### 2026-12-15 — FG Delivery Order Air Format-1 / Format-2 dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgDeliveryOrderAirFormat1Pdf.test.ts src/features/reports/utils/generateFgDeliveryOrderAirFormat2Pdf.test.ts --reporter=verbose
+# Test Files 2 passed / Tests 6 passed — Format-1 table wrap + Format-2 stacked goods, no demo leak
+```
+
+### 2026-12-15 — FG Delivery Order Abu Dhabi dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgDeliveryOrderAbuDhabiPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — Consignee/D.O meta, wrap cargo, no demo leak
+```
+
+### 2026-12-15 — Delivery Order Report Format-18 dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateDeliveryOrderFormat18Pdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — intact title, wrap cargo, no demo leak
+```
+
+### 2026-12-15 — Delivery Order Report Format-17 generate/UI fix (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateDeliveryOrderFormat17Pdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — intact title, wrap cargo, no demo leak
+```
+
+### 2026-12-15 — Delivery Order Report Format-1 dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateDeliveryOrderFormat1Pdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — letterhead, release box, wrap cargo, no demo leak
+```
+
+### 2026-12-14 — Hide Delivery Order (48) RPM REF duplicates (not accepted)
+
+```
+npx vitest run src/features/reports/utils/deliveryOrderMeasuredDuplicateCatalog.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 2 passed — DO RPM REF twins + POD sample alias hidden
+```
+
+### 2026-12-14 — Hide FG SEA Format-3 + Without Charges RPM dupes (not accepted)
+
+```
+npx vitest run src/features/reports/utils/arrivalNoticeSeaMeasuredDuplicateCatalog.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 2 passed — FG SEA Format-3 + Air/SEA Without Charges RPM hidden
+```
+
+### 2026-12-14 — Hide FG Arrival/Cargo RPM REF duplicates (not accepted)
+
+```
+npx vitest run src/features/reports/utils/arrivalNoticeSeaMeasuredDuplicateCatalog.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 2 passed — FG 399/593/893/233/553 hidden; canonical kept
+```
+
+### 2026-12-14 — FG Arrival Notice family letterhead batch (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgArrivalNoticeFamilyPdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 4 passed — letterhead on 399/593/893/Without Charges
+```
+
+### 2026-12-14 — Export Container Release Order Format1 rpm_ref_553 header/footer (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateExportContainerReleaseOrderFormat1Pdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — org header, CRO body, KingFisher footer
+```
+
+### 2026-12-14 — FG Cargo Arrival Notice rpm_ref_233 dynamic (not accepted)
+
+```
+npx vitest run src/features/reports/utils/generateFgCargoArrivalNoticePdf.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 3 passed — ARRIVAL NOTICE layout, wrap cells, no demo leak
+npx vitest run src/features/reports/utils/prefersDedicatedClientPdfOverPack.test.ts --reporter=verbose
+# Test Files 1 passed / Tests 5 passed — includes FG rpm_ref_233 routing
+```
 
 ### 2026-12-14 — FG Cargo Arrival Notice SEA Format3 rpm_ref_1322 dynamic (not accepted)
 

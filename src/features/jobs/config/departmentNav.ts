@@ -16,6 +16,7 @@ export type DepartmentNavKey =
   | 'courier'
   | 'door-to-door'
   | 'customs-clearance'
+  | 'service-job'
   | 'nvocc';
 
 export type DepartmentHubTile = {
@@ -135,6 +136,14 @@ export const DEPARTMENT_NAV: DepartmentNavDef[] = [
     jobsPath: '/jobs/customs-clearance',
     jobTypes: ['CUSTOMS_CLEARANCE'],
     primaryType: 'CUSTOMS_CLEARANCE',
+  },
+  {
+    key: 'service-job',
+    label: 'Service Job',
+    hubPath: '/departments/service-job',
+    jobsPath: '/jobs/service-job',
+    jobTypes: ['SERVICE_JOB'],
+    primaryType: 'SERVICE_JOB',
   },
   {
     key: 'nvocc',
