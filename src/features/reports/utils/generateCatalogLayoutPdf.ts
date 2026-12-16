@@ -185,6 +185,83 @@ import {
   isSailingConfirmationReportFormatCode,
 } from './generateSailingConfirmationReportFormatPdf';
 import {
+  generateFgHblFormat14Pdf,
+  isFgHblFormat14Code as isFgHblFormat14DedicatedCode,
+} from './generateFgHblFormat14Pdf';
+import {
+  generateHblDraftFormat147FamilyPdf,
+  isHblDraft147FamilyCode,
+  resolveHblDraft147FamilyVariant,
+} from './generateHblDraftFormat147FamilyPdf';
+import {
+  generateHblDraftFormat151FamilyPdf,
+  isHblDraft151FamilyCode,
+  resolveHblDraft151FamilyVariant,
+} from './generateHblDraftFormat151FamilyPdf';
+import {
+  generateHblDraftFormat245FamilyPdf,
+  isHblDraft245FamilyCode,
+  resolveHblDraft245FamilyVariant,
+} from './generateHblDraftFormat245FamilyPdf';
+import {
+  generateHblDraftFormat678FamilyPdf,
+  isHblDraft678FamilyCode,
+  resolveHblDraft678FamilyVariant,
+} from './generateHblDraftFormat678FamilyPdf';
+import {
+  generateHblDraftFormat912FamilyPdf,
+  isHblDraft912FamilyCode,
+  resolveHblDraft912FamilyVariant,
+} from './generateHblDraftFormat912FamilyPdf';
+import {
+  generateHblDraftFormat1315FamilyPdf,
+  isHblDraft1315FamilyCode,
+  resolveHblDraft1315FamilyVariant,
+} from './generateHblDraftFormat1315FamilyPdf';
+import {
+  generateHblDraftFormat1618FamilyPdf,
+  isHblDraft1618FamilyCode,
+  resolveHblDraft1618FamilyVariant,
+} from './generateHblDraftFormat1618FamilyPdf';
+import {
+  generateHblDraftFormat1920JasperOriginalFamilyPdf,
+  isHblDraft1920JasperOriginalFamilyCode,
+  resolveHblDraft1920JasperOriginalVariant,
+} from './generateHblDraftFormat1920JasperOriginalFamilyPdf';
+import {
+  generateShipmentStatusConfirmationReportFormatPdf,
+  isShipmentStatusConfirmationReportFormatCode,
+} from './generateShipmentStatusConfirmationReportFormatPdf';
+import {
+  generateShippingInstructionReportFormatPdf,
+  isShippingInstructionReportFormatCode,
+} from './generateShippingInstructionReportFormatPdf';
+import {
+  generateStuffingReportFamilyPdf,
+  isStuffingReportFamilyCode,
+  resolveStuffingReportVariant,
+} from './generateStuffingReportFamilyPdf';
+import {
+  generateSurrenderedLetterReportFormatPdf,
+  isSurrenderedLetterReportFormatCode,
+} from './generateSurrenderedLetterReportFormatPdf';
+import {
+  generateTerminalDepartureReportTdrPdf,
+  isTerminalDepartureReportTdrCode,
+} from './generateTerminalDepartureReportTdrPdf';
+import {
+  generateTruckCargoPickupRequestReportFormatPdf,
+  isTruckCargoPickupRequestReportFormatCode,
+} from './generateTruckCargoPickupRequestReportFormatPdf';
+import {
+  generateCargoReceiptNoteForExportCfsPdf,
+  isCargoReceiptNoteForExportCfsCode,
+} from './generateCargoReceiptNoteForExportCfsPdf';
+import {
+  generateShipmentProfitAndLossReportFormatPdf,
+  isShipmentProfitAndLossReportFormatCode,
+} from './generateShipmentProfitAndLossReportFormatPdf';
+import {
   generateRiderSheetExportManifestPdf,
   isRiderSheetExportManifestCode,
 } from './generateRiderSheetExportManifestPdf';
@@ -744,6 +821,50 @@ export async function generateCatalogLayoutPdf(
           code,
           formatNumber: 1,
           name: 'Job Houses Record List Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Cargo Receipt Note For Export CFS: growing parties + cargo received table.
+  if (isCargoReceiptNoteForExportCfsCode(code)) {
+    const blob = await generateCargoReceiptNoteForExportCfsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 7,
+          name: 'Cargo Receipt Note For Export CFS Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Shipment Profit And Loss (sea): growing parties + cargo + P&L charge table.
+  if (isShipmentProfitAndLossReportFormatCode(code)) {
+    const blob = await generateShipmentProfitAndLossReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 19,
+          name: 'Shipment Profit And Loss Report Format',
           samplePdfUrl: null,
           layoutKind: 'generic',
           paper: 'A4',
@@ -1485,6 +1606,411 @@ export async function generateCatalogLayoutPdf(
           layoutKind: 'generic',
           paper: 'A4',
           orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Jasper 14 (FG_HBL_FORMAT_14): Multimodal Transport Document with
+  // growing parties/routing/cargo — skips measured fixed-slot stamps.
+  if (isFgHblFormat14DedicatedCode(code)) {
+    const blob = await generateFgHblFormat14Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name: 'HBL Draft Jasper 14',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Jasper 147 / 148 / 149: ocean / combined / multimodal BL faces
+  // with growing cells — skips measured fixed-slot stamps that truncate.
+  if (isHblDraft147FamilyCode(code)) {
+    const blob = await generateHblDraftFormat147FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft147FamilyVariant(code);
+      const name =
+        variant === '147'
+          ? 'HBL Draft Jasper 147'
+          : variant === '148'
+            ? 'HBL Draft Jasper 148'
+            : 'HBL Draft Jasper 149';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Jasper 151 / 171 / 172: combined / multimodal / combined-transport
+  // BL faces with growing cells — skips measured fixed-slot stamps that truncate.
+  if (isHblDraft151FamilyCode(code)) {
+    const blob = await generateHblDraftFormat151FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft151FamilyVariant(code);
+      const name =
+        variant === '151'
+          ? 'HBL Draft Jasper 151'
+          : variant === '171'
+            ? 'HBL Draft Jasper 171'
+            : 'HBL Draft Jasper 172';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Report Format 2 / 4 / 5: Multimodal Transport Document faces
+  // with growing cells — skips measured fixed-slot stamps that truncate.
+  if (isHblDraft245FamilyCode(code)) {
+    const blob = await generateHblDraftFormat245FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft245FamilyVariant(code);
+      const name =
+        variant === '2'
+          ? 'HBL Draft Report Format 2'
+          : variant === '4'
+            ? 'HBL Draft Report Format 4'
+            : 'HBL Draft Report Format 5';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Report Format 6 / 7 / 8: Jasper BL / Ocean BL / Multimodal MTD
+  // with growing cells — skips measured fixed-slot stamps that truncate.
+  if (isHblDraft678FamilyCode(code)) {
+    const blob = await generateHblDraftFormat678FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft678FamilyVariant(code);
+      const name =
+        variant === '6'
+          ? 'HBL Draft Report Format 6'
+          : variant === '7'
+            ? 'HBL Draft Report Format 7'
+            : 'HBL Draft Report Format 8';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Report Format 9 / 10 / 11 / 12: US combined / MTD / MT BL / ocean
+  // with growing cells — skips measured fixed-slot stamps that truncate.
+  if (isHblDraft912FamilyCode(code)) {
+    const blob = await generateHblDraftFormat912FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft912FamilyVariant(code);
+      const name =
+        variant === '9'
+          ? 'HBL Draft Report Format 9'
+          : variant === '10'
+            ? 'HBL Draft Report Format 10'
+            : variant === '11'
+              ? 'HBL Draft Report Format 11'
+              : 'HBL Draft Report Format 12';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Report Format 13 / 14 / 15: MTD faces with growing cells —
+  // distinct from FG_HBL_FORMAT_14 / Jasper 14; skips measured stamps.
+  if (isHblDraft1315FamilyCode(code)) {
+    const blob = await generateHblDraftFormat1315FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft1315FamilyVariant(code);
+      const name =
+        variant === '13'
+          ? 'HBL Draft Report Format 13'
+          : variant === '14'
+            ? 'HBL Draft Report Format 14'
+            : 'HBL Draft Report Format 15';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Report Format 16 / 17 / 18: MTD / ocean BL / CTBL faces —
+  // growing cells; skips measured stamps.
+  if (isHblDraft1618FamilyCode(code)) {
+    const blob = await generateHblDraftFormat1618FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft1618FamilyVariant(code);
+      const name =
+        variant === '16'
+          ? 'HBL Draft Report Format 16'
+          : variant === '17'
+            ? 'HBL Draft Report Format 17'
+            : 'HBL Draft Report Format 18';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft 19 / 20 / Jasper + Original 33 / Original Jasper 87 —
+  // dedicated growing cells (Jasper beats pilot / referenceAccurate path).
+  if (isHblDraft1920JasperOriginalFamilyCode(code)) {
+    const blob = await generateHblDraftFormat1920JasperOriginalFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const variant = resolveHblDraft1920JasperOriginalVariant(code);
+      const name =
+        variant === '19'
+          ? 'HBL Draft Report Format 19'
+          : variant === '20'
+            ? 'HBL Draft Report Format 20'
+            : variant === 'jasper'
+              ? 'HBL Draft Report Format Jasper'
+              : variant === '33'
+                ? 'HBL Original Format 33'
+                : 'HBL Original Jasper Format 87';
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 5,
+          name,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Shipment Status Confirmation: status letter + growing parties/containers.
+  if (isShipmentStatusConfirmationReportFormatCode(code)) {
+    const blob = await generateShipmentStatusConfirmationReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 20,
+          name: 'Shipment Status Confirmation Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Shipping Instruction: parties + meta + container table + full Note wrap.
+  if (isShippingInstructionReportFormatCode(code)) {
+    const blob = await generateShippingInstructionReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 32,
+          name: 'Shipping Instruction Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Stuffing Report (+ Jasper): growing house/commodity rows; Jasper landscape.
+  if (isStuffingReportFamilyCode(code)) {
+    const variant = resolveStuffingReportVariant(code);
+    const blob = await generateStuffingReportFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: variant === 'jasper' ? 34 : 33,
+          name:
+            variant === 'jasper'
+              ? 'Stuffing Report Jasper Report Format'
+              : 'Stuffing Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: variant === 'jasper' ? 'landscape' : 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Surrendered Letter: SURRENDER NOTICE + growing parties/terms.
+  if (isSurrenderedLetterReportFormatCode(code)) {
+    const blob = await generateSurrenderedLetterReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 35,
+          name: 'Surrendered Letter Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Terminal Departure Report (TDR): landscape container departure face.
+  if (isTerminalDepartureReportTdrCode(code)) {
+    const blob = await generateTerminalDepartureReportTdrPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 36,
+          name: 'Terminal Departure Report (TDR) Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Truck Cargo Pickup Request: landscape parties + container + house tables.
+  if (isTruckCargoPickupRequestReportFormatCode(code)) {
+    const blob = await generateTruckCargoPickupRequestReportFormatPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 21,
+          name: 'Truck Cargo Pickup Request Report Format',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'landscape',
           sections: [],
         },
       };
@@ -2404,7 +2930,16 @@ export async function generateCatalogLayoutPdf(
     !isCargoArrivalNoticeSeaFormat7Code(code) &&
     !isCargoArrivalNoticeSeaFormat8Code(code) &&
     !isCargoArrivalNoticeSeaFormat9Code(code) &&
-    !isCargoArrivalNoticeSeaFormat10Code(code)
+    !isCargoArrivalNoticeSeaFormat10Code(code) &&
+    !isFgHblFormat14DedicatedCode(code) &&
+    !isHblDraft147FamilyCode(code) &&
+    !isHblDraft151FamilyCode(code) &&
+    !isHblDraft245FamilyCode(code) &&
+    !isHblDraft678FamilyCode(code) &&
+    !isHblDraft912FamilyCode(code) &&
+    !isHblDraft1315FamilyCode(code) &&
+    !isHblDraft1618FamilyCode(code) &&
+    !isHblDraft1920JasperOriginalFamilyCode(code)
   ) {
     // Generate panel / catalogue: always merge org chrome for measured faces so
     // letterhead is never blank after pin FRESA wipes (Format-10/11 Generate).
@@ -2822,10 +3357,22 @@ export async function generateCatalogLayoutPdf(
 }
 
 /**
+ * Catalogue HBL Draft Report Format-1 … Format-89 (exact numeric series).
+ * Job Generate must use the client path (measured / dedicated / classic) with
+ * hydrated job data — never the shared sea.hbl_* pack that ignores FE hydrate.
+ * Does not match Jasper 100+ codes (e.g. FORMAT_147).
+ */
+export function isHblDraftReportFormat1to89Code(code: string): boolean {
+  return /^HBL_DRAFT_REPORT_FORMAT_([1-9]|[1-8][0-9]|89)$/i.test(String(code || '').trim());
+}
+
+/**
  * Dedicated pdf-lib faces that must win over a shared backend pack
  * (e.g. sea.arrival_notice). Packs clip titles/labels and collapse formats.
  */
 export function prefersDedicatedClientPdfOverPack(code: string): boolean {
+  // All HBL Draft formats 1–89: client PDF + job hydrate (do not change faces).
+  if (isHblDraftReportFormat1to89Code(code)) return true;
   if (isFreightManifestLclExportsCode(code)) return true;
   if (isFreightManifestGroupageImportsCode(code)) return true;
   if (isShipmentFreightManifestCode(code)) return true;
@@ -2886,6 +3433,21 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isPrealertUsaJasperReportFormatCode(code)) return true;
   if (isProofOfDeliveryReportFormatCode(code)) return true;
   if (isSailingConfirmationReportFormatCode(code)) return true;
+  if (isFgHblFormat14DedicatedCode(code)) return true;
+  if (isHblDraft147FamilyCode(code)) return true;
+  if (isHblDraft151FamilyCode(code)) return true;
+  if (isHblDraft245FamilyCode(code)) return true;
+  if (isHblDraft678FamilyCode(code)) return true;
+  if (isHblDraft912FamilyCode(code)) return true;
+  if (isHblDraft1315FamilyCode(code)) return true;
+  if (isHblDraft1618FamilyCode(code)) return true;
+  if (isHblDraft1920JasperOriginalFamilyCode(code)) return true;
+  if (isShipmentStatusConfirmationReportFormatCode(code)) return true;
+  if (isShippingInstructionReportFormatCode(code)) return true;
+  if (isStuffingReportFamilyCode(code)) return true;
+  if (isSurrenderedLetterReportFormatCode(code)) return true;
+  if (isTerminalDepartureReportTdrCode(code)) return true;
+  if (isTruckCargoPickupRequestReportFormatCode(code)) return true;
   if (isExportContainerReleaseOrderFormat1Code(code)) return true;
   if (isFgCargoArrivalNoticeCode(code)) return true;
   if (isCargoArrivalNoticeSeaFormat1Code(code)) return true;
@@ -2902,6 +3464,8 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isSeaArrivalNoticeLclVietnamCode(code)) return true;
   if (isDebitNoteReportFormatCode(code)) return true;
   if (isJobHousesRecordListCode(code)) return true;
+  if (isCargoReceiptNoteForExportCfsCode(code)) return true;
+  if (isShipmentProfitAndLossReportFormatCode(code)) return true;
   return false;
 }
 

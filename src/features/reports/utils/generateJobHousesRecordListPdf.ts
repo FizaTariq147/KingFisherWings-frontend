@@ -1,52 +1,51 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { embedOrganizationPdfLogo } from '@/features/organization/utils/embedOrganizationPdfLogo';
 import { safePdfText } from '@/features/files/utils/sanitizePdfText';
-import { resolveCommercialPdfLogoUrl } from '../constants/reportBranding.constants';
 import { getSeaDocsExtraFormatUiLayout } from '../data/seaDocsExtraFormatUiLayouts';
-import { resolveReportOrgChrome } from './resolveReportOrgChrome';
+import { getOtherReportsFormatUiLayout } from '../data/otherReportsFormatUiLayouts';
+import type { InvoiceFormatUiDemo } from '../types/invoiceFormatUiLayout.types';
+import {
+  ACCENT_BLUE,
+  FILL_GREY,
+  INK,
+  PANEL_BLUE,
+  PANEL_GREY,
+  PdfFlow,
+  WHITE,
+  cleanLines,
+  drawBarFooter,
+  drawContinuationHeader,
+  drawFieldGrid,
+  drawLetterhead,
+  drawParagraph,
+  drawPartyRow,
+  drawTable,
+  drawTitleBand,
+  formatPrintedDate,
+  measure,
+  parseNum,
+  resolveOrgBlock,
+  scrubFresa,
+  type Align,
+  type Fonts,
+  type TableRow,
+} from './catalogDynamicFaceKit';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
 
 export const JOB_HOUSES_RECORD_LIST_REPORT_FORMAT = 'JOB_HOUSES_RECORD_LIST_REPORT_FORMAT';
 
-const PAGE_W = 594;
-const PAGE_H = 841.9;
-const MARGIN_X = 28;
-const MARGIN_TOP = 36;
-const NAVY = rgb(0.059, 0.302, 0.588);
-const TITLE_ORANGE = rgb(0.969, 0.635, 0.106);
-const HEADER_FILL = rgb(0.92, 0.92, 0.92);
-const INK = rgb(0.08, 0.08, 0.08);
-const MUTED = rgb(0.35, 0.35, 0.35);
-const RULE = rgb(0.12, 0.12, 0.12);
-const WHITE = rgb(1, 1, 1);
-const FOOTER_H = 18;
-const ELLIPSIS = '...';
-const BODY = 7;
-const META = 8;
-const HDR = 6.5;
-const LINE_H = 9;
-const PAD_X = 3;
-const PAD_Y = 4;
-const MAX_LINES = 8;
-const LOGO_MAX_H = 42;
-const LOGO_MAX_W = 100;
-
-const DEFAULT_HEADERS = [
-  'House B/L',
-  'Shipper',
-  'Consignee',
-  'PP/CC',
-  'POF',
-  'Forwarder',
-  'Pkgs',
-  'Weight',
-  'Volume',
-] as const;
-
-const COL_SHARES = [0.13, 0.12, 0.12, 0.055, 0.065, 0.12, 0.055, 0.12, 0.115] as const;
-
-/** Id / qty columns: single-line truncate avoids splitting House B/L tokens. */
-const TRUNCATE_COL_IDX = new Set([0, 3, 4, 6]);
+const PAGE_W = 595;
+const PAGE_H = 842;
+const MARGIN = 18;
+const INSET = 10;
+const CONTENT_W = PAGE_W - MARGIN * 2;
+const FOOTER_Y = INSET + 3;
+const FOOTER_H = 14;
+const FLOOR = FOOTER_Y + FOOTER_H + 6;
+const META = 6.5;
+const BODY = 6.2;
+const HDR = 5;
+const LINE_H = 8;
 
 export function isJobHousesRecordListCode(code: string): boolean {
   const needle = code.trim().toUpperCase();
@@ -56,261 +55,166 @@ export function isJobHousesRecordListCode(code: string): boolean {
   return false;
 }
 
-function measure(font: PDFFont, text: string, size: number): number {
-  if (!text) return 0;
-  return font.widthOfTextAtSize(text, size);
+function t(v: string | undefined): string {
+  return safePdfText(v || '', '').trim();
 }
 
-function truncateToWidth(font: PDFFont, text: string, size: number, maxWidth: number): string {
-  if (!text || maxWidth <= 0) return '';
-  if (measure(font, text, size) <= maxWidth) return text;
-  let out = text;
-  while (out.length > 0 && measure(font, `${out}${ELLIPSIS}`, size) > maxWidth) {
-    out = out.slice(0, -1);
-  }
-  return out ? `${out}${ELLIPSIS}` : '';
+function withDate(value: string, date: string): string {
+  if (!value) return date || '';
+  if (!date) return value;
+  return `${value} / ${date}`;
 }
 
-function wrapText(
-  font: PDFFont,
-  text: string,
-  size: number,
-  maxWidth: number,
-  maxLines = MAX_LINES,
-): string[] {
-  const raw = safePdfText(text, '').replace(/\r\n/g, '\n').trim();
-  if (!raw || maxWidth <= 0 || maxLines <= 0) return [];
-  const lines: string[] = [];
-  const pushWrapped = (cleaned: string) => {
-    if (!cleaned) return;
-    if (measure(font, cleaned, size) <= maxWidth) {
-      if (lines.length < maxLines) lines.push(cleaned);
-      return;
-    }
-    const words = cleaned.split(/\s+/);
-    let current = '';
-    for (const word of words) {
-      if (lines.length >= maxLines) break;
-      const next = current ? `${current} ${word}` : word;
-      if (measure(font, next, size) <= maxWidth) {
-        current = next;
-        continue;
-      }
-      if (current) {
-        lines.push(current);
-        current = '';
-        if (lines.length >= maxLines) break;
-      }
-      if (measure(font, word, size) <= maxWidth) {
-        current = word;
-      } else {
-        let rest = word;
-        while (rest && lines.length < maxLines) {
-          let take = rest.length;
-          while (take > 1 && measure(font, rest.slice(0, take), size) > maxWidth) take -= 1;
-          const piece = truncateToWidth(font, rest.slice(0, take), size, maxWidth);
-          if (!piece) break;
-          lines.push(piece);
-          rest = rest.slice(take);
-        }
-        current = '';
-      }
-    }
-    if (current && lines.length < maxLines) lines.push(current);
-  };
-  for (const para of raw.split('\n')) {
-    if (lines.length >= maxLines) break;
-    pushWrapped(para.replace(/\s+/g, ' ').trim());
-  }
-  return lines;
+function vesselLine(src: InvoiceFormatPdfData): string {
+  const v = t(src.vesselFlight);
+  const voy = t(src.voyageNo);
+  return v && voy && !v.includes(voy) ? `${v} / ${voy}` : v || voy;
 }
 
-function pickField(
+function withDemo(
   data: InvoiceFormatPdfData,
-  demoGrid: Array<{ k: string; v: string }> | undefined,
-  keys: RegExp[],
-  live?: string,
-): string {
-  const liveVal = safePdfText(live || '', '').trim();
-  if (liveVal) return liveVal;
-  if (data.entityBound) return '';
-  for (const row of demoGrid || []) {
-    if (keys.some((re) => re.test(row.k))) {
-      const v = safePdfText(row.v || '', '').trim();
-      if (v) return v;
-    }
-  }
-  return '';
-}
-
-function parseNum(s: string): number {
-  const n = Number(String(s).replace(/,/g, '').trim());
-  return Number.isFinite(n) ? n : 0;
-}
-
-function buildTable(
-  data: InvoiceFormatPdfData,
-  layout: ReturnType<typeof getSeaDocsExtraFormatUiLayout>,
-): { headers: string[]; rows: string[][] } {
-  const headers =
-    data.tableHeaders?.map((h) => safePdfText(h, '')) ||
-    layout?.demo?.tableHeaders?.map((h) => safePdfText(h, '')) ||
-    [...DEFAULT_HEADERS];
-  while (headers.length < 9) headers.push('');
-  const trimmedHeaders = headers.slice(0, 9);
-
-  if (data.tableRows?.length) {
-    return {
-      headers: trimmedHeaders,
-      rows: data.tableRows.map((row) => {
-        const cells = row.map((c) => safePdfText(c || '', ''));
-        while (cells.length < 9) cells.push('');
-        return cells.slice(0, 9);
-      }),
-    };
-  }
-  if (data.entityBound) {
-    return { headers: trimmedHeaders, rows: [] };
-  }
-  const demoRows = layout?.demo?.tableRows || [];
+  demo: InvoiceFormatUiDemo | undefined,
+): InvoiceFormatPdfData {
+  if (data.entityBound || !demo) return data;
+  const demoLines = (lines?: string[]) => cleanLines(lines).filter((l) => !/fresa/i.test(l));
+  const field = (key: string) =>
+    scrubFresa(demo.fieldGrid?.find((f) => f.k.toLowerCase() === key.toLowerCase())?.v || '');
+  const hasHouses = Boolean(data.tableRows?.length);
   return {
-    headers: trimmedHeaders,
-    rows: demoRows.map((row) => {
-      const cells = row.map((c) => safePdfText(c || '', ''));
-      while (cells.length < 9) cells.push('');
-      return cells.slice(0, 9);
-    }),
+    ...data,
+    shipperLines: data.shipperLines?.length
+      ? data.shipperLines
+      : demoLines(demo.partyLeft?.lines).length
+        ? demoLines(demo.partyLeft?.lines)
+        : ['ORIGIN SHIPPER LLC', 'DUBAI UNITED ARAB EMIRATES'],
+    consigneeLines: data.consigneeLines?.length
+      ? data.consigneeLines
+      : demoLines(demo.partyMid?.lines).length
+        ? demoLines(demo.partyMid?.lines)
+        : ['TEAM SHIPPING CO LLC', 'DUBAI'],
+    notifyLines: data.notifyLines?.length ? data.notifyLines : ['SAME AS CONSIGNEE'],
+    jobNumber: data.jobNumber || field('Job / Shipment') || 'CCDXBSI18000060',
+    mawbNo: data.mawbNo || field('MBL No.') || '98000001',
+    hblNo: data.hblNo || data.hawbNo || 'PLMAAJEA00080',
+    pol: data.pol || data.portOfLoading || field('Port of Loading') || 'CHENNAI (EX MADRAS), INDIA',
+    pod: data.pod || data.portOfDischarge || field('Port of Discharge') || 'JEBEL ALI, UAE',
+    etd: data.etd || field('ETD') || '17-NOV-18',
+    eta: data.eta || field('ETA') || '23-NOV-18',
+    carrier: data.carrier || 'CMA CGM & ANL LLC',
+    vesselFlight: data.vesselFlight || field('Vessel / Voyage') || 'MAERSK CHARLIE / V033',
+    containerNo: data.containerNo || 'MAEU9876543',
+    containerType: data.containerType || "20' STANDARD",
+    freightTermsNote: data.freightTermsNote || 'PREPAID',
+    invoiceDate: data.invoiceDate || scrubFresa(demo.invoiceDate) || '23-NOV-18',
+    tableHeaders: hasHouses
+      ? data.tableHeaders
+      : demo.tableHeaders || [
+          'House B/L',
+          'PP/CC',
+          'POF',
+          'Forwarder / Shipper',
+          'Notify / Consignee',
+          'No of Pcs',
+          'G.Weight',
+          'Volume',
+          'Chargeable Unit',
+        ],
+    tableRows: hasHouses
+      ? data.tableRows
+      : demo.tableRows?.length
+        ? demo.tableRows
+        : [
+            [
+              'PLMAAJEA00080',
+              'PREPAID',
+              'AEJEA',
+              'SHANSON LOGISTICS PVT LTD',
+              'SAME AS CONSIGNEE',
+              '17',
+              '4,500.000',
+              '4.600',
+              '4.600',
+            ],
+            [
+              'MAA/JEA/1800007',
+              'PREPAID',
+              'BHBAH',
+              'KERRY INDEV LOGISTICS PVT LTD',
+              'SAME AS CONSIGNEE',
+              '12',
+              '2,800.000',
+              '2.900',
+              '2.900',
+            ],
+          ],
   };
 }
 
-function drawColorFooter(
-  page: PDFPage,
-  font: PDFFont,
-  bold: PDFFont,
-  marginX: number,
-  contentW: number,
-  printedBy: string,
-  printedDate: string,
-  pageNum: number,
-  pageTotal: number,
-): void {
-  const footerY = 22;
-  const navyW = contentW * 0.4;
-  const orangeW = contentW * 0.3;
-  const redW = contentW - navyW - orangeW;
-  const textY = footerY + 5.5;
-  const size = 7;
-  const ORANGE = rgb(0.965, 0.635, 0.106);
-  const RED = rgb(0.871, 0.122, 0.145);
-  page.drawRectangle({
-    x: marginX,
-    y: footerY,
-    width: navyW,
-    height: FOOTER_H,
-    color: NAVY,
-  });
-  page.drawRectangle({
-    x: marginX + navyW,
-    y: footerY,
-    width: orangeW,
-    height: FOOTER_H,
-    color: ORANGE,
-  });
-  page.drawRectangle({
-    x: marginX + navyW + orangeW,
-    y: footerY,
-    width: redW,
-    height: FOOTER_H,
-    color: RED,
-  });
-  const left = `Printed By : ${printedBy || '—'}`;
-  const mid = printedDate;
-  const powered = 'KingFisher Wings';
-  const pageLabel = `Page ${pageNum} of ${pageTotal}`;
-  page.drawText(truncateToWidth(font, left, size, navyW - 10), {
-    x: marginX + 5,
-    y: textY,
-    size,
-    font,
-    color: WHITE,
-  });
-  const midText = truncateToWidth(font, mid, size, orangeW - 10);
-  page.drawText(midText, {
-    x: marginX + navyW + (orangeW - measure(font, midText, size)) / 2,
-    y: textY,
-    size,
-    font,
-    color: WHITE,
-  });
-  page.drawText(truncateToWidth(font, powered, size, redW - measure(bold, pageLabel, size) - 16), {
-    x: marginX + navyW + orangeW + 5,
-    y: textY,
-    size,
-    font,
-    color: WHITE,
-  });
-  page.drawText(pageLabel, {
-    x: marginX + contentW - measure(bold, pageLabel, size) - 6,
-    y: textY,
-    size,
-    font: bold,
-    color: WHITE,
-  });
-}
+function houseRows(src: InvoiceFormatPdfData): { rows: TableRow[]; totals: string[] } {
+  const headers = (src.tableHeaders || []).map((h) => String(h || ''));
+  const idx = (re: RegExp) => headers.findIndex((h) => re.test(h));
+  const iHbl = idx(/house|hbl|b\/?l/i);
+  const iPp = idx(/pp|cc|freight/i);
+  const iPof = idx(/pof|dest/i);
+  const iFwd = idx(/forwarder|shipper/i);
+  const iNotify = idx(/notify|consignee/i);
+  const iPcs = idx(/pkg|pcs|pieces|qty/i);
+  const iWt = idx(/weight|gross/i);
+  const iVol = idx(/volume|cbm|meas/i);
+  const iChg = idx(/chargeable/i);
 
-function drawTableHeader(
-  page: PDFPage,
-  bold: PDFFont,
-  marginX: number,
-  y: number,
-  contentW: number,
-  colW: number[],
-  headers: string[],
-): number {
-  const headerH = 20;
-  page.drawRectangle({
-    x: marginX,
-    y: y - headerH,
-    width: contentW,
-    height: headerH,
-    color: HEADER_FILL,
+  const rows: TableRow[] = (src.tableRows || []).map((row) => {
+    const cell = (i: number, fallback = '') => t(i >= 0 ? row[i] : fallback);
+    return {
+      cells: [
+        cell(iHbl, t(src.hblNo)),
+        cell(iPp, t(src.freightTermsNote) || 'PREPAID'),
+        cell(iPof),
+        cell(iFwd, cleanLines(src.shipperLines)[0] || ''),
+        cell(iNotify, 'SAME AS CONSIGNEE'),
+        cell(iPcs, t(src.pieces)),
+        cell(iWt, t(src.grossWeight)),
+        cell(iVol, t(src.measurement)),
+        cell(iChg, cell(iVol, t(src.measurement))),
+      ],
+    };
   });
-  page.drawRectangle({
-    x: marginX,
-    y: y - headerH,
-    width: contentW,
-    height: headerH,
-    borderColor: RULE,
-    borderWidth: 0.65,
-  });
-  let x = marginX;
-  headers.forEach((label, i) => {
-    const w = colW[i]!;
-    if (i > 0) {
-      page.drawLine({
-        start: { x, y: y - headerH },
-        end: { x, y },
-        thickness: 0.45,
-        color: RULE,
-      });
-    }
-    const lines = wrapText(bold, label, HDR, w - PAD_X * 2, 2);
-    lines.forEach((line, li) => {
-      page.drawText(line, {
-        x: x + PAD_X,
-        y: y - 8 - li * (HDR + 2),
-        size: HDR,
-        font: bold,
-        color: INK,
-      });
+
+  if (!rows.length && src.entityBound) {
+    rows.push({
+      cells: [
+        t(src.hblNo || src.hawbNo),
+        t(src.freightTermsNote) || 'PREPAID',
+        '',
+        cleanLines(src.shipperLines)[0] || '',
+        cleanLines(src.consigneeLines)[0] || 'SAME AS CONSIGNEE',
+        t(src.pieces),
+        t(src.grossWeight),
+        t(src.measurement),
+        t(src.measurement),
+      ],
     });
-    x += w;
-  });
-  return y - headerH;
+  }
+
+  const sumAt = (col: number) => {
+    const n = rows.reduce((acc, r) => acc + parseNum(r.cells[col]), 0);
+    if (!n) return '';
+    return col === 5
+      ? String(Math.round(n))
+      : n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  };
+
+  return {
+    rows,
+    totals: ['', '', '', '', '', sumAt(5), sumAt(6), sumAt(7), sumAt(8)],
+  };
 }
 
 /**
- * Dynamic Job Houses Record List — org letterhead, field grid, growing house table.
+ * Job Houses / Record List — portrait A4 on catalogDynamicFaceKit: letterhead,
+ * blue JOB HOUSES / RECORD LIST / JOB NO band, Shipper|Consignee + Origin
+ * Agent|Notify, meta + container strip, growing house table (no truncate),
+ * totals, KingFisher footer.
  */
 export async function generateJobHousesRecordListPdf(
   code: string,
@@ -319,331 +223,211 @@ export async function generateJobHousesRecordListPdf(
 ): Promise<Blob | null> {
   if (!isJobHousesRecordListCode(code)) return null;
 
-  const layout = getSeaDocsExtraFormatUiLayout(code) || getSeaDocsExtraFormatUiLayout(JOB_HOUSES_RECORD_LIST_REPORT_FORMAT);
-  const demoGrid = layout?.demo?.fieldGrid;
+  const layout =
+    getSeaDocsExtraFormatUiLayout(code) ||
+    getSeaDocsExtraFormatUiLayout(JOB_HOUSES_RECORD_LIST_REPORT_FORMAT) ||
+    getOtherReportsFormatUiLayout(JOB_HOUSES_RECORD_LIST_REPORT_FORMAT);
+  const src = withDemo(data, layout?.demo);
+  const org = await resolveOrgBlock(data, options);
+  const printedBy = t(data.printedBy);
+  const printedDate = formatPrintedDate(data);
 
-  let orgChrome: Awaited<ReturnType<typeof resolveReportOrgChrome>> | null = null;
-  try {
-    orgChrome = await resolveReportOrgChrome();
-  } catch {
-    orgChrome = null;
-  }
-
-  const companyName = safePdfText(
-    data.companyName?.trim() || orgChrome?.company?.trim() || '',
-    '',
-  );
-  const companyAddress = safePdfText(
-    data.companyAddress?.trim() || orgChrome?.address?.trim() || '',
-    '',
-  );
-  const companyPhone = safePdfText(
-    data.companyPhone?.trim() || orgChrome?.phone?.trim() || '',
-    '',
-  );
-  const companyEmail = safePdfText(
-    data.companyEmail?.trim() || orgChrome?.email?.trim() || '',
-    '',
-  );
-  const companyWeb = safePdfText(
-    data.companyWeb?.trim() || orgChrome?.web?.trim() || '',
-    '',
-  );
-  const logoUrl =
-    options.logoUrl?.trim() ||
-    data.logoUrl?.trim() ||
-    orgChrome?.logoUrl?.trim() ||
-    resolveCommercialPdfLogoUrl() ||
-    undefined;
-
-  const jobNo = pickField(data, demoGrid, [/Job/i], data.jobNumber);
-  const asOf = pickField(data, demoGrid, [/As Of|Date/i], data.invoiceDate);
-  const customer = pickField(data, demoGrid, [/Customer/i], data.billToName);
-  const status = pickField(data, demoGrid, [/Status/i], '');
-
-  const { headers, rows } = buildTable(data, layout);
-  const contentW = PAGE_W - MARGIN_X * 2;
-  const colW = COL_SHARES.map((s) => contentW * s);
-  const printedBy = safePdfText(data.printedBy || '', '');
-  const printedDate = safePdfText(
-    data.printedDate ||
-      new Date().toLocaleString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-      }),
-    '',
-  );
-
+  const jobNo = t(src.jobNumber || src.shipmentNumber);
+  const title = jobNo
+    ? `JOB HOUSES / RECORD LIST / JOB NO - ${jobNo}`
+    : 'JOB HOUSES / RECORD LIST';
+  const shipDate = t(src.invoiceDate);
+  const pol = t(src.pol || src.portOfLoading);
+  const pod = t(src.pod || src.portOfDischarge);
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const logo = await embedOrganizationPdfLogo(pdf, logoUrl, {
-    maxHeight: LOGO_MAX_H,
+  const fonts: Fonts = { font, bold };
+  const logo = await embedOrganizationPdfLogo(pdf, org.logoUrl, {
+    maxHeight: 38,
     allowProductFallback: true,
   });
 
-  const floor = 22 + FOOTER_H + 12;
-  let page = pdf.addPage([PAGE_W, PAGE_H]);
-  let y = PAGE_H - MARGIN_TOP;
-
-  const drawLetterhead = () => {
-    let ly = PAGE_H - MARGIN_TOP;
-    let logoDrawW = logo.width;
-    let logoDrawH = logo.height;
-    if (logo.image) {
-      if (logoDrawW > LOGO_MAX_W) {
-        const s = LOGO_MAX_W / logoDrawW;
-        logoDrawW *= s;
-        logoDrawH *= s;
-      }
-      if (logoDrawH > LOGO_MAX_H) {
-        const s = LOGO_MAX_H / logoDrawH;
-        logoDrawW *= s;
-        logoDrawH *= s;
-      }
-      page.drawImage(logo.image, {
-        x: MARGIN_X,
-        y: ly - logoDrawH,
-        width: logoDrawW,
-        height: logoDrawH,
-      });
-    }
-    const companyMaxW = Math.min(270, contentW * 0.48);
-    const right = PAGE_W - MARGIN_X;
-    let ry = ly - 2;
-    if (companyName) {
-      const name = truncateToWidth(bold, companyName.toUpperCase(), 11, companyMaxW);
-      page.drawText(name, {
-        x: right - measure(bold, name, 11),
-        y: ry - 11,
-        size: 11,
-        font: bold,
-        color: NAVY,
-      });
-      ry -= 14;
-    }
-    for (const line of wrapText(
-      font,
-      [companyAddress, companyWeb ? `WEB : ${companyWeb}` : ''].filter(Boolean).join('\n'),
-      7.5,
-      companyMaxW,
-      4,
-    )) {
-      page.drawText(line, {
-        x: right - measure(font, line, 7.5),
-        y: ry - 7.5,
-        size: 7.5,
-        font,
-        color: MUTED,
-      });
-      ry -= 10;
-    }
-    for (const raw of [
-      companyPhone ? `PHONE: ${companyPhone}` : '',
-      companyEmail ? `EMAIL: ${companyEmail}` : '',
-    ].filter(Boolean)) {
-      const line = truncateToWidth(font, raw, 7.5, companyMaxW);
-      page.drawText(line, {
-        x: right - measure(font, line, 7.5),
-        y: ry - 7.5,
-        size: 7.5,
-        font,
-        color: MUTED,
-      });
-      ry -= 10;
-    }
-    return Math.min(ly - (logo.image ? logoDrawH : 0), ry) - 12;
-  };
-
-  y = drawLetterhead();
-
-  const titleH = 22;
-  page.drawRectangle({
-    x: MARGIN_X,
-    y: y - titleH,
-    width: contentW,
-    height: titleH,
-    color: TITLE_ORANGE,
+  const flow = new PdfFlow({
+    pdf,
+    pageSize: [PAGE_W, PAGE_H],
+    inset: INSET,
+    floor: FLOOR,
+    continuationHeader: (page) =>
+      drawContinuationHeader(page, org, fonts, 'Job Houses / Record List', {
+        pageW: PAGE_W,
+        pageH: PAGE_H,
+        margin: MARGIN,
+        inset: INSET,
+      }),
   });
-  const titleNeedle = jobNo || '—';
-  const title = `JOB HOUSES / RECORD LIST / JOB NO - ${titleNeedle}`;
-  const titleLines = wrapText(bold, title, 9.5, contentW - 16, 2);
-  titleLines.forEach((line, i) => {
-    const tw = measure(bold, line, 9.5);
-    page.drawText(line, {
-      x: MARGIN_X + (contentW - tw) / 2,
-      y: y - 9 - i * 10,
-      size: 9.5,
-      font: bold,
-      color: WHITE,
-    });
+
+  flow.begin((page) =>
+    drawLetterhead(page, logo, org, fonts, {
+      pageW: PAGE_W,
+      margin: MARGIN,
+      top: PAGE_H - INSET - 6,
+      logoMaxW: 90,
+      logoMaxH: 38,
+    }),
+  );
+
+  drawTitleBand(flow, {
+    x: MARGIN,
+    width: CONTENT_W,
+    text: title,
+    fill: ACCENT_BLUE,
+    ink: WHITE,
+    size: 10,
+    bold,
+    gapAfter: 5,
   });
-  y -= titleH + 10;
 
-  const gridFields: Array<[string, string]> = [
-    ['Job No.', jobNo],
-    ['Customer', customer],
-    ['Status', status],
-    ['As Of', asOf],
-  ].filter(([, v]) => v || !data.entityBound) as Array<[string, string]>;
+  const labelW = (labels: string[]) =>
+    Math.max(...labels.map((l) => measure(bold, `${l} :`, META))) + 2;
 
-  const colHalf = contentW / 2 - 8;
-  let rowIdx = 0;
-  for (let i = 0; i < gridFields.length; i += 2) {
-    const left = gridFields[i];
-    const right = gridFields[i + 1];
-    let rowH = META + 4;
-    const leftLines = left
-      ? wrapText(font, left[1], META, colHalf - 70, 2)
-      : [];
-    const rightLines = right
-      ? wrapText(font, right[1], META, colHalf - 70, 2)
-      : [];
-    rowH = Math.max(rowH, Math.max(leftLines.length, rightLines.length) * (META + 2) + 4);
-    if (left) {
-      page.drawText(`${left[0]} :`, {
-        x: MARGIN_X,
-        y: y - META,
-        size: META,
-        font: bold,
-        color: INK,
-      });
-      leftLines.forEach((line, li) => {
-        page.drawText(line, {
-          x: MARGIN_X + 68,
-          y: y - META - li * (META + 2),
-          size: META,
-          font,
-          color: INK,
-        });
-      });
-    }
-    if (right) {
-      page.drawText(`${right[0]} :`, {
-        x: MARGIN_X + contentW / 2,
-        y: y - META,
-        size: META,
-        font: bold,
-        color: INK,
-      });
-      rightLines.forEach((line, li) => {
-        page.drawText(line, {
-          x: MARGIN_X + contentW / 2 + 68,
-          y: y - META - li * (META + 2),
-          size: META,
-          font,
-          color: INK,
-        });
-      });
-    }
-    y -= rowH;
-    rowIdx += 1;
-    if (rowIdx >= 2) break;
-  }
-  y -= 8;
-
-  const pages: PDFPage[] = [page];
-  y = drawTableHeader(page, bold, MARGIN_X, y, contentW, colW, headers);
-
-  let totalPkgs = 0;
-  let totalWeight = 0;
-  let totalVolume = 0;
-
-  const cellLinesFor = (cell: string, i: number) => {
-    const w = colW[i]! - PAD_X * 2;
-    if (TRUNCATE_COL_IDX.has(i)) {
-      const line = truncateToWidth(font, cell, BODY, w);
-      return line ? [line] : [];
-    }
-    return wrapText(font, cell, BODY, w, MAX_LINES);
-  };
-
-  for (const row of rows) {
-    const cellLines = row.map((cell, i) => cellLinesFor(cell, i));
-    const lineCount = Math.max(1, ...cellLines.map((l) => l.length || 1));
-    const rowH = PAD_Y * 2 + lineCount * LINE_H;
-    if (y - rowH < floor) {
-      page = pdf.addPage([PAGE_W, PAGE_H]);
-      pages.push(page);
-      y = PAGE_H - MARGIN_TOP - 8;
-      y = drawTableHeader(page, bold, MARGIN_X, y, contentW, colW, headers);
-    }
-    const bottom = y - rowH;
-    page.drawRectangle({
-      x: MARGIN_X,
-      y: bottom,
-      width: contentW,
-      height: rowH,
-      borderColor: RULE,
-      borderWidth: 0.55,
-    });
-    let cx = MARGIN_X;
-    cellLines.forEach((lines, i) => {
-      const w = colW[i]!;
-      if (i > 0) {
-        page.drawLine({
-          start: { x: cx, y: bottom },
-          end: { x: cx, y },
-          thickness: 0.4,
-          color: RULE,
-        });
-      }
-      lines.forEach((line, li) => {
-        page.drawText(line, {
-          x: cx + PAD_X,
-          y: y - PAD_Y - BODY - li * LINE_H,
-          size: BODY,
-          font,
-          color: INK,
-        });
-      });
-      cx += w;
-    });
-    y = bottom;
-    totalPkgs += parseNum(row[6] || '');
-    totalWeight += parseNum(row[7] || '');
-    totalVolume += parseNum(row[8] || '');
-  }
-
-  if (rows.length) {
-    const totH = 22;
-    if (y - totH < floor) {
-      page = pdf.addPage([PAGE_W, PAGE_H]);
-      pages.push(page);
-      y = PAGE_H - MARGIN_TOP - 8;
-    }
-    const totLabel = 'Total:';
-    page.drawText(totLabel, {
-      x: MARGIN_X + contentW * 0.55,
-      y: y - 14,
+  drawPartyRow(
+    flow,
+    {
+      x: MARGIN,
+      width: CONTENT_W,
       size: META,
+      lineH: LINE_H,
+      padY: 2.5,
+      fill: PANEL_BLUE,
+      labelW: labelW(['Shipper', 'Consignee']),
+      parties: [
+        ['Shipper', cleanLines(src.shipperLines).join('\n')],
+        ['Consignee', cleanLines(src.consigneeLines).join('\n')],
+      ],
+    },
+    fonts,
+  );
+
+  const originAgent = cleanLines([
+    org.company,
+    ...org.address.split(/\r?\n/).slice(0, 2),
+    org.phone ? `PHONE: ${org.phone}` : '',
+  ]).join('\n');
+  const notify =
+    cleanLines(src.notifyLines).join('\n') ||
+    (cleanLines(src.consigneeLines).length ? 'SAME AS CONSIGNEE' : '');
+
+  drawPartyRow(
+    flow,
+    {
+      x: MARGIN,
+      width: CONTENT_W,
+      size: META,
+      lineH: LINE_H,
+      padY: 2.5,
+      fill: FILL_GREY,
+      labelW: labelW(['Origin Agent', 'Notify1']),
+      parties: [
+        ['Origin Agent', originAgent],
+        ['Notify1', notify],
+      ],
+    },
+    fonts,
+  );
+
+  drawFieldGrid(
+    flow,
+    {
+      x: MARGIN,
+      width: CONTENT_W,
+      cols: 2,
+      size: META,
+      lineH: LINE_H,
+      padY: 2,
+      fill: FILL_GREY,
+      labelRight: false,
+    },
+    [
+      ['Job No', withDate(jobNo, shipDate)],
+      ['MBL No', withDate(t(src.mawbNo), '')],
+      ['Departure Date', t(src.etd)],
+      ['Arrival Date', t(src.eta)],
+      ['Carrier', t(src.carrier)],
+      ['Vessel / Voyage', vesselLine(src)],
+      ['Agent Name', org.company],
+      ['Port of Loading', pol],
+      ['Carrier Agent', ''],
+      ['Port of Discharge', pod],
+    ],
+    fonts,
+  );
+  flow.consume(3);
+
+  const ctr = t(src.containerNo);
+  const type = t(src.containerType);
+  if (ctr || type) {
+    drawParagraph(flow, `Container ${ctr}${type ? ` ${type}` : ''}`.trim(), {
       font: bold,
-      color: INK,
-    });
-    const totLine = [
-      `Pkgs ${totalPkgs || '—'}`,
-      `Weight ${totalWeight ? totalWeight.toFixed(3) : '—'}`,
-      `Volume ${totalVolume ? totalVolume.toFixed(3) : '—'}`,
-    ].join('   ');
-    page.drawText(truncateToWidth(font, totLine, META, contentW * 0.4, META), {
-      x: MARGIN_X + contentW * 0.62,
-      y: y - 14,
       size: META,
-      font,
-      color: INK,
+      x: MARGIN,
+      width: CONTENT_W,
+      lineH: LINE_H,
+      gap: 3,
     });
-    y -= totH;
   }
 
-  const pageTotal = pages.length;
-  pages.forEach((p, i) => {
-    drawColorFooter(p, font, bold, MARGIN_X, contentW, printedBy, printedDate, i + 1, pageTotal);
+  const { rows, totals } = houseRows(src);
+  const headers = [
+    'House B/L',
+    'PP/CC',
+    'POF',
+    'Forwarder / Shipper',
+    'Notify / Consignee',
+    'No of Pcs',
+    'G.Weight',
+    'Volume',
+    'Chargeable Unit',
+  ];
+  const shares = [0.12, 0.08, 0.07, 0.18, 0.16, 0.08, 0.11, 0.1, 0.1];
+  const tableRows: TableRow[] = [
+    ...rows,
+    {
+      bold: true,
+      cells: ['', '', '', '', 'Total:', totals[5] || '', totals[6] || '', totals[7] || '', totals[8] || ''],
+    },
+  ];
+
+  drawTable(
+    flow,
+    {
+      x: MARGIN,
+      widths: shares.map((s) => CONTENT_W * s),
+      headerFill: PANEL_GREY,
+      headerInk: INK,
+      border: ACCENT_BLUE,
+      size: BODY,
+      hdrSize: HDR,
+      lineH: LINE_H,
+      hdrLineH: 6.2,
+      padX: 1.5,
+      padY: 1.8,
+      align: ['l', 'l', 'l', 'l', 'l', 'r', 'r', 'r', 'r'] as Align[],
+    },
+    headers,
+    tableRows,
+    fonts,
+  );
+
+  const total = flow.pages.length;
+  flow.pages.forEach((page, i) => {
+    drawBarFooter(
+      page,
+      fonts,
+      { x: MARGIN, width: CONTENT_W, y: FOOTER_Y, h: FOOTER_H },
+      {
+        left: `User : ${printedBy}`,
+        mid: printedDate,
+        right: `Powered by KingFisher Wings   Page ${i + 1} of ${total}`,
+      },
+    );
   });
 
   const bytes = await pdf.save();
-  return new Blob([bytes], { type: 'application/pdf' });
+  return new Blob([bytes as BlobPart], { type: 'application/pdf' });
 }
