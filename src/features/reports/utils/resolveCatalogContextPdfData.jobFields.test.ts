@@ -85,4 +85,94 @@ describe('jobRecordToFormatPdfData (job → Reports formats)', () => {
     expect(fromBl.hblNo).toBe('BL-TOP-0015');
     expect(fromBl.jobNumber).toBe('JOB/FE/11/26/00015');
   });
+
+  it('binds HBL face fields from cargo, containers, notify and sea meta', () => {
+    const data = jobRecordToFormatPdfData({
+      job_number: 'JOB/SEA/HBL/0007',
+      job_type: 'SEA_FCL_EXPORT',
+      notify_name: 'Notify Agent FZCO',
+      pieces: 99,
+      gross_weight: 1,
+      volume_cbm: 0,
+      net_weight: 8500,
+      service_scope: 'Door to CY',
+      number_of_originals: 3,
+      sea_fcl_details: {
+        hbl_number: 'HBL-0007',
+        mbl_number: 'MBL-0007',
+        booking_number: 'BK-0007',
+        vessel_name: 'EVER GIVEN',
+        voyage_number: '001E',
+        place_of_receipt: 'Nhava Sheva CFS',
+        place_of_delivery: 'Jebel Ali',
+        freight_terms: 'Prepaid',
+        sailed_at: '2026-05-01',
+        stuffing_location: 'CY',
+        transhipment_port: 'Colombo',
+      },
+      containers: [
+        {
+          id: 'c1',
+          container_type_id: 't1',
+          container_number: 'MSCU1111111',
+          seal_number: 'SEAL-A',
+          container_type_name: "40' HC",
+          gross_weight: 18000,
+          cbm: 55,
+        },
+        {
+          id: 'c2',
+          container_type_id: 't1',
+          container_number: 'MSCU2222222',
+          seal_number: 'SEAL-B',
+          container_type_code: '40HC',
+          gross_weight: 12000,
+          cbm: 40,
+        },
+      ],
+      cargo: [
+        {
+          marks_numbers: 'MK-1',
+          description: 'VALVE MATERIALS',
+          packages: 40,
+          gross_weight: 10000,
+          measurement: 30,
+        },
+        {
+          marks_numbers: 'MK-2',
+          commodity: 'MACHINERY PARTS',
+          packages: 20,
+          gross_weight: 5000,
+          measurement: 15,
+        },
+      ],
+    });
+
+    expect(data.hblNo).toBe('HBL-0007');
+    expect(data.bookingNo).toBe('BK-0007');
+    expect(data.referenceNo).toBe('MBL-0007');
+    expect(data.mawbNo).toBe('MBL-0007');
+    expect(data.notifyLines).toEqual(['Notify Agent FZCO']);
+    // Packages from cargo — not container count (2).
+    expect(data.pieces).toBe('60');
+    expect(data.grossWeight).toBe('15000');
+    expect(data.measurement).toBe('45');
+    expect(data.netWeight).toBe('8500');
+    expect(data.commodity).toMatch(/VALVE MATERIALS/);
+    expect(data.commodity).toMatch(/MACHINERY PARTS/);
+    expect(data.containerNo).toMatch(/MSCU1111111/);
+    expect(data.containerNo).toMatch(/MSCU2222222/);
+    expect(data.sealNo).toMatch(/SEAL-A/);
+    expect(data.containerType).toMatch(/40/);
+    expect(data.loadType).toBe('CY');
+    expect(data.preCarriage).toMatch(/Door to CY|Colombo/);
+    expect(data.shippedOnBoardDate).toBeTruthy();
+    expect(data.numberOfBls).toBe('3');
+    expect(data.marks).toMatch(/MK-1/);
+    expect(data.containerRows?.length).toBe(2);
+    expect(data.freightTermsNote).toBe('Prepaid');
+    expect(data.placeOfReceipt).toBe('Nhava Sheva CFS');
+    expect(data.placeOfDelivery).toBe('Jebel Ali');
+  });
 });
+

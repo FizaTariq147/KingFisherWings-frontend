@@ -3512,6 +3512,22 @@ export function isHblDraftReportFormat1to89Code(code: string): boolean {
 }
 
 /**
+ * Any HBL catalogue / leftover / FG HBL face — Job Generate must bind job data
+ * via the client path (never shared sea.hbl_* pack).
+ */
+export function isHblCatalogFormatCode(code: string): boolean {
+  const needle = String(code || '').trim().toUpperCase();
+  if (!needle) return false;
+  if (isHblDraftReportFormat1to89Code(needle)) return true;
+  if (/^HBL_DRAFT_REPORT_FORMAT(_|$)/i.test(needle)) return true;
+  if (/^HBL_ORIGINAL/i.test(needle)) return true;
+  if (/^FG_HBL_/i.test(needle)) return true;
+  if (/^LEFTOVER_HBL_/i.test(needle)) return true;
+  if (/HBL_DRAFT.*JASPER/i.test(needle)) return true;
+  return false;
+}
+
+/**
  * SEA FREIGHT catalogue column (`family: sea_docs` on the Fresa registry).
  * Job Generate must use client PDF (measured / dedicated / classic) so
  * `resolveCatalogContextPdfData` hydrate fills the face — shared sea.* packs
@@ -3520,10 +3536,11 @@ export function isHblDraftReportFormat1to89Code(code: string): boolean {
 export function isSeaFreightCatalogCode(code: string): boolean {
   const needle = String(code || '').trim();
   if (!needle) return false;
+  if (isHblCatalogFormatCode(needle)) return true;
   const meta = getRegistryByCode(needle);
   if (meta?.family === 'sea_docs') return true;
   // Unregistered sea-facing aliases still seen from job Reports pickers.
-  return /^(HBL_|FG_HBL_|FG_PROOF_|ARRIVAL_NOTICE|CARGO_ARRIVAL|SEA_ARRIVAL|DELIVERY_ORDER|FG_DELIVERY|FG_E_DELIVERY|FG_EXPORT_DELIVERY|FG_CONSIGNMENT|CARGO_MANIFEST|STUFFING_|SURRENDERED_|TERMINAL_DEPARTURE|TRUCK_CARGO|SHIPPING_INSTRUCTION|SHIPMENT_STATUS|SAILING_CONFIRMATION|PROOF_OF_DELIVERY|CARTING_|CONTAINER_|FCR_|EXCHANGE_LETTER|JOB_HOUSES|SHIPMENT_PROFIT|CARGO_RECEIPT|PREALERT_|ISF_|IMPORT_TALLY|IMPORT_SECURITY|LETTER_OF_GUARANTEE|PICKUP_CONFIRMATION|BOOKING_CONFIRMATION)/i.test(
+  return /^(HBL_|FG_HBL_|LEFTOVER_HBL_|FG_PROOF_|ARRIVAL_NOTICE|CARGO_ARRIVAL|SEA_ARRIVAL|DELIVERY_ORDER|FG_DELIVERY|FG_E_DELIVERY|FG_EXPORT_DELIVERY|FG_CONSIGNMENT|CARGO_MANIFEST|STUFFING_|SURRENDERED_|TERMINAL_DEPARTURE|TRUCK_CARGO|SHIPPING_INSTRUCTION|SHIPMENT_STATUS|SAILING_CONFIRMATION|PROOF_OF_DELIVERY|CARTING_|CONTAINER_|FCR_|EXCHANGE_LETTER|JOB_HOUSES|SHIPMENT_PROFIT|CARGO_RECEIPT|PREALERT_|ISF_|IMPORT_TALLY|IMPORT_SECURITY|LETTER_OF_GUARANTEE|PICKUP_CONFIRMATION|BOOKING_CONFIRMATION)/i.test(
     needle,
   );
 }
@@ -3533,6 +3550,8 @@ export function isSeaFreightCatalogCode(code: string): boolean {
  * (e.g. sea.arrival_notice). Packs clip titles/labels and collapse formats.
  */
 export function prefersDedicatedClientPdfOverPack(code: string): boolean {
+  // All HBL faces: client PDF + job hydrate (do not change faces).
+  if (isHblCatalogFormatCode(code)) return true;
   // Entire SEA FREIGHT column: client PDF + job hydrate (do not change faces).
   if (isSeaFreightCatalogCode(code)) return true;
   // All HBL Draft formats 1–89: client PDF + job hydrate (do not change faces).
