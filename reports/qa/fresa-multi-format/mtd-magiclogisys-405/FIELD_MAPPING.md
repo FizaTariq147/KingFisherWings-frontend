@@ -11,11 +11,15 @@
 | `portOfLoading` | portOfLoading / pol | NHAVA SHEVA |
 | `portOfDischarge` | portOfDischarge / pod | JEDDAH… |
 | `placeOfDelivery` | placeOfDelivery / pod | |
+| `flightDate` / vessel | vesselFlight / carrier | `/` |
+| `containerNo` (+ type / seal) | containersFromJob / containerNo | (pin blank) |
 | `pieces` / `packagesLine` | pieces | 3 PACKAGES… |
 | `nature` | commodity | GENERAL CARGO |
 | `grossWeight` | grossWeight | 22700 KGS |
+| `measurement` | chargeableWeight / measurement | CBM |
 | `prepaidMark` | incoterm | COLLECT |
 | `numberOfBls` | numberOfBls | 3(THREE) |
 | `executedAt` | executedAt | place of issue |
 
 Missing → blank. Never Magiclogisys-clone Format-14 stamps.
+Value wipes must not erase printed labels (Consignor / Consignee / routing headers).

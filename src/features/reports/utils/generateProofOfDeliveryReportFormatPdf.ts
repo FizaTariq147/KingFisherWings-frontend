@@ -33,9 +33,12 @@ import {
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
 
 export const PROOF_OF_DELIVERY_REPORT_FORMAT_CODE = 'PROOF_OF_DELIVERY_REPORT_FORMAT';
+/** Catalogue: FG Proof Of Delivery / HBL PLMAAJEA00081 — same dynamic face. */
+export const FG_PROOF_OF_DELIVERY_CODE = 'FG_PROOF_OF_DELIVERY';
 /** Catalogue-hidden RPM pins that share this face. */
 export const PROOF_OF_DELIVERY_RPM_REF_275_CODE = 'PROOF_OF_DELIVERY_RPM_REF_275';
 export const PROOF_OF_DELIVERY_RPM_SAMPLE_CODE = 'PROOF_OF_DELIVERY_RPM_SAMPLE';
+export const FG_PROOF_OF_DELIVERY_RPM_REF_847_CODE = 'FG_PROOF_OF_DELIVERY_RPM_REF_847';
 
 const PAGE_W = 595;
 const PAGE_H = 842;
@@ -55,8 +58,10 @@ export function isProofOfDeliveryReportFormatCode(code: string): boolean {
   const needle = code.trim().toUpperCase();
   return (
     needle === PROOF_OF_DELIVERY_REPORT_FORMAT_CODE ||
+    needle === FG_PROOF_OF_DELIVERY_CODE ||
     needle === PROOF_OF_DELIVERY_RPM_REF_275_CODE ||
-    needle === PROOF_OF_DELIVERY_RPM_SAMPLE_CODE
+    needle === PROOF_OF_DELIVERY_RPM_SAMPLE_CODE ||
+    needle === FG_PROOF_OF_DELIVERY_RPM_REF_847_CODE
   );
 }
 

@@ -17,8 +17,14 @@ const LIVE = {
   companyName: 'Zoyan Logistics',
   companyAddress: 'Dubai, UAE',
   companyPhone: '+971541266616',
-  shipperLines: ['Hassan Ahmed', 'Faisalabad, Pakistan'],
-  consigneeLines: ['Hafsa Anwaar', 'Faisalabad, PK'],
+  shipperLines: [
+    'Hassan Ahmed',
+    'house no a33, street 06, block colony, Faisalabad, Punjab, Pakistan',
+  ],
+  consigneeLines: [
+    'Hafsa Anwaar',
+    'office 12, industrial area, Faisalabad, PK',
+  ],
   notifyLines: ['Hafsa Anwaar', 'Faisalabad, PK'],
   hblNo: 'MTD-MAGIC-405-001',
   jobNumber: 'JOB-AE-11-26-00024',
@@ -37,6 +43,7 @@ const LIVE = {
   commodity: 'General merchandise',
   containerNo: 'ABCD1234567',
   containerType: "20' DC",
+  sealNo: 'SL998877',
   marks: 'NIL MARKS',
   incoterm: 'PREPAID',
   executedAt: 'Dubai',
@@ -71,9 +78,21 @@ describe('FG_HBL_MAGICLOGISYS measured generate', () => {
       const content = await page.getTextContent();
       const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
       expect(text).toMatch(/MULTIMODAL TRANSPORT DOCUMENT/i);
+      expect(text).toMatch(/Consignor\s*:/i);
+      expect(text).toMatch(/Consignee/i);
+      expect(text).toMatch(/Port of Discharge/i);
+      expect(text).toMatch(/Vessel\s*&\s*Voyage/i);
+      expect(text).toMatch(/Container No/i);
       expect(text).toMatch(/Hassan Ahmed/);
+      expect(text).toMatch(/house no a33/i);
       expect(text).toMatch(/Zoyan Logistics/);
       expect(text).toContain('MTD-MAGIC-405-001');
+      expect(text).toMatch(/CMA CGM\s*\/\s*9887/);
+      expect(text).toMatch(/ABCD1234567/);
+      expect(text).toMatch(/20'\s*DC/);
+      expect(text).toMatch(/SEAL\s*NO\.?\s*:?\s*SL998877/i);
+      // No dual-paint collapse: party value appears once in the Consignor band.
+      expect(text.match(/Hassan Ahmed/g)?.length).toBe(1);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(/DEMO-SHIPPER|DEMO STEEL|NSAJED85630124277/i);
       await doc.destroy();

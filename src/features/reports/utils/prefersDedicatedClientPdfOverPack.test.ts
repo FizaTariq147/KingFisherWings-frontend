@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isHblDraftReportFormat1to89Code,
+  isSeaFreightCatalogCode,
   prefersDedicatedClientPdfOverPack,
 } from './generateCatalogLayoutPdf';
 import { CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES_CODE } from './generateCargoArrivalNoticeSeaWithoutChargesPdf';
@@ -9,6 +10,20 @@ import { SEA_ARRIVAL_NOTICE_LCL_VIETNAM_CODE } from './generateSeaArrivalNoticeL
 import { FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233_CODE } from './generateFgCargoArrivalNoticePdf';
 
 describe('prefersDedicatedClientPdfOverPack', () => {
+  it('routes entire SEA FREIGHT (sea_docs) column to client PDF for job hydrate', () => {
+    expect(isSeaFreightCatalogCode('HBL_DRAFT_REPORT_FORMAT_21')).toBe(true);
+    expect(isSeaFreightCatalogCode('HBL_DRAFT_REPORT_FORMAT_147')).toBe(true);
+    expect(isSeaFreightCatalogCode('CARGO_ARRIVAL_NOTICE_SEA_FORMAT_2')).toBe(true);
+    expect(isSeaFreightCatalogCode('DELIVERY_ORDER_FORMAT_1')).toBe(true);
+    expect(isSeaFreightCatalogCode('FG_HBL_ORIGINAL_FORMAT_87')).toBe(true);
+    expect(isSeaFreightCatalogCode('STUFFING_REPORT_FORMAT')).toBe(true);
+    expect(isSeaFreightCatalogCode('INVOICE_REPORT_FORMAT_1')).toBe(false);
+    expect(isSeaFreightCatalogCode('HAWB_DRAFT_REPORT_FORMAT_2')).toBe(false);
+    expect(prefersDedicatedClientPdfOverPack('CARGO_MANIFEST_REPORT_FORMAT')).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('ARRIVAL_NOTICE_REPORT_FORMAT_1')).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('SHIPPING_INSTRUCTION_REPORT_FORMAT')).toBe(true);
+  });
+
   it('routes HBL Draft Format 1–89 to client PDF for job hydrate (not sea.hbl pack)', () => {
     expect(isHblDraftReportFormat1to89Code('HBL_DRAFT_REPORT_FORMAT_2')).toBe(true);
     expect(isHblDraftReportFormat1to89Code('HBL_DRAFT_REPORT_FORMAT_21')).toBe(true);

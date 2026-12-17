@@ -270,7 +270,7 @@ export function stampFgHblHkgBoundChrome(
   // Distinct routing fields (fall back to departure/destination when unset).
   const receipt = values.placeOfReceipt || values.departure || '';
   const loading = values.portOfLoading || values.departure || '';
-  const vessel = values.flightDate || '';
+  const vessel = values.flightDate || values.vesselFlight || values.carrier || '';
   const discharge = values.portOfDischarge || values.destination || '';
   const delivery = values.placeOfDelivery || values.destination || '';
   const preCarriage = values.preCarriage || '';

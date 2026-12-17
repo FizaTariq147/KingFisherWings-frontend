@@ -6,6 +6,7 @@ import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listWmsFormatUiLayouts } from '../data/wmsFormatUiLayouts';
 import { REMAINING_FORMAT_CATALOG } from './remainingFormatCatalog.generated.ts';
 import { getFresaOfficialSampleByCode } from '../data/fresaOfficialSampleCatalogue';
+import { shouldExposeWmsAsnFaceInCatalogue } from '../utils/wmsAsnDuplicateCatalog';
 
 export type WmsFormatKind = string;
 
@@ -69,8 +70,12 @@ const WMS_EXTRA: WmsFormatSpec[] = REMAINING_FORMAT_CATALOG.filter(
 
 function buildAllWmsFormats(): WmsFormatSpec[] {
   const by = new Map<string, WmsFormatSpec>();
-  for (const row of [...WMS_FORMAT_CATALOG, ...WMS_EXTRA]) by.set(row.code.toUpperCase(), row);
+  for (const row of [...WMS_FORMAT_CATALOG, ...WMS_EXTRA]) {
+    if (!shouldExposeWmsAsnFaceInCatalogue(row.code)) continue;
+    by.set(row.code.toUpperCase(), row);
+  }
   listWmsFormatUiLayouts().forEach((layout, i) => {
+    if (!shouldExposeWmsAsnFaceInCatalogue(layout.code)) return;
     const key = layout.code.toUpperCase();
     const existing = by.get(key);
     const official = getFresaOfficialSampleByCode(layout.code);

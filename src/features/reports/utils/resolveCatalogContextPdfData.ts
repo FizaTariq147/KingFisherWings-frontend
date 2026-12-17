@@ -130,12 +130,20 @@ function containersFromJob(job: {
   container_number?: string | null;
 }): Pick<InvoiceFormatPdfData, 'containerNo' | 'sealNo' | 'pieces' | 'grossWeight' | 'measurement'> {
   const rows = job.containers ?? [];
-  const numbers = rows
-    .map((c) => c.container_number?.trim())
-    .filter((n): n is string => Boolean(n));
-  const seals = rows
-    .map((c) => c.seal_number?.trim())
-    .filter((n): n is string => Boolean(n));
+  const numbers = [
+    ...new Set(
+      rows
+        .map((c) => c.container_number?.trim())
+        .filter((n): n is string => Boolean(n)),
+    ),
+  ];
+  const seals = [
+    ...new Set(
+      rows
+        .map((c) => c.seal_number?.trim())
+        .filter((n): n is string => Boolean(n)),
+    ),
+  ];
   const weightSum = rows.reduce(
     (sum, c) => sum + (typeof c.gross_weight === 'number' && Number.isFinite(c.gross_weight) ? c.gross_weight : 0),
     0,

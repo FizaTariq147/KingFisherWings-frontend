@@ -45,6 +45,8 @@ import { shouldExposeCargoManifestReportFormatInCatalogue } from '../utils/cargo
 import { shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue } from '../utils/arrivalNoticeSeaMeasuredDuplicateCatalog';
 import { shouldExposeDeliveryOrderMeasuredFaceInCatalogue } from '../utils/deliveryOrderMeasuredDuplicateCatalog';
 import { shouldExposeSeaDocsExtraFaceInCatalogue } from '../utils/seaDocsExtraDuplicateCatalog';
+import { shouldExposeWmsAsnFaceInCatalogue } from '../utils/wmsAsnDuplicateCatalog';
+import { shouldExposeJobHouseRecordListFaceInCatalogue } from '../utils/jobHouseRecordListDuplicateCatalog';
 import type { OfficialFaceFamily } from '../templates/official/officialFace.types';
 
 function reportFamilyFromMeasured(family: OfficialFaceFamily): ReportFamily {
@@ -128,7 +130,12 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     ...listFlowCatalogEntries(),
     ...fromLayouts(listInvoiceFormatUiLayouts(), 'commercial', ['invoice'], 'invoice'),
     ...fromLayouts(listAccountsFormatUiLayouts(), 'finance', ['gl'], 'accounts'),
-    ...fromLayouts(listWmsFormatUiLayouts(), 'wms', ['wms'], 'wms'),
+    ...fromLayouts(
+      listWmsFormatUiLayouts().filter((row) => shouldExposeWmsAsnFaceInCatalogue(row.code)),
+      'wms',
+      ['wms'],
+      'wms',
+    ),
     ...fromLayouts(
       listArrivalNoticeFormatUiLayouts().filter((row) =>
         shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(row.code),
@@ -151,7 +158,8 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
       listOtherReportsFormatUiLayouts().filter(
         (row) =>
           shouldExposeMawbDraftReportFormatInCatalogue(row.code) &&
-          shouldExposeCargoManifestReportFormatInCatalogue(row.code),
+          shouldExposeCargoManifestReportFormatInCatalogue(row.code) &&
+          shouldExposeJobHouseRecordListFaceInCatalogue(row.code),
       ),
       'other',
       ['job'],
@@ -208,6 +216,8 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     if (!shouldExposeCargoManifestReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(face.code)) continue;
     if (!shouldExposeDeliveryOrderMeasuredFaceInCatalogue(face.code)) continue;
+    if (!shouldExposeWmsAsnFaceInCatalogue(face.code)) continue;
+    if (!shouldExposeJobHouseRecordListFaceInCatalogue(face.code)) continue;
     const key = face.code.toUpperCase();
     if (byCode.has(key)) continue;
     const family = reportFamilyFromMeasured(face.family);

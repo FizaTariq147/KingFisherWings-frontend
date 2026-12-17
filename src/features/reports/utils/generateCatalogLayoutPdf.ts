@@ -1,4 +1,5 @@
 import type { InvoiceFormatPreview } from '../types/invoiceFormatPreview.types';
+import { getRegistryByCode } from '../data/fresaReportRegistry';
 import { isHblFormatCode, getHblFormatSpec } from '../constants/hblFormatCatalog';
 import { isHawbFormatCode, getHawbFormatSpec } from '../constants/hawbFormatCatalog';
 import { resolveAnyFormatUiLayout } from '../data/resolveAnyFormatUiLayout';
@@ -185,6 +186,19 @@ import {
   isSailingConfirmationReportFormatCode,
 } from './generateSailingConfirmationReportFormatPdf';
 import {
+  generateQuotationReportFormat1to15FamilyPdf,
+  isQuotationReportFormat1to15Code,
+  resolveQuotationReportFormat1to15Number,
+} from './generateQuotationReportFormat1to15FamilyPdf';
+import {
+  generateNamedCommercialQuotationFormatsPdf,
+  isNamedCommercialQuotationFormatCode,
+} from './generateNamedCommercialQuotationFormatsPdf';
+import {
+  generateWmsFamilyPdf,
+  isWmsFamilyPdfCode,
+} from './generateWmsFamilyPdf';
+import {
   generateFgHblFormat14Pdf,
   isFgHblFormat14Code as isFgHblFormat14DedicatedCode,
 } from './generateFgHblFormat14Pdf';
@@ -321,6 +335,14 @@ import {
   generateDeliveryOrderFormat18Pdf,
   isDeliveryOrderFormat18Code,
 } from './generateDeliveryOrderFormat18Pdf';
+import {
+  generateDeliveryOrderReportFormatSeaBatchPdf,
+  isDeliveryOrderReportFormatSeaBatchCode,
+} from './generateDeliveryOrderReportFormatSeaBatchPdf';
+import {
+  generateDeliveryOrderFormat16HousePdf,
+  isDeliveryOrderFormat16HouseCode,
+} from './generateDeliveryOrderFormat16HousePdf';
 import {
   generateFgDeliveryOrderAbuDhabiPdf,
   isFgDeliveryOrderAbuDhabiCode,
@@ -1568,6 +1590,79 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Quotation Formats 1–15: distinct dedicated faces — growing cells, no truncate.
+  if (isQuotationReportFormat1to15Code(code)) {
+    const blob = await generateQuotationReportFormat1to15FamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const n = resolveQuotationReportFormat1to15Number(code) ?? 1;
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: n,
+          name: `Quotation Report Format-${n}`,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // FCL / Air / Air+Airline / Quotation flow layout — growing commercial quotes.
+  if (isNamedCommercialQuotationFormatCode(code)) {
+    const blob = await generateNamedCommercialQuotationFormatsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const names: Record<string, string> = {
+        FCL_QUOTATION_REPORT_FORMAT: 'FCL Quotation Report Format',
+        AIR_QUOTATION_REPORT_FORMAT: 'Air Quotation Report Format',
+        AIR_QUOTATION_WITH_AIRLINE_REPORT_FORMAT: 'Air Quotation With Airline Report Format',
+        QUOTATION_FLOW_1: 'Quotation (flow layout)',
+      };
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 0,
+          name: names[code.trim().toUpperCase()] || code,
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // WMS – ASN / Stock / GRN / GDO: unique dedicated faces, growing cells.
+  if (isWmsFamilyPdfCode(code)) {
+    const blob = await generateWmsFamilyPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 0,
+          name: code.replace(/_/g, ' '),
+          samplePdfUrl: null,
+          layoutKind: 'warehouse',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // Proof Of Delivery: Client|Notify + growing cargo description (pin + RPM aliases).
   if (isProofOfDeliveryReportFormatCode(code)) {
     const blob = await generateProofOfDeliveryReportFormatPdf(code, data, {
@@ -2318,6 +2413,56 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Delivery Order Report Format-3 / 8 (FG SEA) / 9 / 10 / 13 / 14:
+  // dedicated PdfFlow faces — unique title/badge/band; growing wrap (no truncate).
+  if (isDeliveryOrderReportFormatSeaBatchCode(code)) {
+    const blob = await generateDeliveryOrderReportFormatSeaBatchPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      const formatNumber = Number(code.match(/FORMAT_(\d+)/i)?.[1] || 0) || undefined;
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber,
+          name:
+            code === 'DELIVERY_ORDER_REPORT_FORMAT_8'
+              ? 'Delivery Order Report Format-8 (FG SEA)'
+              : `Delivery Order Report Format-${formatNumber ?? ''}`.replace(/-$/, ''),
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Delivery Order Report Format-16 (House): House B/L title, growing wrap cargo
+  // (skips measured/html2canvas truncate; distinct from FG Format-16).
+  if (isDeliveryOrderFormat16HouseCode(code)) {
+    const blob = await generateDeliveryOrderFormat16HousePdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 16,
+          name: 'Delivery Order Report Format-16 (House)',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // FG Delivery Order Abu Dhabi: To/Consignee + D/O meta, 8-col cargo with Seal,
   // Dear Sir letter + terms + authorised signatory (skips measured truncate).
   if (isFgDeliveryOrderAbuDhabiCode(code)) {
@@ -3036,7 +3181,7 @@ export async function generateCatalogLayoutPdf(
         ? mapFgHblHkgFaceData(partyBundle, logoOpt)
         : isFgHblFormat1Code(code)
           ? mapFgHblFormat1FaceData(partyBundle, logoOpt)
-          : isFgHblMagiclogisysCode(code)
+          : isFgHblMagiclogisysCode(code) || /^FG_HBL_FORMAT_10$/i.test(code)
             ? mapFgHblMagiclogisysFaceData(partyBundle, logoOpt)
             : isFgHblFormat14Code(code)
               ? mapFgHblFormat14FaceData(partyBundle, logoOpt)
@@ -3367,10 +3512,29 @@ export function isHblDraftReportFormat1to89Code(code: string): boolean {
 }
 
 /**
+ * SEA FREIGHT catalogue column (`family: sea_docs` on the Fresa registry).
+ * Job Generate must use client PDF (measured / dedicated / classic) so
+ * `resolveCatalogContextPdfData` hydrate fills the face — shared sea.* packs
+ * ignore FE job data and clip/truncate labels. Does not change face layouts.
+ */
+export function isSeaFreightCatalogCode(code: string): boolean {
+  const needle = String(code || '').trim();
+  if (!needle) return false;
+  const meta = getRegistryByCode(needle);
+  if (meta?.family === 'sea_docs') return true;
+  // Unregistered sea-facing aliases still seen from job Reports pickers.
+  return /^(HBL_|FG_HBL_|FG_PROOF_|ARRIVAL_NOTICE|CARGO_ARRIVAL|SEA_ARRIVAL|DELIVERY_ORDER|FG_DELIVERY|FG_E_DELIVERY|FG_EXPORT_DELIVERY|FG_CONSIGNMENT|CARGO_MANIFEST|STUFFING_|SURRENDERED_|TERMINAL_DEPARTURE|TRUCK_CARGO|SHIPPING_INSTRUCTION|SHIPMENT_STATUS|SAILING_CONFIRMATION|PROOF_OF_DELIVERY|CARTING_|CONTAINER_|FCR_|EXCHANGE_LETTER|JOB_HOUSES|SHIPMENT_PROFIT|CARGO_RECEIPT|PREALERT_|ISF_|IMPORT_TALLY|IMPORT_SECURITY|LETTER_OF_GUARANTEE|PICKUP_CONFIRMATION|BOOKING_CONFIRMATION)/i.test(
+    needle,
+  );
+}
+
+/**
  * Dedicated pdf-lib faces that must win over a shared backend pack
  * (e.g. sea.arrival_notice). Packs clip titles/labels and collapse formats.
  */
 export function prefersDedicatedClientPdfOverPack(code: string): boolean {
+  // Entire SEA FREIGHT column: client PDF + job hydrate (do not change faces).
+  if (isSeaFreightCatalogCode(code)) return true;
   // All HBL Draft formats 1–89: client PDF + job hydrate (do not change faces).
   if (isHblDraftReportFormat1to89Code(code)) return true;
   if (isFreightManifestLclExportsCode(code)) return true;
@@ -3388,9 +3552,12 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isCargoArrivalNoticeAirCode(code)) return true;
   if (isCargoArrivalNoticeAirWithoutChargesCode(code)) return true;
   if (isDeliveryOrderAirJasperCode(code)) return true;
+  if (isHawbOfficialNativeCode(code)) return true;
   if (isDeliveryOrderFormat1Code(code)) return true;
   if (isDeliveryOrderFormat17Code(code)) return true;
   if (isDeliveryOrderFormat18Code(code)) return true;
+  if (isDeliveryOrderReportFormatSeaBatchCode(code)) return true;
+  if (isDeliveryOrderFormat16HouseCode(code)) return true;
   if (isFgDeliveryOrderAbuDhabiCode(code)) return true;
   if (isFgDeliveryOrderAirFormat1Code(code)) return true;
   if (isFgDeliveryOrderAirFormat2Code(code)) return true;
@@ -3431,6 +3598,9 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isLetterOfGuaranteeReportFormatCode(code)) return true;
   if (isPickupConfirmationReportFormatCode(code)) return true;
   if (isPrealertUsaJasperReportFormatCode(code)) return true;
+  if (isQuotationReportFormat1to15Code(code)) return true;
+  if (isNamedCommercialQuotationFormatCode(code)) return true;
+  if (isWmsFamilyPdfCode(code)) return true;
   if (isProofOfDeliveryReportFormatCode(code)) return true;
   if (isSailingConfirmationReportFormatCode(code)) return true;
   if (isFgHblFormat14DedicatedCode(code)) return true;

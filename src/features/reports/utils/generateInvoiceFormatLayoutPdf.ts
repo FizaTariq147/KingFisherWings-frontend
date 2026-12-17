@@ -136,8 +136,6 @@ export function quotationRecordToFormatPdfData(quotation: {
   const origin =
     quotation.origin_port_code || quotation.origin_port_name || undefined;
   const dest = quotation.dest_port_code || quotation.dest_port_name || undefined;
-  const route =
-    origin || dest ? [origin, dest].filter(Boolean).join(' → ') : undefined;
 
   const lines = (quotation.lines ?? []).map((line) => ({
     description: line.description || line.charge_code || 'Charge',
@@ -166,7 +164,8 @@ export function quotationRecordToFormatPdfData(quotation: {
     dueDate: formatReportLayoutDate(quotation.valid_until),
     validUntil: formatReportLayoutDate(quotation.valid_until),
     billToName: quotation.customer_name || undefined,
-    billToAddress: [route, quotation.commodity].filter(Boolean).join(' · ') || undefined,
+    // Keep bill-to address for party blocks; route/commodity belong in meta fields.
+    billToAddress: undefined,
     billToPhone: quotation.contact_phone || undefined,
     billToEmail: quotation.contact_email || undefined,
     consigneeLines: consigneeLines.length ? consigneeLines : undefined,
@@ -174,6 +173,7 @@ export function quotationRecordToFormatPdfData(quotation: {
     pod: dest,
     commodity: quotation.commodity || undefined,
     vesselFlight: quotation.carrier_name || quotation.carrier_preference || undefined,
+    carrier: quotation.carrier_name || quotation.carrier_preference || undefined,
     incoterm: quotation.incoterm || undefined,
     currencyCode: quotation.currency_code || undefined,
     subtotal: money(quotation.subtotal) ?? total,
