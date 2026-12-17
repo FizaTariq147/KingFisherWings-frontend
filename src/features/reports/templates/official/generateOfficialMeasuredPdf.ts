@@ -27,7 +27,9 @@ import {
   stampHblDraftFormat29BoundChrome,
   strokeHblDraftFormat29IssuerGrid,
   strokeHblDraftFormat29PlaceDatePagesGrid,
+  strokeHblDraftFormat29RoutingGrid,
 } from './hblDraftFormat29/stampHblDraftFormat29BoundChrome';
+import { stampHblLabeledRoutingCargo } from './hblShared/stampHblLabeledRoutingCargo';
 import {
   stampFgHblHkgBoundChrome,
   strokeFgHblHkgSectionGrid,
@@ -37,7 +39,8 @@ import {
   strokeFgHblFormat1SectionGrid,
 } from './fgHblFormat1/stampFgHblFormat1BoundChrome';
 import { strokeFgHblFormat20SectionGrid } from './fgHblFormat20/stampFgHblFormat20Chrome';
-import { strokeFgHblFormat16FreightFooterGrid } from './fgHblFormat16/stampFgHblFormat16Chrome';
+import { strokeFgHblFormat16SectionGrid } from './fgHblFormat16/stampFgHblFormat16Chrome';
+import { strokeHblDraftFormat23SectionGrid } from './hblDraftFormat23/stampHblDraftFormat23Chrome';
 import {
   stampHblDraftFormat25BoundChrome,
   strokeHblDraftFormat25SectionGrid,
@@ -563,7 +566,10 @@ import {
   stampHblDraftFormat149BoundChrome,
   strokeHblDraftFormat149SectionGrid,
 } from './hblDraftFormat149';
-import { stampFgHblMagiclogisysBoundChrome } from './fgHblMagiclogisys/stampFgHblMagiclogisysBoundChrome';
+import {
+  stampFgHblMagiclogisysBoundChrome,
+  strokeFgHblMagiclogisysSectionGrid,
+} from './fgHblMagiclogisys/stampFgHblMagiclogisysBoundChrome';
 import { stampFgHblFormat14BoundChrome } from './fgHblFormat14/stampFgHblFormat14BoundChrome';
 import { stampFgHblFormat16BoundChrome } from './fgHblFormat16/stampFgHblFormat16BoundChrome';
 import { stampFgHblFormat20BoundChrome } from './fgHblFormat20/stampFgHblFormat20BoundChrome';
@@ -2706,6 +2712,10 @@ function applyBrandingSlots(
   const isHblDraft120 = /^HBL_DRAFT_REPORT_FORMAT_120$/i.test(slots.code || '');
   const isHblDraft122 = /^HBL_DRAFT_REPORT_FORMAT_122$/i.test(slots.code || '');
   const isFgHblFormat1 = /^FG_HBL_FORMAT_1$/i.test(slots.code || '');
+  const isFgHblFormat20Pack = /^FG_HBL_FORMAT_20$/i.test(slots.code || '');
+  const isFgHblMagicOr10 = /^(FG_HBL_MAGICLOGISYS|FG_HBL_FORMAT_10)$/i.test(
+    slots.code || '',
+  );
   const isInvoiceFmt1 =
     /^INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA$|^INVOICE_REPORT_FORMAT_20_TAX_INVOICE_INDIA$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$|^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES$|^PURCHASE_INVOICE_REPORT_FORMAT_2$/i.test(
       slots.code || '',
@@ -3163,24 +3173,48 @@ function applyBrandingSlots(
                 ? `EMAIL: ${String(data.companyEmail).trim().slice(0, 48)}`
                 : '',
             ].filter(Boolean)
-        : isHblFace && slots.issuerCompany && !isHblDraft29
-          ? [(data.companyAddress || '').trim()].filter(Boolean)
-          : isHblDraft29
-            ? [
-                // Hub + Tel + Email only — denser stack stays above Job-row rule (~671.8).
-                (data.companyAddress || '')
-                  .split(/[,\n]/)[0]
-                  ?.trim()
-                  .replace(/\s+/g, ' ')
-                  .slice(0, 48) || '',
-                data.companyPhone
-                  ? `Tel: ${String(data.companyPhone).trim().slice(0, 28)}`
-                  : '',
-                data.companyEmail
-                  ? `Email: ${String(data.companyEmail).trim().slice(0, 42)}`
-                  : '',
-              ].filter(Boolean)
-            : contactLines(data, letterheadStyle);
+        : isFgHblFormat20Pack
+          ? // Destination Agent: hub + TEL + EMAIL (pin density). Full address as
+            // one run mid-char clips inside the agent cell (QuickParcel hub…).
+            [
+              (data.companyAddress || '')
+                .split(/[,\n]/)[0]
+                ?.trim()
+                .replace(/\s+/g, ' ')
+                .slice(0, 52) || '',
+              data.companyPhone
+                ? `TEL: ${String(data.companyPhone).trim().slice(0, 32)}`
+                : '',
+              data.companyEmail
+                ? `EMAIL: ${String(data.companyEmail).trim().slice(0, 48)}`
+                : '',
+            ].filter(Boolean)
+        : isFgHblMagicOr10
+          ? // Jasper 10 / Magic: pin street + city under logo (not hub-only).
+            // Keep full address across addressLines; stay above H 662 / legal.
+            (data.companyAddress || '')
+              .split(/[,\n]+/)
+              .map((part) => part.trim().replace(/\s+/g, ' '))
+              .filter(Boolean)
+              .slice(0, 4)
+          : isHblFace && slots.issuerCompany && !isHblDraft29
+            ? [(data.companyAddress || '').trim()].filter(Boolean)
+            : isHblDraft29
+              ? [
+                  // Hub + Tel + Email only — denser stack stays above Job-row rule (~671.8).
+                  (data.companyAddress || '')
+                    .split(/[,\n]/)[0]
+                    ?.trim()
+                    .replace(/\s+/g, ' ')
+                    .slice(0, 48) || '',
+                  data.companyPhone
+                    ? `Tel: ${String(data.companyPhone).trim().slice(0, 28)}`
+                    : '',
+                  data.companyEmail
+                    ? `Email: ${String(data.companyEmail).trim().slice(0, 42)}`
+                    : '',
+                ].filter(Boolean)
+              : contactLines(data, letterheadStyle);
   const companyAlign = slots.company?.align === 'right' ? 'right' : 'left';
   const band = slots.headerBand;
   // Clamp company into the letterhead strip so chrome never lands on IGM/body.
@@ -3729,10 +3763,13 @@ function applyBrandingSlots(
             : isInvoiceFmt5
               ? // Stay above INVOICE title bar (~760); WEB sits @783.5.
                 782
-        : isFgHblFormat20
-          ? Math.max(546, Math.min(...targets.map((b) => b.y)) - 2)
-          : isHblDraft25
-            ? Math.max(520, Math.min(...targets.map((b) => b.y)) - 2)
+        : isFgHblMagicOr10
+          ? // Stay above issuer legal floor (H 662 / "Taken in charge…" @655.8).
+            Math.max(668, Math.min(...targets.map((b) => b.y)) - 2)
+          : isFgHblFormat20
+            ? Math.max(546, Math.min(...targets.map((b) => b.y)) - 2)
+            : isHblDraft25
+              ? Math.max(520, Math.min(...targets.map((b) => b.y)) - 2)
             : isHblDraft26 || isHblDraft27
               ? Math.max(645, Math.min(...targets.map((b) => b.y)) - 2)
               : isHblDraft36
@@ -5066,7 +5103,7 @@ function drawFacePage(
     /B\/EXP\/\d+.*MBL NO|MBL NO\.?\s*MBLC|\/\s*HBL NO\.|JOB NO\.?\s*CEX/i;
   // FG_HBL_* + HBL_DRAFT_* siblings: pin parties / cargo / issuer leftovers.
   const hblDemoLeftover =
-    /BABU|AL NASER|FRESA\s*DEMO|4G\s*LOGISTICS|GLOBAL EXPORT|GULF IMPORT|MAKTHOOM|NUNGAMBAKKAM|DBS CENTRE|CHENNAI FREIGHT FORWARDING|SHANMUGAM|MBL\|INMAA|MBL-COPY|COPY87667888|MBLCOPY|TAMILNADU\s*600084|CHENNAI\s*\(EX MADRAS\)|JEBEL ALI|EVERGREEN MARINE|CMA CGM|STC:\s*VALVE|VALVE MATERIALS|ALL DESTINATION CHARGES|AS ARRANGED|^N\.V\.D\.?$|^AS PER INV$|^NIL$|^INR$|^NIL MARKS$|TOTAL\s*:\s*\(\s*125\s*\)|PACKAGES ONLY|^125$|^18,?000\.00$|^18000\s*KGS$|^9887$|^24\.00$|Job ref:\s*CEXP|CEXP190150|ABCU9877666|SL345566|125\s*PACKAGES|18,?000\.000|24\.000\s*CBM|1\s*\(\s*ONE\s*\)|^FCL$|20'\s*DC|ONE\s*\(\s*1X|Prepared By\s*:|RAM@FRESA|USER@FRESADEMO|demo@fresatechnologies|16-JAN-19|28-JAN-19|CHENNAI\s+28-JAN|PAYABLE AT\s*:\s*CHENNAI|^FREIGHT PREPAID$|DEMO-SHIPPER|DEMO\s*STEEL|NSAJED85630124277|BOM\/EXP\/23|CAP\s*SAN\s*JUAN|^310W$|TTNU0712894|INMAA-?CHENNAI|NHAVA\s*SHEVA|JEDDAH,?\s*SAUDI|JEDDAH\s*SAUDI|^JEDDAH$|22,?700|GENERAL\s*CARGO|^3\s*PACKAGES$|3\s*\(\s*THREE\s*\)|3\(THREE\)|\(THREE\)\s*3\s*PACKAGES|Caribeean|Caribbean|interline\s*Connecions|FMC-OTI|^COLLECT$|FREIGHT\s*COLLECT|MUMBAI--1111|FOR\s*FRESA|SAID\s*TO\s*CONTAIN|40'\s*FLAT|GRACE\s*WORLDWIDE|Shiv\s*Shakthi|Support@graceworld|U63011MH2008|~?BL_SERVICE_TYPE~?|--BL_SERVICE_TYPE--|B\/EXP\/19\/0254|PLMAAJEA\d+|18,?000\.00\s*KGS|^24\s*CBM$|17,?000\.000/i;
+    /BABU|AL NASER|FRESA\s*DEMO|4G\s*LOGISTICS|GLOBAL EXPORT|GULF IMPORT|MAKTHOOM|NUNGAMBAKKAM|DBS CENTRE|CHENNAI FREIGHT FORWARDING|SHANMUGAM|MBL\|INMAA|MBL-COPY|COPY87667888|MBLCOPY|TAMILNADU\s*600084|CHENNAI\s*\(EX MADRAS\)|JEBEL ALI|EVERGREEN MARINE|CMA CGM|STC:\s*VALVE|VALVE MATERIALS|ALL DESTINATION CHARGES|AS ARRANGED|^N\.V\.D\.?$|^AS PER INV$|^NIL$|^INR$|^NIL MARKS$|TOTAL\s*:\s*\(\s*125\s*\)|PACKAGES ONLY|^125$|^18,?000\.00$|^18000\s*KGS$|^9887$|^24\.00$|Job ref:\s*CEXP|CEXP190150|ABCU9877666|SL345566|SL345567|SL3455689|^CONTAINER\s*NO\s*:$|^[ACML]\.\s*SEAL|PKGS:\s*125|GR\s*WT:\s*18|125\s*PACKAGES|18,?000\.000|24\.000\s*CBM|1\s*\(\s*ONE\s*\)|0\s*\(\s*ZERO\s*\)|^FCL$|20'\s*DC|ONE\s*\(\s*1X|Prepared By\s*:|RAM@FRESA|USER@FRESADEMO|demo@fresatechnologies|16-JAN-19|28-JAN-19|CHENNAI\s+28-JAN|PAYABLE AT\s*:\s*CHENNAI|^FREIGHT PREPAID$|^PREPAID$|DEMO-SHIPPER|DEMO\s*STEEL|NSAJED85630124277|BOM\/EXP\/23|CAP\s*SAN\s*JUAN|^310W$|TTNU0712894|INMAA-?CHENNAI|NHAVA\s*SHEVA|JEDDAH,?\s*SAUDI|JEDDAH\s*SAUDI|^JEDDAH$|22,?700|GENERAL\s*CARGO|^3\s*PACKAGES$|3\s*\(\s*THREE\s*\)|3\(THREE\)|\(THREE\)\s*3\s*PACKAGES|Caribeean|Caribbean|interline\s*Connecions|FMC-OTI|^COLLECT$|FREIGHT\s*COLLECT|MUMBAI--1111|FOR\s*FRESA|SAID\s*TO\s*CONTAIN|40'\s*FLAT|GRACE\s*WORLDWIDE|Shiv\s*Shakthi|Support@graceworld|U63011MH2008|~?BL_SERVICE_TYPE~?|--BL_SERVICE_TYPE--|B\/EXP\/19\/0254|PLMAAJEA\d+|18,?000\.00\s*KGS|^24\s*CBM$|17,?000\.000|^ACCOUNT$|^EMIRATES$|^INDIA$|^UNITED ARAB$|^CHENNAI$|^0$/i;
   // When the job/invoice is bound, drop Fresa demo party glyphs so live stamps
   // do not stack on top of 4G / AL NASER sample lines (wipe alone is unreliable).
   // FORMAT_129: party / routing / cargo demo glyphs are dropped by position in
@@ -7218,11 +7255,12 @@ function drawFacePage(
     mawbNo: data.mawbNo || '',
     pieces: data.pieces || '',
     grossWeight: data.grossWeight || '',
-    chargeableWeight: data.chargeableWeight || '',
-    // Alias catalogue LIVE keys so bound chrome can read either path.
-    measurement: data.chargeableWeight || '',
-    nature: data.nature || '',
-    commodity: data.nature || data.handling || '',
+    chargeableWeight: data.chargeableWeight || data.measurement || '',
+    // HBL uses measurement (CBM); HAWB faces also read chargeableWeight.
+    measurement: data.measurement || data.chargeableWeight || '',
+    nature: data.nature || data.commodity || data.handling || '',
+    // HBL jobs hydrate commodity / vesselFlight — never drop them for HAWB-only aliases.
+    commodity: data.commodity || data.nature || data.handling || '',
     handling: data.handling || '',
     accounting: data.accounting || '',
     packagesLine: data.packagesLine || '',
@@ -7232,24 +7270,29 @@ function drawFacePage(
     containersInWords: data.containersInWords || '',
     netWeight: data.netWeight || '',
     loadType: data.loadType || '',
-    shippedOnBoardDate: data.shippedOnBoardDate || '',
+    shippedOnBoardDate:
+      data.shippedOnBoardDate ||
+      (data as OfficialFaceData & { onBoardDate?: string }).onBoardDate ||
+      '',
     freightPayableAt: data.freightPayableAt || '',
     freightTermsNote: data.freightTermsNote || '',
-    placeOfReceipt: data.placeOfReceipt || '',
-    portOfLoading: data.portOfLoading || '',
-    placeOfDelivery: data.placeOfDelivery || '',
-    portOfDischarge: data.portOfDischarge || '',
+    placeOfReceipt: data.placeOfReceipt || data.pol || '',
+    portOfLoading: data.portOfLoading || data.pol || '',
+    placeOfDelivery: data.placeOfDelivery || data.pod || '',
+    portOfDischarge: data.portOfDischarge || data.pod || '',
     // Catalogue LIVE.pol / LIVE.pod / LIVE.vesselFlight land on departure/destination/flightDate.
-    pol: data.portOfLoading || data.departure || '',
-    pod: data.portOfDischarge || data.destination || '',
-    vesselFlight: data.flightDate || data.carrier || data.byCarrier || '',
+    pol: data.pol || data.portOfLoading || data.departure || '',
+    pod: data.pod || data.portOfDischarge || data.destination || '',
+    vesselFlight:
+      data.vesselFlight || data.flightDate || data.carrier || data.byCarrier || '',
+    bookingNo: data.bookingNo || '',
     preCarriage: data.preCarriage || '',
     numberOfBls: data.numberOfBls || '',
-    departure: data.departure || '',
-    destination: data.destination || '',
-    flightDate: data.flightDate || '',
+    departure: data.departure || data.placeOfReceipt || data.pol || '',
+    destination: data.destination || data.placeOfDelivery || data.pod || '',
+    flightDate: data.flightDate || data.vesselFlight || '',
     toCode: data.toCode || '',
-    currency: data.currency || '',
+    currency: data.currency || data.currencyCode || '',
     declaredCarriage: data.declaredCarriage || '',
     declaredCustoms: data.declaredCustoms || '',
     insurance: data.insurance || '',
@@ -7260,10 +7303,12 @@ function drawFacePage(
     executedAt: data.executedAt || '',
     total: data.total || '',
     rateCharge: data.rateCharge || '',
-    prepaidMark: data.prepaidMark || '',
-    incoterm: data.prepaidMark || '',
+    prepaidMark: data.prepaidMark || data.freightTermsNote || '',
+    incoterm: data.incoterm || data.prepaidMark || '',
     mode: data.containerType || '',
     sealNo: (() => {
+      const explicit = String(data.sealNo || '').trim();
+      if (explicit) return explicit;
       const joined = String(data.containerNo || '');
       const m = joined.match(/\bSEAL\s*NO\.?\s*:?\s*(.+)$/i);
       return m ? String(m[1] || '').trim() : '';
@@ -7271,7 +7316,7 @@ function drawFacePage(
     carrierSign: data.carrierSign || '',
     companyPhone: data.companyPhone || '',
     companyName: officialCompanyName(data.companyName),
-    cargo: data.nature || data.handling || '',
+    cargo: data.commodity || data.nature || data.handling || '',
   };
 
   const isHawbFace = isHawbFaceEarly;
@@ -7840,6 +7885,10 @@ function drawFacePage(
   // + For {org} when bound. Logo-only mid-right; Printed By never stamped. Page 2 empty stub.
   if (isHblFace) {
     stampHblDraftFormat149BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
+  // Sparse HBL / FG_HBL faces (no dedicated routing chrome): label-relative POR/POL/POD/cargo.
+  if (isHblFace && data.entityBound && facePage) {
+    stampHblLabeledRoutingCargo(page, fonts, facePage, face, data, values, frame);
   }
 
   // Invoice portrait: stamp Bill To / Shipper / Consignee / Invoice No at sample
@@ -12848,6 +12897,10 @@ export async function generateOfficialMeasuredPdf(
       // wipe ends at logo origin so company is not erased — skip re-stamp.
       const isFgHblFormat1Face = /^FG_HBL_FORMAT_1$/i.test(face.code);
       const isFgHblFormat20Face = /^FG_HBL_FORMAT_20$/i.test(face.code);
+      // Jasper 10 / 13: company + full address stamped in Magic bound chrome under the logo.
+      const isFgHblMagicOr10Face = /^(FG_HBL_MAGICLOGISYS|FG_HBL_FORMAT_10)$/i.test(
+        face.code,
+      );
       // FORMAT_122: company sits under logo (x overlaps, y below) — logo wipe does
       // not nick the name; post-logo restamp doubles Zayan @320,710.
       // FORMAT_134: company @316,686 sits below the logo box (y<698) — already drawn last
@@ -12903,6 +12956,7 @@ export async function generateOfficialMeasuredPdf(
         slots?.company &&
         !isFgHblFormat1Face &&
         !isFgHblFormat20Face &&
+        !isFgHblMagicOr10Face &&
         !isHblDraft122CompanySkip &&
         !logoLeftOfCompany &&
         !companyLeftOfLogo &&
@@ -13021,6 +13075,8 @@ export async function generateOfficialMeasuredPdf(
           // Pin has black form rules in the underlay only — never invent a page box.
         } else if (isHblDraft127Doc) {
           // Pin has green form rules in underlay only — never invent a black page box.
+        } else if (/^FG_HBL_FORMAT_14$/i.test(face.code)) {
+          // Jasper 14: pin has section boxes only — never invent a full-page outer frame.
         } else if (isHawbFace || isMawbDraftDoc) {
           // HAWB/MAWB face.lines already draw the pin outer. inferOuterFrame +
           // strokeOuterFrame used top/bottom from ±0.5pt horizontals and painted a
@@ -13030,14 +13086,19 @@ export async function generateOfficialMeasuredPdf(
           strokeOuterFrame(page, frame, 0.55);
         }
       }
-      // Format-29: branding/signature wipes nick issuer + Place/Date/Pages rules — restore last.
+      // Format-29: branding/signature/routing wipes nick issuer + Place/Date + routing — restore last.
       if (isHblDraft29Doc) {
         strokeHblDraftFormat29IssuerGrid(page);
+        strokeHblDraftFormat29RoutingGrid(page);
         strokeHblDraftFormat29PlaceDatePagesGrid(page);
       }
       // HKG: branding / party / agent wipes nick section rules — restore pin grid last.
       if (/^FG_HBL_HKG$/i.test(face.code)) {
         strokeFgHblHkgSectionGrid(page);
+      }
+      // Jasper 10 / Magiclogisys: issuer + party wipes nick outer / divider / routing — restore last.
+      if (/^(FG_HBL_MAGICLOGISYS|FG_HBL_FORMAT_10)$/i.test(face.code)) {
+        strokeFgHblMagiclogisysSectionGrid(page);
       }
       // FORMAT_1 HAWB: branding / party / cargo wipes nick section boxes — restore pin grid last.
       if (/^FG_HBL_FORMAT_1$/i.test(face.code)) {
@@ -13047,9 +13108,13 @@ export async function generateOfficialMeasuredPdf(
       if (/^FG_HBL_FORMAT_20$/i.test(face.code)) {
         strokeFgHblFormat20SectionGrid(page);
       }
-      // FORMAT_16 Jasper: signatureBy wipe nicks freight-row floor under Original MTD / Place — restore last.
+      // FORMAT_16 Jasper: cargo / signature wipes nick section + freight footer — restore last.
       if (/^FG_HBL_FORMAT_16$/i.test(face.code)) {
-        strokeFgHblFormat16FreightFooterGrid(page);
+        strokeFgHblFormat16SectionGrid(page);
+      }
+      // FORMAT_23 Jasper: party / cargo wipes nick section rules — restore last (page 1 only).
+      if (/^HBL_DRAFT_REPORT_FORMAT_23$/i.test(face.code)) {
+        strokeHblDraftFormat23SectionGrid(page);
       }
       // FORMAT_25 Jasper: Delivery Agent / logo wipes nick outer V + issue grid — restore last.
       if (/^HBL_DRAFT_REPORT_FORMAT_25$/i.test(face.code)) {

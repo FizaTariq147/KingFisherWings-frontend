@@ -15,7 +15,8 @@ const PIN = path.resolve(
 const LIVE = {
   entityBound: true,
   companyName: 'Zoyan Logistics',
-  companyAddress: 'Dubai, UAE',
+  companyAddress:
+    'Office 1204, Business Bay Tower, Sheikh Zayed Road, Dubai, United Arab Emirates',
   companyPhone: '+971541266616',
   shipperLines: [
     'Hassan Ahmed',
@@ -86,6 +87,13 @@ describe('FG_HBL_MAGICLOGISYS measured generate', () => {
       expect(text).toMatch(/Hassan Ahmed/);
       expect(text).toMatch(/house no a33/i);
       expect(text).toMatch(/Zoyan Logistics/);
+      // Company name must survive under the logo (not wiped by the address band).
+      expect(text.match(/Zoyan Logistics/g)?.length).toBeGreaterThanOrEqual(1);
+      // Full org address under logo — not hub-only / first-comma clip.
+      expect(text).toMatch(/Business Bay Tower/i);
+      expect(text).toMatch(/Sheikh Zayed Road/i);
+      expect(text).toMatch(/United Arab Emirates/i);
+      expect(text).not.toMatch(/Business Ba[^y]|United Ara[^b]|Sheikh Zaye[^d]/i);
       expect(text).toContain('MTD-MAGIC-405-001');
       expect(text).toMatch(/CMA CGM\s*\/\s*9887/);
       expect(text).toMatch(/ABCD1234567/);

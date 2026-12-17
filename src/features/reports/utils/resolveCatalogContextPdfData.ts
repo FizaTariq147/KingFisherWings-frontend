@@ -322,6 +322,9 @@ function containerRowsFromJob(job: {
 
 function marksFromJob(job: {
   cargo?: Array<{ marks_numbers?: string | null; description?: string | null }> | null;
+  containers?: JobContainer[] | null;
+  primary_container_number?: string | null;
+  container_number?: string | null;
   customer_remarks?: string | null;
   notes?: string | null;
 }): string | undefined {
@@ -329,7 +332,16 @@ function marksFromJob(job: {
     .map((row) => pickTrimmed(row.marks_numbers))
     .filter((value): value is string => Boolean(value));
   if (fromCargo.length) return fromCargo.join(', ');
-  return undefined;
+  // Fall back to container identity so Marks/Container Nos is not blank on HBL faces.
+  const fromContainers = [
+    ...new Set(
+      (job.containers ?? [])
+        .map((c) => c.container_number?.trim())
+        .filter((n): n is string => Boolean(n)),
+    ),
+  ];
+  if (fromContainers.length) return fromContainers.join(', ');
+  return pickTrimmed(job.primary_container_number, job.container_number);
 }
 
 /**

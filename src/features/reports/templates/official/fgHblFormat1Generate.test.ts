@@ -1,53 +1,109 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { generateCatalogLayoutPdf } from '../../utils/generateCatalogLayoutPdf';
 import { getOfficialMeasuredFace } from './officialFaceRegistry';
 import { FG_HBL_FORMAT_1_CODE } from './fgHblFormat1/fgHblFormat1.types';
 
-const OUT = path.resolve(process.cwd(), 'reports/qa/fresa-multi-format/hawb-format1-388');
+const OUT = path.resolve(process.cwd(), 'reports/qa/fresa-multi-format/hbl-format1-jasper');
 
 const LIVE = {
   entityBound: true,
   companyName: 'Zoyan Logistics',
   companyAddress: 'Dubai, UAE',
   companyPhone: '+971541266616',
-  shipperLines: ['Hassan Ahmed', 'Faisalabad, Pakistan'],
-  consigneeLines: ['Hafsa Anwaar', 'Faisalabad, PK'],
-  hawbNo: 'HAWB-F1-388-001',
+  companyEmail: 'ops@zoyan.example',
+  shipperLines: [
+    'Hassan Ahmed Trading & Engineering Company Limited',
+    'Plot 12 Industrial Estate Phase II',
+    'Faisalabad, Punjab, Pakistan',
+  ],
+  consigneeLines: [
+    'Hafsa Anwaar International Distribution Services LLC',
+    'Warehouse Zone B, Gate 4',
+    'Faisalabad, PK',
+  ],
+  notifyLines: [
+    'Hafsa Anwaar International Distribution Services LLC',
+    'Warehouse Zone B, Gate 4',
+    'Faisalabad, PK',
+  ],
+  hblNo: 'HBL-F1-JASPER-001',
+  referenceNo: 'REF-F1-VERY-LONG-BOOKING-REFERENCE',
   jobNumber: 'JOB-AE-11-26-00024',
-  pol: 'AEAUH',
-  pod: 'AUABP',
-  vesselFlight: 'EK123 / 16JAN',
-  carrier: 'Emirates',
+  pol: 'Abu Dhabi, United Arab Emirates (AEAUH)',
+  pod: 'Port Adelaide, Australia (AUABP)',
+  placeOfReceipt: 'Abu Dhabi, United Arab Emirates (AEAUH)',
+  portOfLoading: 'Abu Dhabi, United Arab Emirates (AEAUH)',
+  placeOfDelivery: 'Port Adelaide, Australia (AUABP)',
+  portOfDischarge: 'Port Adelaide, Australia (AUABP)',
+  preCarriage: 'TRUCK FROM INLAND DEPOT',
+  numberOfBls: '1(ONE)',
+  vesselFlight: 'CMA CGM JACQUES SAADE / 9887W',
+  carrier: 'CMA CGM',
   pieces: '10',
   grossWeight: '100',
   measurement: '24.00',
-  commodity: 'General merchandise',
-  marks: 'NIL MARKS',
-  incoterm: 'FREIGHT PREPAID',
-  currencyCode: 'AED',
+  commodity:
+    'General merchandise including industrial spare parts, sealed cartons and wooden crates as declared by shipper',
+  containerNo: 'ABCD1234567',
+  containerType: "20' DC",
+  sealNo: 'SL998877',
+  marks: 'NIL MARKS — HANDLE WITH CARE',
+  incoterm: 'PREPAID',
+  loadType: 'FCL',
+  executedAt: 'Dubai',
+  executedOn: '16-DEC-26',
+  shippedOnBoardDate: '15-DEC-26',
 };
 
-describe('FG_HBL_FORMAT_1 measured generate', () => {
-  it('has measured face ~595x845 x1', () => {
+/** Reference static labels from Draft 1.1.pdf (correct spacing). */
+const REF_LABELS = [
+  'Shipper/Exporter (Complete Name & Address)',
+  'Consignee (Complete Name & Address)',
+  'Notify Party (Complete Name & Address)',
+  'For Delivery of Goods, please apply to:',
+  'Bill of Lading Number',
+  'Place of Receipt',
+  'Pre-carriage By',
+  'Vessel & Voyage Number',
+  'Port of Loading',
+  'Port of Discharge',
+  'Final Destination (If Applicable)',
+  'PARTICULARS DECLARED BY THE SHIPPER BUT NOT ACKNOWLEDGED BY THE CARRIER',
+  'Container Nos. & Seal Nos.',
+  'Marks & Numbers',
+  'Quantity &',
+  'Packages',
+  'Description of Goods',
+  'Gross Weight(KGs)',
+  'Measurement(M3)',
+  'Freight & Charges Payable at / By:',
+  'Originals To Be Released At:',
+  'Date Laden On-Board',
+  'Bill of Lading Dated',
+  'Signed By :',
+  'AS AGENT FOR THE CARRIER',
+  'DRAFT',
+];
+
+describe('FG_HBL_FORMAT_1 dedicated dynamic generate (HBL Draft Jasper 1)', () => {
+  it('keeps measured face registry entry (HAWB pin retained; generate skips it)', () => {
     const face = getOfficialMeasuredFace(FG_HBL_FORMAT_1_CODE);
     expect(face).toBeTruthy();
-    expect(face!.pageCount).toBe(1);
-    expect(face!.widthPt).toBe(595);
-    expect(Math.round(face!.heightPt)).toBe(845);
+    expect(face!.code).toBe(FG_HBL_FORMAT_1_CODE);
   });
 
   it(
-    'generates live HAWB-shaped face with company chrome, no logo, and section borders',
+    'matches reference BL layout labels, binds job data, no collapse / no page frame',
     { timeout: 90000 },
     async () => {
       fs.mkdirSync(OUT, { recursive: true });
       const generated = await generateCatalogLayoutPdf(FG_HBL_FORMAT_1_CODE, LIVE, {
         purpose: 'generate',
       });
-      expect(generated?.blob.size).toBeGreaterThan(4000);
+      expect(generated?.blob.size).toBeGreaterThan(3000);
       const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
       fs.writeFileSync(path.join(OUT, 'GENERATED.pdf'), bytes);
       const doc = await getDocument({ data: bytes }).promise;
@@ -55,45 +111,80 @@ describe('FG_HBL_FORMAT_1 measured generate', () => {
       const page = await doc.getPage(1);
       const content = await page.getTextContent();
       const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
-      expect(text).toMatch(/HOUSE AIR WAYBILL/i);
-      expect(text).toMatch(/Shipper'?s Name and Address/i);
+
+      for (const label of REF_LABELS) {
+        expect(text, `missing reference label: ${label}`).toContain(label);
+      }
+
+      expect(text).toMatch(/shall be\s+attached to the Carrier/);
+      expect(text).not.toMatch(/shallbe attachedtothe/);
+      expect(text).toMatch(/03 Original Bills of Lading/);
+      expect(text).not.toMatch(/03Original/);
+      expect(text).not.toMatch(/ASAGENTSFORTHECARRIER/);
+      expect(text).not.toMatch(/AllTerminal Charges/);
+      expect(text).toMatch(/All Terminal Charges/);
+
       expect(text).toMatch(/Hassan Ahmed/);
+      expect(text).toMatch(/Engineering Company Limited/);
+      expect(text).toMatch(/Hafsa Anwaar/);
+      expect(text).toMatch(/SAME AS CONSIGNEE|Hafsa Anwaar/);
       expect(text).toMatch(/Zoyan Logistics/);
-      expect(text).toContain('HAWB-F1-388-001');
-      expect(text).toMatch(/AEAUH|Emirates|General merchandise/i);
-      expect(text).toMatch(/Agent'?s?\s*IATA\s*Code/i);
-      expect(text).toMatch(/Account\s*No/i);
-      expect(text).toMatch(/Issuing\s*Carrier'?s?\s*Agent/i);
+      expect(text).toContain('HBL-F1-JASPER-001');
+      expect(text).toMatch(/Abu Dhabi/);
+      expect(text).toMatch(/Port Adelaide/);
+      expect(text).toMatch(/industrial spare parts/);
+      expect(text).toMatch(/ABCD1234567/);
+      expect(text).toMatch(/SL998877/);
+      expect(text).toMatch(/FREIGHT PREPAID/i);
+      expect(text).toMatch(/15-DEC-26|16-DEC-26/);
       expect(text.toLowerCase()).not.toContain('fresa');
+      expect(text).not.toMatch(/HOUSE AIR WAYBILL/i);
       expect(text).not.toMatch(/AL NASER|4G LOGISTICS|VALVE MATERIALS/i);
-      // Title Issued-by uses org company, not pin CMA CGM.
-      expect(text).not.toMatch(/Issued by\s*CMA\s*CGM/i);
+      expect(text).not.toMatch(/KFWL CONTAINER LINES/i);
 
-      // Pin has no logo image — generate must not paint one.
+      const vp = page.getViewport({ scale: 1 });
+      expect(Math.round(vp.width)).toBe(595);
+      expect(Math.round(vp.height)).toBe(838);
+
+      // Typography: pin-family sizes (7pt labels / 9pt DRAFT chip).
+      const items = content.items
+        .filter((i) => 'str' in i && String(i.str).trim())
+        .map((i) => {
+          const t = (i as { transform: number[]; str: string }).transform;
+          return {
+            str: String((i as { str: string }).str),
+            size: Math.abs(t[0] || t[3] || 0),
+          };
+        });
+      const shipperLab = items.find((i) => i.str.startsWith('Shipper/Exporter'));
+      expect(shipperLab?.size).toBeCloseTo(7, 0);
+      const draft = items.find((i) => i.str === 'DRAFT');
+      expect(draft?.size).toBeCloseTo(9, 0);
+      const place = items.find((i) => i.str === 'Place of Receipt');
+      expect(place?.size).toBeCloseTo(7, 0);
+
       const ops = await page.getOperatorList();
-      const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
-      const imageOps = ops.fnArray.filter((fn) => fn === OPS.paintImageXObject).length;
-      expect(imageOps, 'no logo glyph for FG_HBL_FORMAT_1').toBe(0);
-
-      // Section grid restroked after branding wipes (pin rpm_ref_388).
-      const paths: number[][] = [];
+      let fullHeightOuterV = 0;
       for (let i = 0; i < ops.fnArray.length; i++) {
         if (ops.fnArray[i] !== OPS.constructPath) continue;
         const args = ops.argsArray[i] as [number[], number[], number[]?];
-        if (Array.isArray(args?.[1]) && args[1].length >= 4) paths.push(args[1]);
+        const coords = args?.[1];
+        if (!Array.isArray(coords) || coords.length < 4) continue;
+        for (let j = 0; j + 3 < coords.length; j += 2) {
+          const x1 = coords[j]!;
+          const y1 = coords[j + 1]!;
+          const x2 = coords[j + 2]!;
+          const y2 = coords[j + 3]!;
+          const dx = Math.abs(x2 - x1);
+          const dy = Math.abs(y2 - y1);
+          // Full-height left/right page frame Vs (reference pin has none).
+          if (dx < 1 && dy > 780 && (Math.min(x1, x2) < 25 || Math.max(x1, x2) > 570)) {
+            fullHeightOuterV += 1;
+          }
+        }
       }
-      const hasRule = (a: number, b: number, c: number) =>
-        paths.some((coords) => coords.includes(a) && coords.includes(b) && coords.includes(c));
-      expect(hasRule(722.5, 10, 585), 'missing Consignee top / Shipper bottom').toBe(true);
-      expect(hasRule(637.5, 10, 585), 'missing Agent|Accounting band top').toBe(true);
-      expect(hasRule(589, 10, 291), 'missing Agent IATA floor').toBe(true);
-      expect(hasRule(566, 10, 291), 'missing Agent Account floor').toBe(true);
-      expect(hasRule(291.5, 496, 825), 'missing party|title divider').toBe(true);
-      expect(hasRule(541.5, 10, 585), 'missing departure/routing floor').toBe(true);
-      expect(hasRule(495.5, 10, 585), 'missing handling top').toBe(true);
-      expect(hasRule(444.5, 10, 585), 'missing cargo header floor').toBe(true);
-      expect(hasRule(63.5, 240, 445), 'missing cargo pieces|weight divider').toBe(true);
-      expect(hasRule(217.5, 34, 238), 'missing charges|signature divider').toBe(true);
+      expect(fullHeightOuterV, 'must not draw full-height outer page border Vs').toBe(0);
+
       await doc.destroy();
     },
   );

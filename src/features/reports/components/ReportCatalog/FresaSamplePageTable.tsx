@@ -21,7 +21,15 @@ import {
 } from '../../utils/reportConformanceStatus';
 import { groupColumnIntoBands } from '../../utils/fresaCatalogBand';
 
+/** Pin dedicated formats to the top of their band (HBL Shipping Instructions first). */
+function cataloguePinRank(code: string): number {
+  if (/^HBL_CMA_CGM_SHIPPING_INSTRUCTIONS$/i.test(code)) return -100;
+  return 0;
+}
+
 function compareByName(a: ReportTemplate, b: ReportTemplate, currency?: InvoiceFitInput): number {
+  const pin = cataloguePinRank(a.code) - cataloguePinRank(b.code);
+  if (pin !== 0) return pin;
   const rank = invoiceV2ListRank(a.code, currency) - invoiceV2ListRank(b.code, currency);
   if (rank !== 0) return rank;
   const na = parseInvoiceFormatNumber(a.code);

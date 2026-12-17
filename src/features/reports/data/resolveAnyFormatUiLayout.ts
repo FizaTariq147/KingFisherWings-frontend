@@ -44,6 +44,7 @@ import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraft
 import { shouldExposeCargoManifestReportFormatInCatalogue } from '../utils/cargoManifestReportFormatCatalog';
 import { shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue } from '../utils/arrivalNoticeSeaMeasuredDuplicateCatalog';
 import { shouldExposeDeliveryOrderMeasuredFaceInCatalogue } from '../utils/deliveryOrderMeasuredDuplicateCatalog';
+import { shouldExposeHblMeasuredFaceInCatalogue } from '../utils/hblMeasuredDuplicateCatalog';
 import { shouldExposeSeaDocsExtraFaceInCatalogue } from '../utils/seaDocsExtraDuplicateCatalog';
 import { shouldExposeWmsAsnFaceInCatalogue } from '../utils/wmsAsnDuplicateCatalog';
 import { shouldExposeJobHouseRecordListFaceInCatalogue } from '../utils/jobHouseRecordListDuplicateCatalog';
@@ -153,7 +154,12 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
       'delivery',
     ),
     ...fromLayouts(listHawbFormatUiLayouts(), 'air_docs', ['job'], 'hawb'),
-    ...fromLayouts(listHblFormatUiLayouts(), 'sea_docs', ['job'], 'hbl'),
+    ...fromLayouts(
+      listHblFormatUiLayouts().filter((row) => shouldExposeHblMeasuredFaceInCatalogue(row.code)),
+      'sea_docs',
+      ['job'],
+      'hbl',
+    ),
     ...fromLayouts(
       listOtherReportsFormatUiLayouts().filter(
         (row) =>
@@ -216,6 +222,7 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
     if (!shouldExposeCargoManifestReportFormatInCatalogue(face.code)) continue;
     if (!shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue(face.code)) continue;
     if (!shouldExposeDeliveryOrderMeasuredFaceInCatalogue(face.code)) continue;
+    if (!shouldExposeHblMeasuredFaceInCatalogue(face.code)) continue;
     if (!shouldExposeWmsAsnFaceInCatalogue(face.code)) continue;
     if (!shouldExposeJobHouseRecordListFaceInCatalogue(face.code)) continue;
     const key = face.code.toUpperCase();
@@ -231,7 +238,15 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
   }
 
   const flowFirst = listFlowCatalogEntries().map((entry) => entry.code.toUpperCase());
+  const pinFirst = ['HBL_CMA_CGM_SHIPPING_INSTRUCTIONS'];
   return [...byCode.values()].filter((row) => reportsCatalogCodeVisible({ code: row.code })).sort((a, b) => {
+    const ap = pinFirst.indexOf(a.code.toUpperCase());
+    const bp = pinFirst.indexOf(b.code.toUpperCase());
+    if (ap >= 0 || bp >= 0) {
+      if (ap < 0) return 1;
+      if (bp < 0) return -1;
+      return ap - bp;
+    }
     const ai = flowFirst.indexOf(a.code.toUpperCase());
     const bi = flowFirst.indexOf(b.code.toUpperCase());
     if (ai >= 0 || bi >= 0) {

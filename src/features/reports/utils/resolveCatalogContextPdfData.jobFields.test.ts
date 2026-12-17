@@ -174,5 +174,22 @@ describe('jobRecordToFormatPdfData (job → Reports formats)', () => {
     expect(data.placeOfReceipt).toBe('Nhava Sheva CFS');
     expect(data.placeOfDelivery).toBe('Jebel Ali');
   });
+
+  it('falls marks back to container numbers when cargo marks are empty', () => {
+    const data = jobRecordToFormatPdfData({
+      job_number: 'JOB/SEA/HBL/0008',
+      containers: [
+        {
+          id: 'c1',
+          container_type_id: 't1',
+          container_number: 'MSCU9999999',
+        },
+      ],
+      cargo: [{ description: 'GENERAL CARGO', packages: 10 }],
+    });
+    expect(data.marks).toBe('MSCU9999999');
+    expect(data.commodity).toMatch(/GENERAL CARGO/);
+    expect(data.pieces).toBe('10');
+  });
 });
 

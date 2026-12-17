@@ -203,6 +203,14 @@ import {
   isFgHblFormat14Code as isFgHblFormat14DedicatedCode,
 } from './generateFgHblFormat14Pdf';
 import {
+  generateFgHblFormat1Pdf,
+  isFgHblFormat1Code as isFgHblFormat1DedicatedCode,
+} from './generateFgHblFormat1Pdf';
+import {
+  generateHblCmaCgmShippingInstructionsPdf,
+  isHblCmaCgmShippingInstructionsCode,
+} from './generateHblCmaCgmShippingInstructionsPdf';
+import {
   generateHblDraftFormat147FamilyPdf,
   isHblDraft147FamilyCode,
   resolveHblDraft147FamilyVariant,
@@ -1707,6 +1715,51 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // HBL Shipping Instructions — dedicated A4 face (top of HBL catalogue).
+  if (isHblCmaCgmShippingInstructionsCode(code)) {
+    const blob = await generateHblCmaCgmShippingInstructionsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 0,
+          name: 'HBL Shipping Instructions',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // HBL Draft Jasper 1 (FG_HBL_FORMAT_1): ocean BL Shipper/Exporter face with
+  // growing cells — skips mismatched HAWB measured pin + html2canvas collapse.
+  if (isFgHblFormat1DedicatedCode(code)) {
+    const blob = await generateFgHblFormat1Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 2,
+          name: 'HBL Draft Jasper 1',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      };
+    }
+  }
+
   // HBL Draft Jasper 14 (FG_HBL_FORMAT_14): Multimodal Transport Document with
   // growing parties/routing/cargo — skips measured fixed-slot stamps.
   if (isFgHblFormat14DedicatedCode(code)) {
@@ -3076,6 +3129,7 @@ export async function generateCatalogLayoutPdf(
     !isCargoArrivalNoticeSeaFormat8Code(code) &&
     !isCargoArrivalNoticeSeaFormat9Code(code) &&
     !isCargoArrivalNoticeSeaFormat10Code(code) &&
+    !isFgHblFormat1DedicatedCode(code) &&
     !isFgHblFormat14DedicatedCode(code) &&
     !isHblDraft147FamilyCode(code) &&
     !isHblDraft151FamilyCode(code) &&
@@ -3221,6 +3275,7 @@ export async function generateCatalogLayoutPdf(
                       .join(' / ') || data.containerNo,
                   containerType: data.containerType,
                   containersInWords: data.containersInWords,
+                  containerRows: data.containerRows,
                   sealNo: data.sealNo,
                   netWeight: data.netWeight,
                   loadType: data.loadType,
@@ -3280,7 +3335,11 @@ export async function generateCatalogLayoutPdf(
     const { blob: faceBlob } = await generateOfficialMeasuredPdf(
       code,
       faceData,
-      isHblDraft6 ? { maxPages: 1 } : undefined,
+      // Format-6 reverse is appended separately; Format-23 pin page-2 is T&C only —
+      // Generate keeps the live BL face (page 1) and drops the conditions sheet.
+      isHblDraft6 || /^HBL_DRAFT_REPORT_FORMAT_23$/i.test(code)
+        ? { maxPages: 1 }
+        : undefined,
     );
     let blob = faceBlob;
     if (isHblDraft6) {
@@ -3521,6 +3580,7 @@ export function isHblCatalogFormatCode(code: string): boolean {
   if (isHblDraftReportFormat1to89Code(needle)) return true;
   if (/^HBL_DRAFT_REPORT_FORMAT(_|$)/i.test(needle)) return true;
   if (/^HBL_ORIGINAL/i.test(needle)) return true;
+  if (/^HBL_CMA_CGM_/i.test(needle)) return true;
   if (/^FG_HBL_/i.test(needle)) return true;
   if (/^LEFTOVER_HBL_/i.test(needle)) return true;
   if (/HBL_DRAFT.*JASPER/i.test(needle)) return true;
@@ -3622,6 +3682,8 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isWmsFamilyPdfCode(code)) return true;
   if (isProofOfDeliveryReportFormatCode(code)) return true;
   if (isSailingConfirmationReportFormatCode(code)) return true;
+  if (isHblCmaCgmShippingInstructionsCode(code)) return true;
+  if (isFgHblFormat1DedicatedCode(code)) return true;
   if (isFgHblFormat14DedicatedCode(code)) return true;
   if (isHblDraft147FamilyCode(code)) return true;
   if (isHblDraft151FamilyCode(code)) return true;

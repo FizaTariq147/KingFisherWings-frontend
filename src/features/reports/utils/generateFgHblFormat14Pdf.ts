@@ -36,9 +36,10 @@ export { FG_HBL_FORMAT_14_CODE, isFgHblFormat14Code };
 const PAGE_W = 595;
 const PAGE_H = 842;
 const MARGIN = 18;
-const INSET = 10;
+/** No outer page inset border — pin has section boxes only (same as Jasper 1). */
+const INSET = 0;
 const CONTENT_W = PAGE_W - MARGIN * 2;
-const FOOTER_Y = INSET + 4;
+const FOOTER_Y = MARGIN + 4;
 const FOOTER_H = 16;
 const FLOOR = FOOTER_Y + FOOTER_H + 8;
 const BODY = 7.5;
@@ -250,7 +251,8 @@ function containerBlock(src: InvoiceFormatPdfData): string {
 }
 
 function marksBlock(src: InvoiceFormatPdfData): string {
-  return t(src.marks) || 'N/M';
+  // Never invent N/M — empty marks stay empty when bound/missing.
+  return t(src.marks);
 }
 
 function cargoDescription(src: InvoiceFormatPdfData): string {
@@ -312,10 +314,11 @@ export async function generateFgHblFormat14Pdf(
   const delivery = t(src.placeOfDelivery || src.pod);
   const preCarriage = t(src.preCarriage);
   const freight = normalizeFreight(src.freightTermsNote || src.incoterm || '');
-  const loadType = t(src.loadType) || 'FCL';
-  const originals = t(src.numberOfBls) || '3 (THREE)';
-  const issuePlace = t(src.executedAt) || receipt;
-  const issueDate = t(src.executedOn || src.invoiceDate) || printedDate;
+  // Bound jobs: never invent load type / originals / issue place.
+  const loadType = t(src.loadType);
+  const originals = t(src.numberOfBls);
+  const issuePlace = t(src.executedAt) || (src.entityBound ? '' : receipt);
+  const issueDate = t(src.executedOn || src.invoiceDate) || (src.entityBound ? '' : printedDate);
   const payableAt = discharge || delivery;
 
   const pdf = await PDFDocument.create();
@@ -342,7 +345,7 @@ export async function generateFgHblFormat14Pdf(
   });
 
   flow.begin((page) => {
-    const top = PAGE_H - INSET - 6;
+    const top = PAGE_H - MARGIN - 6;
     const title = 'MULTIMODAL TRANSPORT DOCUMENT';
     const titleSize = 11;
     page.drawText(title, {

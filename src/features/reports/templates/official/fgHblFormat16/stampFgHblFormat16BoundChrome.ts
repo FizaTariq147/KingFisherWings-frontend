@@ -1,81 +1,19 @@
-import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import {
+  hblPackagesLine,
+  hblPrintable,
+  hblPutLine,
+  hblPutWrapped,
+  hblWithUnit,
+  hblWipe,
+} from '../hblShared/hblBoundText';
+import { strokeFgHblFormat16SectionGrid } from './stampFgHblFormat16Chrome';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
 type PageFrame = { left: number; right: number; top: number; bottom: number };
 
-const INK = rgb(0.05, 0.05, 0.08);
-
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function wipe(
-  page: PDFPage,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  frame?: PageFrame | null,
-): void {
-  let wx = Math.max(0, x);
-  let wy = Math.max(0, y);
-  let ww = Math.max(1, width);
-  let wh = Math.max(1, height);
-  if (frame) {
-    wx = Math.max(frame.left, wx);
-    wy = Math.max(frame.bottom, wy);
-    const right = Math.min(frame.right, wx + ww);
-    const top = Math.min(frame.top, wy + wh);
-    ww = Math.max(1, right - wx);
-    wh = Math.max(1, top - wy);
-  }
-  page.drawRectangle({
-    x: wx,
-    y: wy,
-    width: ww,
-    height: wh,
-    color: rgb(1, 1, 1),
-    borderWidth: 0,
-  });
-}
-
-function put(
-  page: PDFPage,
-  fonts: FaceFonts,
-  frame: PageFrame | null | undefined,
-  x: number,
-  y: number,
-  text: string | undefined,
-  size: number,
-  maxWidth: number,
-): void {
-  const live = printable(text || '');
-  if (!live) return;
-  wipe(page, Math.max(0, x - 1), y - 1, maxWidth + 2, size + 2, frame);
-  let line = live;
-  while (line.length > 1 && fonts.latin.widthOfTextAtSize(line, size) > maxWidth) {
-    line = line.slice(0, -1);
-  }
-  page.drawText(line, {
-    x,
-    y,
-    size: Math.max(6, Math.min(size, 14)),
-    font: fonts.latin,
-    color: INK,
-  });
-}
-
-function withUnit(value: string, unit: string): string {
-  const v = String(value || '').trim();
-  if (!v) return '';
-  return new RegExp(unit, 'i').test(v) ? v : `${v} ${unit}`;
-}
+const SIZE = 8;
 
 function normalizeFreight(raw: string): string {
   const freightRaw = String(raw || '').trim();
@@ -88,13 +26,13 @@ function normalizeFreight(raw: string): string {
 }
 
 function containerLines(values: Record<string, string>): string[] {
-  const raw = printable(values.containerNo || '');
-  const type = printable(values.containerType || '');
-  const seal = printable(values.sealNo || '');
+  const raw = hblPrintable(values.containerNo || '');
+  const type = hblPrintable(values.containerType || '');
+  const seal = hblPrintable(values.sealNo || '');
   const withoutSeal = raw.replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '').trim();
   const numbers = withoutSeal
     .split(/[,;/|]+/)
-    .map((p) => printable(p))
+    .map((p) => hblPrintable(p))
     .filter(Boolean)
     .filter((p, i, all) => all.findIndex((x) => x.toUpperCase() === p.toUpperCase()) === i);
   const lines: string[] = [];
@@ -121,16 +59,13 @@ export function stampFgHblFormat16BoundChrome(
 ): void {
   if (!/^FG_HBL_FORMAT_16$/i.test(face.code) || !data.entityBound) return;
 
-  const stamp = (x: number, y: number, text: string | undefined, size: number, maxWidth: number) =>
-    put(page, fonts, frame, x, y, text, size, maxWidth);
-
-  // Clear pin demo routing / cargo values only (labels stay).
-  wipe(page, 20, 530, 280, 16, frame);
-  wipe(page, 20, 500, 280, 16, frame);
-  wipe(page, 20, 474, 200, 14, frame);
-  wipe(page, 20, 390, 200, 60, frame);
-  wipe(page, 210, 380, 220, 70, frame);
-  wipe(page, 440, 415, 130, 40, frame);
+  // Value-only wipes (inset) — section grid restored at end.
+  hblWipe(page, 22, 530, 270, 14, frame);
+  hblWipe(page, 22, 500, 270, 14, frame);
+  hblWipe(page, 22, 474, 190, 12, frame);
+  hblWipe(page, 22, 395, 190, 52, frame);
+  hblWipe(page, 212, 385, 210, 62, frame);
+  hblWipe(page, 442, 420, 120, 35, frame);
 
   const receipt = values.placeOfReceipt || values.departure || '';
   const loading = values.portOfLoading || values.departure || '';
@@ -138,28 +73,79 @@ export function stampFgHblFormat16BoundChrome(
   const delivery = values.placeOfDelivery || values.destination || '';
   const vessel = values.flightDate || values.vesselFlight || values.carrier || '';
 
-  if (receipt) stamp(22, 537.5, receipt, 8, 135);
-  if (loading) stamp(164, 537.5, loading, 8, 130);
-  if (discharge) stamp(22, 508.5, discharge, 8, 135);
-  if (delivery) stamp(164, 508.5, delivery, 8, 130);
-  if (vessel) stamp(22, 480.5, vessel, 8, 200);
+  if (receipt) {
+    hblPutWrapped(page, fonts, frame, 22, 537.5, receipt, SIZE, 135, 2, 9, {
+      wipeCeiling: 550,
+      floorY: 520,
+    });
+  }
+  if (loading) {
+    hblPutWrapped(page, fonts, frame, 164, 537.5, loading, SIZE, 130, 2, 9, {
+      wipeCeiling: 550,
+      floorY: 520,
+    });
+  }
+  if (discharge) {
+    hblPutWrapped(page, fonts, frame, 22, 508.5, discharge, SIZE, 135, 2, 9, {
+      wipeCeiling: 520,
+      floorY: 490,
+    });
+  }
+  if (delivery) {
+    hblPutWrapped(page, fonts, frame, 164, 508.5, delivery, SIZE, 130, 2, 9, {
+      wipeCeiling: 520,
+      floorY: 490,
+    });
+  }
+  if (vessel) {
+    hblPutWrapped(page, fonts, frame, 22, 480.5, vessel, SIZE, 200, 2, 9, {
+      wipeCeiling: 490,
+      floorY: 460,
+    });
+  }
 
-  const ctn = containerLines(values);
-  ctn.forEach((line, i) => stamp(23, 442.5 - i * 11, line, 8, 95));
+  containerLines(values).forEach((line, i) => {
+    const y = 442.5 - i * 11;
+    if (y < 395) return;
+    hblPutLine(page, fonts, frame, 23, y, line, SIZE, 95);
+  });
 
-  if (values.marks) stamp(123, 442.5, values.marks, 8, 90);
+  if (values.marks) {
+    hblPutWrapped(page, fonts, frame, 123, 442.5, values.marks, SIZE, 90, 3, 10, {
+      wipeCeiling: 450,
+      floorY: 410,
+    });
+  }
   if (values.pieces) {
-    const pkgs = /PACKAGES|CTN|PKGS/i.test(values.pieces)
-      ? values.pieces
-      : `${values.pieces} PACKAGES`;
-    stamp(216, 442.5, pkgs, 8, 100);
+    hblPutLine(page, fonts, frame, 216, 442.5, hblPackagesLine(values.pieces), SIZE, 100);
   }
-  if (values.packagesLine) stamp(216, 428.5, values.packagesLine, 8, 160);
-  if (values.nature) stamp(216, 414, values.nature, 8, 180);
-  if (values.grossWeight) stamp(448.9, 442.5, withUnit(values.grossWeight, 'KGS'), 8, 80);
+  if (values.packagesLine) {
+    hblPutLine(page, fonts, frame, 216, 428.5, values.packagesLine, SIZE, 160);
+  }
+  const goods = hblPrintable(values.nature || values.commodity || values.cargo || '');
+  if (goods) {
+    hblPutWrapped(page, fonts, frame, 216, 428.5, goods, SIZE, 180, 4, 10, {
+      wipeCeiling: 450,
+      floorY: 390,
+    });
+  }
+  if (values.grossWeight) {
+    hblPutLine(page, fonts, frame, 448.9, 442.5, hblWithUnit(values.grossWeight, 'KGS'), SIZE, 80);
+  }
   if (values.measurement || values.chargeableWeight) {
-    stamp(528.6, 442.5, withUnit(values.measurement || values.chargeableWeight, 'CBM'), 8, 50);
+    hblPutLine(
+      page,
+      fonts,
+      frame,
+      528.6,
+      442.5,
+      hblWithUnit(values.measurement || values.chargeableWeight, 'CBM'),
+      SIZE,
+      50,
+    );
   }
-  const freight = normalizeFreight(values.prepaidMark || '');
-  if (freight) stamp(216, 407, freight, 8, 160);
+  const freight = normalizeFreight(values.prepaidMark || values.freightTermsNote || '');
+  if (freight) hblPutLine(page, fonts, frame, 216, 385.6, freight, SIZE, 160);
+
+  strokeFgHblFormat16SectionGrid(page);
 }

@@ -32,6 +32,17 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **HBL CMA CGM Shipping Instructions (2026-12-17):** Dedicated Generate face `HBL_CMA_CGM_SHIPPING_INSTRUCTIONS` from pinned CMA-CGM PDF. Dashboard visibility fix: register `HBL_CMA_CGM_UI_LAYOUT` first in `hblFormatUiLayouts` + pin rank in `FresaSamplePageTable` / `listAllRegisteredFormatCatalogEntries` (SEA FREIGHT → HBL band top). Vitest generateHblCmaCgmShippingInstructionsPdf. Not `accepted`.
+- **HBL Jasper 20 labels + BL No. (2026-12-17):** Tall footer value wipes nicked Place of Issue / Freight Terms / SOB / Originals labels; pin BL/booking chips skipped when bound left top+bottom BL blank. Fix: value-only wipes below label baselines; stamp booking + hblNo at top chips and bottom Bill of Lading Number. Vitest fgHblFormat20Generate. Not `accepted`.
+- **HBL Jasper 20 footer + container dedupe (2026-12-17):** Marks fell back to container nos and double-printed with the dynamic container stack; pin `0 (ZERO)` / empty Type of Service / Place/Date of Issue / SOB / Charges/Terms/Invoice Party. Fix: marks-only-containers guard; wipe+stamp footer from loadType / executedAt / executedOn / numberOfBls / SOB / freight / billTo|consignee / charge line; Destination Agent hub+TEL/EMAIL (no mid-char address clip). Vitest fgHblFormat20Generate. Not `accepted`.
+- **HBL Jasper 10 company name wipe (2026-12-17):** Under-logo org name looked truncated because bound chrome stamped the name then wiped a tall address band (y 668 h 70) over baseline @736.3. Fix: address wipeCeiling stays below company; stamp name last with wrap; branding `company`/`addressLines` null (wipe-only) so applyBranding does not paint a name the address band erases. Vitest fgHblFormat10Generate long name. Not `accepted`.
+- **HBL Jasper 16/20/23/25 batch (2026-12-17):** 16: full section grid restroke after cargo wipes + `hblBoundText` wrap. 20: stamp every container identity row (was `firstContainer` only); pass `containerRows` into face data. 23: whole-word wrap + section grid; Generate `maxPages: 1` (drop pin T&C page 2). 25: marks-from-containers no longer double-prints with the container stack. Vitest f16/f20/f23/f25. Not `accepted`.
+- **HBL Draft Jasper 13 address + Jasper 14 page border (2026-12-17):** Jasper 13 (`FG_HBL_MAGICLOGISYS`): issuerCompany wipe replaced full address with Tel/Email; post-logo company restamp nicked the band. Fix: issuerCompany null, bound chrome wraps full address (6 lines), skip post-logo company restamp; section grid no longer doubles outer page frame. Jasper 14: never `strokeOuterFrame` (pin is section boxes only; PdfFlow inset already 0). Vitest Magic long-address + Format 14 no full-page border. Not `accepted`.
+- **HBL Draft Jasper 10 address + borders (2026-12-17):** `FG_HBL_FORMAT_10` / Magic shared pin. Defects: addressLines width 32 (city-only), bound chrome stamped first comma token only, wide issuer wipe + no section restroke → truncated org address, mid-word cargo clip, broken grid. Fix: `normalizeFgHblMagiclogisysBrandingSlots` full-width multi-line address under logo; Magic bound chrome uses `hblBoundText` wrap for parties/address/goods + `strokeFgHblMagiclogisysSectionGrid` (late restroke too). Vitest fgHblFormat10Generate. Not `accepted`.
+- **HBL batch no mid-word truncate + border restroke (2026-12-17):** Shared `hblBoundText` whole-word fit/wrap. Format 29 routing grid restroke after cargo wipes; 25/26/20/16/HKG restroke section grids at end of bound chrome; removed `slice(0,N)` / char-chop fit on HKG/Magic/16/20/23/29 routing. Vitest hblBoundText + f29 long-port no TERMINAL C / UNITED ARA stubs. Not `accepted`.
+- **HBL Jasper batch bind + Jasper 14 border (2026-12-17):** Batch: Draft 29, Jasper (HKG), Jasper 10/13 (Magic), 14, 16, 20, 23, 25, 26. Fixes: Format 25/26 dedicated routing+cargo pin chrome (25 clears NIL MARKS leftovers; 26 Place of acceptance = receipt not delivery); Magic/10 stamps marks + wraps goods; HKG stops inventing NIL MARKS; 16/20/23 wrap commodity; Format 14 `PdfFlow` inset 0 (no outer page border) + no invent FCL/N/M/originals when bound; shared label stamper Place-of-acceptance → receipt. Vitest f25/f26 routing, f14 no-border, f29 routing. Not `accepted`.
+- **HBL job routing/cargo bind all faces (2026-12-17):** Bound HBL Draft 29 (and sparse siblings) wiped pin POR/POL/POD/marks/goods then left cells empty — Format 29 chrome only restamped BL/Job. Fix: (1) measured `values` map now keeps job `commodity` / `vesselFlight` / `measurement` / `bookingNo` / routing aliases (was HAWB-biased); (2) Format 29 pin-anchor stamps receipt/POL/POD/delivery/vessel/marks/pkgs/goods/weights/freight/SOB/booking; (3) shared `stampHblLabeledRoutingCargo` for sparse HBL/FG_HBL faces without dedicated chrome; (4) `marksFromJob` falls back to container nos; (5) leftover wipe for orphan ACCOUNT/INDIA/EMIRATES. Vitest hblFormat29RoutingCargo + jobFields marks fallback. Not `accepted`.
+- **Hide FG HBL FORMAT10 RPM REF 472 (2026-12-17):** Removed `FG_HBL_FORMAT10_RPM_REF_472` from dashboard/catalogue (`shouldExposeHblMeasuredFaceInCatalogue`). Specs stay on disk; duplicate of Jasper `FG_HBL_FORMAT_10`. Vitest hblMeasuredDuplicateCatalog. Not `accepted`.
 - **All HBL formats job-bound hydrate (2026-12-17):** Expand `jobRecordToFormatPdfData` for HBL faces — cargo packages/descriptions (not container count as pkgs), notify party, booking/MBL/HBL, container type/seal/rows, net weight, pre-carriage, SOB date, load type, originals; enrich show_all + booking_form notify. `isHblCatalogFormatCode` + `LEFTOVER_HBL_*` force client PDF so Job Generate always uses FE hydrate (never sea.hbl pack). Vitest jobFields + prefersDedicatedClientPdfOverPack. Not `accepted`.
 - **Hide Job House Format-1 + HAWB Draft/Original dynamic (2026-12-17):** Removed `JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1` from catalogue (`shouldExposeJobHouseRecordListFaceInCatalogue`); Generate aliases to Job Houses list face. HAWB Draft / Draft-1 / Draft-2 / Original Pre Printed 1–2: raise party/nature capacity, no mid-line ellipsis on sparse; overflow → continuation page(s) **before** unchanged Airway T&C (`appendOfficialCustomerTermsPdf`). `prefersDedicatedClientPdfOverPack` for official HAWB codes. Vitest jobHouseRecordListDuplicateCatalog + hawbDynamicOverflowTerms. Not `accepted`.
 - **DO Report Format-16 House dynamic (2026-12-17):** `DELIVERY_ORDER_REPORT_FORMAT_16` fell through measured/html2canvas (FG Format-16 path excludes it). Fix: dedicated `generateDeliveryOrderFormat16HousePdf` — House B/L title/badge, House/Master B/L meta first, growing wrap cargo/parties. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateDeliveryOrderFormat16HousePdf. Not `accepted`.
@@ -55,6 +66,7 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 - **Surrendered Letter + TDR + Truck Cargo Pickup Request dynamic (2026-12-16):** JSON/html/measured paths shredded titles and truncated parties/commodity/terms. Fix: dedicated `generateSurrenderedLetterReportFormatPdf` (portrait SURRENDER NOTICE, To, Shipper|Consignee, meta, full Terms), `generateTerminalDepartureReportTdrPdf` (landscape Principal/TDR meta, Container Details, growing commodity table), `generateTruckCargoPickupRequestReportFormatPdf` (landscape Consignee|Origin Agent|Delivery Agent, meta, container + house tables). Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateSurrenderedLetterTdrTruckPickup. Not `accepted`.
 - **Stuffing Report + Stuffing Report Jasper dynamic (2026-12-16):** JSON/html/measured paths shredded titles and truncated Shipper/Consignee/commodity cells. Fix: dedicated `generateStuffingReportFamilyPdf` — base portrait (`STUFFING REPORT / JOB NO`, Client|Agent, 2-col meta, 11-col growing house table + NOTE) and Jasper landscape (grey title, 3-col meta, Container/Seal strip, Shipper|Consignee|commodity growing table + Total). Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateStuffingReportFamilyPdf. Not `accepted`.
 - **Shipment Status Confirmation + Shipping Instruction dynamic (2026-12-16):** JSON/html/measured paths shredded title bands and truncated parties/Note/container description. Fix: dedicated `generateShipmentStatusConfirmationReportFormatPdf` (pin: SHIPMENT STATUS INFORMATION band, To|Date + Shipper|Consignee, status letter, 2-col meta, Actual + Booking Container tables, closing paragraphs) and `generateShippingInstructionReportFormatPdf` (pin: SHIPPING INSTRUCTION / JOB NO band, Shipper|Consignee + Notify|Agent, 2-col meta, 10-col container + Total, full Note paragraphs). Both on `catalogDynamicFaceKit`; nothing truncates or overlaps. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest both. Not `accepted`.
+- **HBL Draft Jasper 1 / FG_HBL_FORMAT_1 dynamic (2026-12-17):** User reference `Draft 1.1.pdf` is Format-45-family ocean BL (html2canvas, collapsed agent/legal); measured pin `rpm_ref_388` is mismatched HAWB. Fix: dedicated fixed-geometry `generateFgHblFormat1Pdf` matching reference labels (Shipper/Exporter, Bill of Lading Number, DRAFT, For Delivery…, particulars, cargo cols, freight/witness/RECEIVED, AS AGENT FOR THE CARRIER with correct spacing), form section grid (no page inset frame), job/org binding into party/routing/cargo/signature slots. User ref pinned `reports/references/files/fg_hbl_format1_user_ref_draft.pdf`. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest fgHblFormat1Generate + jobBoundBatchSeaFormats. Not `accepted`.
 - **HBL Draft Jasper 14 / FG_HBL_FORMAT_14 dynamic (2026-12-16):** Measured stamp path truncated parties/ports/cargo (`slice` + single-line fit) and overlapped pin glyphs. Fix: dedicated `generateFgHblFormat14Pdf` on `catalogDynamicFaceKit` — Multimodal Transport Document with growing Consignor/Consignee/Notify, MTD Number + Shipment Reference, org chrome, Taken-in-charge legal, routing meta (Pre-Carriage/Receipt/Vessel/POL/POD/Delivery), 5-col cargo table (wraps fully), freight row + Other Particulars / Authorised Signatory, KingFisher footer. Wired early return + `prefersDedicatedClientPdfOverPack` (skips measured stamps). Vitest fgHblFormat14Generate. Not `accepted`.
 - **Sailing Confirmation dynamic (2026-12-15):** JSON/html shell split the title band and truncated ports/letter. Fix: dedicated `generateSailingConfirmationReportFormatPdf` — org letterhead, blue `SAILING CONFIRMATION / BL NO - {hbl}` band (wraps intact), growing 2-col meta (MBL/HBL/ports/vessel…), Dear Sir sailing letter with full wrap, KingFisher footer. Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest generateSailingConfirmationReportFormatPdf. Not `accepted`.
 - **Prealert USA Jasper + Proof Of Delivery dynamic (2026-12-15):** JSON/html shells overlapped parties and truncated commodity/description. Fix: dedicated `generatePrealertUsaJasperReportFormatPdf` (PRE ALERT title, growing TO/Broker/Shipper/Notify/Depot/Remarks + dual meta grid, TERMS, wrapping container commodity table + Total) and `generateProofOfDeliveryReportFormatPdf` (blue PROOF OF DELIVERY / HBL band, Client|Notify, Consignee|Shipper, Deliver To, meta, growing Description table, Remarks + Delivered/Received; also matches catalogue-hidden RPM 275 / RPM_SAMPLE). Wired early return + `prefersDedicatedClientPdfOverPack`. Vitest both. Not `accepted`.
@@ -443,6 +455,26 @@ Six registered sea delivery-order catalogue codes (`FG_DELIVERY_ORDER_SEA_FORMAT
 
 ## Verification log
 
+### 2026-12-17 — HBL Draft Jasper 25 dynamic containers + in-section wrap (not accepted)
+
+Marks/container column lists every job container under `CONTAINER NO :` (no 5-row cap) down to freight floor; routing/cargo/issue values whole-word wrap with wipeCeiling/floorY; pin seal leftovers (`SL345567`, `M. SEAL`, etc.) skipped on bound paint.
+
+```text
+npx vitest run src/features/reports/templates/official/hblDraftFormat25Generate.test.ts src/features/reports/templates/official/hblDraftFormat25/hblFormat25RoutingCargo.test.ts --reporter=verbose
+# Test Files  2 passed (2)
+# Tests  4 passed (4)
+```
+
+### 2026-12-17 — HBL Draft Jasper 23 dynamic container band + in-section wrap (not accepted)
+
+Container particulars grow one row per job container (floor above freight note); routing/cargo/footer values use whole-word wrap with wipeCeiling/floorY so section labels (Container No., Seal No., Place of Acceptance, Number of Original MTD, etc.) stay intact and values stay inside their cells.
+
+```text
+npx vitest run src/features/reports/templates/official/hblDraftFormat23Generate.test.ts --reporter=verbose
+# Test Files  1 passed (1)
+# Tests  2 passed (2)
+```
+
 ### 2026-12-17 — HBL Draft Jasper 23 dynamic + typography (not accepted)
 
 Root cause: measured face mixed page-2 ≤4.5pt conditions onto page-1 Shipper/routing grid. Fix: skip those glyphs on page 1; dedicated bound chrome owns parties/MTD/routing/cargo/container/freight (no dual-paint).
@@ -493,6 +525,16 @@ npx vitest run src/features/reports/utils/generateStuffingReportFamilyPdf.test.t
 npx vitest run src/features/reports/utils/generateShipmentStatusConfirmationReportFormatPdf.test.ts src/features/reports/utils/generateShippingInstructionReportFormatPdf.test.ts --reporter=verbose
 # Test Files  2 passed (2)
 # Tests  6 passed (6)
+```
+
+### 2026-12-17 — HBL Draft Jasper 1 / FG_HBL_FORMAT_1 dynamic (not accepted)
+
+```text
+npx vitest run src/features/reports/templates/official/fgHblFormat1Generate.test.ts src/features/reports/utils/jobBoundBatchSeaFormats.test.ts --reporter=verbose
+# Test Files  2 passed (2)
+# Tests  12 passed (12)
+# QA: reports/qa/fresa-multi-format/hbl-format1-jasper/GENERATED.pdf
+# Ref pin: reports/references/files/fg_hbl_format1_user_ref_draft.pdf
 ```
 
 ### 2026-12-16 — HBL Draft Jasper 14 / FG_HBL_FORMAT_14 dynamic (not accepted)

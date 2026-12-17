@@ -162,13 +162,31 @@ function put(
   const live = printable(text || '');
   if (!live) return;
   wipe(page, Math.max(0, x - 1), y - 1, maxWidth, wipeH, frame);
-  let printableLine = live.slice(0, 90);
-  while (
-    printableLine.length > 1 &&
-    fonts.latin.widthOfTextAtSize(printableLine, size) > maxWidth
-  ) {
-    printableLine = printableLine.slice(0, -1);
+  // Whole-word fit — never mid-word chop multi-word ports / vessel / freight.
+  let printableLine = live;
+  const words = live.split(/\s+/).filter(Boolean);
+  if (fonts.latin.widthOfTextAtSize(live, size) > maxWidth && words.length > 1) {
+    printableLine = '';
+    for (const word of words) {
+      const next = printableLine ? `${printableLine} ${word}` : word;
+      if (printableLine && fonts.latin.widthOfTextAtSize(next, size) > maxWidth) break;
+      printableLine = next;
+    }
+  } else {
+    while (
+      printableLine.length > 1 &&
+      fonts.latin.widthOfTextAtSize(printableLine, size) > maxWidth
+    ) {
+      const breakAt = Math.max(
+        printableLine.lastIndexOf('-'),
+        printableLine.lastIndexOf('/'),
+        printableLine.lastIndexOf('_'),
+      );
+      printableLine =
+        breakAt > 4 ? printableLine.slice(0, breakAt) : printableLine.slice(0, -1);
+    }
   }
+  if (!printableLine) return;
   page.drawText(printableLine, {
     x,
     y,
@@ -258,13 +276,13 @@ export function stampFgHblHkgBoundChrome(
   // Bill of Lading No. — never a job number (JB…).
   const rawBl = String(values.hblNo || '').trim();
   const docNo =
-    rawBl && !/^JB/i.test(rawBl) && !/\bJOB\b/i.test(rawBl) ? rawBl.slice(0, 28) : '';
+    rawBl && !/^JB/i.test(rawBl) && !/\bJOB\b/i.test(rawBl) ? rawBl : '';
   if (docNo) stamp(385, 779.9, docNo, 9, 180);
 
   // Job No. cell (pin Job ref @ ~401,553.6 under "Job No." — wipe value band first).
   if (values.jobNumber) {
     wipe(page, 360, 548, 210, 16, frame);
-    stamp(372, 553.6, `Job ref: ${values.jobNumber}`.slice(0, 34), 8, 190);
+    stamp(372, 553.6, `Job ref: ${values.jobNumber}`, 8, 190);
   }
 
   // Distinct routing fields (fall back to departure/destination when unset).
@@ -276,14 +294,14 @@ export function stampFgHblHkgBoundChrome(
   const preCarriage = values.preCarriage || '';
   const numberOfBls = values.numberOfBls || '';
 
-  if (receipt) stamp(20, 542.5, receipt.slice(0, 40), 8, 140);
-  if (loading) stamp(170, 542.5, loading.slice(0, 40), 8, 120);
+  if (receipt) stamp(20, 542.5, receipt, 8, 140);
+  if (loading) stamp(170, 542.5, loading, 8, 120);
   // Pre-carriage value sits right of its label — never overwrite Job No. / POR values.
-  if (preCarriage) stamp(390, 542.5, preCarriage.slice(0, 28), 8, 100);
-  if (vessel) stamp(20, 515.5, vessel.slice(0, 28), 8, 140);
-  if (discharge) stamp(170, 515.5, discharge.slice(0, 36), 8, 120);
-  if (delivery) stamp(302, 515.5, delivery.slice(0, 36), 8, 140);
-  if (numberOfBls) stamp(478.5, 515.5, numberOfBls.slice(0, 12), 8, 60);
+  if (preCarriage) stamp(390, 542.5, preCarriage, 8, 100);
+  if (vessel) stamp(20, 515.5, vessel, 8, 140);
+  if (discharge) stamp(170, 515.5, discharge, 8, 120);
+  if (delivery) stamp(302, 515.5, delivery, 8, 140);
+  if (numberOfBls) stamp(478.5, 515.5, numberOfBls, 8, 60);
 
   // Pin leaves standalone KGS / CBM unit glyphs beside the cargo value cells.
   wipe(page, 480, 476, 32, 14, frame);
@@ -321,13 +339,13 @@ export function stampFgHblHkgBoundChrome(
     const id = parseContainerIdentity(row.marks);
     if (id.containerLine) {
       anyContainerIdentity = true;
-      stamp(21, cursorY, id.containerLine.slice(0, 48), 8, 145, 12);
+      stamp(21, cursorY, id.containerLine, 8, 145, 12);
     }
     if (row.packages) {
       const pkgs = /PACKAGES|CTN|PKGS/i.test(row.packages)
         ? row.packages
         : `${row.packages} PACKAGES`;
-      stamp(166.2, cursorY, pkgs.slice(0, 20), 8, 60);
+      stamp(166.2, cursorY, pkgs, 8, 60);
     }
     if (!stampedFcl && (id.containerLine || id.typeLine)) {
       stamp(233, cursorY - 1, 'FCL', 8, 40);
@@ -336,15 +354,15 @@ export function stampFgHblHkgBoundChrome(
     if (row.weight) {
       // Wipe value + pin unit band so "100 KGS" appears once (no dual KGS).
       wipe(page, 420, cursorY - 2, 95, 14, frame);
-      stamp(423.9, cursorY, withUnit(row.weight, 'KGS').slice(0, 18), 8, 90);
+      stamp(423.9, cursorY, withUnit(row.weight, 'KGS'), 8, 90);
     }
     if (row.measurement) {
       wipe(page, 505, cursorY - 2, 70, 14, frame);
-      stamp(510.6, cursorY, withUnit(row.measurement, 'CBM').slice(0, 16), 8, 65);
+      stamp(510.6, cursorY, withUnit(row.measurement || '', 'CBM'), 8, 65);
     }
     if (id.typeLine && cursorY - 10.8 >= CARGO_FLOOR_Y) {
       anyContainerIdentity = true;
-      stamp(21, cursorY - 10.8, id.typeLine.slice(0, 28), 8, 140);
+      stamp(21, cursorY - 10.8, id.typeLine, 8, 140);
     }
     if (id.marksOnly) lastMarks = id.marksOnly;
     if (!descriptionSeed && row.description) descriptionSeed = row.description;
@@ -366,13 +384,13 @@ export function stampFgHblHkgBoundChrome(
   }
 
   // Marks & Nos. band (left of description) — never the container column header row.
+  // Never invent NIL MARKS — empty marks stay blank when bound/missing.
   const marksLive = printable(values.marks || lastMarks || '');
-  stamp(21, 436.6, (marksLive || 'NIL MARKS').slice(0, 40), 8, 140);
+  if (marksLive) stamp(21, 436.6, marksLive, 8, 140);
 
-  const freight = normalizeFreight(values.prepaidMark || '');
+  const freight = normalizeFreight(values.prepaidMark || values.freightTermsNote || '');
   if (freight) {
-    stamp(233, 421, freight.slice(0, 28), 8, 200);
-    stamp(233, 410.3, "ALL DESTINATION CHARGES ARE CONSIGNEE'S ACCOUNT", 8, 220);
+    stamp(233, 421, freight, 8, 200);
   }
 
   const containerType = String(values.containerType || '').trim();
@@ -385,16 +403,15 @@ export function stampFgHblHkgBoundChrome(
         : values.pieces
           ? `TOTAL : (${values.pieces}) PACKAGES ONLY`
           : '');
-  if (inWords) stamp(146, 194.5, inWords.slice(0, 42), 8, 240);
-  if (values.executedOn) stamp(460, 188.3, values.executedOn.slice(0, 16), 8, 80);
+  if (inWords) stamp(146, 194.5, inWords, 8, 240);
+  if (values.executedOn) stamp(460, 188.3, values.executedOn, 8, 80);
 
   if (freight) {
-    stamp(21, 153.5, freight.slice(0, 28), 8, 160);
+    stamp(21, 153.5, freight, 8, 160);
     const payableAt = String(values.portOfLoading || values.departure || '').trim();
     if (payableAt) {
-      stamp(21, 140.5, `PAYABLE AT : ${payableAt}`.slice(0, 40), 8, 180);
+      stamp(21, 140.5, `PAYABLE AT : ${payableAt}`, 8, 180);
     }
-    stamp(21, 127.7, 'AS ARRANGED', 8, 100);
   }
 
   // Branding `signatureBy` already paints "By {company}" — do not double-stamp.
@@ -402,7 +419,7 @@ export function stampFgHblHkgBoundChrome(
     .replace(/\/.*$/, '')
     .trim();
   if (carrierName && !/^\d+$/.test(carrierName)) {
-    stamp(309, 44.5, carrierName.slice(0, 28), 8, 160);
+    stamp(309, 44.5, carrierName, 8, 160);
   }
 
   stamp(21, 29.7, 'Place and Date of Issue', 8, 100);
@@ -410,6 +427,7 @@ export function stampFgHblHkgBoundChrome(
     .map((p) => String(p || '').trim())
     .filter(Boolean)
     .join(' ');
-  if (placeDate) stamp(121, 29.5, placeDate.slice(0, 36), 8, 200);
+  if (placeDate) stamp(121, 29.5, placeDate, 8, 200);
   // DRAFT already stamped for all HKG generates (bound + unbound).
+  strokeFgHblHkgSectionGrid(page);
 }

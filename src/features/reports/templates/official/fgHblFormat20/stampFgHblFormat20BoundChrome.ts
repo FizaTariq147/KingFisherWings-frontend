@@ -1,81 +1,22 @@
-import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import {
+  hblPackagesLine,
+  hblPrintable,
+  hblPutLine,
+  hblPutWrapped,
+  hblWithUnit,
+  hblWipe,
+} from '../hblShared/hblBoundText';
+import { strokeFgHblFormat20SectionGrid } from './stampFgHblFormat20Chrome';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
 type PageFrame = { left: number; right: number; top: number; bottom: number };
 
-const INK = rgb(0.05, 0.05, 0.08);
-
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function wipe(
-  page: PDFPage,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  frame?: PageFrame | null,
-): void {
-  let wx = Math.max(0, x);
-  let wy = Math.max(0, y);
-  let ww = Math.max(1, width);
-  let wh = Math.max(1, height);
-  if (frame) {
-    wx = Math.max(frame.left, wx);
-    wy = Math.max(frame.bottom, wy);
-    const right = Math.min(frame.right, wx + ww);
-    const top = Math.min(frame.top, wy + wh);
-    ww = Math.max(1, right - wx);
-    wh = Math.max(1, top - wy);
-  }
-  page.drawRectangle({
-    x: wx,
-    y: wy,
-    width: ww,
-    height: wh,
-    color: rgb(1, 1, 1),
-    borderWidth: 0,
-  });
-}
-
-function put(
-  page: PDFPage,
-  fonts: FaceFonts,
-  frame: PageFrame | null | undefined,
-  x: number,
-  y: number,
-  text: string | undefined,
-  size: number,
-  maxWidth: number,
-): void {
-  const live = printable(text || '');
-  if (!live) return;
-  wipe(page, Math.max(0, x - 1), y - 1, maxWidth + 2, size + 2, frame);
-  let line = live;
-  while (line.length > 1 && fonts.latin.widthOfTextAtSize(line, size) > maxWidth) {
-    line = line.slice(0, -1);
-  }
-  page.drawText(line, {
-    x,
-    y,
-    size: Math.max(6, Math.min(size, 14)),
-    font: fonts.latin,
-    color: INK,
-  });
-}
-
-function withUnit(value: string, unit: string): string {
-  const v = String(value || '').trim();
-  if (!v) return '';
-  return new RegExp(unit, 'i').test(v) ? v : `${v} ${unit}`;
-}
+const SIZE = 8;
+/** Container particulars band floor — stay above charges transition H 238. */
+const CONTAINER_FLOOR_Y = 250;
+const CONTAINER_ROW_GAP = 12;
 
 function normalizeFreight(raw: string): string {
   const freightRaw = String(raw || '').trim();
@@ -87,27 +28,66 @@ function normalizeFreight(raw: string): string {
       : `FREIGHT ${freightRaw.toUpperCase()}`;
 }
 
-function firstContainer(values: Record<string, string>): {
-  number: string;
-  type: string;
-  seal: string;
-} {
-  const raw = printable(values.containerNo || '');
-  const type = printable(values.containerType || '');
-  const sealFromJoined = raw.match(/\bSEAL\s*NO\.?\s*:?\s*(.+)$/i);
-  const seal = printable(values.sealNo || '') || printable(sealFromJoined?.[1] || '');
+/** Short freight word for the Freight Terms cell (pin: PREPAID). */
+function freightTermsWord(raw: string): string {
+  const t = hblPrintable(raw).toUpperCase();
+  if (!t) return '';
+  if (/\bCOLLECT\b/.test(t)) return 'COLLECT';
+  if (/\bPREPAID\b/.test(t)) return 'PREPAID';
+  return t.slice(0, 24);
+}
+
+/** All container identities from joined containerNo and/or containerRows. */
+function allContainerRows(
+  values: Record<string, string>,
+  data: OfficialFaceData,
+): Array<{ number: string; type: string; seal: string }> {
+  const type = hblPrintable(values.containerType || data.containerType || '');
+  const sealGlobal = hblPrintable(values.sealNo || data.sealNo || '');
+  const raw = hblPrintable(values.containerNo || data.containerNo || '');
   const withoutSeal = raw.replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '').trim();
-  const number =
-    withoutSeal
-      .split(/[,;/|]+/)
-      .map((p) => printable(p))
-      .filter(Boolean)[0] || '';
-  return { number, type, seal };
+  const fromJoined = withoutSeal
+    .split(/[,;/|]+/)
+    .map((p) => hblPrintable(p))
+    .filter(Boolean)
+    .filter((p, i, all) => all.findIndex((x) => x.toUpperCase() === p.toUpperCase()) === i);
+
+  if (fromJoined.length) {
+    return fromJoined.map((number, i) => ({
+      number,
+      type: i === 0 ? type : '',
+      seal: i === 0 ? sealGlobal : '',
+    }));
+  }
+
+  const rows = data.containerRows || [];
+  if (!rows.length) return [];
+  return rows
+    .map((row) => {
+      const marks = hblPrintable(row.marks || '');
+      const number =
+        marks
+          .split(/[,;/|]+/)
+          .map((p) => hblPrintable(p))
+          .filter(Boolean)[0] || '';
+      return { number, type: '', seal: '' };
+    })
+    .filter((r) => r.number)
+    .filter(
+      (r, i, all) =>
+        all.findIndex((x) => x.number.toUpperCase() === r.number.toUpperCase()) === i,
+    )
+    .map((r, i) => ({
+      ...r,
+      type: i === 0 ? type : '',
+      seal: i === 0 ? sealGlobal : '',
+    }));
 }
 
 /**
- * FG_HBL_FORMAT_20 — live routing / container / cargo at pin anchors.
+ * FG_HBL_FORMAT_20 — live routing / container / cargo / footer at pin anchors.
  * Parties stay on the generic Shipper band; label colors untouched.
+ * Multi-container jobs stamp every container identity row (dynamic).
  */
 export function stampFgHblFormat20BoundChrome(
   page: PDFPage,
@@ -120,13 +100,35 @@ export function stampFgHblFormat20BoundChrome(
 ): void {
   if (!/^FG_HBL_FORMAT_20$/i.test(face.code) || !data.entityBound) return;
 
-  const stamp = (x: number, y: number, text: string | undefined, size: number, maxWidth: number) =>
-    put(page, fonts, frame, x, y, text, size, maxWidth);
+  hblWipe(page, 22, 512, 270, 14, frame);
+  hblWipe(page, 22, 484, 270, 14, frame);
+  hblWipe(page, 22, 456, 270, 14, frame);
+  // Cargo + multi-container particulars band.
+  hblWipe(page, 22, CONTAINER_FLOOR_Y, 510, 418.5 - CONTAINER_FLOOR_Y + 8, frame);
+  // Footer VALUE bands only — never nick labels
+  // (Type/Place @189.5, Originals/Date @160.5–161.5, Freight/SOB @131.5, Charges @216.5).
+  hblWipe(page, 22, 198, 170, 14, frame); // Charges Name values under label @216.5
+  hblWipe(page, 202, 198, 90, 14, frame); // Terms values
+  hblWipe(page, 302, 198, 250, 14, frame); // Invoice Party values
+  hblWipe(page, 22, 168, 130, 14, frame); // Type of Service value @175.5
+  hblWipe(page, 160, 168, 130, 14, frame); // Place of Issue value @175.5
+  hblWipe(page, 22, 140, 130, 14, frame); // Originals value @147.5
+  hblWipe(page, 160, 140, 130, 14, frame); // Date of Issue value @147.5
+  hblWipe(page, 22, 114, 130, 10, frame); // Freight Terms value @117.5
+  hblWipe(page, 160, 114, 130, 10, frame); // Shipped on Board value @117.5
+  // Top Booking / Bill of Lading chips (pin samples skipped when bound).
+  hblWipe(page, 300, 734, 128, 16, frame);
+  hblWipe(page, 434, 734, 136, 16, frame);
+  // Bottom "Bill of Lading Number" value (label @23,23.3 stays).
+  hblWipe(page, 138, 18, 220, 14, frame);
 
-  wipe(page, 20, 512, 280, 16, frame);
-  wipe(page, 20, 484, 280, 16, frame);
-  wipe(page, 20, 456, 280, 16, frame);
-  wipe(page, 20, 340, 520, 90, frame);
+  const blNo = hblPrintable(values.hblNo || data.hblNo || '');
+  const bookingNo = hblPrintable(values.bookingNo || data.bookingNo || '');
+  if (bookingNo) hblPutLine(page, fonts, frame, 302, 742.3, bookingNo, SIZE, 120);
+  if (blNo) {
+    hblPutLine(page, fonts, frame, 436, 742.3, blNo, SIZE, 130);
+    hblPutLine(page, fonts, frame, 141, 23.3, blNo, 10, 200);
+  }
 
   const receipt = values.placeOfReceipt || values.departure || '';
   const loading = values.portOfLoading || values.departure || '';
@@ -135,31 +137,152 @@ export function stampFgHblFormat20BoundChrome(
   const delivery = values.placeOfDelivery || values.destination || '';
   const preCarriage = values.preCarriage || '';
 
-  if (preCarriage) stamp(24, 520.5, preCarriage, 8, 130);
-  if (receipt) stamp(164, 520.5, receipt, 8, 130);
-  if (vessel) stamp(24, 492.5, vessel, 8, 130);
-  if (loading) stamp(164, 492.5, loading, 8, 130);
-  if (discharge) stamp(24, 464.5, discharge, 8, 130);
-  if (delivery) stamp(162, 464.5, delivery, 8, 130);
+  if (preCarriage) {
+    hblPutWrapped(page, fonts, frame, 24, 520.5, preCarriage, SIZE, 130, 2, 9, {
+      wipeCeiling: 532,
+      floorY: 505,
+    });
+  }
+  if (receipt) {
+    hblPutWrapped(page, fonts, frame, 164, 520.5, receipt, SIZE, 130, 2, 9, {
+      wipeCeiling: 532,
+      floorY: 505,
+    });
+  }
+  if (vessel) {
+    hblPutWrapped(page, fonts, frame, 24, 492.5, vessel, SIZE, 130, 2, 9, {
+      wipeCeiling: 504,
+      floorY: 477,
+    });
+  }
+  if (loading) {
+    hblPutWrapped(page, fonts, frame, 164, 492.5, loading, SIZE, 130, 2, 9, {
+      wipeCeiling: 504,
+      floorY: 477,
+    });
+  }
+  if (discharge) {
+    hblPutWrapped(page, fonts, frame, 24, 464.5, discharge, SIZE, 130, 2, 9, {
+      wipeCeiling: 476,
+      floorY: 449,
+    });
+  }
+  if (delivery) {
+    hblPutWrapped(page, fonts, frame, 162, 464.5, delivery, SIZE, 130, 2, 9, {
+      wipeCeiling: 476,
+      floorY: 449,
+    });
+  }
 
-  if (values.marks) stamp(23, 418.5, values.marks, 8, 70);
-  if (values.pieces) stamp(192, 418.5, values.pieces, 8, 50);
-  if (values.nature) stamp(252, 418.5, values.nature, 8, 200);
+  const rows = allContainerRows(values, data);
+  const containerNos = rows.map((r) => r.number).filter(Boolean);
+
+  // Marks column: real marks only. marksFromJob often falls back to joined
+  // container nos — never echo those again above the container stack.
+  const marks = hblPrintable(values.marks || '');
+  const marksTokens = marks
+    .split(/[,;/|]+/)
+    .map((p) => hblPrintable(p))
+    .filter(Boolean);
+  const marksOnlyContainers =
+    marksTokens.length > 0 &&
+    marksTokens.every((t) =>
+      containerNos.some((c) => c.toUpperCase() === t.toUpperCase()),
+    );
+  const realMarks = marks && !marksOnlyContainers ? marks : '';
+  if (realMarks) {
+    hblPutWrapped(page, fonts, frame, 23, 418.5, realMarks, SIZE, 70, 3, 10, {
+      wipeCeiling: 426,
+      floorY: 390,
+    });
+  }
+  if (values.pieces) hblPutLine(page, fonts, frame, 192, 418.5, values.pieces, SIZE, 50);
+  const goods = hblPrintable(values.nature || values.commodity || values.cargo || '');
+  if (goods) {
+    hblPutWrapped(page, fonts, frame, 252, 418.5, goods, SIZE, 200, 3, 10, {
+      wipeCeiling: 426,
+      floorY: 390,
+    });
+  }
   if (values.grossWeight) {
-    stamp(512.9, 418.5, withUnit(values.grossWeight, 'KGS'), 8, 70);
+    hblPutLine(page, fonts, frame, 512.9, 418.5, hblWithUnit(values.grossWeight, 'KGS'), SIZE, 70);
   }
-  const freight = normalizeFreight(values.prepaidMark || '');
-  if (freight) stamp(252, 397, freight, 8, 200);
+  const freightRaw =
+    values.prepaidMark || values.freightTermsNote || values.incoterm || '';
+  const freight = normalizeFreight(freightRaw);
+  if (freight) hblPutLine(page, fonts, frame, 252, 386.3, freight, SIZE, 200);
 
-  const { number, type, seal } = firstContainer(values);
-  if (number) stamp(23, 351.5, number, 8, 95);
-  if (type) stamp(127, 351.5, type, 8, 90);
-  if (seal) stamp(231, 351.5, seal, 8, 90);
-  if (values.pieces) {
-    const pkgs = /PACKAGES|CTN|PKGS/i.test(values.pieces)
-      ? values.pieces
-      : `${values.pieces} PACKAGES`;
-    stamp(342, 351.5, pkgs, 8, 120);
+  // Dynamic container particulars — one row per container (not first-only).
+  rows.forEach((row, i) => {
+    const y = 351.5 - i * CONTAINER_ROW_GAP;
+    if (y < CONTAINER_FLOOR_Y) return;
+    if (row.number) hblPutLine(page, fonts, frame, 23, y, row.number, SIZE, 95);
+    if (row.type) hblPutLine(page, fonts, frame, 127, y, row.type, SIZE, 90);
+    if (row.seal) hblPutLine(page, fonts, frame, 231, y, row.seal, SIZE, 90);
+    if (i === 0 && values.pieces) {
+      hblPutLine(page, fonts, frame, 342, y, hblPackagesLine(values.pieces), SIZE, 120);
+    }
+    if (i === 0 && values.grossWeight) {
+      hblPutLine(page, fonts, frame, 476, y, values.grossWeight, SIZE, 80);
+    }
+  });
+
+  // Charges Name / Terms / Invoice Party (pin labels @216.5; values under H 225).
+  const chargesName = hblPrintable(
+    (data.lines || [])
+      .map((line) => hblPrintable(line.description || ''))
+      .filter(Boolean)[0] ||
+      data.remarks ||
+      '',
+  );
+  if (chargesName) {
+    hblPutWrapped(page, fonts, frame, 23, 206.5, chargesName, SIZE, 170, 2, 9, {
+      wipeCeiling: 216,
+      floorY: 198,
+    });
   }
-  if (values.grossWeight) stamp(476, 351.5, values.grossWeight, 8, 80);
+  const termsCell = freightTermsWord(freightRaw);
+  if (termsCell) hblPutLine(page, fonts, frame, 202, 206.5, termsCell, SIZE, 90);
+  const invoiceParty = hblPrintable(
+    (data.billToLines || []).map(hblPrintable).filter(Boolean)[0] ||
+      (data.consigneeLines || []).map(hblPrintable).filter(Boolean)[0] ||
+      '',
+  );
+  if (invoiceParty) {
+    hblPutWrapped(page, fonts, frame, 302, 206.5, invoiceParty, SIZE, 250, 2, 9, {
+      wipeCeiling: 216,
+      floorY: 198,
+    });
+  }
+
+  // Type of Service / Place of Issue / Originals / Date / Freight / SOB (pin ys).
+  // Values sit under labels — keep wipeCeiling below label baselines.
+  const service = hblPrintable(values.loadType || data.loadType || '');
+  if (service) hblPutLine(page, fonts, frame, 22, 175.5, service, SIZE, 130);
+  const issuePlace = hblPrintable(values.executedAt || data.executedAt || '');
+  if (issuePlace) {
+    hblPutWrapped(page, fonts, frame, 162, 175.5, issuePlace, SIZE, 130, 1, 9, {
+      wipeCeiling: 184,
+      floorY: 168,
+    });
+  }
+  const originals = hblPrintable(values.numberOfBls || data.numberOfBls || '');
+  if (originals) hblPutLine(page, fonts, frame, 22, 147.5, originals, SIZE, 130);
+  const issueDate = hblPrintable(
+    values.executedOn ||
+      data.executedOn ||
+      (data as OfficialFaceData & { invoiceDate?: string }).invoiceDate ||
+      '',
+  );
+  if (issueDate) hblPutLine(page, fonts, frame, 162, 147.5, issueDate, SIZE, 130);
+  if (termsCell) hblPutLine(page, fonts, frame, 22, 117.5, termsCell, SIZE, 130);
+  const sob = hblPrintable(
+    values.shippedOnBoardDate ||
+      data.shippedOnBoardDate ||
+      (data as OfficialFaceData & { onBoardDate?: string }).onBoardDate ||
+      '',
+  );
+  if (sob) hblPutLine(page, fonts, frame, 162, 117.5, sob, SIZE, 130);
+
+  strokeFgHblFormat20SectionGrid(page);
 }

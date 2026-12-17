@@ -3,4 +3,7 @@ export {
   isFgHblMagiclogisysCode,
 } from './fgHblMagiclogisys.types';
 export { mapFgHblMagiclogisysFaceData } from './mapFgHblMagiclogisysFaceData';
-export { stampFgHblMagiclogisysBoundChrome } from './stampFgHblMagiclogisysBoundChrome';
+export {
+  stampFgHblMagiclogisysBoundChrome,
+  strokeFgHblMagiclogisysSectionGrid,
+} from './stampFgHblMagiclogisysBoundChrome';
