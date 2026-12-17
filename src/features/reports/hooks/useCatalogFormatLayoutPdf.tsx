@@ -44,11 +44,15 @@ type UseCatalogFormatLayoutPdfArgs = {
   catalogGenerateOptions?: Partial<GenerateCatalogLayoutPdfOptions>;
 };
 
-/** Invoice or job deep-link → always entity-bound (no pin demo restore). */
+/** Invoice, job, or quotation deep-link → always entity-bound (no pin demo restore). */
 export function forceCatalogFormatEntityBound(
   context?: ReportContextIds | null,
 ): boolean {
-  return Boolean(context?.invoice_id?.trim() || context?.job_id?.trim());
+  return Boolean(
+    context?.invoice_id?.trim() ||
+      context?.job_id?.trim() ||
+      context?.quotation_id?.trim(),
+  );
 }
 
 /**

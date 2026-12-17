@@ -42,10 +42,13 @@ export function mapFgHblMagiclogisysFaceData(
     nature,
     packagesLine: data.pieces ? `${data.pieces} PACKAGES ONLY` : undefined,
     marks: data.marks || data.handling,
-    containerNo: [data.containerNo, data.sealNo ? `SEAL NO. : ${data.sealNo}` : '']
-      .filter(Boolean)
-      .join(' / ') || data.containerNo,
+    // Keep numbers (+ optional seal) separate from type so chrome can stack lines.
+    containerNo:
+      [data.containerNo, data.sealNo ? `SEAL NO. : ${data.sealNo}` : '']
+        .filter(Boolean)
+        .join(' / ') || data.containerNo,
     containerType: data.containerType,
+    sealNo: data.sealNo,
     containersInWords: data.containersInWords,
     placeOfReceipt: dashBlank(data.placeOfReceipt) || dashBlank(data.pol),
     portOfLoading: dashBlank(data.portOfLoading) || dashBlank(data.pol),

@@ -22,12 +22,14 @@ async function pdfTextAll(blob: Blob): Promise<string> {
 }
 
 describe('generateProofOfDeliveryReportFormatPdf', () => {
-  it('matches Proof Of Delivery (+ hidden RPM aliases)', () => {
+  it('matches Proof Of Delivery (+ FG / hidden RPM aliases)', () => {
     expect(isProofOfDeliveryReportFormatCode(PROOF_OF_DELIVERY_REPORT_FORMAT_CODE)).toBe(true);
+    expect(isProofOfDeliveryReportFormatCode('FG_PROOF_OF_DELIVERY')).toBe(true);
     expect(isProofOfDeliveryReportFormatCode(PROOF_OF_DELIVERY_RPM_REF_275_CODE)).toBe(true);
     expect(isProofOfDeliveryReportFormatCode(PROOF_OF_DELIVERY_RPM_SAMPLE_CODE)).toBe(true);
     expect(isProofOfDeliveryReportFormatCode('PREALERT_USA_JASPER_REPORT_FORMAT')).toBe(false);
     expect(prefersDedicatedClientPdfOverPack(PROOF_OF_DELIVERY_REPORT_FORMAT_CODE)).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('FG_PROOF_OF_DELIVERY')).toBe(true);
   });
 
   it('returns null for unrelated codes', async () => {

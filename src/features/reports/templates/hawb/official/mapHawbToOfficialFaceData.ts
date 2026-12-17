@@ -11,7 +11,7 @@ import { hawbFirstFlightCode, hawbIsPrepaid, hawbNatureLines } from './hawbOffic
  * Drop URL/email only (not face content). Cap at maxLines soft rows so a
  * huge paste cannot flood the cell; prefer name+address over trailing phones.
  */
-function wrapPartyLines(rows: string[], maxLines = 8): string[] {
+function wrapPartyLines(rows: string[], maxLines = 16): string[] {
   const cleaned = rows
     .map((l) => l.trim())
     .filter(Boolean)
@@ -23,6 +23,7 @@ function wrapPartyLines(rows: string[], maxLines = 8): string[] {
     if (/^\+?\d[\d\s\-()]{6,}$/.test(row)) phones.push(row);
     else body.push(row);
   }
+  // Soft cap only — pin band stamps what fits; overflow continues before T&C.
   return [...body, ...phones].slice(0, maxLines);
 }
 
@@ -43,7 +44,7 @@ export function mapHawbToOfficialFaceData(
   const prepaid = hawbIsPrepaid(model.handling, model.accounting);
   const byCarrier = hawbFirstFlightCode(model.flightDate, model.carrier);
   const arranged = model.pieces || model.grossWeight ? 'AS ARRANGED' : '';
-  const nature = hawbNatureLines(model.natureOfGoods || '', model.handling || '', 2)
+  const nature = hawbNatureLines(model.natureOfGoods || '', model.handling || '', 8)
     .filter((l) => !/^DIMS\b/i.test(l))
     .join('\n');
 

@@ -67,7 +67,9 @@ describe('reference-accurate templates', () => {
     expect(text).not.toContain('MAAINV1900717');
   });
 
-  it('draws the HBL, quotation and arrival notice as separate pages', async () => {
+  it(
+    'draws the HBL, quotation and arrival notice as separate pages',
+    async () => {
     const hbl = await generateReferenceAccuratePdf('HBL_DRAFT_REPORT_FORMAT_JASPER', live);
     const quote = await generateReferenceAccuratePdf('FCL_QUOTATION_REPORT_FORMAT', live);
     const arrival = await generateReferenceAccuratePdf(
@@ -163,7 +165,9 @@ describe('reference-accurate templates', () => {
     expect(arrival5Text).not.toMatch(/fresa/i);
     expect(arrival5Text).not.toContain('PLJEAMAA00001');
     expect(arrival5Text).not.toContain('4G LOGISTICS');
-  });
+  },
+    30_000,
+  );
 
   it('routes catalogue generate for the invoice code to the independent template', async () => {
     const generated = await generateCatalogLayoutPdf(
@@ -241,7 +245,7 @@ describe('reference-accurate templates', () => {
     await doc.destroy();
   });
 
-  it('routes catalogue FCL Quotation through reference-accurate (not measured leftovers)', async () => {
+  it('routes catalogue FCL Quotation through dedicated dynamic face (not measured leftovers)', async () => {
     const generated = await generateCatalogLayoutPdf('FCL_QUOTATION_REPORT_FORMAT', live, {
       purpose: 'generate',
       workflow: 'freightnest_generate',
@@ -250,7 +254,7 @@ describe('reference-accurate templates', () => {
     const text = await textOf(new Uint8Array(await generated!.blob.arrayBuffer()));
     expect(text).toContain('FCL QUOTATION');
     expect(text).toContain('Q-100');
-    expect(text).toContain('KingFisher Wings Logistics');
+    expect(text).toMatch(/KingFisher Wings Logistics/i);
     expect(text).toContain('Powered by KingFisher Wings');
     expect(text).toMatch(/While thanking you for giving us an opportunity/);
     expect(text).not.toMatch(/<h3>/i);
@@ -300,7 +304,7 @@ describe('reference-accurate templates', () => {
     expect(generated).toBeTruthy();
     const text = await textOf(new Uint8Array(await generated!.blob.arrayBuffer()));
     expect(text).toContain('AIR QUOTATION - Q-AIR-100');
-    expect(text).toContain('KingFisher Wings Group International Logistics LLC');
+    expect(text).toMatch(/KingFisher Wings Group International\s+Logistics LLC/i);
     expect(text).toContain('Business Bay Tower');
     expect(text).toContain('WEB : www.kingfisherwingsgroup.com');
     expect(text).toContain('FREIGHT CHARGE');

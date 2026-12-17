@@ -57,6 +57,14 @@ type Props = {
 export function CatalogFormatAutoOpen({ code, context, autoOpen = true }: Props) {
   if (!code || !isClientLayoutFallbackEnabled()) return null;
 
+  // Named commercial quotation faces (incl. Quotation flow layout) use catalog
+  // pdf-lib generators — prefer those over the generic flow pdfmake path.
+  if (code.trim().toUpperCase() === 'QUOTATION_FLOW_1') {
+    return (
+      <OtherReportsFormatAutoPdf code={code} context={context} autoOpen={autoOpen} />
+    );
+  }
+
   if (isClientFlowInvoiceCode(code)) {
     return <FlowInvoiceAutoPdf code={code} context={context} autoOpen={autoOpen} />;
   }

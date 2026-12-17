@@ -24,6 +24,10 @@ import { generateHawbSparsePdf, isHawbSparseNativeCode } from './generateHawbSpa
 import { generateOfficialMeasuredPdf } from '../../official/generateOfficialMeasuredPdf';
 import { getOfficialMeasuredFace } from '../../official/officialFaceRegistry';
 import { mapHawbToOfficialFaceData } from './mapHawbToOfficialFaceData';
+import {
+  appendHawbOverflowContinuationPdf,
+  estimateHawbBandOverflow,
+} from './appendHawbOverflowContinuation';
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -120,6 +124,21 @@ export async function generateHawbOfficialPdf(
       measuredOpts,
     );
     let layoutBlob = measuredBlob;
+    // Overflow party/nature → continuation page(s) before unchanged Airway T&C.
+    const overflow = estimateHawbBandOverflow({
+      shipperLines: faceData.shipperLines,
+      consigneeLines: faceData.consigneeLines,
+      notifyLines: faceData.notifyLines,
+      nature: faceData.nature,
+    });
+    if (overflow.length) {
+      layoutBlob = await appendHawbOverflowContinuationPdf(layoutBlob, overflow, {
+        hawbNo: faceData.hawbNo,
+        mawbNo: faceData.mawbNo,
+        jobNo: faceData.jobNumber,
+        companyName: faceData.companyName,
+      });
+    }
     const appendTerms =
       typeof options.appendCustomerTerms === 'boolean' ? options.appendCustomerTerms : true;
     if (appendTerms) {

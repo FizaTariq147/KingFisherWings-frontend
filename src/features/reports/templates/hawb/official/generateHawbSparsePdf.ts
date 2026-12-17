@@ -13,6 +13,10 @@ import {
 } from './overlays/hawbOriginal1.fields';
 import { HAWB_ORIGINAL2_OVERLAY_SLOTS } from './overlays/hawbOriginal2.fields';
 import { sparseValueForSlot } from './sparseSlotValues';
+import {
+  appendHawbOverflowContinuationPdf,
+  type HawbOverflowSection,
+} from './appendHawbOverflowContinuation';
 
 /**
  * Vector sparse Original-1 / Original-2 PDF.
@@ -30,13 +34,12 @@ async function loadFontBytes(path: string): Promise<Uint8Array | null> {
   }
 }
 
-/** Word-wrap one logical line into ≤maxLines that fit maxWidth (last line may …). */
+/** Word-wrap one logical line; never ellipsis — overflow goes to continuation. */
 function wrapSparseLine(
   font: PDFFont,
   text: string,
   size: number,
   maxWidth: number,
-  maxLines: number,
 ): string[] {
   const cleaned = text.trim();
   if (!cleaned) return [];
@@ -44,28 +47,20 @@ function wrapSparseLine(
   const words = cleaned.split(/\s+/).filter(Boolean);
   const out: string[] = [];
   let current = '';
-  for (let i = 0; i < words.length; i += 1) {
-    const word = words[i]!;
+  for (const word of words) {
     const next = current ? `${current} ${word}` : word;
     if (current && font.widthOfTextAtSize(next, size) > maxWidth) {
       out.push(current);
       current = word;
-      if (out.length >= maxLines) {
-        const rest = [word, ...words.slice(i + 1)].join(' ');
-        let last = rest;
-        while (last.length > 1 && font.widthOfTextAtSize(`${last}…`, size) > maxWidth) {
-          last = last.slice(0, -1);
-        }
-        out[maxLines - 1] = `${last}…`;
-        return out.slice(0, maxLines);
-      }
       continue;
     }
     current = next;
   }
   if (current) out.push(current);
-  return out.slice(0, maxLines);
+  return out;
 }
+
+const SPARSE_FACE_MAX_LINES = 8;
 
 function drawMultiline(
   page: PDFPage,
@@ -76,15 +71,16 @@ function drawMultiline(
   font: PDFFont,
   maxWidth: number,
   align: 'left' | 'right' | 'center' = 'left',
-): void {
+): string[] {
   const logical = text.split(/\n/).map((l) => l.trim()).filter(Boolean);
   const lines: string[] = [];
   for (const row of logical) {
-    if (lines.length >= 6) break;
-    lines.push(...wrapSparseLine(font, row, size, maxWidth, 6 - lines.length));
+    lines.push(...wrapSparseLine(font, row, size, maxWidth));
   }
+  const onFace = lines.slice(0, SPARSE_FACE_MAX_LINES);
+  const overflow = lines.slice(SPARSE_FACE_MAX_LINES);
   let y = yTop;
-  for (const draw of lines.slice(0, 6)) {
+  for (const draw of onFace) {
     let drawX = x;
     const w = font.widthOfTextAtSize(draw, size);
     if (align === 'right') drawX = x + maxWidth - w;
@@ -98,6 +94,7 @@ function drawMultiline(
     });
     y -= size * 1.15;
   }
+  return overflow;
 }
 
 export type GenerateHawbSparsePdfOptions = {
@@ -140,6 +137,7 @@ export async function generateHawbSparsePdf(
   // White page — Fresa Original samples are data-only (preprinted stationery provides boxes).
   page.drawRectangle({ x: 0, y: 0, width, height, color: rgb(1, 1, 1) });
 
+  const overflowSections: HawbOverflowSection[] = [];
   for (const slot of slots) {
     const value = sparseValueForSlot(slot.id, model, layout);
     if (!value || /fresa/i.test(value)) continue;
@@ -151,7 +149,13 @@ export async function generateHawbSparsePdf(
     // CSS top% → PDF baseline near top of band (matches pin baselineY).
     const yTop = height - (slot.topPct / 100) * height;
 
-    drawMultiline(page, value, x, yTop, size, font, maxW, slot.align ?? 'left');
+    const overflow = drawMultiline(page, value, x, yTop, size, font, maxW, slot.align ?? 'left');
+    if (overflow.length) {
+      overflowSections.push({
+        title: `${slot.id.replace(/_/g, ' ')} (continued)`,
+        lines: overflow,
+      });
+    }
   }
 
   // Optional org logo — Issued-by / right of shipper (never over shipper). Pin has none.
@@ -179,9 +183,19 @@ export async function generateHawbSparsePdf(
   const bytes = await doc.save();
   let blob = new Blob([bytes], { type: 'application/pdf' });
 
+  if (overflowSections.length) {
+    blob = await appendHawbOverflowContinuationPdf(blob, overflowSections, {
+      hawbNo: model.hawbNo,
+      mawbNo: model.mawbNo,
+      jobNo: model.jobNo,
+      companyName: model.companyName,
+    });
+  }
+
   const appendTerms =
     typeof options.appendCustomerTerms === 'boolean' ? options.appendCustomerTerms : true;
   if (appendTerms) {
+    // Airway T&C copied as-is after face (+ optional continuation) — never redrawn.
     blob = await appendOfficialCustomerTermsPdf(blob, {
       kind: 'airway',
       formatCode: layout.code,

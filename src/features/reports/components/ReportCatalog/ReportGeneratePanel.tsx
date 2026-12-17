@@ -295,7 +295,12 @@ export function ReportGeneratePanel({
     const packReady = isReportPackReady(resolved);
     const dedicatedClientFace = prefersDedicatedClientPdfOverPack(resolved.code);
 
-    if (format === 'PDF' && isClientFlowInvoiceCode(resolved.code)) {
+    // Dedicated quotation faces (e.g. QUOTATION_FLOW_1) beat the generic flow pdfmake path.
+    if (
+      format === 'PDF' &&
+      isClientFlowInvoiceCode(resolved.code) &&
+      !dedicatedClientFace
+    ) {
       setClientGenerating(true);
       try {
         const record = await loadInvoiceFlowRecord(contextIds);

@@ -565,6 +565,9 @@ import {
 } from './hblDraftFormat149';
 import { stampFgHblMagiclogisysBoundChrome } from './fgHblMagiclogisys/stampFgHblMagiclogisysBoundChrome';
 import { stampFgHblFormat14BoundChrome } from './fgHblFormat14/stampFgHblFormat14BoundChrome';
+import { stampFgHblFormat16BoundChrome } from './fgHblFormat16/stampFgHblFormat16BoundChrome';
+import { stampFgHblFormat20BoundChrome } from './fgHblFormat20/stampFgHblFormat20BoundChrome';
+import { stampHblDraftFormat23BoundChrome } from './hblDraftFormat23/stampHblDraftFormat23BoundChrome';
 import type {
   OfficialFaceData,
   OfficialMeasuredFace,
@@ -5164,6 +5167,16 @@ function drawFacePage(
       continue;
     }
     if (!text) continue;
+    // FORMAT_23 page 1: measured extract mixes page-2 conditions (≤4.5pt) over the
+    // Shipper/routing/cargo grid — skip so live chrome is not collapsed/overlapped.
+    if (
+      isHblFacePage &&
+      /^HBL_DRAFT_REPORT_FORMAT_23$/i.test(face.code) &&
+      pageIndex === 0 &&
+      (size || 8) <= 4.5
+    ) {
+      continue;
+    }
     // HAWB measured faces: never leave pin demo cargo glyphs under live stamps.
     if (isHawbFacePage && hawbDemoLeftover.test(text)) continue;
     // Keep "Beneficiary Name: YOUR COMPANY NAME" for placeholder swap — leftover
@@ -7329,7 +7342,13 @@ function drawFacePage(
     // FORMAT_148: parties stamped in bound chrome (generic stamp mis-anchors on the label row).
     !/^HBL_DRAFT_REPORT_FORMAT_148$/i.test(face.code) &&
     // FORMAT_149: parties stamped in bound chrome (generic stamp mis-anchors on the label row).
-    !/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code)
+    !/^HBL_DRAFT_REPORT_FORMAT_149$/i.test(face.code) &&
+    // Magic / Format-10 / Format-14 / Format-23: sparse pin-anchor chrome owns
+    // parties + B/L (generic Shipper band double-paints and collapses typography).
+    !/^FG_HBL_MAGICLOGISYS$/i.test(face.code) &&
+    !/^FG_HBL_FORMAT_10$/i.test(face.code) &&
+    !/^FG_HBL_FORMAT_14$/i.test(face.code) &&
+    !/^HBL_DRAFT_REPORT_FORMAT_23$/i.test(face.code)
   ) {
     // FORMAT_26 / 29 / 36 / 53 / 55 / 56 / 59 pins use "Consignor" / "Consignor / Shipper" (not bare Shipper).
     if (
@@ -7399,15 +7418,23 @@ function drawFacePage(
         textRotateDeg,
       );
     }
-    // Format-6 / 29 / Magic / Format-14: sparse fieldSlots — stamp at pin anchors.
+    // Format-6 / 29 / 25 / 26 / 27 / 36: sparse fieldSlots — stamp at pin anchors.
     stampHblDraftFormat6BoundChrome(page, fonts, facePage, face, data, values, frame);
     stampHblDraftFormat29BoundChrome(page, fonts, facePage, face, data, values, frame);
     stampHblDraftFormat25BoundChrome(page, fonts, facePage, face, data, values, frame);
     stampHblDraftFormat26BoundChrome(page, fonts, facePage, face, data, values, frame);
     stampHblDraftFormat27BoundChrome(page, fonts, facePage, face, data, values, frame);
     stampHblDraftFormat36BoundChrome(page, fonts, facePage, face, data, values, frame);
+  }
+  // Magic / Format-10 / Format-14 / Format-23: pin-anchor chrome owns parties + B/L + cargo
+  // (must run even when generic Shipper/Consignee band is skipped).
+  // Format-16 / 20: routing + container + cargo only (parties stay generic).
+  if (isHblFace && data.entityBound) {
     stampFgHblMagiclogisysBoundChrome(page, fonts, facePage, face, data, values, frame);
     stampFgHblFormat14BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampFgHblFormat16BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampFgHblFormat20BoundChrome(page, fonts, facePage, face, data, values, frame);
+    stampHblDraftFormat23BoundChrome(page, fonts, facePage, face, data, values, frame);
   }
   // Format-1: signature issuer chrome runs unbound (catalogue branding); cargo
   // swaps stay entityBound-gated inside the stamp.
@@ -9446,7 +9473,9 @@ function stampHawbMultiLine(
     ? Math.max(1, Math.floor((top.y - bandFloor) / lineStep) + 1)
     : slots.length;
 
-  const wrapped = wrapHawbLinesToWidth(fonts, rows, size, maxWidth).slice(0, maxRows);
+  const allWrapped = wrapHawbLinesToWidth(fonts, rows, size, maxWidth);
+  // Draw only what fits the pin band; remainder is continued before Airway T&C.
+  const wrapped = allWrapped.slice(0, maxRows);
   wrapped.forEach((draw, index) => {
     const y =
       index < slots.length
@@ -9464,7 +9493,7 @@ function stampHawbMultiLine(
     drawSafeText(
       page,
       fonts,
-      draw.slice(0, 120),
+      draw,
       x,
       y,
       size,
