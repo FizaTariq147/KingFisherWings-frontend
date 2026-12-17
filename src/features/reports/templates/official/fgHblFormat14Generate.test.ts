@@ -103,6 +103,25 @@ describe('FG_HBL_FORMAT_14 dedicated dynamic generate', () => {
       expect(text).not.toMatch(
         /DEMO-SHIPPER|CAP SAN JUAN|TTNU0712894|NHAVA SHEVA|NSAJED85630124277/i,
       );
+
+      // No full-page outer border (PdfFlow inset=0; measured path must not strokeOuterFrame).
+      const ops = await (await doc.getPage(1)).getOperatorList();
+      const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      let fullPageBorder = 0;
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        if (ops.fnArray[i] !== OPS.constructPath) continue;
+        const args = ops.argsArray[i] as [number[], number[], number[]?];
+        const coords = Array.isArray(args?.[1]) ? args[1] : [];
+        if (coords.length < 6) continue;
+        const xs = coords.filter((_, idx) => idx % 2 === 0);
+        const ys = coords.filter((_, idx) => idx % 2 === 1);
+        if (!xs.length || !ys.length) continue;
+        const w = Math.max(...xs) - Math.min(...xs);
+        const h = Math.max(...ys) - Math.min(...ys);
+        // Reject any near-A4 frame (legacy inset=10 or invent strokeOuterFrame).
+        if (w > 540 && h > 780) fullPageBorder += 1;
+      }
+      expect(fullPageBorder, 'must not draw full-page outer border box').toBe(0);
       await doc.destroy();
     },
   );

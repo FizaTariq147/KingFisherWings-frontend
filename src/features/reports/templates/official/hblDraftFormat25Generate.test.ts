@@ -30,11 +30,16 @@ const LIVE = {
   referenceNo: 'BK/25/0643',
   pol: 'CHENNAI',
   pod: 'JEBEL ALI',
-  vesselFlight: 'CMA CGM / 9887',
+  vesselFlight: 'LIBRA / 12W',
   pieces: '125',
   grossWeight: '18000',
   commodity: 'VALVE MATERIALS',
   marks: 'NIL MARKS',
+  containerNo: 'CUD89304, FCIU828705, TGHU3344556',
+  containerType: "20' DC",
+  sealNo: 'SL112233',
+  numberOfBls: '3(THREE)',
+  executedAt: 'Dubai',
   printedBy: 'ops@zayan.example',
 };
 
@@ -102,12 +107,18 @@ describe('HBL_DRAFT_REPORT_FORMAT_25 measured generate', () => {
       expect(text).toMatch(/WEIGHT/);
       expect(text).toMatch(/MEASUREMENT/);
       expect(text).toMatch(/DRAFT/);
+      expect(text).toMatch(/CUD89304/);
+      expect(text).toMatch(/FCIU828705/);
+      expect(text).toMatch(/TGHU3344556/);
+      expect(text).toMatch(/3\(THREE\)/);
+      expect(text).toMatch(/VESSEL VOYAGE/i);
       // Pin has no Printed By strip; footnote must survive.
       expect(text).not.toMatch(/Printed By\s*:/i);
       expect(text).not.toMatch(/Printed Date\s*:/i);
       expect(text).toMatch(/APPLICABLE ONLY WHEN DOCUMENT USED AS COMBINED TRANSPORT/i);
       expect(text.toLowerCase()).not.toContain('fresa demo');
       expect(text.toLowerCase()).not.toContain('fresatechnologies');
+      expect(text).not.toMatch(/SL345567|ABCU9877666/i);
 
       const ops = await page.getOperatorList();
       const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');

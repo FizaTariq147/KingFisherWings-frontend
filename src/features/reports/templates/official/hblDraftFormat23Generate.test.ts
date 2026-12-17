@@ -21,18 +21,18 @@ const LIVE = {
   notifyLines: ['Hafsa Anwaar', 'Faisalabad, PK'],
   hblNo: 'XYZ98630',
   jobNumber: 'JOB-AE-11-26-00024',
-  placeOfReceipt: 'AEAMU',
-  portOfLoading: 'AEAMU',
-  placeOfDelivery: 'ATFG7',
-  portOfDischarge: 'ATFG7',
+  placeOfReceipt: 'CHENNAI (EX MADRAS), INDIA',
+  portOfLoading: 'CHENNAI (EX MADRAS), INDIA',
+  placeOfDelivery: 'JEBEL ALI, UNITED ARAB EMIRATES',
+  portOfDischarge: 'JEBEL ALI, UNITED ARAB EMIRATES',
   vesselFlight: 'LIBRA / 12W',
   carrier: 'LIBRA',
   pieces: '2',
   grossWeight: '200',
   measurement: '0.66',
   netWeight: '180',
-  commodity: 'machines',
-  containerNo: 'CUD89304, FCIU828705',
+  commodity: 'Industrial valve machines for machinery parts',
+  containerNo: 'CUD89304, FCIU828705, TGHU3344556, MSKU1122334',
   containerType: "20' DC",
   sealNo: 'SL112233',
   marks: 'NIL MARKS',
@@ -42,7 +42,7 @@ const LIVE = {
 };
 
 describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
-  it('measured face is 2-page A4', () => {
+  it('measured face registry keeps pin page-2 conditions sheet', () => {
     const face = getOfficialMeasuredFace(CODE);
     expect(face).toBeTruthy();
     expect(face!.pageCount).toBe(2);
@@ -51,7 +51,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
   });
 
   it(
-    'fills job data without Fresa demo, overlap, or truncated containers',
+    'Generate is page-1 only with full job data, no mid-word clip or Fresa demo',
     { timeout: 90000 },
     async () => {
       fs.mkdirSync(OUT, { recursive: true });
@@ -60,7 +60,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
       const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
       fs.writeFileSync(path.join(OUT, 'GENERATED.pdf'), bytes);
       const doc = await getDocument({ data: bytes }).promise;
-      expect(doc.numPages).toBe(2);
+      // Live BL only — pin page-2 T&C sheet is not emitted on Generate.
+      expect(doc.numPages).toBe(1);
       const page = await doc.getPage(1);
       const content = await page.getTextContent();
       const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
@@ -73,15 +74,27 @@ describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
       expect(text).toMatch(/house no a33/i);
       expect(text).toMatch(/Hafsa Anwaar/);
       expect(text).toMatch(/LIBRA/);
-      expect(text).toMatch(/AEAMU/);
-      expect(text).toMatch(/ATFG7/);
+      expect(text).toMatch(/CHENNAI/);
+      expect(text).toMatch(/JEBEL ALI/);
+      expect(text).toMatch(/UNITED ARAB EMIRATES/);
       expect(text).toMatch(/CUD89304/);
       expect(text).toMatch(/FCIU828705/);
+      expect(text).toMatch(/TGHU3344556/);
+      expect(text).toMatch(/MSKU1122334/);
       expect(text).toMatch(/20'\s*DC/);
       expect(text).toMatch(/SL112233/);
-      expect(text).toMatch(/machines/i);
+      expect(text).toMatch(/Container No\./i);
+      expect(text).toMatch(/Seal No\./i);
+      expect(text).toMatch(/Number of Original MTD/i);
+      expect(text).toMatch(/Industrial valve machines/i);
       expect(text).toMatch(/Zoyan Logistics/);
       expect(text).toMatch(/FREIGHT CIF|CIF/i);
+      // Section labels must survive value wipes (not truncated away).
+      expect(text).toMatch(/Shipper\/Consignor/i);
+      expect(text).toMatch(/Place of Acceptance/i);
+      expect(text).toMatch(/Place of Delivery/i);
+      expect(text).toMatch(/Port of Discharge/i);
+      expect(text).toMatch(/Freight Amount/i);
       // No dual-paint / Fresa demo leftovers.
       expect(text.match(/Hassan Ahmed/g)?.length).toBe(1);
       expect(text.toLowerCase()).not.toContain('fresa');

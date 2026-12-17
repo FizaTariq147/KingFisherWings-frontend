@@ -6,6 +6,7 @@
 import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listHblFormatUiLayouts } from '../data/hblFormatUiLayouts';
 import { HBL_JASPER_PILOT_CONFIG } from '../templates/hbl/jasperPilot/hblJasperPilot.config';
+import { shouldExposeHblMeasuredFaceInCatalogue } from '../utils/hblMeasuredDuplicateCatalog';
 import { REMAINING_FORMAT_CATALOG } from './remainingFormatCatalog.generated.ts';
 import { HBL_OFFICIAL_CATALOG } from './hblOfficialCatalog.generated.ts';
 
@@ -68,9 +69,23 @@ const HBL_JASPER_PILOT_SPEC: HblFormatSpec = {
   samplePdfUrl: HBL_JASPER_PILOT_CONFIG.samplePdfUrl,
 };
 
+/** Shipping Instructions BL — pinned local reference; listed first in HBL. */
+const HBL_CMA_CGM_SPEC: HblFormatSpec = {
+  code: 'HBL_CMA_CGM_SHIPPING_INSTRUCTIONS',
+  name: 'HBL Shipping Instructions',
+  kind: 'hbl_cma_cgm_shipping_instructions',
+  sortOrder: -1,
+  family: 'sea_docs',
+  hblFamily: 'jasper',
+  variant: 'ocean',
+  samplePdfUrl: '',
+};
+
 const ALL_HBL_FORMATS: HblFormatSpec[] = (() => {
   const by = new Map<string, HblFormatSpec>();
-  // Pilot first so catalogue + AutoPdf resolve the correct Jasper reference URL.
+  // Shipping Instructions first (user-requested top of HBL section).
+  by.set(HBL_CMA_CGM_SPEC.code.toUpperCase(), HBL_CMA_CGM_SPEC);
+  // Pilot next so catalogue + AutoPdf resolve the correct Jasper reference URL.
   by.set(HBL_JASPER_PILOT_SPEC.code.toUpperCase(), HBL_JASPER_PILOT_SPEC);
   // Official 113 first (canonical names/URLs/order).
   for (const row of HBL_FORMAT_CATALOG) by.set(row.code.toUpperCase(), row);
@@ -123,9 +138,9 @@ export function listOfficialHblFormats(): HblFormatSpec[] {
 }
 
 export function listHblFormats(): HblFormatSpec[] {
-  return ALL_HBL_FORMATS.slice().sort(
-    (a, b) => a.sortOrder - b.sortOrder || a.code.localeCompare(b.code),
-  );
+  return ALL_HBL_FORMATS.filter((row) => shouldExposeHblMeasuredFaceInCatalogue(row.code))
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.code.localeCompare(b.code));
 }
 
 export function resolveHblFormatDisplayName(code: string, fallbackName: string): string {

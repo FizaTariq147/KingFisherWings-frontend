@@ -1,0 +1,210 @@
+{
+  "out": "tools/tmp-f29-overflow/out.pdf",
+  "itemCount": 79,
+  "fullStrings": {
+    "placeOfReceipt": false,
+    "vesselFlight": false,
+    "commodity": false,
+    "placeOfReceiptPartial": [
+      "Container Nos:",
+      "No of Container /",
+      "CHENNAI PORT TRUST TERMINAL C",
+      "CHENNAI PORT TRUST TERMINAL C",
+      "CHENNAI PORT TRUST TERMIN",
+      "MSC OSCAR MEGAMAX CONTAINER",
+      "CHENNAI"
+    ],
+    "vesselPartial": [
+      "MSC OSCAR MEGAMAX CONTAINER",
+      "MSCU1234567"
+    ],
+    "commodityPartial": [
+      "INDUSTRIAL VALVE MATERIALS AND PRECISION",
+      "MACHINED COMPONENTS FOR OIL AND GAS",
+      "PIPELINE ASSEMBLY INCLUDING SPARE PARTS"
+    ]
+  },
+  "pinLeftovers": [
+    {
+      "pattern": "/NIL MARKS/i",
+      "found": false,
+      "samples": []
+    },
+    {
+      "pattern": "/STC:\\s*VALVE/i",
+      "found": false,
+      "samples": []
+    },
+    {
+      "pattern": "/PLMAAJEA00081/i",
+      "found": false,
+      "samples": []
+    },
+    {
+      "pattern": "/\\bACCOUNT\\b/",
+      "found": false,
+      "samples": []
+    },
+    {
+      "pattern": "/FRESA DEMO/i",
+      "found": false,
+      "samples": []
+    },
+    {
+      "pattern": "/MUMBAI--1111/i",
+      "found": false,
+      "samples": []
+    },
+    {
+      "pattern": "/support@fresa/i",
+      "found": false,
+      "samples": []
+    }
+  ],
+  "midWordPrefixHits": [],
+  "stubHits": [],
+  "routingBandItems": [
+    {
+      "str": "Place of Receipt:",
+      "x": 15.5,
+      "y": 573.9
+    },
+    {
+      "str": "Port of Loading:",
+      "x": 158.3,
+      "y": 573.9
+    },
+    {
+      "str": "Vessel Name / Voy:",
+      "x": 15.5,
+      "y": 544.9
+    },
+    {
+      "str": "Port of Discharge:",
+      "x": 158.3,
+      "y": 544.9
+    },
+    {
+      "str": "Final place of delivery:",
+      "x": 299.3,
+      "y": 544.9
+    },
+    {
+      "str": "Type of Move:",
+      "x": 428.4,
+      "y": 544.9
+    },
+    {
+      "str": "CHENNAI PORT TRUST TERMINAL C",
+      "x": 15.5,
+      "y": 565.4
+    },
+    {
+      "str": "CHENNAI PORT TRUST TERMINAL C",
+      "x": 158.3,
+      "y": 565.4
+    },
+    {
+      "str": "CHENNAI PORT TRUST TERMIN",
+      "x": 299.3,
+      "y": 565.4
+    },
+    {
+      "str": "MBL-00029-CARRIER-REF-OVERFLOW-",
+      "x": 428.4,
+      "y": 565.4
+    },
+    {
+      "str": "MSC OSCAR MEGAMAX CONTAINER",
+      "x": 15.5,
+      "y": 536.4
+    },
+    {
+      "str": "JEBEL ALI FREE ZONE UNITED ARA",
+      "x": 158.3,
+      "y": 536.4
+    },
+    {
+      "str": "JEBEL ALI FREE ZONE UNITED A",
+      "x": 299.3,
+      "y": 536.4
+    },
+    {
+      "str": "FCL",
+      "x": 428.4,
+      "y": 536.4
+    },
+    {
+      "str": "MBL-00029-CARRIER-REF-",
+      "x": 498.4,
+      "y": 573.9
+    }
+  ],
+  "cargoBandItems": [
+    {
+      "str": "Container Nos:",
+      "x": 15.5,
+      "y": 507.5
+    },
+    {
+      "str": "kind of Packages:",
+      "x": 157.4,
+      "y": 507.5
+    },
+    {
+      "str": "Net Weight",
+      "x": 441.1,
+      "y": 464.9
+    },
+    {
+      "str": "MK-29",
+      "x": 15.5,
+      "y": 490.4
+    },
+    {
+      "str": "MSCU1234567",
+      "x": 15.5,
+      "y": 481.9
+    },
+    {
+      "str": "40 PACKAGES",
+      "x": 157.4,
+      "y": 490.4
+    },
+    {
+      "str": "INDUSTRIAL VALVE MATERIALS AND PRECISION",
+      "x": 242.5,
+      "y": 490.4
+    },
+    {
+      "str": "MACHINED COMPONENTS FOR OIL AND GAS",
+      "x": 242.5,
+      "y": 481.4
+    },
+    {
+      "str": "PIPELINE ASSEMBLY INCLUDING SPARE PARTS",
+      "x": 242.5,
+      "y": 472.4
+    },
+    {
+      "str": "FREIGHT PREPAID",
+      "x": 242.5,
+      "y": 456.4
+    },
+    {
+      "str": "18000 KGS",
+      "x": 441.1,
+      "y": 490.4
+    },
+    {
+      "str": "24 CBM",
+      "x": 512.1,
+      "y": 490.4
+    },
+    {
+      "str": "17000 KGS",
+      "x": 441.1,
+      "y": 439.4
+    }
+  ]
+}

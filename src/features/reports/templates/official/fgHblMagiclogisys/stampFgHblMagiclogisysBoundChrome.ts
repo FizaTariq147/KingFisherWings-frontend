@@ -1,5 +1,13 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import {
+  hblPackagesLine,
+  hblPrintable,
+  hblPutLine,
+  hblPutWrapped,
+  hblWithUnit,
+  hblWipe,
+} from '../hblShared/hblBoundText';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
 type PageFrame = { left: number; right: number; top: number; bottom: number };
@@ -9,160 +17,66 @@ const VALUE_SIZE = 8;
 const PARTY_SIZE = 8;
 const PARTY_GAP = 11;
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+/** Pin measured section grid (FG_HBL_FORMAT_10 / MAGICLOGISYS share the face). */
+const PAGE_LEFT = 20;
+const PAGE_RIGHT = 575;
+const COL_DIVIDER_X = 299.5;
+const SECTION_TH = 0.55;
 
-function wrapTextToWidth(
-  font: PDFFont,
-  text: string,
-  size: number,
-  maxWidth: number,
-  maxLines: number,
-): string[] {
-  const cleaned = printable(text);
-  if (!cleaned) return [];
-  if (maxLines < 2 || font.widthOfTextAtSize(cleaned, size) <= maxWidth) {
-    let line = cleaned;
-    while (line.length > 1 && font.widthOfTextAtSize(line, size) > maxWidth) {
-      line = line.slice(0, -1);
-    }
-    return line ? [line] : [];
-  }
-  const words = cleaned.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
-  let i = 0;
-  while (i < words.length) {
-    const word = words[i]!;
-    const next = current ? `${current} ${word}` : word;
-    if (current && font.widthOfTextAtSize(next, size) > maxWidth) {
-      lines.push(current);
-      current = '';
-      if (lines.length >= maxLines - 1) {
-        let rest = words.slice(i).join(' ');
-        while (rest.length > 1 && font.widthOfTextAtSize(rest, size) > maxWidth) {
-          rest = rest.slice(0, -1);
-        }
-        if (rest) lines.push(rest);
-        return lines.slice(0, maxLines);
-      }
-      continue;
-    }
-    current = next;
-    i += 1;
-  }
-  if (current) lines.push(current);
-  return lines.slice(0, maxLines);
-}
+/**
+ * Restore party / routing / cargo / particulars rules after branding + value
+ * wipes nick them (same pattern as strokeFgHblHkgSectionGrid).
+ */
+export function strokeFgHblMagiclogisysSectionGrid(page: PDFPage): void {
+  const color = INK;
+  const th = SECTION_TH;
+  const h = (y: number, x1: number, x2: number) =>
+    page.drawLine({
+      start: { x: x1, y },
+      end: { x: x2, y },
+      thickness: th,
+      color,
+    });
+  const v = (x: number, y1: number, y2: number) =>
+    page.drawLine({
+      start: { x, y: Math.min(y1, y2) },
+      end: { x, y: Math.max(y1, y2) },
+      thickness: th,
+      color,
+    });
 
-function wipe(
-  page: PDFPage,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  frame?: PageFrame | null,
-): void {
-  let wx = Math.max(0, x);
-  let wy = Math.max(0, y);
-  let ww = Math.max(1, width);
-  let wh = Math.max(1, height);
-  if (frame) {
-    wx = Math.max(frame.left, wx);
-    wy = Math.max(frame.bottom, wy);
-    const right = Math.min(frame.right, wx + ww);
-    const top = Math.min(frame.top, wy + wh);
-    ww = Math.max(1, right - wx);
-    wh = Math.max(1, top - wy);
-  }
-  page.drawRectangle({
-    x: wx,
-    y: wy,
-    width: ww,
-    height: wh,
-    color: rgb(1, 1, 1),
-    borderWidth: 0,
-  });
-}
+  // Internal section rules only — do not invent a second full-page outer box
+  // (pin outer already lives in face.lines; restroking it doubles the page frame).
 
-function put(
-  page: PDFPage,
-  fonts: FaceFonts,
-  frame: PageFrame | null | undefined,
-  x: number,
-  y: number,
-  text: string | undefined,
-  size: number,
-  maxWidth: number,
-  wipeH = size + 2,
-): void {
-  const live = printable(text || '');
-  if (!live) return;
-  wipe(page, Math.max(0, x - 1), y - 1, maxWidth + 2, wipeH, frame);
-  let line = live;
-  while (line.length > 1 && fonts.latin.widthOfTextAtSize(line, size) > maxWidth) {
-    line = line.slice(0, -1);
-  }
-  page.drawText(line, {
-    x,
-    y,
-    size: Math.max(6, Math.min(size, 18)),
-    font: fonts.latin,
-    color: INK,
-  });
-}
+  // Party | issuer divider (through cargo header top).
+  v(COL_DIVIDER_X, 480, 822);
 
-function putLines(
-  page: PDFPage,
-  fonts: FaceFonts,
-  frame: PageFrame | null | undefined,
-  x: number,
-  startY: number,
-  lines: string[],
-  size: number,
-  maxWidth: number,
-  lineGap: number,
-): void {
-  lines.forEach((line, i) => {
-    put(page, fonts, frame, x, startY - i * lineGap, line, size, maxWidth, size + 2);
-  });
-}
+  // Left party stack.
+  h(797.5, PAGE_LEFT, 299);
+  h(713.5, PAGE_LEFT, 300);
+  h(640.5, PAGE_LEFT, 300);
+  h(566.5, PAGE_LEFT, 300);
+  h(536.5, PAGE_LEFT, 300);
 
-function putWrapped(
-  page: PDFPage,
-  fonts: FaceFonts,
-  frame: PageFrame | null | undefined,
-  x: number,
-  startY: number,
-  text: string | undefined,
-  size: number,
-  maxWidth: number,
-  maxLines: number,
-  lineGap: number,
-): void {
-  putLines(
-    page,
-    fonts,
-    frame,
-    x,
-    startY,
-    wrapTextToWidth(fonts.latin, text || '', size, maxWidth, maxLines),
-    size,
-    maxWidth,
-    lineGap,
-  );
+  // Right issuer / legal floors.
+  h(662, COL_DIVIDER_X, PAGE_RIGHT);
+  h(594, COL_DIVIDER_X, PAGE_RIGHT);
+
+  // Routing / cargo bands (full width).
+  h(507.5, PAGE_LEFT, PAGE_RIGHT);
+  h(480.5, PAGE_LEFT, PAGE_RIGHT);
+  h(457.5, PAGE_LEFT, PAGE_RIGHT);
+
+  // Particulars footer band.
+  h(153, PAGE_LEFT, PAGE_RIGHT);
+  h(125.5, PAGE_LEFT, PAGE_RIGHT);
+  v(156.5, 126, 153);
+  v(295.5, 126, 153);
+  v(434.5, 126, 153);
 }
 
 function withUnit(value: string, unit: string): string {
-  const v = String(value || '').trim();
-  if (!v) return '';
-  return new RegExp(unit, 'i').test(v) ? v : `${v} ${unit}`;
+  return hblWithUnit(value, unit);
 }
 
 function normalizeFreight(raw: string): string {
@@ -177,11 +91,11 @@ function normalizeFreight(raw: string): string {
 
 /** Split joined container string into deduped display lines (number / type / seal). */
 function containerDisplayLines(values: Record<string, string>): string[] {
-  const raw = printable(values.containerNo || '');
-  const type = printable(values.containerType || '');
-  const sealFromValues = printable(values.sealNo || '');
+  const raw = hblPrintable(values.containerNo || '');
+  const type = hblPrintable(values.containerType || '');
+  const sealFromValues = hblPrintable(values.sealNo || '');
   const sealMatch = raw.match(/\bSEAL\s*NO\.?\s*:?\s*(.+)$/i);
-  const seal = sealFromValues || (sealMatch ? printable(sealMatch[1] || '') : '');
+  const seal = sealFromValues || (sealMatch ? hblPrintable(sealMatch[1] || '') : '');
   const withoutSeal = raw.replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '').trim();
   const withoutType = type
     ? withoutSeal.replace(new RegExp(`\\s*\\/?\\s*${type.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'ig'), '')
@@ -189,7 +103,7 @@ function containerDisplayLines(values: Record<string, string>): string[] {
 
   const numbers = withoutType
     .split(/[,;/|]+/)
-    .map((part) => printable(part))
+    .map((part) => hblPrintable(part))
     .filter(Boolean)
     .filter((part, index, all) => all.findIndex((x) => x.toUpperCase() === part.toUpperCase()) === index);
 
@@ -207,8 +121,8 @@ function containerDisplayLines(values: Record<string, string>): string[] {
 }
 
 /**
- * FG_HBL_MAGICLOGISYS Multimodal Transport Document — pin-anchor stamps.
- * Pin CDN size matches local (~8KB); complete 1-page vector face.
+ * FG_HBL_MAGICLOGISYS / FG_HBL_FORMAT_10 (Jasper 10) Multimodal Transport Document —
+ * pin-anchor stamps. FORMAT_10 measured face shares the Magic MTD pin grid.
  */
 export function stampFgHblMagiclogisysBoundChrome(
   page: PDFPage,
@@ -219,50 +133,64 @@ export function stampFgHblMagiclogisysBoundChrome(
   values: Record<string, string>,
   frame?: PageFrame | null,
 ): void {
-  // FORMAT_10 measured face shares the Magic MTD pin grid (same value anchors).
   if (!/^(FG_HBL_MAGICLOGISYS|FG_HBL_FORMAT_10)$/i.test(face.code) || !data.entityBound) return;
 
-  const stamp = (
-    x: number,
-    y: number,
-    text: string | undefined,
-    size: number,
-    maxWidth: number,
-    wipeH = size + 2,
-  ) => put(page, fonts, frame, x, y, text, size, maxWidth, wipeH);
+  const stamp = (x: number, y: number, text: string | undefined, size: number, maxWidth: number) =>
+    hblPutLine(page, fonts, frame, x, y, text, size, maxWidth);
 
-  // Wipe demo values only — keep printed labels (Consignor / Consignee / routing headers).
-  wipe(page, 20, 748, 275, 36, frame); // consignor values
-  wipe(page, 20, 648, 275, 55, frame); // consignee values
-  wipe(page, 375, 710, 200, 40, frame); // issuer
-  wipe(page, 380, 805, 180, 16, frame); // B/L value
-  wipe(page, 20, 540, 280, 14, frame); // acceptance / loading values
-  wipe(page, 20, 508, 280, 14, frame); // discharge / delivery values
-  wipe(page, 20, 482, 145, 14, frame); // vessel "/" demo
-  // Cargo body: container | packages/desc | weight | measurement (clear pin samples + unit glyphs).
-  wipe(page, 20, 380, 150, 75, frame);
-  wipe(page, 165, 370, 250, 85, frame);
-  wipe(page, 415, 420, 160, 40, frame);
-  wipe(page, 20, 125, 120, 16, frame);
-  wipe(page, 150, 125, 100, 16, frame);
-  wipe(page, 290, 125, 100, 16, frame);
-  wipe(page, 420, 125, 100, 16, frame);
+  // Value-only wipes (inset) — keep printed labels; section grid restored at end.
+  hblWipe(page, 22, 748, 270, 34, frame); // consignor values
+  hblWipe(page, 22, 648, 270, 52, frame); // consignee values
+  // Issuer: company + address under logo — stay clear of logo bottom (~743) and H 662.
+  hblWipe(page, 330, 712, 230, 28, frame);
+  hblWipe(page, 380, 805, 180, 16, frame); // B/L value
+  hblWipe(page, 22, 540, 275, 14, frame); // acceptance / loading
+  hblWipe(page, 22, 508, 275, 14, frame); // discharge / delivery
+  hblWipe(page, 22, 482, 140, 14, frame); // vessel
+  hblWipe(page, 22, 380, 145, 72, frame); // container / marks body
+  hblWipe(page, 168, 370, 245, 82, frame); // packages / goods
+  hblWipe(page, 418, 420, 145, 38, frame); // weight / measurement
+  hblWipe(page, 22, 125, 118, 16, frame);
+  hblWipe(page, 152, 125, 98, 16, frame);
+  hblWipe(page, 292, 125, 98, 16, frame);
+  hblWipe(page, 422, 125, 98, 16, frame);
 
   const rawBl = String(values.hblNo || '').trim();
   const docNo =
-    rawBl && !/^JB/i.test(rawBl) && !/\bJOB\b/i.test(rawBl) ? rawBl.slice(0, 28) : '';
+    rawBl && !/^JB/i.test(rawBl) && !/\bJOB\b/i.test(rawBl) ? rawBl : '';
   if (docNo) stamp(385, 810.8, docNo, 10, 180);
 
-  const shipperJoined = (data.shipperLines || []).map(printable).filter(Boolean).join(' ');
-  putWrapped(page, fonts, frame, 23, 777.3, shipperJoined, PARTY_SIZE, 268, 5, PARTY_GAP);
+  const shipperJoined = (data.shipperLines || []).map(hblPrintable).filter(Boolean).join(' ');
+  hblPutWrapped(page, fonts, frame, 23, 777.3, shipperJoined, PARTY_SIZE, 268, 5, PARTY_GAP, {
+    wipeCeiling: 786,
+    floorY: 718,
+  });
 
-  const consigneeJoined = (data.consigneeLines || []).map(printable).filter(Boolean).join(' ');
-  putWrapped(page, fonts, frame, 23, 695.3, consigneeJoined, PARTY_SIZE, 268, 5, PARTY_GAP);
+  const consigneeJoined = (data.consigneeLines || []).map(hblPrintable).filter(Boolean).join(' ');
+  hblPutWrapped(page, fonts, frame, 23, 695.3, consigneeJoined, PARTY_SIZE, 268, 5, PARTY_GAP, {
+    wipeCeiling: 704,
+    floorY: 645,
+  });
 
-  const issuer = printable(data.companyName || '');
-  if (issuer) stamp(380, 736.3, issuer, VALUE_SIZE, 190);
-  const city = printable((data.companyAddress || '').split(/[,\n]/)[0] || '');
-  if (city) stamp(420, 718.2, city, VALUE_SIZE, 140);
+  // Issuer under logo (pin: name @380,736.3; street @329.8,727.3; city @420,718.2).
+  // Stay above legal "Taken in charge…" @655.8 / H 662. Full address wrap — never
+  // hub-only / first-comma clip.
+  // Address wipe must stay BELOW the company baseline; stamp the name LAST so a
+  // tall address band cannot erase "KingFisher Wings Logistics" (looked truncated).
+  const issuer = hblPrintable(data.companyName || '');
+  const companyAddress = hblPrintable(data.companyAddress || '');
+  if (companyAddress) {
+    hblPutWrapped(page, fonts, frame, 330, 727.3, companyAddress, VALUE_SIZE, 230, 6, 9.5, {
+      wipeCeiling: 734.5,
+      floorY: 668,
+    });
+  }
+  if (issuer) {
+    hblPutWrapped(page, fonts, frame, 330, 736.3, issuer, VALUE_SIZE, 230, 2, 9.5, {
+      wipeCeiling: 746,
+      floorY: 720,
+    });
+  }
 
   const receipt = values.placeOfReceipt || values.departure || '';
   const loading = values.portOfLoading || values.departure || '';
@@ -275,25 +203,33 @@ export function stampFgHblMagiclogisysBoundChrome(
   if (delivery) stamp(170, 514.3, delivery, VALUE_SIZE, 120);
   if (vessel) stamp(24, 487.3, vessel, VALUE_SIZE, 140);
 
-  // Container column (left of Marks) — one identity per line under the header rule @457.5.
   const containerLines = containerDisplayLines(values);
-  if (containerLines.length) {
-    putLines(page, fonts, frame, 23, 448, containerLines, VALUE_SIZE, 148, 11);
+  containerLines.forEach((line, i) => {
+    const y = 448 - i * 11;
+    if (y < 390) return;
+    stamp(23, y, line, VALUE_SIZE, 148);
+  });
+
+  const marksLive = hblPrintable(values.marks || '');
+  if (marksLive) {
+    hblPutWrapped(page, fonts, frame, 176.8, 448, marksLive, VALUE_SIZE, 58, 3, 11, {
+      wipeCeiling: 456,
+      floorY: 410,
+    });
   }
 
-  // Packages / description column — pin rhythm: pkgs @444.3, packages-only @418.3, nature @397.3.
   if (values.pieces) {
-    const pkgs = /PACKAGES|CTN|PKGS/i.test(values.pieces)
-      ? values.pieces
-      : `${values.pieces} PACKAGES`;
-    stamp(170.7, 444.3, pkgs, VALUE_SIZE, 95);
+    stamp(170.7, 444.3, hblPackagesLine(values.pieces), VALUE_SIZE, 95);
   }
   if (values.packagesLine) stamp(235, 418.3, values.packagesLine, VALUE_SIZE, 170);
-  if (values.nature) {
-    putWrapped(page, fonts, frame, 233, 397.3, values.nature, VALUE_SIZE, 175, 2, 11);
+  const goods = hblPrintable(values.nature || values.commodity || values.cargo || '');
+  if (goods) {
+    hblPutWrapped(page, fonts, frame, 233, 397.3, goods, VALUE_SIZE, 175, 4, 11, {
+      wipeCeiling: 416,
+      floorY: 360,
+    });
   }
 
-  // Weight / measurement — clear of header rule; single baseline (no pin "Gross Weight" / CB M ghosts).
   if (values.grossWeight) {
     stamp(428, 440, withUnit(values.grossWeight, 'KGS'), VALUE_SIZE, 88);
   }
@@ -315,6 +251,10 @@ export function stampFgHblMagiclogisysBoundChrome(
   const payable = discharge || delivery;
   if (payable) stamp(158, 132.3, payable, VALUE_SIZE, 100);
   if (values.numberOfBls) stamp(297, 132.3, values.numberOfBls, VALUE_SIZE, 100);
-  const issuePlace = values.executedAt || city;
+  const issuePlace =
+    values.executedAt ||
+    hblPrintable((data.companyAddress || '').split(/[,\n]/).map((p) => p.trim()).filter(Boolean).pop() || '');
   if (issuePlace) stamp(436, 132.3, issuePlace, VALUE_SIZE, 100);
+
+  strokeFgHblMagiclogisysSectionGrid(page);
 }

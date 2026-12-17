@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isHblCatalogFormatCode,
   isHblDraftReportFormat1to89Code,
   isSeaFreightCatalogCode,
   prefersDedicatedClientPdfOverPack,
@@ -35,6 +36,21 @@ describe('prefersDedicatedClientPdfOverPack', () => {
     expect(prefersDedicatedClientPdfOverPack('HBL_DRAFT_REPORT_FORMAT_40')).toBe(true);
     expect(prefersDedicatedClientPdfOverPack('HBL_DRAFT_REPORT_FORMAT_87')).toBe(true);
     expect(prefersDedicatedClientPdfOverPack('HBL_DRAFT_REPORT_FORMAT_147')).toBe(true); // dedicated 147 family
+  });
+
+  it('routes every HBL catalogue / FG / leftover face to client PDF for job bind', () => {
+    expect(isHblCatalogFormatCode('HBL_DRAFT_REPORT_FORMAT_1')).toBe(true);
+    expect(isHblCatalogFormatCode('HBL_DRAFT_REPORT_FORMAT_99')).toBe(true);
+    expect(isHblCatalogFormatCode('HBL_DRAFT_REPORT_FORMAT_147')).toBe(true);
+    expect(isHblCatalogFormatCode('HBL_DRAFT_REPORT_FORMAT_JASPER')).toBe(true);
+    expect(isHblCatalogFormatCode('FG_HBL_FORMAT_14')).toBe(true);
+    expect(isHblCatalogFormatCode('FG_HBL_ORIGINAL_FORMAT_87')).toBe(true);
+    expect(isHblCatalogFormatCode('LEFTOVER_HBL_DRAFT_JASPER_1')).toBe(true);
+    expect(isHblCatalogFormatCode('INVOICE_REPORT_FORMAT_1')).toBe(false);
+    expect(prefersDedicatedClientPdfOverPack('HBL_DRAFT_REPORT_FORMAT_99')).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('FG_HBL_ORIGINAL_FORMAT_87')).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('LEFTOVER_HBL_DRAFT_JASPER_1')).toBe(true);
+    expect(isSeaFreightCatalogCode('LEFTOVER_HBL_DRAFT_JASPER_1')).toBe(true);
   });
 
   it('routes SEA Without Charges away from shared arrival_notice pack', () => {

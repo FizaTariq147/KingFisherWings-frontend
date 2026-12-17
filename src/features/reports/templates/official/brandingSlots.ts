@@ -7953,15 +7953,109 @@ export function normalizeHblDraftFormat25BrandingSlots(
  * included the tariff disclaimer @ y≈536.8 — that wipe nicks routing H 544.5.
  * Footer is page-label only (no Printed By / Printed Date on the pin).
  */
+/**
+ * FG_HBL_MAGICLOGISYS / FG_HBL_FORMAT_10 (Jasper 10): pin letterhead under logo
+ * is company @380,736.3 + street @329.8,727.3 + city @420,718.2. Measured
+ * addressLines only kept the 32pt "MUMBAI" slot — live org address looked half
+ * missing. Expand address slots to the full right column above H 662 / legal.
+ */
+export function normalizeFgHblMagiclogisysBrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^(FG_HBL_MAGICLOGISYS|FG_HBL_FORMAT_10)$/i.test(slots.code || '')) return slots;
+
+  const logo: ReportBrandingBox = {
+    x: 374,
+    y: 743,
+    width: 126.4,
+    height: 61,
+  };
+  // Full right-column width under logo — long org names (e.g. KingFisher Wings
+  // Logistics) must not mid-char clip in the 180pt slot.
+  const company: ReportBrandingBox = {
+    x: 330,
+    y: 736.3,
+    width: 230,
+    height: 8,
+    size: 8,
+    color: '#000000',
+    align: 'left',
+  };
+  // Street + continuation + hub — pin street baseline 727.3, city 718.2; leave
+  // room above legal "Taken in charge…" @655.8 / H 662.
+  const addressLines: ReportBrandingBox[] = [
+    {
+      x: 329.8,
+      y: 727.3,
+      width: 230,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 329.8,
+      y: 718.2,
+      width: 230,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 329.8,
+      y: 709.2,
+      width: 230,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 329.8,
+      y: 700.2,
+      width: 230,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+  ];
+  return {
+    ...slots,
+    logo: slots.logo || logo,
+    // Bound chrome owns the under-logo issuer name+address (stamps name last).
+    // Keep company null so applyBranding does not paint a name that the address
+    // wipe then erases — looks like a truncated company letterhead.
+    company: null,
+    addressLines: [],
+    companyWipes: [company, ...addressLines],
+    // Bound chrome owns issuer under logo. issuerCompany would wipe the address
+    // band and paint Tel/Email over it (looks like a truncated address).
+    issuerCompany: null,
+    issuerAddressLines: [],
+    footer: {
+      printedByLabel: null,
+      printedByValue: null,
+      printedDateLabel: null,
+      printedDateValue: null,
+      pageLabel: slots.footer?.pageLabel || null,
+      poweredByWipe: null,
+    },
+  };
+}
+
 export function normalizeFgHblFormat20BrandingSlots(
   slots: ReportBrandingSlots,
 ): ReportBrandingSlots {
   if (!/^FG_HBL_FORMAT_20$/i.test(slots.code || '')) return slots;
 
+  // Destination Agent cell — pin density (name + hub + TEL/EMAIL). Wide enough
+  // that live org address does not mid-char clip before H 544.5.
   const company: ReportBrandingBox = {
     x: 302,
     y: 599.5,
-    width: 160,
+    width: 260,
     height: 8,
     size: 8,
     color: '#000000',
@@ -7972,7 +8066,7 @@ export function normalizeFgHblFormat20BrandingSlots(
     {
       x: 302,
       y: 588.7,
-      width: 160,
+      width: 260,
       height: 8,
       size: 8,
       color: '#000000',
@@ -7981,7 +8075,25 @@ export function normalizeFgHblFormat20BrandingSlots(
     {
       x: 302,
       y: 578,
-      width: 217.4,
+      width: 260,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 302,
+      y: 567,
+      width: 260,
+      height: 8,
+      size: 8,
+      color: '#000000',
+      align: 'left',
+    },
+    {
+      x: 302,
+      y: 556,
+      width: 260,
       height: 8,
       size: 8,
       color: '#000000',
@@ -8167,6 +8279,7 @@ export function ensureReportBrandingChrome(
   base = normalizeHblDraftFormat148BrandingSlots(base);
   base = normalizeHblDraftFormat149BrandingSlots(base);
   base = normalizeFgHblFormat1BrandingSlots(base);
+  base = normalizeFgHblMagiclogisysBrandingSlots(base);
   base = normalizeFgHblFormat20BrandingSlots(base);
   base = normalizeInvoiceFormat1BrandingSlots(base);
   base = normalizeInvoiceFormat2BrandingSlots(base);
@@ -8367,6 +8480,12 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
     if (hit) break;
   }
   if (!hit) hit = longestPrefixMatch(code.trim().toUpperCase());
+  // Jasper 10 shares the Magiclogisys measured face — seed Magic slots when FORMAT_10
+  // has no generated branding row (otherwise ensureReportBrandingChrome starts empty).
+  if (!hit && /^FG_HBL_FORMAT_10$/i.test(code)) {
+    const magic = BY_CODE.get('FG_HBL_MAGICLOGISYS');
+    if (magic) hit = { ...magic, code: 'FG_HBL_FORMAT_10' };
+  }
   if (!hit) return undefined;
   // FORMAT_129 is applied flat (no new nesting) — each normalizer only matches its own code.
   hit = normalizeHblDraftFormat129BrandingSlots(hit);
@@ -8406,6 +8525,8 @@ export function getReportBrandingSlots(code: string): ReportBrandingSlots | unde
   hit = normalizeHblDraftFormat148BrandingSlots(hit);
   // FORMAT_149 is applied flat too (own-code match only).
   hit = normalizeHblDraftFormat149BrandingSlots(hit);
+  // Magic / Jasper 10: flat (own-code match only) — FORMAT_10 has no generated slots row.
+  hit = normalizeFgHblMagiclogisysBrandingSlots(hit);
   // Nested normalizers (outer → inner). Keep paren count exact when adding formats.
   return normalizePurchaseInvoiceFormat2BrandingSlots(
   normalizePurchaseInvoiceFormat1BrandingSlots(
