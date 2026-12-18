@@ -198,10 +198,23 @@ export async function generateHblCmaCgmShippingInstructionsPdf(
   const gross = t(data.grossWeight);
   const measurement = t(data.measurement || data.chargeableWeight);
   const commodity = t(data.commodity || data.nature || data.handling);
-  const marks = t(data.marks);
+  const marksRaw = t(data.marks);
   const issuePlace = t(data.executedAt);
   const issueDate = t(data.executedOn || data.invoiceDate) || (data.entityBound ? '' : formatPrintedDate(data));
   const containers = splitContainers(data);
+  // marksFromJob often falls back to joined container nos — never echo those
+  // again above the CONTAINER NUMBER 1…N stack.
+  const containerNos = containers.map((c) => c.number.replace(/\s*\/\s*.+$/, '').trim());
+  const marksTokens = marksRaw
+    .split(/[,;/|]+/)
+    .map((p) => t(p))
+    .filter(Boolean);
+  const marksOnlyContainers =
+    marksTokens.length > 0 &&
+    marksTokens.every((tok) =>
+      containerNos.some((n) => n.toUpperCase() === tok.toUpperCase()),
+    );
+  const marks = marksRaw && !marksOnlyContainers ? marksRaw : '';
   const exportRefs = cleanLines([
     data.jobNumber ? `JOB: ${data.jobNumber}` : '',
     data.referenceNo && data.referenceNo !== booking ? `REF: ${data.referenceNo}` : '',
