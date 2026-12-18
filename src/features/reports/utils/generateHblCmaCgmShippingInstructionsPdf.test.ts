@@ -118,6 +118,11 @@ describe('HBL Shipping Instructions', () => {
       expect(text).toMatch(/CONTAINER NUMBER 1/i);
       expect(text).toMatch(/CONTAINER NUMBER 3/i);
       expect(text).toMatch(/CONTAINER NUMBER 4/i);
+      // Each container once — not marks-fallback echo + numbered stack.
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text.match(/TGHU3344556/g)?.length).toBe(1);
+      expect(text.match(/MSKU1122334/g)?.length).toBe(1);
       expect(text).toMatch(/NUMBER OF ORIGINAL/i);
       expect(text).toMatch(/BILLS OF LADING/i);
       expect(text).toMatch(/\(OBL\)/i);
@@ -128,6 +133,37 @@ describe('HBL Shipping Instructions', () => {
       expect(text).toMatch(/SIGNED FOR THE SHIPPER/i);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(/DEMO-SHIPPER|AL NASER|4G LOGISTICS/i);
+      await doc.destroy();
+    },
+  );
+
+  it(
+    'container-only marks fallback does not double-print beside CONTAINER NUMBER stack',
+    { timeout: 90000 },
+    async () => {
+      const generated = await generateCatalogLayoutPdf(
+        HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE,
+        {
+          ...LIVE,
+          // Job hydrate shape: marks echoes containers (sometimes with a dup).
+          marks: 'CUD89304, FCIU828705, FCIU828705',
+          containerNo: 'CUD89304, FCIU828705',
+        },
+        { purpose: 'generate' },
+      );
+      expect(generated?.blob.size).toBeGreaterThan(2000);
+      const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
+      const doc = await getDocument({ data: bytes }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+
+      expect(text).toMatch(/CONTAINER NUMBER 1/i);
+      expect(text).toMatch(/CONTAINER NUMBER 2/i);
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      // Comma-joined marks echo must not appear above the stack.
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
       await doc.destroy();
     },
   );
