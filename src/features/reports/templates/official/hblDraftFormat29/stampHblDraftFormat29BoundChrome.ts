@@ -5,6 +5,8 @@ import {
   hblPackagesLine,
   hblPrintable,
   hblPutWrapped,
+  hblRealMarksOnly,
+  hblSplitContainerNumbers,
   hblWithUnit,
   hblWipe,
 } from '../hblShared/hblBoundText';
@@ -354,12 +356,8 @@ export function stampHblDraftFormat29BoundChrome(
     values.referenceNo || data.referenceNo || values.mawbNo || data.mawbNo || '',
   );
   const move = printable(values.loadType || data.loadType || '');
-  const marks = printable(values.marks || data.marks || '');
-  const containers = printable(values.containerNo || data.containerNo || '')
-    .replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '')
-    .split(/[,;/|]+/)
-    .map((p) => printable(p))
-    .filter(Boolean);
+  const containers = hblSplitContainerNumbers(values.containerNo || data.containerNo || '');
+  const marks = hblRealMarksOnly(values.marks || data.marks || '', containers);
   const pieces = printable(values.pieces || data.pieces || '');
   const goods = printable(
     values.commodity ||
@@ -430,10 +428,10 @@ export function stampHblDraftFormat29BoundChrome(
   restoreLabel(299.3, R2_LABEL_Y, 'Final place of delivery:');
   restoreLabel(428.4, R2_LABEL_Y, 'Type of Move:');
 
-  // Cargo: one Marks/Container column (no overlapping container stack on marks wrap).
-  const marksBlock = [marks, ...containers].filter(Boolean).join('\n') || containers.join('\n');
+  // Cargo: marks (real only) + each container once — no marksFromJob echo.
+  const marksBlock = [marks, ...containers].filter(Boolean).join(' ');
   if (marksBlock) {
-    hblPutWrapped(page, fonts, frame, 15.5, 490.4, marksBlock.replace(/\n/g, ' '), SIZE, 135, 5, 9, {
+    hblPutWrapped(page, fonts, frame, 15.5, 490.4, marksBlock, SIZE, 135, 5, 9, {
       wipeCeiling: 507,
       floorY: 435,
     });

@@ -17,6 +17,10 @@ import {
   type OrgBlock,
 } from './catalogDynamicFaceKit';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import {
+  hblRealMarksOnly,
+  hblSplitContainerNumbers,
+} from '../templates/official/hblShared/hblBoundText';
 
 export { FG_HBL_FORMAT_1_CODE, isFgHblFormat1Code };
 
@@ -338,13 +342,18 @@ function cargoBlocks(src: InvoiceFormatPdfData): {
   gw: string;
   cbm: string;
 } {
-  const ctr = t(src.containerNo);
+  const containerNos = hblSplitContainerNumbers(src.containerNo || '');
   const type = t(src.containerType);
   const seal = t(src.sealNo);
+  // One line per container; suppress marks that only echo those numbers.
+  const containerLines = containerNos.map((num, i) =>
+    i === 0 && type ? `${num} - ${type}` : num,
+  );
+  const realMarks = hblRealMarksOnly(src.marks, containerNos);
   const marksParts = [
-    ctr ? (type ? `${ctr} - ${type}` : ctr) : '',
+    ...containerLines,
     seal ? `Seal No. : ${seal}` : '',
-    t(src.marks) || (ctr ? 'NIL MARKS' : ''),
+    realMarks || (containerNos.length ? 'NIL MARKS' : ''),
   ].filter(Boolean);
 
   const pcs = t(src.pieces);

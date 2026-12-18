@@ -1,0 +1,2102 @@
+[
+  {
+    "str": "Page",
+    "x": 253.8,
+    "y": 19,
+    "size": 9,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 274.8,
+    "y": 19,
+    "size": 9,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "1",
+    "x": 285.4,
+    "y": 19,
+    "size": 9,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 290.4,
+    "y": 19,
+    "size": 9,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "of",
+    "x": 301.1,
+    "y": 19,
+    "size": 9,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 308.6,
+    "y": 19,
+    "size": 9,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "2",
+    "x": 315.7,
+    "y": 19,
+    "size": 9,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 558.1,
+    "y": 443.9,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CBM",
+    "x": 558.1,
+    "y": 443.9,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 540.7,
+    "y": 454.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "70.3000",
+    "x": 540.7,
+    "y": 454.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 317.7,
+    "y": 36.1,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "By",
+    "x": 317.7,
+    "y": 36.1,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 182.7,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Rate",
+    "x": 182.7,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 223.2,
+    "y": 796.9,
+    "size": 23,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SEA",
+    "x": 223.2,
+    "y": 796.9,
+    "size": 23,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 264.6,
+    "y": 796.9,
+    "size": 23,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "WAYBILL",
+    "x": 278.4,
+    "y": 796.9,
+    "size": 23,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 25.1,
+    "y": 774.2,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Shipper/Exporter(complete name and address)",
+    "x": 25.1,
+    "y": 774.2,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 149.8,
+    "y": 774.2,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Booking No.",
+    "x": 302.4,
+    "y": 773.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 335,
+    "y": 773.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "B/L No.",
+    "x": 437.5,
+    "y": 773.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 457.5,
+    "y": 773.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "HDMU",
+    "x": 473.9,
+    "y": 773.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Export References",
+    "x": 302.4,
+    "y": 743.7,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Forwarding Agent References",
+    "x": 302.4,
+    "y": 699.3,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Point and Country of Origin",
+    "x": 302.4,
+    "y": 645.4,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Consignee(complete name and address)",
+    "x": 25.1,
+    "y": 699.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Notify Party(complete name and address)",
+    "x": 25.1,
+    "y": 623.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 135.8,
+    "y": 623.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Also Notify / Domestic Routing / Export Instructions",
+    "x": 302.4,
+    "y": 623.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Total Number of Containers or Packages( in words)",
+    "x": 25.1,
+    "y": 291.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Number of Original B(s) / L",
+    "x": 294.8,
+    "y": 99.3,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 366,
+    "y": 99.3,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "On Board Date",
+    "x": 427.7,
+    "y": 99.3,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 317.7,
+    "y": 68.7,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Dated at",
+    "x": 317.7,
+    "y": 68.7,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 31.1,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TRENDY",
+    "x": 31.1,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 63.5,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "PRODUCTS",
+    "x": 68.9,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 112.1,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CO.,",
+    "x": 117.5,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 139.1,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "LTD",
+    "x": 144.5,
+    "y": 765.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "779-12,",
+    "x": 31.1,
+    "y": 756.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 68.9,
+    "y": 756.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DAE",
+    "x": 74.3,
+    "y": 756.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 90.5,
+    "y": 756.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "LIM",
+    "x": 95.9,
+    "y": 756.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 112.1,
+    "y": 756.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "3-DONG,",
+    "x": 117.5,
+    "y": 756.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "YOUNG DEUNG",
+    "x": 31.1,
+    "y": 747.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 90.5,
+    "y": 747.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "PO,",
+    "x": 95.9,
+    "y": 747.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 112.1,
+    "y": 747.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SEOUL,",
+    "x": 117.5,
+    "y": 747.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 149.9,
+    "y": 747.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "KOREA",
+    "x": 155.3,
+    "y": 747.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TEL : 833-5058",
+    "x": 31.1,
+    "y": 738.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 106.7,
+    "y": 738.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "FAX",
+    "x": 112.1,
+    "y": 738.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 128.3,
+    "y": 738.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": ":",
+    "x": 133.7,
+    "y": 738.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 139.1,
+    "y": 738.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "848-5067",
+    "x": 144.5,
+    "y": 738.1,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CARGO CONNECT",
+    "x": 31.1,
+    "y": 689.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 101.3,
+    "y": 689.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "LOGISTICS-",
+    "x": 106.7,
+    "y": 689.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 160.7,
+    "y": 689.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "FZCO",
+    "x": 166.1,
+    "y": 689.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DSO IFZA",
+    "x": 31.1,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 74.3,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "-",
+    "x": 79.7,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 85.1,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "IFZA",
+    "x": 90.5,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 112.1,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "PROPERTIES",
+    "x": 117.5,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 171.5,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DUBAI",
+    "x": 176.9,
+    "y": 680.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SILICONE",
+    "x": 31.1,
+    "y": 671.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 74.3,
+    "y": 671.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "OASIS,",
+    "x": 79.7,
+    "y": 671.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 112.1,
+    "y": 671.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DUBAI,",
+    "x": 117.5,
+    "y": 671.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 149.9,
+    "y": 671.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "U.A.E",
+    "x": 155.3,
+    "y": 671.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CARGO CONNECT",
+    "x": 31.1,
+    "y": 613.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 101.3,
+    "y": 613.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "LOGISTICS-",
+    "x": 106.7,
+    "y": 613.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 160.7,
+    "y": 613.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "FZCO",
+    "x": 166.1,
+    "y": 613.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DSO IFZA",
+    "x": 31.1,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 74.3,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "-",
+    "x": 79.7,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 85.1,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "IFZA",
+    "x": 90.5,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 112.1,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "PROPERTIES",
+    "x": 117.5,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 171.5,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DUBAI",
+    "x": 176.9,
+    "y": 604.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SILICONE",
+    "x": 31.1,
+    "y": 595.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 74.3,
+    "y": 595.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "OASIS,",
+    "x": 79.7,
+    "y": 595.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 112.1,
+    "y": 595.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DUBAI,",
+    "x": 117.5,
+    "y": 595.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 149.9,
+    "y": 595.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "U.A.E",
+    "x": 155.3,
+    "y": 595.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SELA76095201",
+    "x": 308.4,
+    "y": 764.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 373.2,
+    "y": 764.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SELA76095201",
+    "x": 471.9,
+    "y": 764.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "ONE(1)",
+    "x": 195.1,
+    "y": 290.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 227.5,
+    "y": 290.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CONTAINER ONLY",
+    "x": 232.9,
+    "y": 290.8,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NAJAFI TRADING",
+    "x": 23.1,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DUBAI",
+    "x": 23.1,
+    "y": 437.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "ART NO. :",
+    "x": 23.1,
+    "y": 429.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "Q'TY :",
+    "x": 23.1,
+    "y": 421.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "C/T NO. :",
+    "x": 23.1,
+    "y": 413.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "\"SHIPPER'S",
+    "x": 119.5,
+    "y": 453.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 173.5,
+    "y": 453.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "LOAD,COUNT,SEALED & WEIGHT S.T.C.\"",
+    "x": 178.9,
+    "y": 453.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "1 X",
+    "x": 119.5,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 135.7,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "40'H",
+    "x": 141.1,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 162.7,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DC",
+    "x": 168.1,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 178.9,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CONTAINER",
+    "x": 184.3,
+    "y": 445.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "616",
+    "x": 119.5,
+    "y": 437.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 135.7,
+    "y": 437.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CARTONS",
+    "x": 141.1,
+    "y": 437.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "MANICURE",
+    "x": 119.5,
+    "y": 429.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 162.7,
+    "y": 429.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "IMPLEMENTS",
+    "x": 168.1,
+    "y": 429.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 25.7,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Freight & Charges",
+    "x": 25.7,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 74.3,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Unit",
+    "x": 295,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 305.6,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Prepaid",
+    "x": 356.8,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 377.5,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Collect",
+    "x": 467.1,
+    "y": 269.5,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Declared Value",
+    "x": 25.7,
+    "y": 119.7,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "(Optional )",
+    "x": 25.7,
+    "y": 113.7,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 53.7,
+    "y": 113.7,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": ":US $",
+    "x": 75,
+    "y": 114,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 89.9,
+    "y": 114,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Total Charge",
+    "x": 296.5,
+    "y": 113.5,
+    "size": 8,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 295.9,
+    "y": 89.9,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NIL",
+    "x": 295.9,
+    "y": 89.9,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 312.1,
+    "y": 89.9,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DEC. 28, 2025",
+    "x": 427.7,
+    "y": 89.9,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SEOUL, KOREA DEC. 28,2025",
+    "x": 352.9,
+    "y": 68.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 26.1,
+    "y": 34.1,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "* Applicable only when this document is used as an intermodal transport Bill of Lading",
+    "x": 26.1,
+    "y": 34.1,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 24.7,
+    "y": 802.4,
+    "size": 12,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "NON-NEGOTIABLE COPY",
+    "x": 24.7,
+    "y": 802.4,
+    "size": 12,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 406.1,
+    "y": 385.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "=FREIGHT PREPAID =",
+    "x": 406.1,
+    "y": 385.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CY / CY",
+    "x": 465.5,
+    "y": 375.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 377.7,
+    "y": 78.7,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "(OBD:DECEMBER",
+    "x": 377.7,
+    "y": 78.7,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 440.1,
+    "y": 78.7,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "TWENTY-EIGHTH, 2025)",
+    "x": 444.9,
+    "y": 78.7,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "10,785.000",
+    "x": 450,
+    "y": 454.1,
+    "size": 8,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 481.8,
+    "y": 443.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "KGS",
+    "x": 481.8,
+    "y": 443.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 222.4,
+    "y": 482.6,
+    "size": 8,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "PARTICULARS FURNISHED BY SHIPPER",
+    "x": 222.4,
+    "y": 482.6,
+    "size": 8,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 25.1,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Container No./Seal No.",
+    "x": 25.1,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Marks and Numbers",
+    "x": 25.1,
+    "y": 467.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 79.1,
+    "y": 467.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "No.of Containers",
+    "x": 122.6,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "or Other Pkgs",
+    "x": 122.6,
+    "y": 467.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 159.6,
+    "y": 467.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Description of Packages and Goods",
+    "x": 179.4,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 275.1,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Gross Weight",
+    "x": 417.2,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 453.5,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Measurement",
+    "x": 504,
+    "y": 473.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 212.5,
+    "y": 538.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "BUSAN,",
+    "x": 212.5,
+    "y": 538.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 244.9,
+    "y": 538.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "KOREA",
+    "x": 250.3,
+    "y": 538.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 277.3,
+    "y": 538.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEBEL ALI, U.A.E.",
+    "x": 396.8,
+    "y": 538.5,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "HMM RAON",
+    "x": 28,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 71.2,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "V#",
+    "x": 76.6,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 87.4,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "0022W",
+    "x": 92.8,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 119.8,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "BUSAN,",
+    "x": 212.5,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 244.9,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "KOREA",
+    "x": 250.3,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 277.3,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "JEBEL ALI, U.A.E.",
+    "x": 396.8,
+    "y": 517.6,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "",
+    "x": 28,
+    "y": 527.2,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Ocean Vessel / Voyage / Flag",
+    "x": 28,
+    "y": 527.2,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Onward Inland Routing (For the Merchants Ref.)",
+    "x": 28,
+    "y": 505.8,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Port of Loading",
+    "x": 212.5,
+    "y": 527.2,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "For Transshipment to",
+    "x": 212.5,
+    "y": 505.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Place of Delivery *",
+    "x": 396.8,
+    "y": 527.2,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Final Destination(For the Merchants Ref.)",
+    "x": 396.8,
+    "y": 505.9,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Pre-Carriage by",
+    "x": 28,
+    "y": 548.1,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 70.3,
+    "y": 548.1,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Place of Receipt *",
+    "x": 212.5,
+    "y": 548.1,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 260.2,
+    "y": 548.1,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Port of Discharge",
+    "x": 396.8,
+    "y": 548.1,
+    "size": 6,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 317.7,
+    "y": 58.7,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "HMM CO., LTD. AS CARRIER",
+    "x": 317.7,
+    "y": 58.7,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 23.5,
+    "y": 134.3,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Rate Applicability Date : 2025-12-25",
+    "x": 23.5,
+    "y": 134.3,
+    "size": 7,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 180.6,
+    "y": 120.7,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "1.This Sea Waybill shall have effect subject to any",
+    "x": 180.6,
+    "y": 120.7,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "legislation that enacts the International Convention",
+    "x": 180.6,
+    "y": 116.4,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "for the Unification of Certain Rules Relating to Bills",
+    "x": 180.6,
+    "y": 112.1,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "of Lading dated Brussels 25 August 1924 as",
+    "x": 180.6,
+    "y": 107.8,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "amended by the Protocol signed at Brussels on 23 February 1968 (“Hague-Visby Rules”), provided that such legislation is",
+    "x": 26.1,
+    "y": 100.2,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "compulsorily applicable in the country where this Sea Waybill is issued or goods are to be delivered, but if there is no such",
+    "x": 26.1,
+    "y": 95.9,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "compulsorily applicable legislation, the terms of the Hague-Visby Rules shall apply.",
+    "x": 26.1,
+    "y": 91.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "2. Notwithstanding the paragraph 1 hereof, if this Sea Waybill covers Goods moving to or from ports of the United States in",
+    "x": 26.1,
+    "y": 87.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "foreign trade, or if United States law is otherwise compulsorily applicable, then carriage of such Goods shall be subject to the",
+    "x": 26.1,
+    "y": 83,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "provisions of the United States Carriage of Goods by Sea Act, 1936, and any amendments thereto (hereinafter \"U.S.",
+    "x": 26.1,
+    "y": 78.7,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "COGSA\"), the terms of which are incorporated in this Sea Waybill, and the provisions of U.S. COGSA shall govern prior to",
+    "x": 26.1,
+    "y": 74.4,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "loading on and subsequent to the discharge from the Vessel and throughout the time when the Goods are in the custody of the",
+    "x": 26.1,
+    "y": 70.1,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Carrier or any Subcontractor including all stages of Intermodal Transportation.",
+    "x": 26.1,
+    "y": 65.8,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "3. This Sea Waybill is not a document of title and the Carrier is entitled to deliver goods without presentation of this Sea",
+    "x": 26.1,
+    "y": 61.5,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Waybill.",
+    "x": 26.1,
+    "y": 57.2,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "4. Subject to the foregoing paragraphs, all the terms and conditions, including but not limited to exceptions, defences and",
+    "x": 26.1,
+    "y": 52.9,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "liberties,",
+    "x": 26.1,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 44.8,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "of",
+    "x": 47.4,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 51.3,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "the",
+    "x": 53.9,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 60.4,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Carrier's",
+    "x": 63,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 81.6,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Standard",
+    "x": 84.2,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 103.7,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "Bill",
+    "x": 106.3,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 113,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "of",
+    "x": 115.6,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 119.5,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "lading,",
+    "x": 122,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 136.5,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "which",
+    "x": 139.1,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 151.3,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "will",
+    "x": 153.9,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 160.8,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "be",
+    "x": 163.4,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 168.5,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "made",
+    "x": 171.1,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 182.8,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "available",
+    "x": 185.4,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 204.7,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "upon",
+    "x": 207.3,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 217.8,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "request,",
+    "x": 220.4,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 238.1,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "shall",
+    "x": 240.7,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 250.7,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "be",
+    "x": 253.3,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 258.4,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "deemed",
+    "x": 261,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 278.1,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "to",
+    "x": 280.6,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 284.5,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "be",
+    "x": 287.1,
+    "y": 48.6,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "incorporated",
+    "x": 26.1,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 53.3,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "herein",
+    "x": 55.9,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 69.3,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "with",
+    "x": 71.9,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 80.5,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "logical",
+    "x": 83.1,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": " ",
+    "x": 97.1,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "amendments.",
+    "x": 99.7,
+    "y": 44.3,
+    "size": 4.3,
+    "font": "g_d0_f1"
+  },
+  {
+    "str": "",
+    "x": 24.5,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "SEGU5697999",
+    "x": 24.5,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 83.9,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "/",
+    "x": 109.7,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 115.1,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "25H0294483",
+    "x": 120.5,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 174.5,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "DC 4H",
+    "x": 240.6,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 267.5,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "CY / CY",
+    "x": 278.2,
+    "y": 323.2,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "FREIGHT",
+    "x": 30.4,
+    "y": 259.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 68.2,
+    "y": 259.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "ALL",
+    "x": 73.6,
+    "y": 259.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 89.8,
+    "y": 259.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "AS",
+    "x": 95.2,
+    "y": 259.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": " ",
+    "x": 106,
+    "y": 259.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  },
+  {
+    "str": "ARRANGED",
+    "x": 111.4,
+    "y": 259.3,
+    "size": 9,
+    "font": "g_d0_f2"
+  }
+]

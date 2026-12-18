@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
 import { isHblDraftFormat67Code } from './hblDraftFormat67.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -42,14 +43,7 @@ const POL = { x: 164, y: 524.5, size: 8, maxW: 130 };
 const POD = { x: 22, y: 497.4, size: 8, maxW: 130 };
 const PLACE_DELIVERY = { x: 164, y: 497.4, size: 8, maxW: 130 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -89,7 +83,7 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 64);
+  const cleaned = printable(text);
   if (!cleaned) return;
   wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
@@ -128,10 +122,10 @@ export function stampHblDraftFormat67BoundChrome(
   if (!data.entityBound) return;
 
   const mtd = printable(values.hblNo || data.hblNo || '');
-  if (mtd) put(page, fonts, frame, MTD_VALUE, mtd.slice(0, 28), true);
+  if (mtd) put(page, fonts, frame, MTD_VALUE, mtd, true);
 
   const ref = printable(values.referenceNo || data.referenceNo || '');
-  if (ref) put(page, fonts, frame, REF_VALUE, ref.slice(0, 28), false);
+  if (ref) put(page, fonts, frame, REF_VALUE, ref, false);
 
   // Catalogue maps pol→departure, pod→destination, vesselFlight→flightDate/carrier.
   const receipt = printable(
@@ -149,8 +143,8 @@ export function stampHblDraftFormat67BoundChrome(
   );
   if (vesselRaw) {
     const parts = vesselRaw.split(/\s*\/\s*/);
-    put(page, fonts, frame, VESSEL, (parts[0] || vesselRaw).slice(0, 24), false);
-    if (parts[1]) put(page, fonts, frame, VOYAGE, parts[1].slice(0, 12), false);
+    put(page, fonts, frame, VESSEL, (parts[0] || vesselRaw), false);
+    if (parts[1]) put(page, fonts, frame, VOYAGE, parts[1], false);
   }
 
   const pol = printable(

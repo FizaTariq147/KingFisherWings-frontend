@@ -216,3 +216,42 @@ export function hblPackagesLine(raw: string): string {
   if (!v) return '';
   return /PACKAGES|CTN|PKGS|PCS|CARTONS/i.test(v) ? v : `${v} PACKAGES`;
 }
+
+/** Deduped container identities from a joined containerNo string. */
+export function hblSplitContainerNumbers(raw: string): string[] {
+  const cleaned = hblPrintable(raw).replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '').trim();
+  if (!cleaned) return [];
+  return [
+    ...new Set(
+      cleaned
+        .split(/[,;/|]+/)
+        .map((p) => hblPrintable(p))
+        .filter(Boolean),
+    ),
+  ];
+}
+
+/**
+ * Real cargo marks only. When marksFromJob falls back to joined container nos
+ * (or echoes them with dups), return '' so stamps that also list containers
+ * do not double-print.
+ */
+export function hblRealMarksOnly(
+  marks: string | undefined | null,
+  containerNos: string[] | string,
+): string {
+  const marksClean = hblPrintable(marks || '');
+  if (!marksClean) return '';
+  const numbers = Array.isArray(containerNos)
+    ? containerNos.map(hblPrintable).filter(Boolean)
+    : hblSplitContainerNumbers(containerNos);
+  if (!numbers.length) return marksClean;
+  const tokens = marksClean
+    .split(/[,;/|]+/)
+    .map((p) => hblPrintable(p))
+    .filter(Boolean);
+  const marksOnlyContainers =
+    tokens.length > 0 &&
+    tokens.every((tok) => numbers.some((n) => n.toUpperCase() === tok.toUpperCase()));
+  return marksOnlyContainers ? '' : marksClean;
+}

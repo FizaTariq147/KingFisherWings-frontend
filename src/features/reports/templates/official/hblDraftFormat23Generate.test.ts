@@ -51,7 +51,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
   });
 
   it(
-    'Generate is page-1 only with full job data, no mid-word clip or Fresa demo',
+    'Generate face + official BL Terms (pin page-2 conditions dropped)',
     { timeout: 90000 },
     async () => {
       fs.mkdirSync(OUT, { recursive: true });
@@ -60,8 +60,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
       const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
       fs.writeFileSync(path.join(OUT, 'GENERATED.pdf'), bytes);
       const doc = await getDocument({ data: bytes }).promise;
-      // Live BL only — pin page-2 T&C sheet is not emitted on Generate.
-      expect(doc.numPages).toBe(1);
+      // Live BL face + official BL Terms (not the pin conditions sheet).
+      expect(doc.numPages).toBe(2);
       const page = await doc.getPage(1);
       const content = await page.getTextContent();
       const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
@@ -101,6 +101,14 @@ describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
       expect(text).not.toMatch(/DEMO-SHIPPER|4G LOGISTICS|AL NASER|PLMAAJEA00081|ABCU9877666/i);
       // Tiny conditions contamination must not remain on page 1 left grid.
       expect(text).not.toMatch(/whom or on whose behalf the goods covered by such contract/i);
+
+      const page2 = await doc.getPage(2);
+      const vp = page2.getViewport({ scale: 1 });
+      expect(Math.round(vp.width)).toBe(595);
+      expect(Math.round(vp.height)).toBe(842);
+      const termsContent = await page2.getTextContent();
+      const terms = termsContent.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+      expect(terms).toMatch(/DEFINITION|Carrier|Bill of Lading/i);
       await doc.destroy();
     },
   );

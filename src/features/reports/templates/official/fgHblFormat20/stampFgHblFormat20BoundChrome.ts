@@ -5,6 +5,7 @@ import {
   hblPrintable,
   hblPutLine,
   hblPutWrapped,
+  hblRealMarksOnly,
   hblWithUnit,
   hblWipe,
 } from '../hblShared/hblBoundText';
@@ -179,17 +180,7 @@ export function stampFgHblFormat20BoundChrome(
 
   // Marks column: real marks only. marksFromJob often falls back to joined
   // container nos — never echo those again above the container stack.
-  const marks = hblPrintable(values.marks || '');
-  const marksTokens = marks
-    .split(/[,;/|]+/)
-    .map((p) => hblPrintable(p))
-    .filter(Boolean);
-  const marksOnlyContainers =
-    marksTokens.length > 0 &&
-    marksTokens.every((t) =>
-      containerNos.some((c) => c.toUpperCase() === t.toUpperCase()),
-    );
-  const realMarks = marks && !marksOnlyContainers ? marks : '';
+  const realMarks = hblRealMarksOnly(values.marks || '', containerNos);
   if (realMarks) {
     hblPutWrapped(page, fonts, frame, 23, 418.5, realMarks, SIZE, 70, 3, 10, {
       wipeCeiling: 426,

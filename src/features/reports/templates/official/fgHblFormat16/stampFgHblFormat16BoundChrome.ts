@@ -5,6 +5,7 @@ import {
   hblPrintable,
   hblPutLine,
   hblPutWrapped,
+  hblRealMarksOnly,
   hblWithUnit,
   hblWipe,
 } from '../hblShared/hblBoundText';
@@ -110,8 +111,9 @@ export function stampFgHblFormat16BoundChrome(
     hblPutLine(page, fonts, frame, 23, y, line, SIZE, 95);
   });
 
-  if (values.marks) {
-    hblPutWrapped(page, fonts, frame, 123, 442.5, values.marks, SIZE, 90, 3, 10, {
+  const marksLive = hblRealMarksOnly(values.marks || '', values.containerNo || '');
+  if (marksLive) {
+    hblPutWrapped(page, fonts, frame, 123, 442.5, marksLive, SIZE, 90, 3, 10, {
       wipeCeiling: 450,
       floorY: 410,
     });

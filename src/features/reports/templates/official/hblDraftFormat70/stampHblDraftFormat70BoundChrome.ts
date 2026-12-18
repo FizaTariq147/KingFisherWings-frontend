@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
 import { isHblDraftFormat70Code } from './hblDraftFormat70.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -40,14 +41,7 @@ const PLACE_DELIVERY = { x: 164, y: 525.5, size: 7, maxW: 130 };
 const VESSEL = { x: 22, y: 498.5, size: 7, maxW: 135 };
 const MOVE = { x: 303, y: 498.5, size: 7, maxW: 120 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -87,14 +81,17 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 64);
+  const cleaned = printable(text);
   if (!cleaned) return;
-  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
-  while (size > 5 && fonts.latin.widthOfTextAtSize(cleaned, size) > slot.maxW) {
+  let line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
+  while (size > 5.5 && fonts.latin.widthOfTextAtSize(line, size) > slot.maxW) {
     size -= 0.25;
+    line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
   }
-  page.drawText(cleaned, {
+  if (!line) return;
+  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
+  page.drawText(line, {
     x: slot.x,
     y: slot.y,
     size,
@@ -127,10 +124,10 @@ export function stampHblDraftFormat70BoundChrome(
   if (!data.entityBound) return;
 
   const hbl = printable(values.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 24), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
 
   const ref = printable(values.referenceNo || data.referenceNo || data.jobNumber || '');
-  if (ref) put(page, fonts, frame, REF_VALUE, ref.slice(0, 22), false);
+  if (ref) put(page, fonts, frame, REF_VALUE, ref, false);
 
   const pol = printable(
     data.portOfLoading || values.portOfLoading || data.departure || values.departure || '',
@@ -160,8 +157,8 @@ export function stampHblDraftFormat70BoundChrome(
       data.byCarrier ||
       '',
   );
-  if (vesselRaw) put(page, fonts, frame, VESSEL, vesselRaw.slice(0, 36), false);
+  if (vesselRaw) put(page, fonts, frame, VESSEL, vesselRaw, false);
 
   const move = printable(values.containerType || data.containerType || '');
-  if (move) put(page, fonts, frame, MOVE, move.slice(0, 12), false);
+  if (move) put(page, fonts, frame, MOVE, move, false);
 }

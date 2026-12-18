@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
 import { isHblDraftFormat149Code } from './hblDraftFormat149.types';
 import { isFormat149LegalGlyph } from './stampHblDraftFormat149Legal';
 
@@ -54,14 +55,7 @@ const AGENT_WIPE = { x: 21, y: 85, width: 270, height: 36 };
 /** For {org} (pin For FRESA DEMO INDIA @295,122.5). */
 export const FORMAT_149_FOR_ORG: Slot = { x: 295, y: 122.5, size: 8, maxW: 180 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -93,13 +87,11 @@ function fitSize(font: PDFFont, text: string, size: number, maxW: number): numbe
 }
 
 function fitText(font: PDFFont, text: string, size: number, maxW: number): string {
-  let draw = text;
-  while (draw.length > 1 && font.widthOfTextAtSize(draw, size) > maxW) draw = draw.slice(0, -1);
-  return draw;
+  return hblFitWholeWords(font, text, size, maxW);
 }
 
 function put(page: PDFPage, fonts: FaceFonts, slot: Slot, text: string, bold = false): void {
-  const cleaned = printable(text).slice(0, 120);
+  const cleaned = printable(text);
   if (!cleaned) return;
   const font = bold && fonts.latinBold ? fonts.latinBold : fonts.latin;
   const size = fitSize(font, cleaned, slot.size, slot.maxW);
@@ -120,7 +112,7 @@ function putLines(
     const line = printable(raw);
     if (!line) continue;
     if (y < floorY) break;
-    put(page, fonts, { ...slot, y }, line.slice(0, 96));
+    put(page, fonts, { ...slot, y }, line);
     y -= step;
   }
 }

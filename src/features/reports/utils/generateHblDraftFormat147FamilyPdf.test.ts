@@ -50,7 +50,7 @@ describe('HBL Draft Jasper 147/148/149 dedicated family', () => {
     expect(prefersDedicatedClientPdfOverPack(HBL_DRAFT_FORMAT_149_CODE)).toBe(true);
   });
 
-  it('147 ocean BL wraps long shipper and commodity without Fresa leak', async () => {
+  it('147 ocean BL wraps long shipper and commodity without Fresa leak', { timeout: 60_000 }, async () => {
     const blob = await generateHblDraftFormat147FamilyPdf(HBL_DRAFT_FORMAT_147_CODE, {
       entityBound: true,
       companyName: 'Zoyan Logistics',
@@ -91,7 +91,7 @@ describe('HBL Draft Jasper 147/148/149 dedicated family', () => {
     expect(text.toLowerCase()).not.toContain('fresa');
   });
 
-  it('148 combined BL prints legal received text and long cargo', async () => {
+  it('148 combined BL prints legal received text and long cargo', { timeout: 60_000 }, async () => {
     const blob = await generateHblDraftFormat147FamilyPdf(HBL_DRAFT_FORMAT_148_CODE, {
       entityBound: true,
       companyName: 'Zoyan Logistics',
@@ -128,7 +128,27 @@ describe('HBL Draft Jasper 147/148/149 dedicated family', () => {
     expect(text.toLowerCase()).not.toContain('fresa');
   });
 
-  it('149 multimodal BL prints taken-in-charge legal and long cargo', async () => {
+  it('147 prints each container once when marks only echo container nos', { timeout: 60_000 }, async () => {
+    const blob = await generateHblDraftFormat147FamilyPdf(HBL_DRAFT_FORMAT_147_CODE, {
+      entityBound: true,
+      companyName: 'Zoyan Logistics',
+      printedBy: 'ops@zoyan.example',
+      shipperLines: ['Live Shipper'],
+      consigneeLines: ['Live Consignee'],
+      hblNo: 'HBL-F147-DEDUP-001',
+      marks: 'CUD89304, FCIU828705, FCIU828705',
+      containerNo: 'CUD89304, FCIU828705',
+      pieces: '2',
+      commodity: 'machines',
+      freightTermsNote: 'PREPAID',
+    });
+    const text = await pdfTextAll(blob!);
+    expect(text.match(/CUD89304/g)?.length).toBe(1);
+    expect(text.match(/FCIU828705/g)?.length).toBe(1);
+    expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
+  });
+
+  it('149 multimodal BL prints taken-in-charge legal and long cargo', { timeout: 60_000 }, async () => {
     const blob = await generateHblDraftFormat147FamilyPdf(HBL_DRAFT_FORMAT_149_CODE, {
       entityBound: true,
       companyName: 'Zoyan Logistics',

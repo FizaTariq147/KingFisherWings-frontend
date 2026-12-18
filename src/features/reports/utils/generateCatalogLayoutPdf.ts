@@ -55,8 +55,9 @@ import { isFgHblMagiclogisysCode } from '../templates/official/fgHblMagiclogisys
 import { mapFgHblMagiclogisysFaceData } from '../templates/official/fgHblMagiclogisys/mapFgHblMagiclogisysFaceData';
 import { isFgHblFormat14Code } from '../templates/official/fgHblFormat14/fgHblFormat14.types';
 import { mapFgHblFormat14FaceData } from '../templates/official/fgHblFormat14/mapFgHblFormat14FaceData';
-import { appendHblDraftFormat6ReversePdf } from '../templates/official/hblDraftFormat6/appendHblDraftFormat6ReversePdf';
 import { shouldAppendCustomerTermsPage } from './shouldAppendCustomerTermsPage';
+import { maybeAppendOfficialCustomerTermsPdf } from './appendOfficialCustomerTermsPdf';
+import { resolveCustomerTermsKind } from './resolveCustomerTermsKind';
 import {
   generateReferenceAccuratePdf,
   isReferenceAccuratePdfCode,
@@ -210,6 +211,10 @@ import {
   generateHblCmaCgmShippingInstructionsPdf,
   isHblCmaCgmShippingInstructionsCode,
 } from './generateHblCmaCgmShippingInstructionsPdf';
+import {
+  generateHblSeaWaybillPdf,
+  isHblSeaWaybillCode,
+} from './generateHblSeaWaybillPdf';
 import {
   generateHblDraftFormat147FamilyPdf,
   isHblDraft147FamilyCode,
@@ -473,6 +478,24 @@ function prefersArrivalHtmlShell(code: string): boolean {
 
 /** @deprecated Use prefersArrivalHtmlShell */
 const prefersArrivalConfirmationHtmlShell = prefersArrivalHtmlShell;
+
+/**
+ * Append official BL / Airway T&C after a dedicated face when the code maps to
+ * a terms kind. Nested classic/sample/pilot paths append themselves — do not
+ * wrap those returns with this helper.
+ */
+async function withOptionalCustomerTerms(
+  code: string,
+  result: { blob: Blob; preview: InvoiceFormatPreview },
+  options: GenerateCatalogLayoutPdfOptions,
+): Promise<{ blob: Blob; preview: InvoiceFormatPreview }> {
+  const blob = await maybeAppendOfficialCustomerTermsPdf(
+    result.blob,
+    code,
+    options.appendCustomerTerms,
+  );
+  return { blob, preview: result.preview };
+}
 
 async function generateArrivalConfirmationHtmlShellPdf(
   code: string,
@@ -1721,7 +1744,7 @@ export async function generateCatalogLayoutPdf(
       logoUrl: options.logoUrl || data.logoUrl,
     });
     if (blob) {
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1733,7 +1756,29 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
+    }
+  }
+
+  // HBL Sea Waybill (non-negotiable) — TP-251218 page 1; under Shipping Instructions.
+  if (isHblSeaWaybillCode(code)) {
+    const blob = await generateHblSeaWaybillPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return withOptionalCustomerTerms(code, {
+        blob,
+        preview: {
+          code,
+          formatNumber: 1,
+          name: 'HBL Sea Waybill',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          sections: [],
+        },
+      }, options);
     }
   }
 
@@ -1744,7 +1789,7 @@ export async function generateCatalogLayoutPdf(
       logoUrl: options.logoUrl || data.logoUrl,
     });
     if (blob) {
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1756,7 +1801,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1767,7 +1812,7 @@ export async function generateCatalogLayoutPdf(
       logoUrl: options.logoUrl || data.logoUrl,
     });
     if (blob) {
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1779,7 +1824,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1797,7 +1842,7 @@ export async function generateCatalogLayoutPdf(
           : variant === '148'
             ? 'HBL Draft Jasper 148'
             : 'HBL Draft Jasper 149';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1809,7 +1854,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1827,7 +1872,7 @@ export async function generateCatalogLayoutPdf(
           : variant === '171'
             ? 'HBL Draft Jasper 171'
             : 'HBL Draft Jasper 172';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1839,7 +1884,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1857,7 +1902,7 @@ export async function generateCatalogLayoutPdf(
           : variant === '4'
             ? 'HBL Draft Report Format 4'
             : 'HBL Draft Report Format 5';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1869,7 +1914,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1887,7 +1932,7 @@ export async function generateCatalogLayoutPdf(
           : variant === '7'
             ? 'HBL Draft Report Format 7'
             : 'HBL Draft Report Format 8';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1899,7 +1944,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1919,7 +1964,7 @@ export async function generateCatalogLayoutPdf(
             : variant === '11'
               ? 'HBL Draft Report Format 11'
               : 'HBL Draft Report Format 12';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1931,7 +1976,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1949,7 +1994,7 @@ export async function generateCatalogLayoutPdf(
           : variant === '14'
             ? 'HBL Draft Report Format 14'
             : 'HBL Draft Report Format 15';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1961,7 +2006,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -1979,7 +2024,7 @@ export async function generateCatalogLayoutPdf(
           : variant === '17'
             ? 'HBL Draft Report Format 17'
             : 'HBL Draft Report Format 18';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -1991,7 +2036,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -2013,7 +2058,7 @@ export async function generateCatalogLayoutPdf(
               : variant === '33'
                 ? 'HBL Original Format 33'
                 : 'HBL Original Jasper Format 87';
-      return {
+      return withOptionalCustomerTerms(code, {
         blob,
         preview: {
           code,
@@ -2025,7 +2070,7 @@ export async function generateCatalogLayoutPdf(
           orientation: 'portrait',
           sections: [],
         },
-      };
+      }, options);
     }
   }
 
@@ -3332,26 +3377,29 @@ export async function generateCatalogLayoutPdf(
                   bankAddress: data.bankAddress,
                   lines: data.lines,
                 };
+    // Official BL T&C becomes page 2: drop pin page-2 stubs / blank backs /
+    // conditions sheets. Keep Format-122 annex (live page-2 content).
+    const wantsTerms = shouldAppendCustomerTermsPage(code, {
+      override:
+        typeof options.appendCustomerTerms === 'boolean'
+          ? options.appendCustomerTerms
+          : undefined,
+    });
+    const keepAnnexPage2 = /^HBL_DRAFT_REPORT_FORMAT_122$/i.test(code);
+    const dropPinBack =
+      (resolveCustomerTermsKind(code) === 'bl' && wantsTerms && !keepAnnexPage2) ||
+      isHblDraft6 ||
+      /^HBL_DRAFT_REPORT_FORMAT_23$/i.test(code);
     const { blob: faceBlob } = await generateOfficialMeasuredPdf(
       code,
       faceData,
-      // Format-6 reverse is appended separately; Format-23 pin page-2 is T&C only —
-      // Generate keeps the live BL face (page 1) and drops the conditions sheet.
-      isHblDraft6 || /^HBL_DRAFT_REPORT_FORMAT_23$/i.test(code)
-        ? { maxPages: 1 }
-        : undefined,
+      dropPinBack ? { maxPages: 1 } : undefined,
     );
-    let blob = faceBlob;
-    if (isHblDraft6) {
-      const appendReverse =
-        typeof options.appendCustomerTerms === 'boolean'
-          ? options.appendCustomerTerms
-          : shouldAppendCustomerTermsPage(code);
-      if (appendReverse) {
-        blob = await appendHblDraftFormat6ReversePdf(faceBlob);
-      }
-    }
-    return { blob, preview: enrichmentPreviewMeta(code) };
+    return withOptionalCustomerTerms(
+      code,
+      { blob: faceBlob, preview: enrichmentPreviewMeta(code) },
+      options,
+    );
   }
 
   // HBL Jasper pilot — Freightnest native only (no Fresa sample fallback on generate).
@@ -3581,6 +3629,7 @@ export function isHblCatalogFormatCode(code: string): boolean {
   if (/^HBL_DRAFT_REPORT_FORMAT(_|$)/i.test(needle)) return true;
   if (/^HBL_ORIGINAL/i.test(needle)) return true;
   if (/^HBL_CMA_CGM_/i.test(needle)) return true;
+  if (/^HBL_SEA_WAYBILL$/i.test(needle)) return true;
   if (/^FG_HBL_/i.test(needle)) return true;
   if (/^LEFTOVER_HBL_/i.test(needle)) return true;
   if (/HBL_DRAFT.*JASPER/i.test(needle)) return true;
@@ -3683,6 +3732,7 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isProofOfDeliveryReportFormatCode(code)) return true;
   if (isSailingConfirmationReportFormatCode(code)) return true;
   if (isHblCmaCgmShippingInstructionsCode(code)) return true;
+  if (isHblSeaWaybillCode(code)) return true;
   if (isFgHblFormat1DedicatedCode(code)) return true;
   if (isFgHblFormat14DedicatedCode(code)) return true;
   if (isHblDraft147FamilyCode(code)) return true;

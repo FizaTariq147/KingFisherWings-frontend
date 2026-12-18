@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblRealMarksOnly, hblSplitContainerNumbers } from '../hblShared/hblBoundText';
 import {
   FG_HBL_HKG_CODE,
   type FgHblHkgContainerRow,
@@ -383,9 +384,11 @@ export function stampFgHblHkgBoundChrome(
     });
   }
 
-  // Marks & Nos. band (left of description) — never the container column header row.
-  // Never invent NIL MARKS — empty marks stay blank when bound/missing.
-  const marksLive = printable(values.marks || lastMarks || '');
+  // Marks & Nos. band — never echo marksFromJob container fallback beside stack.
+  const marksLive = hblRealMarksOnly(
+    values.marks || lastMarks || '',
+    hblSplitContainerNumbers(values.containerNo || ''),
+  );
   if (marksLive) stamp(21, 436.6, marksLive, 8, 140);
 
   const freight = normalizeFreight(values.prepaidMark || values.freightTermsNote || '');

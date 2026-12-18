@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable, hblRealMarksOnly, hblSplitContainerNumbers } from '../hblShared/hblBoundText';
 import { isHblDraftFormat145Code } from './hblDraftFormat145.types';
 import { isFormat145LegalGlyph } from './stampHblDraftFormat145Legal';
 
@@ -53,14 +54,7 @@ const MEASUREMENT: Slot = { x: 528.6, y: 477.4, size: 8, maxW: 42 };
 /** Place and date of issue value (label @301,71.5 stays). By: stays empty (no org). */
 const ISSUE_DATE: Slot = { x: 402, y: 71.5, size: 8, maxW: 160 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -91,19 +85,18 @@ function fitSize(font: PDFFont, text: string, size: number, maxW: number): numbe
   return fit;
 }
 
-function fitText(font: PDFFont, text: string, size: number, maxW: number): string {
-  let draw = text;
-  while (draw.length > 1 && font.widthOfTextAtSize(draw, size) > maxW) draw = draw.slice(0, -1);
-  return draw;
-}
-
 function put(page: PDFPage, fonts: FaceFonts, slot: Slot, text: string): void {
-  const cleaned = printable(text).slice(0, 120);
+  const cleaned = printable(text);
   if (!cleaned) return;
   const font = fonts.latin;
-  const size = fitSize(font, cleaned, slot.size, slot.maxW);
-  const draw = fitText(font, cleaned, size, slot.maxW);
-  page.drawText(draw, { x: slot.x, y: slot.y, size, font, color: INK });
+  let size = slot.size;
+  let draw = hblFitWholeWords(font, cleaned, size, slot.maxW);
+  while (size > 4.5 && font.widthOfTextAtSize(draw, size) > slot.maxW) {
+    size -= 0.25;
+    draw = hblFitWholeWords(font, cleaned, size, slot.maxW);
+  }
+  if (!draw) return;
+  page.drawText(draw, { x: slot.x, y: slot.y, size: Math.max(4.5, size), font, color: INK });
 }
 
 function putLines(
@@ -119,7 +112,7 @@ function putLines(
     const line = printable(raw);
     if (!line) continue;
     if (y < floorY) break;
-    put(page, fonts, { ...slot, y }, line.slice(0, 100));
+    put(page, fonts, { ...slot, y }, line);
     y -= step;
   }
 }
@@ -229,7 +222,7 @@ export function stampHblDraftFormat145BlValue(
   if (!isHblDraftFormat145Code(face.code) || !data.entityBound) return;
   wipe(page, BL_WIPE.x, BL_WIPE.y, BL_WIPE.width, BL_WIPE.height, frame);
   const bl = resolveBl(data, values);
-  if (bl) put(page, fonts, FORMAT_145_BL_VALUE, bl.slice(0, 40));
+  if (bl) put(page, fonts, FORMAT_145_BL_VALUE, bl);
 }
 
 /**
@@ -294,12 +287,12 @@ export function stampHblDraftFormat145BoundChrome(
 
   const org = orgName(data);
   if (org) {
-    put(page, fonts, AGENT_ORG, org.slice(0, 60));
+    put(page, fonts, AGENT_ORG, org);
     const hub = printable((data.companyAddress || '').split(/[,\n]/)[0] || '');
-    if (hub) put(page, fonts, AGENT_HUB, hub.slice(0, 56));
+    if (hub) put(page, fonts, AGENT_HUB, hub);
     const contact = [
-      data.companyPhone ? `TEL: ${printable(String(data.companyPhone)).slice(0, 32)}` : '',
-      data.companyEmail ? `EMAIL: ${printable(String(data.companyEmail)).slice(0, 48)}` : '',
+      data.companyPhone ? `TEL: ${printable(String(data.companyPhone))}` : '',
+      data.companyEmail ? `EMAIL: ${printable(String(data.companyEmail))}` : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -314,7 +307,7 @@ export function stampHblDraftFormat145BoundChrome(
       values.pol ||
       '',
   );
-  if (pol) put(page, fonts, POL, pol.slice(0, 48));
+  if (pol) put(page, fonts, POL, pol);
   const pod = printable(
     data.portOfDischarge ||
       values.portOfDischarge ||
@@ -323,12 +316,12 @@ export function stampHblDraftFormat145BoundChrome(
       values.pod ||
       '',
   );
-  if (pod) put(page, fonts, POD, pod.slice(0, 48));
+  if (pod) put(page, fonts, POD, pod);
 
   const receipt = printable(data.placeOfReceipt || values.placeOfReceipt || '');
-  if (receipt && receipt !== pol) put(page, fonts, PLACE_RECEIPT, receipt.slice(0, 48));
+  if (receipt && receipt !== pol) put(page, fonts, PLACE_RECEIPT, receipt);
   const delivery = printable(data.placeOfDelivery || values.placeOfDelivery || '');
-  if (delivery && delivery !== pod) put(page, fonts, PLACE_DELIVERY, delivery.slice(0, 48));
+  if (delivery && delivery !== pod) put(page, fonts, PLACE_DELIVERY, delivery);
 
   const vessel = printable(
     data.flightDate ||
@@ -340,12 +333,12 @@ export function stampHblDraftFormat145BoundChrome(
       values.vesselFlight ||
       '',
   );
-  if (vessel) put(page, fonts, VESSEL, vessel.slice(0, 48));
+  if (vessel) put(page, fonts, VESSEL, vessel);
 
   const payable = printable(
     values.freightPayableAt || (data as { freightPayableAt?: string }).freightPayableAt || '',
   );
-  if (payable) put(page, fonts, PAYABLE, payable.slice(0, 32));
+  if (payable) put(page, fonts, PAYABLE, payable);
 
   const originalsRaw = printable(
     values.numberOfBls ||
@@ -399,7 +392,7 @@ export function stampHblDraftFormat145BoundChrome(
 
   const marks = printable(values.marks || data.marks || '');
   if (marks && marks.toLowerCase() !== containerRaw.toLowerCase()) {
-    put(page, fonts, MARKS, marks.slice(0, 40));
+    put(page, fonts, MARKS, marks);
   }
 
   const commodity = printable(
@@ -417,23 +410,23 @@ export function stampHblDraftFormat145BoundChrome(
   }
   if (commodity) {
     const stc = /^STC\s*:/i.test(commodity) ? commodity : `STC: ${commodity}`;
-    descLines.push(...wrapWords(fonts.latin, stc.slice(0, 240), DESCRIPTION.size, DESCRIPTION.maxW));
+    descLines.push(...wrapWords(fonts.latin, stc, DESCRIPTION.size, DESCRIPTION.maxW));
   }
   const terms = resolveFreightTerms(values, data);
   if (terms) descLines.push(`FREIGHT ${terms}`);
   const termsNote = printable(
     values.freightTermsNote || (data as { freightTermsNote?: string }).freightTermsNote || '',
   );
-  if (termsNote) descLines.push(termsNote.slice(0, 80));
+  if (termsNote) descLines.push(termsNote);
   putLines(page, fonts, DESCRIPTION, descLines, DESCRIPTION_FLOOR, CARGO_STEP);
 
   const gross = formatWeight(grossRaw);
-  if (gross) put(page, fonts, GROSS, gross.slice(0, 16));
+  if (gross) put(page, fonts, GROSS, gross);
   const measurement = formatCbm(measurementRaw);
-  if (measurement) put(page, fonts, MEASUREMENT, measurement.slice(0, 16));
+  if (measurement) put(page, fonts, MEASUREMENT, measurement);
 
   const issueDate = printable(
     values.dateOfIssue || values.issueDate || data.executedOn || values.executedOn || '',
   );
-  if (issueDate) put(page, fonts, ISSUE_DATE, issueDate.slice(0, 32));
+  if (issueDate) put(page, fonts, ISSUE_DATE, issueDate);
 }

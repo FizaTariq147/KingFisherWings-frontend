@@ -1,5 +1,7 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
+import { stampHblRpmRefMarksContainerBand } from '../hblShared/stampHblRpmRefCargoBand';
 import { isHblDraftFormat75Code } from './hblDraftFormat75.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -56,14 +58,7 @@ const FREIGHT_TERMS_3 = { x: 232, y: 404.9, size: 8, maxW: 210 };
 /** Freight column value under FREIGHT: (pin FREIGHT PREPAID @161,167.4). */
 const FREIGHT_PREPAID = { x: 161, y: 167.4, size: 8, maxW: 130 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -103,46 +98,26 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 72);
+  const cleaned = printable(text);
   if (!cleaned) return;
-  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
-  while (size > 5 && fonts.latin.widthOfTextAtSize(cleaned, size) > slot.maxW) {
+  let line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
+  while (size > 5.5 && fonts.latin.widthOfTextAtSize(line, size) > slot.maxW) {
     size -= 0.25;
+    line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
   }
-  page.drawText(cleaned, {
+  if (!line) return;
+  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
+  page.drawText(line, {
     x: slot.x,
     y: slot.y,
-    size,
+    size: Math.max(5.5, size),
     font: bold && fonts.latinBold ? fonts.latinBold : fonts.latin,
     color: INK,
   });
 }
 
-function formatGrossWeight(raw: string): string {
-  const cleaned = printable(raw).replace(/,/g, '');
-  if (!cleaned) return '';
-  const num = Number(cleaned);
-  if (!Number.isFinite(num)) {
-    return /kgs?/i.test(cleaned) ? cleaned : `GR.WT : ${cleaned} KGS`;
-  }
-  return `GR.WT : ${num.toLocaleString('en-US', {
-    minimumFractionDigits: 3,
-    maximumFractionDigits: 3,
-  })} KGS`;
-}
 
-function formatCbm(raw: string): string {
-  const cleaned = printable(raw).replace(/,/g, '');
-  if (!cleaned) return '';
-  if (/cbm/i.test(cleaned)) return cleaned;
-  const num = Number(cleaned);
-  if (!Number.isFinite(num)) return cleaned;
-  return `${num.toLocaleString('en-US', {
-    minimumFractionDigits: 3,
-    maximumFractionDigits: 3,
-  })} CBM`;
-}
 
 /**
  * FORMAT_75: DESTINATION AGENT + As Agency unbound; BL/Ref + routing + cargo when bound.
@@ -175,10 +150,10 @@ export function stampHblDraftFormat75BoundChrome(
   const ref = printable(
     values.referenceNo || data.referenceNo || values.jobNumber || data.jobNumber || '',
   );
-  if (ref) put(page, fonts, frame, REF_VALUE, ref.slice(0, 28), true);
+  if (ref) put(page, fonts, frame, REF_VALUE, ref, true);
 
   const hbl = printable(values.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 24), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
 
   const pol = printable(
     data.portOfLoading || values.portOfLoading || data.departure || values.departure || '',
@@ -212,65 +187,25 @@ export function stampHblDraftFormat75BoundChrome(
     // Pin splits "CMA CGM" / "9887" — try vessel before slash, voyage after.
     const slash = vesselRaw.indexOf('/');
     if (slash > 0) {
-      put(page, fonts, frame, VESSEL, vesselRaw.slice(0, slash).trim().slice(0, 28), false);
-      put(page, fonts, frame, VOYAGE, vesselRaw.slice(slash + 1).trim().slice(0, 16), false);
+      put(page, fonts, frame, VESSEL, vesselRaw.slice(0, slash).trim(), false);
+      put(page, fonts, frame, VOYAGE, vesselRaw.slice(slash + 1).trim(), false);
     } else {
-      put(page, fonts, frame, VESSEL, vesselRaw.slice(0, 28), false);
+      put(page, fonts, frame, VESSEL, vesselRaw, false);
     }
   }
 
-  // Cargo / freight terms — pin demo glyphs are skipped when bound; restamp into cells.
-  const marks = printable(values.marks || data.marks || '');
-  if (marks) put(page, fonts, frame, MARKS, marks.slice(0, 36), false);
-
-  const pieces = printable(values.pieces || data.pieces || '');
-  if (pieces) {
-    const pkg = /package/i.test(pieces) ? pieces : `${pieces} PACKAGES`;
-    put(page, fonts, frame, PACKAGES, pkg.slice(0, 28), false);
-  }
-
-  const gw = formatGrossWeight(values.grossWeight || data.grossWeight || '');
-  if (gw) put(page, fonts, frame, GROSS_WT, gw.slice(0, 28), false);
-
-  const commodity = printable(
-    values.nature || data.nature || values.handling || data.handling || '',
-  );
-  if (commodity) {
-    const stc = /^STC:/i.test(commodity) ? commodity : `STC: ${commodity}`;
-    put(page, fonts, frame, STC, stc.slice(0, 42), false);
-  }
-
-  const cbm = formatCbm(values.chargeableWeight || data.chargeableWeight || '');
-  if (cbm) put(page, fonts, frame, CBM, cbm.slice(0, 16), false);
-
-  // Catalog mapper may join "container / SEAL NO. : seal" — pin shows two rows.
-  const containerRaw = printable(values.containerNo || data.containerNo || '');
-  const sealSplit = containerRaw.match(/^(.*?)\s*\/\s*SEAL\s*NO\.?\s*:?\s*(.+)$/i);
-  const container = printable(sealSplit ? sealSplit[1] : containerRaw);
-  const sealOnly = printable(sealSplit ? sealSplit[2] : values.sealNo || '');
-  if (container) put(page, fonts, frame, CONTAINER, container.slice(0, 36), false);
-  if (sealOnly) put(page, fonts, frame, SEAL, sealOnly.slice(0, 28), false);
-
-  const freightTerms = printable(values.prepaidMark || data.prepaidMark || '');
-  if (freightTerms) {
-    // Pin stacks FREIGHT PREPAID / ALL DESTINATION… / ACCOUNT across 3 rows.
-    const parts = freightTerms
-      .split(/\s*\/\s*|\n/)
-      .map((p) => p.trim())
-      .filter(Boolean);
-    if (parts.length >= 2) {
-      put(page, fonts, frame, FREIGHT_TERMS_1, parts[0].slice(0, 36), false);
-      const rest = parts.slice(1).join(' ');
-      const words = rest.split(/\s+/);
-      const mid = Math.ceil(words.length / 2);
-      put(page, fonts, frame, FREIGHT_TERMS_2, words.slice(0, mid).join(' ').slice(0, 36), false);
-      const tail = words.slice(mid).join(' ');
-      if (tail) put(page, fonts, frame, FREIGHT_TERMS_3, tail.slice(0, 36), false);
-    } else {
-      put(page, fonts, frame, FREIGHT_TERMS_1, freightTerms.slice(0, 36), false);
-    }
-    if (/prepaid/i.test(freightTerms)) {
-      put(page, fonts, frame, FREIGHT_PREPAID, 'FREIGHT PREPAID', false);
-    }
-  }
+  stampHblRpmRefMarksContainerBand(page, fonts, data, values, {
+    marks: MARKS,
+    packages: PACKAGES,
+    stc: STC,
+    grossWt: GROSS_WT,
+    cbm: CBM,
+    container: CONTAINER,
+    seal: SEAL,
+    freightTerms1: FREIGHT_TERMS_1,
+    freightTerms2: FREIGHT_TERMS_2,
+    freightTerms3: FREIGHT_TERMS_3,
+    freightPrepaid: FREIGHT_PREPAID,
+    containerFloorY: 380,
+  }, frame);
 }

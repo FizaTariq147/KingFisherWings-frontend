@@ -42,10 +42,11 @@ const LIVE = {
   grossWeight: '100',
   measurement: '24.00',
   commodity: 'General merchandise',
-  containerNo: 'ABCD1234567',
+  containerNo: 'CUD89304, FCIU828705',
   containerType: "20' DC",
   sealNo: 'SL998877',
-  marks: 'NIL MARKS',
+  // Job hydrate often echoes containers into marks — must not double-print.
+  marks: 'CUD89304, FCIU828705, FCIU828705',
   incoterm: 'PREPAID',
   executedAt: 'Dubai',
 };
@@ -96,7 +97,11 @@ describe('FG_HBL_MAGICLOGISYS measured generate', () => {
       expect(text).not.toMatch(/Business Ba[^y]|United Ara[^b]|Sheikh Zaye[^d]/i);
       expect(text).toContain('MTD-MAGIC-405-001');
       expect(text).toMatch(/CMA CGM\s*\/\s*9887/);
-      expect(text).toMatch(/ABCD1234567/);
+      expect(text).toMatch(/CUD89304/);
+      expect(text).toMatch(/FCIU828705/);
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
       expect(text).toMatch(/20'\s*DC/);
       expect(text).toMatch(/SEAL\s*NO\.?\s*:?\s*SL998877/i);
       // No dual-paint collapse: party value appears once in the Consignor band.

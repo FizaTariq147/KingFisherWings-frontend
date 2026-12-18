@@ -5,6 +5,8 @@ import {
   hblPrintable,
   hblPutLine,
   hblPutWrapped,
+  hblRealMarksOnly,
+  hblSplitContainerNumbers,
   hblWithUnit,
   hblWipe,
 } from '../hblShared/hblBoundText';
@@ -60,7 +62,6 @@ export function stampHblDraftFormat26BoundChrome(
   const vessel = hblPrintable(
     values.vesselFlight || data.vesselFlight || values.flightDate || values.carrier || '',
   );
-  const marks = hblPrintable(values.marks || data.marks || '');
   const pieces = hblPrintable(values.pieces || data.pieces || '');
   const goods = hblPrintable(
     values.commodity || data.commodity || values.nature || data.nature || '',
@@ -71,22 +72,21 @@ export function stampHblDraftFormat26BoundChrome(
   const freight = hblPrintable(
     values.freightTermsNote || data.freightTermsNote || values.prepaidMark || '',
   );
-  const containers = hblPrintable(values.containerNo || data.containerNo || '')
-    .replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '')
-    .split(/[,;/|]+/)
-    .map((p) => hblPrintable(p))
-    .filter(Boolean);
+  const containers = hblSplitContainerNumbers(values.containerNo || data.containerNo || '');
+  const marks = hblRealMarksOnly(values.marks || data.marks || '', containers);
 
-  if (acceptance) hblPutWrapped(page, fonts, frame, 24, 543.5, acceptance, SIZE, 140, 2, 9);
-  if (loading) hblPutWrapped(page, fonts, frame, 170, 543.5, loading, SIZE, 120, 2, 9);
-  if (discharge) hblPutWrapped(page, fonts, frame, 24, 512.5, discharge, SIZE, 140, 2, 9);
-  if (delivery) hblPutWrapped(page, fonts, frame, 170, 512.5, delivery, SIZE, 120, 2, 9);
-  if (vessel) hblPutWrapped(page, fonts, frame, 24, 485.5, vessel, SIZE, 250, 2, 9);
+  if (acceptance) hblPutWrapped(page, fonts, frame, 24, 543.5, acceptance, SIZE, 140, 3, 9);
+  if (loading) hblPutWrapped(page, fonts, frame, 170, 543.5, loading, SIZE, 120, 3, 9);
+  if (discharge) hblPutWrapped(page, fonts, frame, 24, 512.5, discharge, SIZE, 140, 3, 9);
+  if (delivery) hblPutWrapped(page, fonts, frame, 170, 512.5, delivery, SIZE, 120, 3, 9);
+  if (vessel) hblPutWrapped(page, fonts, frame, 24, 485.5, vessel, SIZE, 250, 3, 9);
 
-  const marksLine = marks || containers[0] || '';
-  if (marksLine) hblPutWrapped(page, fonts, frame, 24, 446.5, marksLine, SIZE, 110, 3, 9);
-  containers.slice(marks ? 0 : 1, 2).forEach((c, i) => {
-    hblPutLine(page, fonts, frame, 24, 383.4 - i * 12, c, SIZE, 110);
+  // Real marks (if any), then every container once — never echo marksFromJob fallback.
+  if (marks) hblPutWrapped(page, fonts, frame, 24, 446.5, marks, SIZE, 110, 3, 9);
+  containers.forEach((c, i) => {
+    const y = (marks ? 420 : 446.5) - i * 12;
+    if (y < 360) return;
+    hblPutLine(page, fonts, frame, 24, y, c, SIZE, 110);
   });
   if (pieces) hblPutLine(page, fonts, frame, 145.2, 446.5, hblPackagesLine(pieces), SIZE, 85);
   if (goods) hblPutWrapped(page, fonts, frame, 233, 420.5, goods, SIZE, 185, 4, 11);

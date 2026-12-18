@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable, hblRealMarksOnly, hblSplitContainerNumbers } from '../hblShared/hblBoundText';
 import { isHblDraftFormat118Code } from './hblDraftFormat118.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -58,14 +59,7 @@ const MEASUREMENT = { x: 502, y: 413.4, size: 8, maxW: 60 };
 const FREIGHT_PAYABLE = { x: 172, y: 159.4, size: 8, maxW: 100 };
 const ORIGINALS = { x: 309, y: 159.4, size: 8, maxW: 100 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -105,7 +99,7 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 72);
+  const cleaned = printable(text);
   if (!cleaned) return;
   wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
@@ -144,7 +138,7 @@ function putLines(
   for (const line of live) {
     if (drawn >= maxLines || y < floorY) break;
     let size = slot.size;
-    let draw = line.slice(0, 64);
+    let draw = line;
     while (size > 5 && fonts.latin.widthOfTextAtSize(draw, size) > slot.maxW) size -= 0.25;
     while (draw.length > 1 && fonts.latin.widthOfTextAtSize(draw, size) > slot.maxW) {
       draw = draw.slice(0, -1);
@@ -267,11 +261,11 @@ export function stampHblDraftFormat118BlValue(
   wipe(page, BL_WIPE.x, BL_WIPE.y, BL_WIPE.width, BL_WIPE.height, frame);
   wipe(page, REF_WIPE.x, REF_WIPE.y, REF_WIPE.width, REF_WIPE.height, frame);
   const hbl = printable(values?.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 28), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
   const ref = printable(
     values?.referenceNo || data.referenceNo || values?.jobNumber || data.jobNumber || '',
   );
-  if (ref) put(page, fonts, frame, REF_VALUE, ref.slice(0, 28), false);
+  if (ref) put(page, fonts, frame, REF_VALUE, ref, false);
 }
 
 /**
@@ -348,7 +342,7 @@ export function stampHblDraftFormat118BoundChrome(
       values.pol ||
       '',
   );
-  if (acceptance) put(page, fonts, frame, PLACE_ACCEPTANCE, acceptance.slice(0, 36), false);
+  if (acceptance) put(page, fonts, frame, PLACE_ACCEPTANCE, acceptance, false);
 
   const vesselRaw = printable(
     data.flightDate ||
@@ -359,7 +353,7 @@ export function stampHblDraftFormat118BoundChrome(
       values.vesselFlight ||
       '',
   );
-  if (vesselRaw) put(page, fonts, frame, VESSEL, vesselRaw.slice(0, 40), false);
+  if (vesselRaw) put(page, fonts, frame, VESSEL, vesselRaw, false);
 
   const pod = printable(
     data.portOfDischarge ||
@@ -372,8 +366,8 @@ export function stampHblDraftFormat118BoundChrome(
   const delivery = printable(
     data.placeOfDelivery || values.placeOfDelivery || pod || '',
   );
-  if (pod) put(page, fonts, frame, POD, pod.slice(0, 40), false);
-  if (delivery) put(page, fonts, frame, PLACE_DELIVERY, delivery.slice(0, 42), false);
+  if (pod) put(page, fonts, frame, POD, pod, false);
+  if (delivery) put(page, fonts, frame, PLACE_DELIVERY, delivery, false);
 
   // Cargo identity first — Mode/Marks need container before Mode resolve.
   const marks = printable(values.marks || data.marks || '');
@@ -389,7 +383,7 @@ export function stampHblDraftFormat118BoundChrome(
   // Mode — wipe pin FCL leftover when bound; never stamp PREPAID/incoterm here.
   wipe(page, MODE.x - 1, MODE.y - 1, MODE.maxW + 2, MODE.size + 3, frame);
   const modeShort = resolveMode(values, data, containerRaw);
-  if (modeShort) put(page, fonts, frame, MODE, modeShort.slice(0, 8), false);
+  if (modeShort) put(page, fonts, frame, MODE, modeShort, false);
 
   const commodity = printable(
     values.nature ||
@@ -411,14 +405,14 @@ export function stampHblDraftFormat118BoundChrome(
 
   // Marks/Container — pin prefers "TTNU… - 40' FLAT"; seal next line; marks NIL if separate.
   const markLines: string[] = [];
-  if (containerRaw) markLines.push(containerRaw.slice(0, 36));
-  if (seal) markLines.push(`SEAL: ${seal}`.slice(0, 36));
+  if (containerRaw) markLines.push(containerRaw);
+  if (seal) markLines.push(`SEAL: ${seal}`);
   if (
     marks &&
     markLines.length < 3 &&
     printable(marks).toLowerCase() !== printable(containerRaw).toLowerCase()
   ) {
-    markLines.push(marks.slice(0, 36));
+    markLines.push(marks);
   }
   if (markLines.length) {
     putLines(page, fonts, frame, MARKS, markLines, 3, 380);
@@ -431,9 +425,9 @@ export function stampHblDraftFormat118BoundChrome(
   wipe(page, COMMODITY.x - 1, COMMODITY.y - 1, COMMODITY.maxW + 2, COMMODITY.size + 3, frame);
   wipe(page, GROSS.x - 1, GROSS.y - 1, GROSS.maxW + 2, GROSS.size + 3, frame);
   wipe(page, MEASUREMENT.x - 1, MEASUREMENT.y - 1, MEASUREMENT.maxW + 2, MEASUREMENT.size + 3, frame);
-  if (commodity) put(page, fonts, frame, COMMODITY, commodity.slice(0, 36), false);
-  if (gw) put(page, fonts, frame, GROSS, gw.slice(0, 18), false);
-  if (measurement) put(page, fonts, frame, MEASUREMENT, measurement.slice(0, 12), false);
+  if (commodity) put(page, fonts, frame, COMMODITY, commodity, false);
+  if (gw) put(page, fonts, frame, GROSS, gw, false);
+  if (measurement) put(page, fonts, frame, MEASUREMENT, measurement, false);
 
   wipe(page, FREIGHT_PAYABLE.x - 1, FREIGHT_PAYABLE.y - 1, FREIGHT_PAYABLE.maxW + 2, FREIGHT_PAYABLE.size + 3, frame);
   const freightAt = printable(
@@ -446,7 +440,7 @@ export function stampHblDraftFormat118BoundChrome(
   );
   if (freightAt) {
     const short = freightAt.split(',')[0] || freightAt;
-    put(page, fonts, frame, FREIGHT_PAYABLE, short.slice(0, 24), false);
+    put(page, fonts, frame, FREIGHT_PAYABLE, short, false);
   }
 
   // Delivery Agent values — pin empty; stamp only when live deliveryAgent* exists.
@@ -501,7 +495,7 @@ export function stampHblDraftFormat118BoundChrome(
     values.issueDate || values.executedOn || data.executedOn || '',
   );
   if (issuePlace || issueDate) {
-    const issueLine = [issuePlace, issueDate].filter(Boolean).join(' / ').slice(0, 36);
+    const issueLine = [issuePlace, issueDate].filter(Boolean).join(' / ');
     // Freight band left of payable — pin has no extractable issue glyph; park under freight row.
     put(page, fonts, frame, { x: 37, y: 159.4, size: 8, maxW: 120 }, issueLine, false);
   }

@@ -31,7 +31,8 @@ const LIVE = {
   containerNo: 'CUD89304, FCIU828705',
   containerType: "20' DC",
   sealNo: 'SL998877',
-  marks: 'AS ADDRESSED',
+  // If marks only echo containers, stack must still print each number once.
+  marks: 'CUD89304, FCIU828705, FCIU828705',
   incoterm: 'PREPAID',
   executedAt: 'Dubai',
   numberOfBls: '3',
@@ -75,6 +76,10 @@ describe('FG_HBL_FORMAT_10 (HBL Draft Jasper 10)', () => {
       expect(text).toMatch(/Hassan Ahmed/);
       expect(text).toMatch(/Industrial valve machines/i);
       expect(text).toMatch(/CUD89304/);
+      expect(text).toMatch(/FCIU828705/);
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
       expect(text).not.toMatch(/Industrial valv[^e]|United Ara[^b]|Business Ba[^y]/i);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(/DEMO-SHIPPER|NSAJED85630124277/i);

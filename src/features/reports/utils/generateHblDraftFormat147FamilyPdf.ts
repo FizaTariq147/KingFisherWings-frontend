@@ -37,6 +37,10 @@ import {
 } from './catalogDynamicFaceKit';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
 import type { EmbeddedPdfLogo } from '@/features/organization/utils/embedOrganizationPdfLogo';
+import {
+  hblRealMarksOnly,
+  hblSplitContainerNumbers,
+} from '../templates/official/hblShared/hblBoundText';
 
 export type HblDraft147FamilyVariant = '147' | '148' | '149';
 
@@ -253,13 +257,31 @@ function cargoDescription(src: InvoiceFormatPdfData): string {
 
 function containerCell(src: InvoiceFormatPdfData): string {
   const lines: string[] = [];
-  const ctr = t(src.containerNo);
+  const nos = hblSplitContainerNumbers(src.containerNo || '');
   const type = t(src.containerType);
-  if (ctr) lines.push(ctr);
-  if (type) lines.push(type.startsWith('1') || /x/i.test(type) ? type : `1 X ${type}`);
+  if (nos.length) {
+    nos.forEach((num, i) => {
+      lines.push(i === 0 && type ? num : num);
+    });
+    if (type) lines.push(type.startsWith('1') || /x/i.test(type) ? type : `1 X ${type}`);
+  } else if (type) {
+    lines.push(type.startsWith('1') || /x/i.test(type) ? type : `1 X ${type}`);
+  }
   const seal = t(src.sealNo);
   if (seal) lines.push(`Seal ${seal}`);
   return lines.join('\n');
+}
+
+/** Marks that only echo container nos stay blank (or NIL) so they do not double-print. */
+function marksCell(src: InvoiceFormatPdfData, fallbackNil = false): string {
+  const nos = hblSplitContainerNumbers(src.containerNo || '');
+  const real = hblRealMarksOnly(src.marks, nos);
+  if (real) return real;
+  return fallbackNil ? 'NIL MARKS' : '';
+}
+
+function marksAndContainerCell(src: InvoiceFormatPdfData): string {
+  return [marksCell(src), containerCell(src)].filter(Boolean).join('\n');
 }
 
 type DrawCtx = {
@@ -497,7 +519,7 @@ async function draw147(ctx: DrawCtx): Promise<Blob> {
   const cargoRows: TableRow[] = [
     {
       cells: [
-        [t(src.marks), containerCell(src)].filter(Boolean).join('\n'),
+        marksAndContainerCell(src),
         typeOrPkgs(src),
         cargoDescription(src),
         [
@@ -894,7 +916,7 @@ async function draw148(ctx: DrawCtx): Promise<Blob> {
     [
       {
         cells: [
-          [t(src.marks), containerCell(src)].filter(Boolean).join('\n'),
+          marksAndContainerCell(src),
           typeOrPkgs(src),
           cargoDescription(src),
           withUnit(src.grossWeight || '', 'KGS'),
@@ -1191,7 +1213,7 @@ async function draw149(ctx: DrawCtx): Promise<Blob> {
       {
         cells: [
           containerCell(src),
-          t(src.marks) || 'NIL MARKS',
+          marksCell(src, true),
           cargoDescription(src),
           withUnit(src.grossWeight || '', 'KGS'),
           withUnit(src.measurement || '', 'CBM'),

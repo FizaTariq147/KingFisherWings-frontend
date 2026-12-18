@@ -794,7 +794,27 @@ function drawSafeText(
   // boxWidth clips both alignments — right letterhead (Format-1 hub/email) must
   // not spill into the next contact baseline or past the logo column.
   if (boxWidth && boxWidth > 0) {
+    // Whole-word fit first; only char-clip a single unbreakable token.
+    const words = printable.split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      let fitted = '';
+      for (const word of words) {
+        const next = fitted ? `${fitted} ${word}` : word;
+        if (fitted && font.widthOfTextAtSize(next, fontSize) > boxWidth) break;
+        fitted = next;
+      }
+      printable = fitted || printable;
+    }
     while (printable.length > 1 && font.widthOfTextAtSize(printable, fontSize) > boxWidth) {
+      const breakAt = Math.max(
+        printable.lastIndexOf('-'),
+        printable.lastIndexOf('/'),
+        printable.lastIndexOf('_'),
+      );
+      if (breakAt > 4) {
+        printable = printable.slice(0, breakAt);
+        continue;
+      }
       printable = printable.slice(0, -1);
     }
   }
@@ -2445,7 +2465,7 @@ function stampFgHblHkgAgentContactChrome(
     drawSafeText(
       page,
       fonts,
-      `Tel: ${data.companyPhone}`.slice(0, 42),
+      `Tel: ${data.companyPhone}`,
       AGENT_LEFT + 1,
       telY,
       8,
@@ -2460,7 +2480,7 @@ function stampFgHblHkgAgentContactChrome(
     drawSafeText(
       page,
       fonts,
-      `Email: ${data.companyEmail}`.slice(0, 48),
+      `Email: ${data.companyEmail}`,
       AGENT_LEFT + 1,
       emailY,
       8,
@@ -2490,7 +2510,7 @@ function stampFgHblHkgAgentContactChrome(
     drawSafeText(
       page,
       fonts,
-      preparedBy.slice(0, 48),
+      preparedBy,
       valueX,
       prepY,
       8,

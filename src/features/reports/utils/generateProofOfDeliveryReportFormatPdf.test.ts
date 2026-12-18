@@ -67,7 +67,7 @@ describe('generateProofOfDeliveryReportFormatPdf', () => {
       pol: 'JEBEL ALI, UNITED ARAB EMIRATES',
       pod: 'CHENNAI (EX MADRAS), INDIA',
       placeOfDelivery: 'CHENNAI',
-      containerNo: 'TTNU1982735',
+      containerNo: 'CUD89304, FCIU828705, FCIU828705',
       containerType: "20' DC",
       pieces: '28.00',
       measurement: '9.23',
@@ -87,7 +87,10 @@ describe('generateProofOfDeliveryReportFormatPdf', () => {
     expect(text).toMatch(/Shipper/);
     expect(text).toMatch(/BABU SECTOR/);
     expect(text).toMatch(/VERY LONG SHIPPER TRADING/);
-    expect(text).toMatch(/TTNU1982735/);
+    expect(text).toMatch(/CUD89304/);
+    expect(text).toMatch(/FCIU828705/);
+    expect(text.match(/CUD89304/g)?.length).toBe(1);
+    expect(text.match(/FCIU828705/g)?.length).toBe(1);
     for (const word of longDesc.split(/\s+/)) {
       expect(text).toContain(word);
     }

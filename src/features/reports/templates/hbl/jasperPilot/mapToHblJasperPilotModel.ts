@@ -68,6 +68,40 @@ export function mapToHblJasperPilotModel(
       (r) => r.marks || r.packages || r.description || r.weight || r.measurement,
     );
 
+  // Job-bound containers when classic preview has no unit list — one row each, no dups.
+  if (!containerRows.length && contextData.containerNo?.trim()) {
+    const nos = [
+      ...new Set(
+        contextData.containerNo
+          .replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '')
+          .split(/[,;/|]+/)
+          .map((p) => p.trim())
+          .filter(Boolean),
+      ),
+    ];
+    const type = cleanScalar(contextData.containerType || '');
+    const seal = cleanScalar(contextData.sealNo || '');
+    const marksRaw = cleanScalar(contextData.marks || '');
+    const marksOnlyContainers =
+      marksRaw &&
+      nos.length > 0 &&
+      marksRaw
+        .split(/[,;/|]+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .every((tok) => nos.some((n) => n.toUpperCase() === tok.toUpperCase()));
+    const realMarks = marksOnlyContainers ? '' : marksRaw;
+    containerRows = nos.map((num, i) => ({
+      marks: [num, i === 0 && seal ? `SEAL NO. : ${seal}` : '', i === 0 && type ? `${type} X 1` : '', i === 0 ? realMarks : '']
+        .filter(Boolean)
+        .join(' / '),
+      packages: i === 0 ? cleanScalar(contextData.pieces || '') : '',
+      description: i === 0 ? cleanScalar(contextData.commodity || '') : '',
+      weight: i === 0 ? cleanScalar(contextData.grossWeight || '') : '',
+      measurement: i === 0 ? cleanScalar(contextData.measurement || '') : '',
+    }));
+  }
+
   // Commodity-only row when shipment has description but no container lines.
   if (!containerRows.length && contextData.commodity?.trim()) {
     containerRows = [

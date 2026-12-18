@@ -21,9 +21,10 @@ import {
 } from '../../utils/reportConformanceStatus';
 import { groupColumnIntoBands } from '../../utils/fresaCatalogBand';
 
-/** Pin dedicated formats to the top of their band (HBL Shipping Instructions first). */
+/** Pin dedicated formats to the top of their band (Shipping Instructions, then Sea Waybill). */
 function cataloguePinRank(code: string): number {
   if (/^HBL_CMA_CGM_SHIPPING_INSTRUCTIONS$/i.test(code)) return -100;
+  if (/^HBL_SEA_WAYBILL$/i.test(code)) return -90;
   return 0;
 }
 

@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
 import { isHblDraftFormat69Code } from './hblDraftFormat69.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -44,14 +45,7 @@ const VESSEL = { x: 22, y: 512.5, size: 7, maxW: 135 };
 const POD = { x: 163, y: 511.4, size: 8, maxW: 130 };
 const MOVE = { x: 442, y: 511.4, size: 8, maxW: 120 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -91,7 +85,7 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 64);
+  const cleaned = printable(text);
   if (!cleaned) return;
   wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
@@ -137,7 +131,7 @@ export function stampHblDraftFormat69BoundChrome(
   if (!data.entityBound) return;
 
   const hbl = printable(values.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 28), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
 
   const pol = printable(
     data.portOfLoading || values.portOfLoading || data.departure || values.departure || '',
@@ -152,7 +146,7 @@ export function stampHblDraftFormat69BoundChrome(
       data.byCarrier ||
       '',
   );
-  if (vesselRaw) put(page, fonts, frame, VESSEL, vesselRaw.slice(0, 36), false);
+  if (vesselRaw) put(page, fonts, frame, VESSEL, vesselRaw, false);
 
   const pod = printable(
     data.portOfDischarge ||
@@ -165,5 +159,5 @@ export function stampHblDraftFormat69BoundChrome(
 
   // Type of Move — keep pin FCL when no live move field.
   const move = printable(values.containerType || data.containerType || '');
-  if (move) put(page, fonts, frame, MOVE, move.slice(0, 12), false);
+  if (move) put(page, fonts, frame, MOVE, move, false);
 }

@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
 import { isHblDraftFormat36Code } from './hblDraftFormat36.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -15,14 +16,7 @@ const INK = rgb(0.05, 0.05, 0.08);
 const BL_LINE = { x: 301.3, y: 765.8, size: 9.8, maxW: 270 };
 const REF_LINE = { x: 301.3, y: 743.6, size: 9.1, maxW: 270 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -61,16 +55,22 @@ function put(
   slot: { x: number; y: number; size: number; maxW: number },
   text: string,
 ): void {
-  const cleaned = printable(text).slice(0, 56);
+  const cleaned = printable(text);
   if (!cleaned) return;
+  let size = slot.size;
+  let line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
+  while (size > 5.5 && fonts.latin.widthOfTextAtSize(line, size) > slot.maxW) {
+    size -= 0.25;
+    line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
+  }
+  if (!line) return;
   wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
-  page.drawText(cleaned, {
+  page.drawText(line, {
     x: slot.x,
     y: slot.y,
-    size: slot.size,
+    size: Math.max(5.5, size),
     font: fonts.latin,
     color: INK,
-    maxWidth: slot.maxW,
   });
 }
 
