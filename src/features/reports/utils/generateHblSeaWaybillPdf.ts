@@ -13,7 +13,6 @@ import { embedOrganizationPdfLogo } from '@/features/organization/utils/embedOrg
 import { safePdfText } from '@/features/files/utils/sanitizePdfText';
 import {
   cleanLines,
-  formatPrintedDate,
   measure,
   resolveOrgBlock,
   wrapLines,
@@ -430,7 +429,7 @@ export async function generateHblSeaWaybillPdf(
   const bold = await out.embedFont(StandardFonts.HelveticaBold);
   const fonts: Fonts = { font, bold };
   const logo = await embedOrganizationPdfLogo(out, org.logoUrl || options.logoUrl || data.logoUrl, {
-    maxHeight: 28,
+    maxHeight: 36,
     allowProductFallback: true,
   });
 
@@ -498,8 +497,9 @@ export async function generateHblSeaWaybillPdf(
     color: INK,
   });
 
-  // —— Cover pin logo image + red flourish left of logo + HDMU chip ——
-  wipe(page, 500, 785, 95, 35);
+  // —— Cover pin logo image + flourish left of logo + HDMU chip ——
+  // Keep plate left of FORM.right so maskOuterPageFrame cannot clip the logo.
+  wipe(page, 498, 782, 76, 40);
   wipeGlyphBand(page, 470, 773.8, 100, 8);
 
   // —— Shipper (pin red TRENDY… baselines 738–765; label @774) ——
@@ -612,11 +612,8 @@ export async function generateHblSeaWaybillPdf(
     put(page, fonts, 30.4, 259.3, 'FREIGHT ALL AS ARRANGED', SMALL, false, 155);
   }
 
-  const rateDate = issueDate || (data.entityBound ? '' : formatPrintedDate(data));
-  if (rateDate) {
-    wipeGlyphBand(page, 22, 130, 160, 9);
-    putValue(page, fonts, 24, 130, `Rate Applicability Date : ${rateDate}`, SMALL, false, 150);
-  }
+  // Remove pin "Rate Applicability Date : …" (not used on this face).
+  wipeGlyphBand(page, 22, 134.3, 200, 9);
 
   wipeGlyphBand(page, 290, 89.9, 110, 10);
   wipeGlyphBand(page, 420, 89.9, 150, 10);
@@ -645,18 +642,21 @@ export async function generateHblSeaWaybillPdf(
   putValue(page, fonts, 318, 58.7, carrierLine, BODY, true, 245);
 
   if (logo?.image) {
-    const lw = Math.min(logo.width, 56);
-    const lh = Math.min(logo.height, 24);
-    // White plate over pin logo + left-side flourish, then org logo.
-    wipe(page, 500, 785, 95, 35);
+    // Slightly larger logo; right edge stays inside FORM so the outer mask cannot cut it.
+    const lh = Math.min(logo.height, 32);
+    const lw = Math.min(logo.width, 70);
+    const logoRight = FORM.right - 2.5;
+    const logoX = Math.max(500, logoRight - lw);
+    const logoY = 842 - 10 - lh;
+    wipe(page, logoX - 3, logoY - 2, lw + 6, lh + 6);
     page.drawImage(logo.image, {
-      x: 522,
-      y: 790,
+      x: logoX,
+      y: logoY,
       width: lw,
       height: lh,
     });
   } else {
-    wipe(page, 500, 785, 95, 35);
+    wipe(page, 498, 782, 76, 40);
   }
 
   // Internal section rules only (no invented outer page frame).
