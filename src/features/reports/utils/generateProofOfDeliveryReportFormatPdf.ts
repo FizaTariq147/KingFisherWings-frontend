@@ -263,20 +263,30 @@ export async function generateProofOfDeliveryReportFormatPdf(
   ];
   const shares = [0.12, 0.08, 0.08, 0.08, 0.1, 0.1, 0.3, 0.14];
   const widths = shares.map((s) => CONTENT_W * s);
-  const cargoRows: TableRow[] = [
-    {
-      cells: [
-        t(src.containerNo),
-        t(src.containerType),
-        t(src.pieces),
-        t(src.measurement),
-        t(src.netWeight),
-        t(src.grossWeight),
-        t(src.commodity),
-        'NIL',
-      ],
-    },
+  // One table row per container identity (deduped) — never repeat the same number.
+  const containerIds = [
+    ...new Set(
+      t(src.containerNo)
+        .replace(/\s*\/?\s*SEAL\s*NO\.?\s*:?\s*.+$/i, '')
+        .split(/[,;/|]+/)
+        .map((p) => t(p))
+        .filter(Boolean),
+    ),
   ];
+  const cargoRows: TableRow[] = (containerIds.length ? containerIds : ['']).map(
+    (containerId, i) => ({
+      cells: [
+        containerId,
+        i === 0 ? t(src.containerType) : '',
+        i === 0 ? t(src.pieces) : '',
+        i === 0 ? t(src.measurement) : '',
+        i === 0 ? t(src.netWeight) : '',
+        i === 0 ? t(src.grossWeight) : '',
+        i === 0 ? t(src.commodity) : '',
+        i === 0 ? 'NIL' : '',
+      ],
+    }),
+  );
   drawTable(
     flow,
     {

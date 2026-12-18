@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable, hblRealMarksOnly, hblSplitContainerNumbers } from '../hblShared/hblBoundText';
 import { isHblDraftFormat139Code } from './hblDraftFormat139.types';
 import { isFormat139LegalGlyph } from './stampHblDraftFormat139Legal';
 
@@ -65,14 +66,7 @@ const FREIGHT_AMOUNT: Slot = { x: 23, y: 94.2, size: 7, maxW: 95 };
 const FREIGHT_PAYABLE: Slot = { x: 123, y: 94.2, size: 7, maxW: 170 };
 const ORIGINALS: Slot = { x: 303, y: 94.2, size: 7, maxW: 120 };
 const PLACE_DATE_ISSUE: Slot = { x: 433, y: 94.7, size: 7, maxW: 130 };
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -110,14 +104,6 @@ function fitSize(font: PDFFont, text: string, size: number, maxW: number): numbe
   return fit;
 }
 
-function fitText(font: PDFFont, text: string, size: number, maxW: number): string {
-  let draw = text;
-  while (draw.length > 1 && font.widthOfTextAtSize(draw, size) > maxW) {
-    draw = draw.slice(0, -1);
-  }
-  return draw;
-}
-
 /**
  * One value run. Pin demo glyphs under it are skipped in the face loop
  * (`isFormat139PinDemoGlyph`), so no white wipe is needed — wiping could nick rules.
@@ -129,13 +115,19 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 120);
+  const cleaned = printable(text);
   if (!cleaned) return;
   const font = bold && fonts.latinBold ? fonts.latinBold : fonts.latin;
-  const size = fitSize(font, cleaned, slot.size, slot.maxW);
-  const draw = fitText(font, cleaned, size, slot.maxW);
-  page.drawText(draw, { x: slot.x, y: slot.y, size, font, color: INK });
+  let size = slot.size;
+  let draw = hblFitWholeWords(font, cleaned, size, slot.maxW);
+  while (size > 4.5 && font.widthOfTextAtSize(draw, size) > slot.maxW) {
+    size -= 0.25;
+    draw = hblFitWholeWords(font, cleaned, size, slot.maxW);
+  }
+  if (!draw) return;
+  page.drawText(draw, { x: slot.x, y: slot.y, size: Math.max(4.5, size), font, color: INK });
 }
+
 
 /** Multi-line cell, clipped above `floorY` so it never crosses the cell floor. */
 function putLines(
@@ -151,7 +143,7 @@ function putLines(
     const line = printable(raw);
     if (!line) continue;
     if (y < floorY) break;
-    put(page, fonts, { ...slot, y }, line.slice(0, 96));
+    put(page, fonts, { ...slot, y }, line);
     y -= step;
   }
 }
@@ -295,9 +287,9 @@ export function stampHblDraftFormat139BlValue(
   wipe(page, MTD_WIPE.x, MTD_WIPE.y, MTD_WIPE.width, MTD_WIPE.height, frame);
   wipe(page, REF_WIPE.x, REF_WIPE.y, REF_WIPE.width, REF_WIPE.height, frame);
   const mtd = resolveMtd(data, values);
-  if (mtd) put(page, fonts, FORMAT_139_MTD_VALUE, mtd.slice(0, 40));
+  if (mtd) put(page, fonts, FORMAT_139_MTD_VALUE, mtd);
   const ref = resolveRef(data, values);
-  if (ref) put(page, fonts, FORMAT_139_REF_VALUE, ref.slice(0, 40));
+  if (ref) put(page, fonts, FORMAT_139_REF_VALUE, ref);
 }
 
 /**
@@ -382,7 +374,7 @@ export function stampHblDraftFormat139BoundChrome(
 
   // Routing.
   const acceptance = printable(data.placeOfReceipt || values.placeOfReceipt || '');
-  if (acceptance) put(page, fonts, PLACE_ACCEPTANCE, acceptance.slice(0, 48));
+  if (acceptance) put(page, fonts, PLACE_ACCEPTANCE, acceptance);
 
   const pol = printable(
     data.portOfLoading ||
@@ -392,7 +384,7 @@ export function stampHblDraftFormat139BoundChrome(
       values.pol ||
       '',
   );
-  if (pol) put(page, fonts, POL, pol.slice(0, 48));
+  if (pol) put(page, fonts, POL, pol);
 
   const pod = printable(
     data.portOfDischarge ||
@@ -402,10 +394,10 @@ export function stampHblDraftFormat139BoundChrome(
       values.pod ||
       '',
   );
-  if (pod) put(page, fonts, POD, pod.slice(0, 48));
+  if (pod) put(page, fonts, POD, pod);
 
   const delivery = printable(data.placeOfDelivery || values.placeOfDelivery || '');
-  if (delivery) put(page, fonts, PLACE_DELIVERY, delivery.slice(0, 48));
+  if (delivery) put(page, fonts, PLACE_DELIVERY, delivery);
 
   // Vessel / Voyage: pin cell is "/" when empty.
   const vessel = printable(
@@ -418,13 +410,13 @@ export function stampHblDraftFormat139BoundChrome(
       values.vesselFlight ||
       '',
   );
-  put(page, fonts, VESSEL, (vessel || '/').slice(0, 48));
+  put(page, fonts, VESSEL, (vessel || '/'));
 
   const containerJoined = printable(values.containerNo || data.containerNo || '');
   const sealSplit = containerJoined.match(/^(.*?)\s*\/\s*SEAL\s*NO\.?\s*:?\s*(.+)$/i);
   const containerRaw = printable(sealSplit ? sealSplit[1] : containerJoined);
   const mode = resolveMode(values, data, containerRaw);
-  if (mode) put(page, fonts, MODE, mode.slice(0, 12));
+  if (mode) put(page, fonts, MODE, mode);
 
   // Route / Place of Transshipment: explicit only (pin cell is empty).
   const route = printable(
@@ -435,7 +427,7 @@ export function stampHblDraftFormat139BoundChrome(
       (data as { transshipment?: string }).transshipment ||
       '',
   );
-  if (route) put(page, fonts, ROUTE, route.slice(0, 32));
+  if (route) put(page, fonts, ROUTE, route);
 
   // Cargo: container (+ seal, marks) | packages + description | gross kgs | measurement.
   const seal = printable(
@@ -444,10 +436,10 @@ export function stampHblDraftFormat139BoundChrome(
   const pieces = printable(values.pieces || data.pieces || '');
   const packages = pieces ? formatPackages(pieces).slice(0, 24) : '';
   const grossFigure = formatNumber3(values.grossWeight || data.grossWeight || '');
-  if (containerRaw) put(page, fonts, CONTAINER, containerRaw.slice(0, 48));
-  if (seal) put(page, fonts, SEAL, `SEAL NO.: ${seal}`.slice(0, 40));
+  if (containerRaw) put(page, fonts, CONTAINER, containerRaw);
+  if (seal) put(page, fonts, SEAL, `SEAL NO.: ${seal}`);
   if (packages) put(page, fonts, PACKAGES, packages);
-  if (grossFigure) put(page, fonts, GROSS, `${grossFigure} KGS`.slice(0, 28));
+  if (grossFigure) put(page, fonts, GROSS, `${grossFigure} KGS`);
 
   const marks = printable(values.marks || data.marks || '');
   if (marks && marks.toLowerCase() !== containerRaw.toLowerCase()) {
@@ -455,7 +447,7 @@ export function stampHblDraftFormat139BoundChrome(
       page,
       fonts,
       MARKS,
-      wrapWords(fonts.latin, marks.slice(0, 200), MARKS.size, MARKS.maxW),
+      wrapWords(fonts.latin, marks, MARKS.size, MARKS.maxW),
       CARGO_FLOOR,
       CARGO_STEP,
     );
@@ -475,7 +467,7 @@ export function stampHblDraftFormat139BoundChrome(
       page,
       fonts,
       DESCRIPTION,
-      wrapWords(fonts.latin, commodity.slice(0, 400), DESCRIPTION.size, DESCRIPTION.maxW),
+      wrapWords(fonts.latin, commodity, DESCRIPTION.size, DESCRIPTION.maxW),
       CARGO_FLOOR,
       CARGO_STEP,
     );
@@ -484,7 +476,7 @@ export function stampHblDraftFormat139BoundChrome(
   const measurement = formatNumber3(
     values.measurement || (data as { measurement?: string }).measurement || '',
   );
-  if (measurement) put(page, fonts, MEASUREMENT, `${measurement} CBM`.slice(0, 20));
+  if (measurement) put(page, fonts, MEASUREMENT, `${measurement} CBM`);
 
   // Freight terms: explicit prepaid / collect only.
   const terms = resolveFreightTerms(values, data);
@@ -494,7 +486,7 @@ export function stampHblDraftFormat139BoundChrome(
   const payable = printable(
     values.freightPayableAt || (data as { freightPayableAt?: string }).freightPayableAt || '',
   );
-  if (payable) put(page, fonts, FREIGHT_PAYABLE, payable.slice(0, 32));
+  if (payable) put(page, fonts, FREIGHT_PAYABLE, payable);
 
   const originalsRaw = printable(
     values.numberOfBls ||
@@ -514,5 +506,5 @@ export function stampHblDraftFormat139BoundChrome(
     values.dateOfIssue || values.issueDate || data.executedOn || values.executedOn || '',
   );
   const issue = [issuePlace, issueDate].filter(Boolean).join(' ');
-  if (issue) put(page, fonts, PLACE_DATE_ISSUE, issue.slice(0, 48));
+  if (issue) put(page, fonts, PLACE_DATE_ISSUE, issue);
 }

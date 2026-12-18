@@ -62,7 +62,7 @@ const HBL_JASPER_PILOT_SPEC: HblFormatSpec = {
   code: HBL_JASPER_PILOT_CONFIG.code,
   name: HBL_JASPER_PILOT_CONFIG.name,
   kind: 'hbl_jasper_pilot',
-  sortOrder: 0,
+  sortOrder: 1,
   family: 'sea_docs',
   hblFamily: 'jasper',
   variant: 'jasper',
@@ -81,10 +81,23 @@ const HBL_CMA_CGM_SPEC: HblFormatSpec = {
   samplePdfUrl: '',
 };
 
+/** Sea Waybill (non-negotiable) — TP-251218 page 1; listed under Shipping Instructions. */
+const HBL_SEA_WAYBILL_SPEC: HblFormatSpec = {
+  code: 'HBL_SEA_WAYBILL',
+  name: 'HBL Sea Waybill',
+  kind: 'hbl_sea_waybill',
+  sortOrder: 0,
+  family: 'sea_docs',
+  hblFamily: 'jasper',
+  variant: 'ocean',
+  samplePdfUrl: '',
+};
+
 const ALL_HBL_FORMATS: HblFormatSpec[] = (() => {
   const by = new Map<string, HblFormatSpec>();
-  // Shipping Instructions first (user-requested top of HBL section).
+  // Shipping Instructions first, Sea Waybill second (user-requested HBL order).
   by.set(HBL_CMA_CGM_SPEC.code.toUpperCase(), HBL_CMA_CGM_SPEC);
+  by.set(HBL_SEA_WAYBILL_SPEC.code.toUpperCase(), HBL_SEA_WAYBILL_SPEC);
   // Pilot next so catalogue + AutoPdf resolve the correct Jasper reference URL.
   by.set(HBL_JASPER_PILOT_SPEC.code.toUpperCase(), HBL_JASPER_PILOT_SPEC);
   // Official 113 first (canonical names/URLs/order).

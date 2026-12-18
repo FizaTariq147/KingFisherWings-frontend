@@ -5,6 +5,7 @@ import {
   hblPrintable,
   hblPutLine,
   hblPutWrapped,
+  hblRealMarksOnly,
   hblWithUnit,
   hblWipe,
 } from '../hblShared/hblBoundText';
@@ -146,13 +147,13 @@ export function stampHblDraftFormat25BoundChrome(
   }
 
   if (preCarriage) {
-    hblPutWrapped(page, fonts, frame, 22, 576.5, preCarriage, SIZE, 130, 2, GAP, {
+    hblPutWrapped(page, fonts, frame, 22, 576.5, preCarriage, SIZE, 130, 3, GAP, {
       wipeCeiling: 587,
       floorY: 560,
     });
   }
   if (receipt) {
-    hblPutWrapped(page, fonts, frame, 164, 576.5, receipt, SIZE, 130, 2, GAP, {
+    hblPutWrapped(page, fonts, frame, 164, 576.5, receipt, SIZE, 130, 3, GAP, {
       wipeCeiling: 587,
       floorY: 560,
     });
@@ -164,39 +165,32 @@ export function stampHblDraftFormat25BoundChrome(
     });
   }
   if (vessel) {
-    hblPutWrapped(page, fonts, frame, 22, 550.5, vessel, SIZE, 130, 2, GAP, {
+    hblPutWrapped(page, fonts, frame, 22, 550.5, vessel, SIZE, 130, 3, GAP, {
       wipeCeiling: 561,
       floorY: 530,
     });
   }
   if (loading) {
-    hblPutWrapped(page, fonts, frame, 164, 550.5, loading, SIZE, 130, 2, GAP, {
+    hblPutWrapped(page, fonts, frame, 164, 550.5, loading, SIZE, 130, 3, GAP, {
       wipeCeiling: 561,
       floorY: 530,
     });
   }
   if (discharge) {
-    hblPutWrapped(page, fonts, frame, 22, 523.5, discharge, SIZE, 130, 2, GAP, {
+    hblPutWrapped(page, fonts, frame, 22, 523.5, discharge, SIZE, 130, 3, GAP, {
       wipeCeiling: 534,
       floorY: 510,
     });
   }
   if (delivery) {
-    hblPutWrapped(page, fonts, frame, 164, 523.5, delivery, SIZE, 130, 2, GAP, {
+    hblPutWrapped(page, fonts, frame, 164, 523.5, delivery, SIZE, 130, 3, GAP, {
       wipeCeiling: 534,
       floorY: 510,
     });
   }
 
   // Marks column: real marks only (never echo container-number fallback).
-  const marksTokens = marks
-    .split(/[,;/|]+/)
-    .map((p) => hblPrintable(p))
-    .filter(Boolean);
-  const marksOnlyContainers =
-    marksTokens.length > 0 &&
-    marksTokens.every((t) => containers.some((c) => c.toUpperCase() === t.toUpperCase()));
-  const realMarks = marks && !marksOnlyContainers ? marks : '';
+  const realMarks = hblRealMarksOnly(marks, containers);
 
   let cy = CARGO_MARKS_TOP_Y;
   if (realMarks) {

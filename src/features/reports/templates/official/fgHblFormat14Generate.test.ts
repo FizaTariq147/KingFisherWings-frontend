@@ -125,4 +125,34 @@ describe('FG_HBL_FORMAT_14 dedicated dynamic generate', () => {
       await doc.destroy();
     },
   );
+
+  it(
+    'prints each container once and keeps long ports/goods without mid-word stubs',
+    { timeout: 90000 },
+    async () => {
+      const generated = await generateCatalogLayoutPdf(
+        FG_HBL_FORMAT_14_CODE,
+        {
+          ...LIVE,
+          marks: 'CUD89304, FCIU828705, FCIU828705',
+          containerNo: 'CUD89304, FCIU828705',
+          vesselFlight: 'CMA CGM JACQUES SAADE / 9887W',
+        },
+        { purpose: 'generate' },
+      );
+      const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
+      const doc = await getDocument({ data: bytes }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).toMatch(/Abu Dhabi/);
+      expect(text).toMatch(/Port Adelaide/);
+      expect(text).toMatch(/CMA\s*CGM/);
+      expect(text).toMatch(/industrial spare parts/);
+      expect(text).not.toMatch(/\bAbu\s*Dhab\b(?!i)/i);
+      await doc.destroy();
+    },
+  );
 });

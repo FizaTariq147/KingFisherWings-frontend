@@ -188,4 +188,33 @@ describe('FG_HBL_FORMAT_1 dedicated dynamic generate (HBL Draft Jasper 1)', () =
       await doc.destroy();
     },
   );
+
+  it(
+    'prints each container once when marks only echo container nos',
+    { timeout: 90000 },
+    async () => {
+      const generated = await generateCatalogLayoutPdf(
+        FG_HBL_FORMAT_1_CODE,
+        {
+          ...LIVE,
+          marks: 'CUD89304, FCIU828705, FCIU828705',
+          containerNo: 'CUD89304, FCIU828705',
+          sealNo: '',
+          containerType: '',
+        },
+        { purpose: 'generate' },
+      );
+      const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
+      const doc = await getDocument({ data: bytes }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+      expect(text).toMatch(/CUD89304/);
+      expect(text).toMatch(/FCIU828705/);
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
+      await doc.destroy();
+    },
+  );
 });

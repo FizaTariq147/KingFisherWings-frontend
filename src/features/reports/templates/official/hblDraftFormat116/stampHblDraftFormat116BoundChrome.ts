@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable, hblRealMarksOnly, hblSplitContainerNumbers } from '../hblShared/hblBoundText';
 import { isHblDraftFormat116Code } from './hblDraftFormat116.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -55,14 +56,7 @@ const BD_PACKAGES = { x: 313, y: 326.7, size: 8, maxW: 90 };
 const BD_GROSS = { x: 444, y: 326.7, size: 8, maxW: 60 };
 const BD_VOLUME = { x: 505, y: 326.7, size: 8, maxW: 55 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -102,7 +96,7 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 72);
+  const cleaned = printable(text);
   if (!cleaned) return;
   wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
@@ -175,11 +169,11 @@ export function stampHblDraftFormat116BlValue(
   wipe(page, BL_WIPE.x, BL_WIPE.y, BL_WIPE.width, BL_WIPE.height, frame);
   wipe(page, REF_WIPE.x, REF_WIPE.y, REF_WIPE.width, REF_WIPE.height, frame);
   const hbl = printable(values?.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 28), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
   const ref = printable(
     values?.referenceNo || data.referenceNo || values?.jobNumber || data.jobNumber || '',
   );
-  if (ref) put(page, fonts, frame, REF_VALUE, ref.slice(0, 28), false);
+  if (ref) put(page, fonts, frame, REF_VALUE, ref, false);
 }
 
 /**
@@ -207,12 +201,12 @@ export function stampHblDraftFormat116BoundChrome(
   if (!data.entityBound) return;
 
   const hbl = printable(values.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 28), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
 
   const ref = printable(
     values.referenceNo || data.referenceNo || values.jobNumber || data.jobNumber || '',
   );
-  if (ref) put(page, fonts, frame, REF_VALUE, ref.slice(0, 28), false);
+  if (ref) put(page, fonts, frame, REF_VALUE, ref, false);
 
   const receipt = printable(
     data.placeOfReceipt ||
@@ -222,7 +216,7 @@ export function stampHblDraftFormat116BoundChrome(
       values.pol ||
       '',
   );
-  if (receipt) put(page, fonts, frame, PLACE_RECEIPT, receipt.slice(0, 32), false);
+  if (receipt) put(page, fonts, frame, PLACE_RECEIPT, receipt, false);
 
   const vesselRaw = printable(
     data.flightDate ||
@@ -235,8 +229,8 @@ export function stampHblDraftFormat116BoundChrome(
   );
   if (vesselRaw) {
     const parts = vesselRaw.split(/\s*\/\s*/);
-    put(page, fonts, frame, VESSEL, (parts[0] || vesselRaw).slice(0, 24), false);
-    if (parts[1]) put(page, fonts, frame, VOYAGE, parts[1].slice(0, 12), false);
+    put(page, fonts, frame, VESSEL, (parts[0] || vesselRaw), false);
+    if (parts[1]) put(page, fonts, frame, VOYAGE, parts[1], false);
   }
 
   const pol = printable(
@@ -247,7 +241,7 @@ export function stampHblDraftFormat116BoundChrome(
       values.pol ||
       '',
   );
-  if (pol) put(page, fonts, frame, POL, pol.slice(0, 32), false);
+  if (pol) put(page, fonts, frame, POL, pol, false);
 
   const pod = printable(
     data.portOfDischarge ||
@@ -258,33 +252,34 @@ export function stampHblDraftFormat116BoundChrome(
       '',
   );
   if (pod) {
-    put(page, fonts, frame, POD, pod.slice(0, 32), false);
+    put(page, fonts, frame, POD, pod, false);
     const delivery = printable(data.placeOfDelivery || values.placeOfDelivery || pod);
-    put(page, fonts, frame, PLACE_DELIVERY, delivery.slice(0, 32), false);
+    put(page, fonts, frame, PLACE_DELIVERY, delivery, false);
   }
 
   // Mode / Means — pin demo FCL wiped when bound; restamp only if mapped.
   const mode = printable(values.movement || values.serviceType || values.mode || '');
-  if (mode) put(page, fonts, frame, MODE, mode.slice(0, 24), false);
+  if (mode) put(page, fonts, frame, MODE, mode, false);
 
   // Cargo — pin demo glyphs skipped when bound; restamp into cells.
-  const marks = printable(values.marks || data.marks || '');
-  if (marks) put(page, fonts, frame, MARKS, marks.slice(0, 28), false);
+  const containerNos = hblSplitContainerNumbers(values.containerNo || data.containerNo || '');
+  const marks = hblRealMarksOnly(values.marks || data.marks || '', containerNos);
+  if (marks) put(page, fonts, frame, MARKS, marks, false);
 
   const commodity = printable(
     values.nature || data.nature || values.handling || data.handling || values.commodity || '',
   );
   if (commodity) {
-    put(page, fonts, frame, COMMODITY, commodity.slice(0, 42), false);
+    put(page, fonts, frame, COMMODITY, commodity, false);
   }
 
   const gw = formatKg(values.grossWeight || data.grossWeight || '');
-  if (gw) put(page, fonts, frame, GROSS_TOP, gw.slice(0, 16), false);
+  if (gw) put(page, fonts, frame, GROSS_TOP, gw, false);
 
   const cbm = formatCbm(
     values.chargeableWeight || data.chargeableWeight || values.measurement || '',
   );
-  if (cbm) put(page, fonts, frame, CBM_TOP, cbm.slice(0, 12), false);
+  if (cbm) put(page, fonts, frame, CBM_TOP, cbm, false);
 
   const containerJoined = printable(values.containerNo || data.containerNo || '');
   const sealSplit = containerJoined.match(/^(.*?)\s*\/\s*SEAL\s*NO\.?\s*:?\s*(.+)$/i);
@@ -296,22 +291,22 @@ export function stampHblDraftFormat116BoundChrome(
   const containerType = printable(typeMatch ? typeMatch[1] : '');
   const seal = printable(values.sealNo || data.sealNo || (sealSplit ? sealSplit[2] : ''));
 
-  if (containerNo) put(page, fonts, frame, BD_CONTAINER, containerNo.slice(0, 16), false);
-  if (containerType) put(page, fonts, frame, BD_TYPE, containerType.slice(0, 14), false);
-  if (seal) put(page, fonts, frame, BD_SEAL, seal.slice(0, 22), false);
+  if (containerNo) put(page, fonts, frame, BD_CONTAINER, containerNo, false);
+  if (containerType) put(page, fonts, frame, BD_TYPE, containerType, false);
+  if (seal) put(page, fonts, frame, BD_SEAL, seal, false);
 
   const pieces = printable(values.pieces || data.pieces || '');
   if (pieces) {
     const pkg = /pkg|package/i.test(pieces) ? pieces : `${pieces} PACKAGES`;
-    put(page, fonts, frame, BD_PACKAGES, pkg.slice(0, 18), false);
+    put(page, fonts, frame, BD_PACKAGES, pkg, false);
   }
 
   const gwPlain = formatPlainNumber(values.grossWeight || data.grossWeight || '', 3);
-  if (gwPlain) put(page, fonts, frame, BD_GROSS, gwPlain.slice(0, 14), false);
+  if (gwPlain) put(page, fonts, frame, BD_GROSS, gwPlain, false);
 
   const volPlain = formatPlainNumber(
     values.chargeableWeight || data.chargeableWeight || values.measurement || '',
     3,
   );
-  if (volPlain) put(page, fonts, frame, BD_VOLUME, volPlain.slice(0, 12), false);
+  if (volPlain) put(page, fonts, frame, BD_VOLUME, volPlain, false);
 }

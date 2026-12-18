@@ -5,6 +5,7 @@ import {
   hblPrintable,
   hblPutLine,
   hblPutWrapped,
+  hblRealMarksOnly,
   hblWithUnit,
   hblWipe,
 } from '../hblShared/hblBoundText';
@@ -142,25 +143,25 @@ export function stampHblDraftFormat23BoundChrome(
   // Routing cells — wrap inside each cell; never erase Vessel/Acceptance labels @547.5
   // or Place of Delivery / Port of Discharge / Freight Payable labels @517.5.
   if (vessel) {
-    hblPutWrapped(page, fonts, frame, 22, 533.5, vessel, SIZE, 130, 2, 9, {
+    hblPutWrapped(page, fonts, frame, 22, 533.5, vessel, SIZE, 130, 3, 9, {
       wipeCeiling: 545,
-      floorY: 520,
+      floorY: 518,
     });
   }
   if (receipt) {
-    hblPutWrapped(page, fonts, frame, 162, 533.5, receipt, SIZE, 130, 2, 9, {
+    hblPutWrapped(page, fonts, frame, 162, 533.5, receipt, SIZE, 130, 3, 9, {
       wipeCeiling: 545,
-      floorY: 520,
+      floorY: 518,
     });
   }
   if (delivery) {
-    hblPutWrapped(page, fonts, frame, 22, 504.5, delivery, SIZE, 130, 2, 9, {
+    hblPutWrapped(page, fonts, frame, 22, 504.5, delivery, SIZE, 130, 3, 9, {
       wipeCeiling: 515,
-      floorY: 490,
+      floorY: 488,
     });
   }
   if (discharge) {
-    hblPutWrapped(page, fonts, frame, 162, 504.5, discharge, SIZE, 130, 2, 9, {
+    hblPutWrapped(page, fonts, frame, 162, 504.5, discharge, SIZE, 130, 3, 9, {
       wipeCeiling: 515,
       floorY: 490,
     });
@@ -179,15 +180,7 @@ export function stampHblDraftFormat23BoundChrome(
   }
 
   // Marks only when real marks — not a container-number echo.
-  const marks = hblPrintable(values.marks || '');
-  const marksTokens = marks
-    .split(/[,;/|]+/)
-    .map((p) => hblPrintable(p))
-    .filter(Boolean);
-  const marksOnlyContainers =
-    marksTokens.length > 0 &&
-    marksTokens.every((t) => numbers.some((n) => n.toUpperCase() === t.toUpperCase()));
-  const realMarks = marks && !marksOnlyContainers ? marks : '';
+  const realMarks = hblRealMarksOnly(values.marks || '', numbers);
   if (realMarks) {
     hblPutWrapped(page, fonts, frame, 23, 468.5, realMarks, SIZE, 90, 3, 9, {
       wipeCeiling: 486,

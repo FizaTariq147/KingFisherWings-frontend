@@ -30,6 +30,10 @@ import {
   type TableRow,
 } from './catalogDynamicFaceKit';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import {
+  hblRealMarksOnly,
+  hblSplitContainerNumbers,
+} from '../templates/official/hblShared/hblBoundText';
 
 export { FG_HBL_FORMAT_14_CODE, isFgHblFormat14Code };
 
@@ -223,22 +227,17 @@ function metaRowHeight(fonts: Fonts, cells: string[], widths: number[]): number 
 
 function containerBlock(src: InvoiceFormatPdfData): string {
   const lines: string[] = [];
-  const ctr = t(src.containerNo);
+  const nos = hblSplitContainerNumbers(src.containerNo || '');
   const type = t(src.containerType);
-  if (ctr) lines.push(type ? `${ctr} - ${type}` : ctr);
-  const seal = t(src.sealNo);
-  if (seal) lines.push(`Seal: ${seal}`);
-  const pcs = t(src.pieces);
-  if (pcs) {
-    lines.push(/PACKAGES|CTN|PKGS/i.test(pcs) ? pcs : `${pcs} PACKAGES`);
-  }
-  const gw = t(src.grossWeight);
-  if (gw) lines.push(withUnit(gw, 'KGS'));
-  if (src.tableRows?.length && src.tableHeaders?.length) {
+  if (nos.length) {
+    nos.forEach((num, i) => {
+      lines.push(i === 0 && type ? `${num} - ${type}` : num);
+    });
+  } else if (src.tableRows?.length && src.tableHeaders?.length) {
     const headers = src.tableHeaders.map((h) => String(h || ''));
     const iCtr = headers.findIndex((h) => /container/i.test(h));
     const iType = headers.findIndex((h) => /type|size/i.test(h));
-    if (iCtr >= 0 && !ctr) {
+    if (iCtr >= 0) {
       for (const row of src.tableRows) {
         const c = t(row[iCtr]);
         if (!c) continue;
@@ -247,12 +246,21 @@ function containerBlock(src: InvoiceFormatPdfData): string {
       }
     }
   }
+  const seal = t(src.sealNo);
+  if (seal) lines.push(`Seal: ${seal}`);
+  const pcs = t(src.pieces);
+  if (pcs) {
+    lines.push(/PACKAGES|CTN|PKGS/i.test(pcs) ? pcs : `${pcs} PACKAGES`);
+  }
+  const gw = t(src.grossWeight);
+  if (gw) lines.push(withUnit(gw, 'KGS'));
   return lines.join('\n');
 }
 
 function marksBlock(src: InvoiceFormatPdfData): string {
   // Never invent N/M — empty marks stay empty when bound/missing.
-  return t(src.marks);
+  // Suppress marks that only echo container identities already in the container column.
+  return hblRealMarksOnly(src.marks, hblSplitContainerNumbers(src.containerNo || ''));
 }
 
 function cargoDescription(src: InvoiceFormatPdfData): string {

@@ -98,7 +98,8 @@ describe('HBL Shipping Instructions', () => {
       expect(generated?.blob.size).toBeGreaterThan(2000);
       const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
       const doc = await getDocument({ data: bytes }).promise;
-      expect(doc.numPages).toBe(1);
+      // Face + official BL Terms (page 2).
+      expect(doc.numPages).toBe(2);
       const page = await doc.getPage(1);
       const content = await page.getTextContent();
       const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');

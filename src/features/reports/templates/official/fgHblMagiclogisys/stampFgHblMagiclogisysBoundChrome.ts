@@ -5,6 +5,7 @@ import {
   hblPrintable,
   hblPutLine,
   hblPutWrapped,
+  hblRealMarksOnly,
   hblWithUnit,
   hblWipe,
 } from '../hblShared/hblBoundText';
@@ -210,7 +211,8 @@ export function stampFgHblMagiclogisysBoundChrome(
     stamp(23, y, line, VALUE_SIZE, 148);
   });
 
-  const marksLive = hblPrintable(values.marks || '');
+  // Never echo marksFromJob container fallback beside the container stack.
+  const marksLive = hblRealMarksOnly(values.marks || '', values.containerNo || '');
   if (marksLive) {
     hblPutWrapped(page, fonts, frame, 176.8, 448, marksLive, VALUE_SIZE, 58, 3, 11, {
       wipeCeiling: 456,

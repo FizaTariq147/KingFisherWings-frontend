@@ -32,6 +32,11 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **HBL Sea Waybill (TP-251218) (2026-12-18):** Dedicated `HBL_SEA_WAYBILL` uses pin page-1 underlay (`HBL_Sea_Waybill_Pin_Page1.pdf`) for exact grid/colors/mid-page watermark — no invented outer page border; wipe+stamp job/org values; catalogue under Shipping Instructions. BL Terms page 2. Vitest generateHblSeaWaybillPdf. Not `accepted`.
+- **HBL official BL Terms as page 2 (2026-12-18):** Every HBL Generate path appends `BL_Terms_and_Conditions.pdf` (same asset as Downloads “BL Terms & Conditions.pdf”) after the face. `appendOfficialCustomerTermsPdf` paints terms into a page matching the face page size (A4/Letter/etc.). Dedicated catalogue early-returns + measured faces use `withOptionalCustomerTerms`; Format 6 drops pin Forwarder reverse in favor of official BL T&C; measured faces drop pin page-2 stubs except Format-122 annex. Vitest appendOfficialCustomerTermsPdf + Format 6/23. Not `accepted`.
+- **HBL Jasper 23–147 truncate + Format 147 container dedupe (2026-12-18):** BoundChrome `put()` / `fitText` char-slice across formats 40–146; Format 147 dedicated cargo joined marks+containers. Fix: `hblFitWholeWords` put upgrades (waves 40–72, 86–109, 114–146) + strip per-field `.slice(0,20–60)` on routing/cargo/parties; 23/25/26 raised wrap maxLines; 27/36 BL put whole-word; `drawSafeText` whole-word box fit; Format 147 family `marksCell`/`containerCell` dedupe. Vitest 147 family + 23/25/27/88/140/10. Not `accepted`.
+- **HBL Draft Jasper 1 container dedupe (2026-12-18):** Dedicated `generateFgHblFormat1Pdf` painted `containerNo` and echo `marks` in the same marks cell. Fix: `hblSplitContainerNumbers` (one line each) + `hblRealMarksOnly`. Vitest fgHblFormat1Generate. Not `accepted`.
+- **HBL Jasper 1–87 container dedupe + no truncated text (2026-12-18):** Marks echo of container nos double-printed with the container stack; local `put()` used `slice(0, 72)` / per-field char slices. Fix: shared `stampHblRpmRefMarksContainerBand` + `hblRealMarksOnly` / `hblSplitContainerNumbers` / `hblFitWholeWords` for rpm_ref formats **75/77/83/84/85/87**; Format **6** measured chrome + dedicated `generateHblDraftFormat678FamilyPdf` marks column; FG **14** measured chrome + dedicated `generateFgHblFormat14Pdf` container/marks columns; labeled-routing already aligned. Layout geometry unchanged. Vitest cluster: hblRealMarksOnly, Format 6/75/87, FG14, FG10, Draft 29. Not `accepted`. Out of scope: formats **88+**.
 - **HBL CMA CGM Shipping Instructions (2026-12-17):** Dedicated Generate face `HBL_CMA_CGM_SHIPPING_INSTRUCTIONS` from pinned CMA-CGM PDF. Dashboard visibility fix: register `HBL_CMA_CGM_UI_LAYOUT` first in `hblFormatUiLayouts` + pin rank in `FresaSamplePageTable` / `listAllRegisteredFormatCatalogEntries` (SEA FREIGHT → HBL band top). Vitest generateHblCmaCgmShippingInstructionsPdf. Not `accepted`.
 - **HBL Jasper 20 labels + BL No. (2026-12-17):** Tall footer value wipes nicked Place of Issue / Freight Terms / SOB / Originals labels; pin BL/booking chips skipped when bound left top+bottom BL blank. Fix: value-only wipes below label baselines; stamp booking + hblNo at top chips and bottom Bill of Lading Number. Vitest fgHblFormat20Generate. Not `accepted`.
 - **HBL Jasper 20 footer + container dedupe (2026-12-17):** Marks fell back to container nos and double-printed with the dynamic container stack; pin `0 (ZERO)` / empty Type of Service / Place/Date of Issue / SOB / Charges/Terms/Invoice Party. Fix: marks-only-containers guard; wipe+stamp footer from loadType / executedAt / executedOn / numberOfBls / SOB / freight / billTo|consignee / charge line; Destination Agent hub+TEL/EMAIL (no mid-char address clip). Vitest fgHblFormat20Generate. Not `accepted`.
@@ -454,6 +459,59 @@ Three registered sea delivery-order codes (`FG_E_DELIVERY_ORDER`, `FG_E_DELIVERY
 Six registered sea delivery-order catalogue codes (`FG_DELIVERY_ORDER_SEA_FORMAT_1`, `_3`, `_5`, `_6`, `_7`, `_10`) plus RPM aliases (`FORMAT1_RPM_REF_538`, `FORMAT3_RPM_REF_560`, `FORMAT5_RPM_REF_628`, `FORMAT6_RPM_REF_668`, `FORMAT7_RPM_REF_755`, `FORMAT10_RPM_REF_1395`) now render through one dedicated pdf-lib module `src/features/reports/utils/generateFgDeliveryOrderSeaFamilyPdf.ts` (org letterhead, growing wrap cells, KingFisher Wings footer). Format-10 shares the Format-3 face (BL Status / Manifest / Dear Sir | Remarks / Terms header only). Matchers reject `DELIVERY_ORDER_REPORT_FORMAT_*`, `FG_E_DELIVERY_ORDER_SEA_FORMAT_1`, Abu Dhabi, Air, Trucker, and SEA Format-8; Format-10 is matched before Format-1 so `FORMAT_10` does not steal `FORMAT_1`. Wired in `generateCatalogLayoutPdf.ts` with `prefersDedicatedClientPdfOverPack` true for all six. Not accepted — no pin raster diff or sign-off.
 
 ## Verification log
+
+### 2026-12-18 — HBL Sea Waybill TP-251218 (not accepted)
+
+Pin page-1 underlay (exact section grid/colors, no invented outer page border) + pale-blue COPY / Non Negotiable watermark after cargo wipes; job wipe+stamp; BL Terms page 2.
+
+```text
+npx vitest run …generateHblSeaWaybillPdf.test.ts
+# Test Files  1 passed (1)
+# Tests  2 passed (2)
+```
+
+### 2026-12-18 — HBL official BL Terms as page 2 (not accepted)
+
+```text
+npx vitest run …appendOfficialCustomerTermsPdf.test.ts …hblDraftFormat6Generate… …hblDraftFormat23Generate…
+# Test Files  3 passed (3)
+# Tests  10 passed (10) — terms scaled to face size; Format 6/23 page 2 = BL Terms @ 595×842
+```
+
+### 2026-12-18 — Jasper 23–147 truncate + Format 147 container dedupe (not accepted)
+
+Per-field BoundChrome slice strip finished for waves 40–147; Format 147 family container-once + whole-word put.
+
+```text
+npx vitest run …generateHblDraftFormat147FamilyPdf.test.ts …hblDraftFormat23Generate… …hblDraftFormat25Generate… …hblDraftFormat27Generate… …hblDraftFormat88Generate… …hblDraftFormat140Generate… …fgHblFormat10Generate…
+# Test Files  6 passed (6)
+# Tests  16 passed (16) — 147 family (container once) + 23/25/27/88/140
+```
+
+### 2026-12-18 — Jasper 1–87 container dedupe + no truncated text (not accepted)
+
+Shared rpm_ref cargo band + Format 6 / FG14 dedicated+measured paths: each container once; whole-word fit (no `slice(0,N)` mid-value chop). Cluster: Format 6, 75, 87, FG14, FG10, Draft 29 + `hblRealMarksOnly`.
+
+```text
+npx vitest run src/features/reports/templates/official/hblShared/hblRealMarksOnly.test.ts \
+  src/features/reports/templates/official/hblDraftFormat6Generate.test.ts \
+  src/features/reports/templates/official/hblDraftFormat75Generate.test.ts \
+  src/features/reports/templates/official/hblDraftFormat87Generate.test.ts \
+  src/features/reports/templates/official/fgHblFormat14Generate.test.ts \
+  src/features/reports/templates/official/fgHblFormat10Generate.test.ts \
+  src/features/reports/templates/official/hblDraftFormat29/hblFormat29RoutingCargo.test.ts --reporter=dot
+# Test Files  7 passed (7) — Format 75/87 retried after transient GENERATED.pdf file lock
+# Tests  22 passed (22)
+```
+
+### 2026-12-18 — HBL container-number dual-print fix (not accepted)
+
+Shared `hblRealMarksOnly` / `hblSplitContainerNumbers`: when marksFromJob echoes container nos, stamps that also list containers no longer double-print. Applied to Shipping Instructions, Magic/Format 10, 16, 20, 23, 25, 26, 29, HKG, labeled-routing helper, Jasper pilot rows, PoD table (one row per deduped container).
+
+```text
+npx vitest run …hblRealMarksOnly… …ShippingInstructions… …Format29… …Magic… …PoD… …Format25…
+# helpers + named formats green (see session)
+```
 
 ### 2026-12-17 — HBL Draft Jasper 25 dynamic containers + in-section wrap (not accepted)
 

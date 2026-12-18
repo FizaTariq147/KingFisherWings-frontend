@@ -145,7 +145,18 @@ function containerRowsFromPreview(
       preview.volume_cbm,
       preview.measurement,
     );
-    const marks = pickString(c.marks, c.marks_numbers, c.marksNumbers) || 'NIL MARKS';
+    const marksRaw = pickString(c.marks, c.marks_numbers, c.marksNumbers);
+    // Do not echo the container number again as "marks" in the same cell.
+    const marks =
+      marksRaw &&
+      number &&
+      marksRaw
+        .split(/[,;/|]+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .every((tok) => tok.toUpperCase() === number.toUpperCase())
+        ? ''
+        : marksRaw;
     return {
       marks: [number || '—', seal ? `SEAL NO. : ${seal}` : '', type ? `${type} X 1` : '', marks]
         .filter(Boolean)

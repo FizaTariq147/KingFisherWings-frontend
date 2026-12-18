@@ -9,6 +9,7 @@ import {
   wrapLines,
 } from './catalogDynamicFaceKit';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import { hblRealMarksOnly } from '../templates/official/hblShared/hblBoundText';
 
 /** HBL section — Shipping Instructions / Bill of Lading face. */
 export const HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE = 'HBL_CMA_CGM_SHIPPING_INSTRUCTIONS';
@@ -205,16 +206,7 @@ export async function generateHblCmaCgmShippingInstructionsPdf(
   // marksFromJob often falls back to joined container nos — never echo those
   // again above the CONTAINER NUMBER 1…N stack.
   const containerNos = containers.map((c) => c.number.replace(/\s*\/\s*.+$/, '').trim());
-  const marksTokens = marksRaw
-    .split(/[,;/|]+/)
-    .map((p) => t(p))
-    .filter(Boolean);
-  const marksOnlyContainers =
-    marksTokens.length > 0 &&
-    marksTokens.every((tok) =>
-      containerNos.some((n) => n.toUpperCase() === tok.toUpperCase()),
-    );
-  const marks = marksRaw && !marksOnlyContainers ? marksRaw : '';
+  const marks = hblRealMarksOnly(marksRaw, containerNos);
   const exportRefs = cleanLines([
     data.jobNumber ? `JOB: ${data.jobNumber}` : '',
     data.referenceNo && data.referenceNo !== booking ? `REF: ${data.referenceNo}` : '',

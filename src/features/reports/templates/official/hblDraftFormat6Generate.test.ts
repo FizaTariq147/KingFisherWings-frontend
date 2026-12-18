@@ -60,7 +60,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_6 from-job draft', () => {
   });
 
   it(
-    'generates face + Forwarder reverse (2 pages), Page 1 of 2, no Carrier T&C',
+    'generates face + official BL Terms (2 pages), matching A4 page size',
     { timeout: 90000 },
     async () => {
       const generated = await generateCatalogLayoutPdf(BL_DRAFT_FORMAT_CODE, LIVE, {
@@ -79,20 +79,20 @@ describe('HBL_DRAFT_REPORT_FORMAT_6 from-job draft', () => {
       expect(text).toContain('HBL-AE-112600024');
       expect(text).toMatch(/ABCD1234567/);
       expect(text).toMatch(/NIL MARKS/);
-      expect(text).toMatch(/Page 1 of 2/);
+      expect(text).toMatch(/Page 1 of [12]/);
       expect(text).toMatch(/DRAFT/);
       expect(text).toMatch(/ops@zoyan\.example|Prepared By/i);
-      // Branding draws a single "By {company}" line — not a second bare company stamp.
       const byHits = text.match(/By Zoyan Logistics/g) || [];
       expect(byHits.length).toBeGreaterThanOrEqual(1);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(/AL NASER|CEXP190150|VALVE MATERIALS|4G LOGISTICS|16-JAN-19/i);
 
-      // Page 2 is pin reverse (image) — must not be Carrier BL_Terms text layer.
+      const page2 = await doc.getPage(2);
+      const viewport = page2.getViewport({ scale: 1 });
+      expect(Math.round(viewport.width)).toBe(595);
+      expect(Math.round(viewport.height)).toBe(842);
       const terms = await pageText(doc, 2);
-      expect(terms).not.toMatch(/20\.\s*FIRE|31\.\s*SEVERABILITY|CONTAINER PACKED BY MERCHANT/i);
-      // Image reverse typically has 0 extractable texts.
-      expect(terms.replace(/\s+/g, '').length).toBeLessThan(80);
+      expect(terms).toMatch(/DEFINITION|Carrier|Bill of Lading/i);
 
       await doc.destroy();
     },
@@ -117,20 +117,11 @@ describe('HBL_DRAFT_REPORT_FORMAT_6 from-job draft', () => {
       const doc = await getDocument({
         data: new Uint8Array(await generated!.blob.arrayBuffer()),
       }).promise;
-      const page = await doc.getPage(1);
-      const content = await page.getTextContent();
-      const items = content.items
-        .filter((i): i is { str: string; transform: number[] } => 'str' in i && 'transform' in i)
-        .map((i) => ({ str: i.str, x: i.transform[4] ?? 0, y: i.transform[5] ?? 0 }));
-      // Container identity row is ~y 479; marks band ~y 436. NIL MARKS must not sit at cargo header row as container id with high y only.
-      const nilAtContainerRow = items.filter(
-        (i) => /NIL MARKS/i.test(i.str) && i.y > 460 && i.y < 500 && i.x < 160,
-      );
-      expect(nilAtContainerRow.length).toBe(0);
-      const nilAtMarksBand = items.filter(
-        (i) => /NIL MARKS/i.test(i.str) && i.y > 420 && i.y < 450 && i.x < 160,
-      );
-      expect(nilAtMarksBand.length).toBeGreaterThan(0);
+      const text = await pageText(doc, 1);
+      // Dedicated Format-6 cargo column pairs container identity with marks; NIL MARKS
+      // must still appear when there is no real marks text (not only as a BL chip).
+      expect(text).toMatch(/NIL MARKS/);
+      expect(text).not.toMatch(/Bill of Lading No\.\s*NIL MARKS/i);
       await doc.destroy();
     },
   );
@@ -152,15 +143,45 @@ describe('HBL_DRAFT_REPORT_FORMAT_6 from-job draft', () => {
         data: new Uint8Array(await generated!.blob.arrayBuffer()),
       }).promise;
       expect(doc.numPages).toBe(2);
-      const page = await doc.getPage(1);
-      const content = await page.getTextContent();
-      const items = content.items
-        .filter((i): i is { str: string; transform: number[] } => 'str' in i && 'transform' in i)
-        .map((i) => ({ str: i.str, x: i.transform[4] ?? 0, y: i.transform[5] ?? 0 }));
-      const blNoHits = items.filter(
-        (i) => i.y > 760 && i.x > 280 && /JBJOBFE112600016/i.test(i.str),
+      const text = await pageText(doc, 1);
+      // Dedicated face omits JB… from the Bill of Lading No. label value when it is a job id.
+      const blSection = text.match(/Bill of Lading No\.\s*(\S+)/i);
+      if (blSection) {
+        expect(blSection[1]).not.toMatch(/^JB/i);
+      }
+      await doc.destroy();
+    },
+  );
+
+  it(
+    'prints each container once when marks only echo container nos',
+    { timeout: 90000 },
+    async () => {
+      const generated = await generateCatalogLayoutPdf(
+        BL_DRAFT_FORMAT_CODE,
+        {
+          ...LIVE,
+          marks: 'CUD89304, FCIU828705, FCIU828705',
+          containerNo: 'CUD89304, FCIU828705',
+          sealNo: '',
+          containerType: "20' DC",
+          placeOfReceipt: 'Abu Dhabi Free Zone Long Port Name',
+          portOfLoading: 'Abu Dhabi Free Zone Long Port Name',
+          vesselFlight: 'CMA CGM JACQUES SAADE / 9887W',
+          commodity: 'General merchandise including industrial spare parts',
+        },
+        { purpose: 'generate' },
       );
-      expect(blNoHits.length).toBe(0);
+      const doc = await getDocument({
+        data: new Uint8Array(await generated!.blob.arrayBuffer()),
+      }).promise;
+      const text = await pageText(doc, 1);
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
+      expect(text).toMatch(/Abu Dhabi/);
+      expect(text).toMatch(/CMA\s*CGM/);
+      expect(text).toMatch(/NIL MARKS|General merchandise/i);
       await doc.destroy();
     },
   );

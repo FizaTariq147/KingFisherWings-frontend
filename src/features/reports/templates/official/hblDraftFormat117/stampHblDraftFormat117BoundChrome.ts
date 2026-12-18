@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable, hblRealMarksOnly, hblSplitContainerNumbers } from '../hblShared/hblBoundText';
 import { isHblDraftFormat117Code } from './hblDraftFormat117.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -52,14 +53,7 @@ const BD_GROSS = { x: 364, y: 295.4, size: 8, maxW: 55 };
 const BD_PACKAGES = { x: 448.9, y: 295.4, size: 8, maxW: 85 };
 const BD_MODE = { x: 543, y: 295.4, size: 8, maxW: 28 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -99,7 +93,7 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 72);
+  const cleaned = printable(text);
   if (!cleaned) return;
   wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
@@ -171,7 +165,7 @@ export function stampHblDraftFormat117BlValue(
   if (!isHblDraftFormat117Code(face.code) || !data.entityBound) return;
   wipe(page, BL_WIPE.x, BL_WIPE.y, BL_WIPE.width, BL_WIPE.height, frame);
   const hbl = printable(values?.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 28), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
 }
 
 /**
@@ -197,7 +191,7 @@ export function stampHblDraftFormat117BoundChrome(
   if (!data.entityBound) return;
 
   const hbl = printable(values.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 28), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
 
   const vesselRaw = printable(
     data.flightDate ||
@@ -210,8 +204,8 @@ export function stampHblDraftFormat117BoundChrome(
   );
   if (vesselRaw) {
     const parts = vesselRaw.split(/\s*[\/|]\s*/);
-    const vesselName = (parts[0] || vesselRaw).slice(0, 40);
-    const voyage = (parts[1] || '').slice(0, 16);
+    const vesselName = parts[0] || vesselRaw;
+    const voyage = parts[1] || '';
     put(page, fonts, frame, VESSEL, vesselName, false);
     if (voyage) put(page, fonts, frame, VOYAGE, voyage, false);
   }
@@ -224,7 +218,7 @@ export function stampHblDraftFormat117BoundChrome(
       values.pol ||
       '',
   );
-  if (pol) put(page, fonts, frame, POL, pol.slice(0, 32), false);
+  if (pol) put(page, fonts, frame, POL, pol, false);
 
   const pod = printable(
     data.portOfDischarge ||
@@ -235,15 +229,15 @@ export function stampHblDraftFormat117BoundChrome(
       '',
   );
   if (pod) {
-    put(page, fonts, frame, POD, pod.slice(0, 32), false);
+    put(page, fonts, frame, POD, pod, false);
     const delivery = printable(data.placeOfDelivery || values.placeOfDelivery || pod);
-    put(page, fonts, frame, PLACE_DELIVERY, delivery.slice(0, 32), false);
+    put(page, fonts, frame, PLACE_DELIVERY, delivery, false);
   }
 
   const ref = printable(
     values.referenceNo || data.referenceNo || values.jobNumber || data.jobNumber || '',
   );
-  if (ref) put(page, fonts, frame, CONSOL_REF, ref.slice(0, 36), false);
+  if (ref) put(page, fonts, frame, CONSOL_REF, ref, false);
 
   // Cargo — pin demo glyphs skipped when bound; restamp into cells.
   const marks = printable(values.marks || data.marks || '');
@@ -261,21 +255,21 @@ export function stampHblDraftFormat117BoundChrome(
   );
   const mode = printable(values.mode || data.mode || values.incoterm || '');
 
-  if (marks) put(page, fonts, frame, MARKS, marks.slice(0, 36), false);
-  else if (containerRaw) put(page, fonts, frame, MARKS, containerRaw.slice(0, 36), false);
+  if (marks) put(page, fonts, frame, MARKS, marks, false);
+  else if (containerRaw) put(page, fonts, frame, MARKS, containerRaw, false);
 
-  if (commodity) put(page, fonts, frame, COMMODITY, commodity.slice(0, 36), false);
-  if (gw) put(page, fonts, frame, GROSS_TOP, gw.slice(0, 16), false);
-  if (cbm) put(page, fonts, frame, CBM_TOP, cbm.slice(0, 12), false);
+  if (commodity) put(page, fonts, frame, COMMODITY, commodity, false);
+  if (gw) put(page, fonts, frame, GROSS_TOP, gw, false);
+  if (cbm) put(page, fonts, frame, CBM_TOP, cbm, false);
 
   if (containerRaw) {
     // Prefer container number before type suffix ("ABCU… - 20' DC").
     const cn = containerRaw.replace(/\s*[-–]\s*.*$/, '').trim() || containerRaw;
-    put(page, fonts, frame, BD_CONTAINER, cn.slice(0, 18), false);
+    put(page, fonts, frame, BD_CONTAINER, cn, false);
     const typeMatch = containerRaw.match(/\b(\d{2}'?\s*[A-Z]{2,4}|20'|40'|45')\b/i);
-    if (typeMatch) put(page, fonts, frame, BD_TYPE, typeMatch[1].slice(0, 12), false);
+    if (typeMatch) put(page, fonts, frame, BD_TYPE, typeMatch[1], false);
   }
-  if (seal) put(page, fonts, frame, BD_SEAL, seal.slice(0, 14), false);
+  if (seal) put(page, fonts, frame, BD_SEAL, seal, false);
   if (gw) {
     put(page, fonts, frame, BD_WEIGHT, `${formatPlainNumber(gw, 0)} KG`.slice(0, 14), false);
     put(page, fonts, frame, BD_GROSS, `${formatPlainNumber(gw, 0)} KG`.slice(0, 14), false);
@@ -285,12 +279,12 @@ export function stampHblDraftFormat117BoundChrome(
     const pkg = cbm
       ? `M3 ${numOnly} PACKAGES`
       : `${numOnly} PACKAGES`;
-    put(page, fonts, frame, BD_PACKAGES, pkg.slice(0, 22), false);
+    put(page, fonts, frame, BD_PACKAGES, pkg, false);
   }
   const modeShort =
     mode.match(/\b(FCL|LCL|PREPAID|COLLECT|FOB|CIF|CFR)\b/i)?.[1] ||
     (mode ? mode.slice(0, 8) : '');
-  if (modeShort) put(page, fonts, frame, BD_MODE, modeShort.slice(0, 8), false);
+  if (modeShort) put(page, fonts, frame, BD_MODE, modeShort, false);
 
   // Catalog maps LIVE.incoterm → prepaidMark — stamp Freight Payable cell when bound.
   const inco = printable(
@@ -300,6 +294,6 @@ export function stampHblDraftFormat117BoundChrome(
     const short =
       inco.match(/\b(PREPAID|COLLECT|FOB|CIF|CFR|EXW|FCA|CPT|CIP|DAP|DPU|DDP)\b/i)?.[1] ||
       inco;
-    put(page, fonts, frame, { x: 303, y: 505.4, size: 8, maxW: 120 }, short.slice(0, 24), false);
+    put(page, fonts, frame, { x: 303, y: 505.4, size: 8, maxW: 120 }, short, false);
   }
 }

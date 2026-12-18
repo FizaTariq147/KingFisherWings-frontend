@@ -1,5 +1,7 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
+import { stampHblRpmRefMarksContainerBand } from '../hblShared/stampHblRpmRefCargoBand';
 import { isHblDraftFormat87Code } from './hblDraftFormat87.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -48,14 +50,7 @@ const SEAL = { x: 23, y: 371.6, size: 7, maxW: 165 };
 const FREIGHT_TERMS_1 = { x: 203, y: 388.8, size: 7, maxW: 230 };
 const FREIGHT_TERMS_2 = { x: 203, y: 379.4, size: 7, maxW: 230 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -95,45 +90,23 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 72);
+  const cleaned = printable(text);
   if (!cleaned) return;
-  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
   let size = slot.size;
-  while (size > 5 && fonts.latin.widthOfTextAtSize(cleaned, size) > slot.maxW) {
+  let line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
+  while (size > 5.5 && fonts.latin.widthOfTextAtSize(line, size) > slot.maxW) {
     size -= 0.25;
+    line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
   }
-  page.drawText(cleaned, {
+  if (!line) return;
+  wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
+  page.drawText(line, {
     x: slot.x,
     y: slot.y,
-    size,
+    size: Math.max(5.5, size),
     font: bold && fonts.latinBold ? fonts.latinBold : fonts.latin,
     color: INK,
   });
-}
-
-function formatGrossWeight(raw: string): string {
-  const cleaned = printable(raw).replace(/,/g, '');
-  if (!cleaned) return '';
-  const num = Number(cleaned);
-  if (!Number.isFinite(num)) {
-    return /kgs?/i.test(cleaned) ? cleaned : `${cleaned} KGS`;
-  }
-  return `${num.toLocaleString('en-US', {
-    minimumFractionDigits: 3,
-    maximumFractionDigits: 3,
-  })} KGS`;
-}
-
-function formatCbm(raw: string): string {
-  const cleaned = printable(raw).replace(/,/g, '');
-  if (!cleaned) return '';
-  if (/cbm/i.test(cleaned)) return cleaned;
-  const num = Number(cleaned);
-  if (!Number.isFinite(num)) return cleaned;
-  return `${num.toLocaleString('en-US', {
-    minimumFractionDigits: 3,
-    maximumFractionDigits: 3,
-  })} CBM`;
 }
 
 /**
@@ -171,10 +144,10 @@ export function stampHblDraftFormat87BoundChrome(
       data.jobNumber ||
       '',
   );
-  if (doc) put(page, fonts, frame, DOC_VALUE, doc.slice(0, 28), true);
+  if (doc) put(page, fonts, frame, DOC_VALUE, doc, true);
 
   const hbl = printable(values.hblNo || data.hblNo || '');
-  if (hbl) put(page, fonts, frame, BL_VALUE, hbl.slice(0, 24), true);
+  if (hbl) put(page, fonts, frame, BL_VALUE, hbl, true);
 
   const vesselRaw = printable(
     data.flightDate ||
@@ -182,6 +155,8 @@ export function stampHblDraftFormat87BoundChrome(
       data.carrier ||
       values.carrier ||
       data.byCarrier ||
+      values.vesselFlight ||
+      data.vesselFlight ||
       '',
   );
   if (vesselRaw) {
@@ -189,7 +164,7 @@ export function stampHblDraftFormat87BoundChrome(
     const vessel = slash > 0 ? vesselRaw.slice(0, slash).trim() : vesselRaw;
     const voyage = slash > 0 ? vesselRaw.slice(slash + 1).trim() : '';
     const vesselLine = voyage ? `${vessel}/${voyage}` : vessel;
-    put(page, fonts, frame, VESSEL, vesselLine.slice(0, 36), false);
+    put(page, fonts, frame, VESSEL, vesselLine, false);
   }
 
   const placeReceipt = printable(
@@ -215,70 +190,18 @@ export function stampHblDraftFormat87BoundChrome(
     put(page, fonts, frame, PLACE_DELIVERY, delivery, false);
   }
 
-  // Cargo / freight terms — pin demo glyphs skipped when bound; restamp into cells.
-  const marks = printable(values.marks || data.marks || '');
-  if (marks) put(page, fonts, frame, MARKS, marks.slice(0, 36), false);
-
-  const pieces = printable(values.pieces || data.pieces || '');
-  if (pieces) {
-    const pkg = /package/i.test(pieces) ? pieces : `${pieces} PACKAGES`;
-    put(page, fonts, frame, PACKAGES, pkg.slice(0, 18), false);
-  }
-
-  const commodity = printable(
-    values.nature || data.nature || values.handling || data.handling || '',
-  );
-  if (commodity) {
-    const stc = /^STC:/i.test(commodity) ? commodity : `STC: ${commodity}`;
-    put(page, fonts, frame, STC, stc.slice(0, 48), false);
-  }
-
-  const gw = formatGrossWeight(values.grossWeight || data.grossWeight || '');
-  if (gw) put(page, fonts, frame, GROSS_WT, gw.slice(0, 18), false);
-
-  const cbm = formatCbm(values.chargeableWeight || data.chargeableWeight || '');
-  if (cbm) put(page, fonts, frame, CBM, cbm.slice(0, 14), false);
-
-  const containerRaw = printable(values.containerNo || data.containerNo || '');
-  const sealSplit = containerRaw.match(/^(.*?)\s*\/\s*SEAL\s*NO\.?\s*:?\s*(.+)$/i);
-  const container = printable(sealSplit ? sealSplit[1] : containerRaw);
-  const sealOnly = printable(sealSplit ? sealSplit[2] : values.sealNo || '');
-  if (container) {
-    const typeMatch = container.match(/\b(\d{2}'\s*DC|\d{2}'\s*HC|\d{2}'\s*[A-Z]{2})\b/i);
-    const contBase = container
-      .replace(/\b(\d{2}'\s*DC|\d{2}'\s*HC|\d{2}'\s*[A-Z]{2})\b/i, '')
-      .replace(/\s*-\s*$/, '')
-      .replace(/\s*\/\s*$/, '')
-      .trim();
-    const contLine = contBase
-      ? `CNTR NO: ${contBase}${typeMatch ? ` / ${typeMatch[1]}` : ''}`.slice(0, 42)
-      : container.slice(0, 42);
-    put(page, fonts, frame, CONTAINER, contLine, false);
-    if (typeMatch && /\/\s*\d{2}'/i.test(contLine) === false) {
-      put(page, fonts, frame, CONTAINER_TYPE, typeMatch[1], false);
-    } else if (typeMatch && /DC$/i.test(typeMatch[1])) {
-      // Pin splits "20' DC" across two baselines when long — keep type crumb if needed.
-      put(page, fonts, frame, CONTAINER_TYPE, 'DC', false);
-    }
-  }
-  if (sealOnly) {
-    const sealLine = /^A\/SEAL|^Seal|^SEAL/i.test(sealOnly)
-      ? sealOnly
-      : `A/SEAL NO:${sealOnly}`;
-    put(page, fonts, frame, SEAL, sealLine.slice(0, 36), false);
-  }
-
-  const freightTerms = printable(values.prepaidMark || data.prepaidMark || '');
-  if (freightTerms) {
-    const parts = freightTerms
-      .split(/\s*\/\s*|\n/)
-      .map((p) => p.trim())
-      .filter(Boolean);
-    if (parts.length >= 2) {
-      put(page, fonts, frame, FREIGHT_TERMS_1, parts[0].slice(0, 42), false);
-      put(page, fonts, frame, FREIGHT_TERMS_2, parts.slice(1).join(' ').slice(0, 48), false);
-    } else {
-      put(page, fonts, frame, FREIGHT_TERMS_1, freightTerms.slice(0, 42), false);
-    }
-  }
+  stampHblRpmRefMarksContainerBand(page, fonts, data, values, {
+    marks: MARKS,
+    packages: PACKAGES,
+    stc: STC,
+    grossWt: GROSS_WT,
+    cbm: CBM,
+    container: CONTAINER,
+    containerType: CONTAINER_TYPE,
+    seal: SEAL,
+    freightTerms1: FREIGHT_TERMS_1,
+    freightTerms2: FREIGHT_TERMS_2,
+    containerPrefix: 'CNTR NO: ',
+    containerFloorY: 350,
+  }, frame);
 }

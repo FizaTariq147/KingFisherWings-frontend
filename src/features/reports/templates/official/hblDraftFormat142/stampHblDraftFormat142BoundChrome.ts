@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable, hblRealMarksOnly, hblSplitContainerNumbers } from '../hblShared/hblBoundText';
 import { isHblDraftFormat142Code } from './hblDraftFormat142.types';
 import { isFormat142LegalGlyph, stampHblDraftFormat142Legal } from './stampHblDraftFormat142Legal';
 
@@ -68,14 +69,7 @@ const FREIGHT_PAYABLE: Slot = { x: 123, y: 95.7, size: 7, maxW: 170 };
 const ORIGINALS: Slot = { x: 304, y: 95.7, size: 7, maxW: 120 };
 const PLACE_DATE_ISSUE: Slot = { x: 433, y: 95.7, size: 7, maxW: 130 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -106,25 +100,22 @@ function fitSize(font: PDFFont, text: string, size: number, maxW: number): numbe
   return fit;
 }
 
-function fitText(font: PDFFont, text: string, size: number, maxW: number): string {
-  let draw = text;
-  while (draw.length > 1 && font.widthOfTextAtSize(draw, size) > maxW) {
-    draw = draw.slice(0, -1);
-  }
-  return draw;
-}
-
 /**
  * One value run. Pin demo glyphs under it are skipped in the face loop
  * (`isFormat142PinDemoGlyph`), so no white wipe is needed — wiping could nick rules.
  */
-function put(page: PDFPage, fonts: FaceFonts, slot: Slot, text: string, bold = false): void {
-  const cleaned = printable(text).slice(0, 120);
+function put(page: PDFPage, fonts: FaceFonts, slot: Slot, text: string): void {
+  const cleaned = printable(text);
   if (!cleaned) return;
-  const font = bold && fonts.latinBold ? fonts.latinBold : fonts.latin;
-  const size = fitSize(font, cleaned, slot.size, slot.maxW);
-  const draw = fitText(font, cleaned, size, slot.maxW);
-  page.drawText(draw, { x: slot.x, y: slot.y, size, font, color: INK });
+  const font = fonts.latin;
+  let size = slot.size;
+  let draw = hblFitWholeWords(font, cleaned, size, slot.maxW);
+  while (size > 4.5 && font.widthOfTextAtSize(draw, size) > slot.maxW) {
+    size -= 0.25;
+    draw = hblFitWholeWords(font, cleaned, size, slot.maxW);
+  }
+  if (!draw) return;
+  page.drawText(draw, { x: slot.x, y: slot.y, size: Math.max(4.5, size), font, color: INK });
 }
 
 /** Multi-line cell, clipped above `floorY` so it never crosses the cell floor. */
@@ -141,7 +132,7 @@ function putLines(
     const line = printable(raw);
     if (!line) continue;
     if (y < floorY) break;
-    put(page, fonts, { ...slot, y }, line.slice(0, 120));
+    put(page, fonts, { ...slot, y }, line);
     y -= step;
   }
 }
@@ -265,9 +256,9 @@ export function stampHblDraftFormat142BlValue(
   wipe(page, BL_WIPE.x, BL_WIPE.y, BL_WIPE.width, BL_WIPE.height, frame);
   wipe(page, REF_WIPE.x, REF_WIPE.y, REF_WIPE.width, REF_WIPE.height, frame);
   const bl = resolveBl(data, values);
-  if (bl) put(page, fonts, FORMAT_142_BL_VALUE, bl.slice(0, 40));
+  if (bl) put(page, fonts, FORMAT_142_BL_VALUE, bl);
   const ref = resolveRef(data, values);
-  if (ref) put(page, fonts, FORMAT_142_REF_VALUE, ref.slice(0, 40));
+  if (ref) put(page, fonts, FORMAT_142_REF_VALUE, ref);
 }
 
 /**
@@ -363,13 +354,13 @@ export function stampHblDraftFormat142BoundChrome(
 
   // Routing row 1 (explicit only).
   const preCarriage = printable(values.preCarriage || data.preCarriage || '');
-  if (preCarriage) put(page, fonts, PRE_CARRIAGE, preCarriage.slice(0, 48));
+  if (preCarriage) put(page, fonts, PRE_CARRIAGE, preCarriage);
   const receipt = printable(data.placeOfReceipt || values.placeOfReceipt || '');
-  if (receipt) put(page, fonts, PLACE_RECEIPT, receipt.slice(0, 48));
+  if (receipt) put(page, fonts, PLACE_RECEIPT, receipt);
   const dateReceipt = printable(
     values.dateOfReceipt || (data as { dateOfReceipt?: string }).dateOfReceipt || '',
   );
-  if (dateReceipt) put(page, fonts, DATE_RECEIPT, dateReceipt.slice(0, 32));
+  if (dateReceipt) put(page, fonts, DATE_RECEIPT, dateReceipt);
 
   // Port of Loading / Port of Discharge.
   const pol = printable(
@@ -380,7 +371,7 @@ export function stampHblDraftFormat142BoundChrome(
       values.pol ||
       '',
   );
-  if (pol) put(page, fonts, POL, pol.slice(0, 64));
+  if (pol) put(page, fonts, POL, pol);
   const pod = printable(
     data.portOfDischarge ||
       values.portOfDischarge ||
@@ -389,7 +380,7 @@ export function stampHblDraftFormat142BoundChrome(
       values.pod ||
       '',
   );
-  if (pod) put(page, fonts, POD, pod.slice(0, 64));
+  if (pod) put(page, fonts, POD, pod);
 
   // Vessel / Voyage: single run "VESSEL/VOYAGE" (pin "EVERGREEN MARINE/9887").
   const vessel = printable(
@@ -402,14 +393,14 @@ export function stampHblDraftFormat142BoundChrome(
       values.vesselFlight ||
       '',
   );
-  if (vessel) put(page, fonts, VESSEL, vessel.slice(0, 64));
+  if (vessel) put(page, fonts, VESSEL, vessel);
 
   const delivery = printable(data.placeOfDelivery || values.placeOfDelivery || '');
-  if (delivery) put(page, fonts, PLACE_DELIVERY, delivery.slice(0, 48));
+  if (delivery) put(page, fonts, PLACE_DELIVERY, delivery);
   const dateDelivery = printable(
     values.dateOfDelivery || (data as { dateOfDelivery?: string }).dateOfDelivery || '',
   );
-  if (dateDelivery) put(page, fonts, DATE_DELIVERY, dateDelivery.slice(0, 32));
+  if (dateDelivery) put(page, fonts, DATE_DELIVERY, dateDelivery);
 
   // Cargo: container / seal / type line | marks | packages | STC description | freight terms |
   // gross | net | measurement.
@@ -436,7 +427,7 @@ export function stampHblDraftFormat142BoundChrome(
       page,
       fonts,
       MARKS,
-      wrapWords(fonts.latin, marks.slice(0, 300), MARKS.size, MARKS.maxW),
+      wrapWords(fonts.latin, marks, MARKS.size, MARKS.maxW),
       MARKS_FLOOR,
       CARGO_STEP,
     );
@@ -461,7 +452,7 @@ export function stampHblDraftFormat142BoundChrome(
       page,
       fonts,
       DESCRIPTION,
-      wrapWords(fonts.latin, stc.slice(0, 300), DESCRIPTION.size, DESCRIPTION.maxW),
+      wrapWords(fonts.latin, stc, DESCRIPTION.size, DESCRIPTION.maxW),
       DESCRIPTION_FLOOR,
       CARGO_STEP,
     );
@@ -475,18 +466,18 @@ export function stampHblDraftFormat142BoundChrome(
   const termsNote = printable(
     values.freightTermsNote || (data as { freightTermsNote?: string }).freightTermsNote || '',
   );
-  if (termsNote) put(page, fonts, FREIGHT_TERMS_NOTE, termsNote.slice(0, 80));
+  if (termsNote) put(page, fonts, FREIGHT_TERMS_NOTE, termsNote);
 
   const gross = formatNumber3(values.grossWeight || data.grossWeight || '');
-  if (gross) put(page, fonts, GROSS, gross.slice(0, 20));
+  if (gross) put(page, fonts, GROSS, gross);
   const net = formatNumber3(
     values.netWeight || (data as { netWeight?: string }).netWeight || '',
   );
-  if (net) put(page, fonts, NET, net.slice(0, 20));
+  if (net) put(page, fonts, NET, net);
   const measurement = formatNumber3(
     values.measurement || (data as { measurement?: string }).measurement || '',
   );
-  if (measurement) put(page, fonts, MEASUREMENT, `${measurement} CBM`.slice(0, 20));
+  if (measurement) put(page, fonts, MEASUREMENT, `${measurement} CBM`);
 
   // Shipped on board date: explicit only (label stays as the pin glyph).
   const sob = printable(
@@ -495,13 +486,13 @@ export function stampHblDraftFormat142BoundChrome(
       values.onBoardDate ||
       '',
   );
-  if (sob) put(page, fonts, SHIPPED_ON_BOARD, sob.slice(0, 24));
+  if (sob) put(page, fonts, SHIPPED_ON_BOARD, sob);
 
   // Freight row: payable (explicit only — pin CHENNAI is demo; never derived from POD).
   const payable = printable(
     values.freightPayableAt || (data as { freightPayableAt?: string }).freightPayableAt || '',
   );
-  if (payable) put(page, fonts, FREIGHT_PAYABLE, payable.slice(0, 32));
+  if (payable) put(page, fonts, FREIGHT_PAYABLE, payable);
 
   const originalsRaw = printable(
     values.numberOfBls ||
@@ -521,5 +512,5 @@ export function stampHblDraftFormat142BoundChrome(
     values.dateOfIssue || values.issueDate || data.executedOn || values.executedOn || '',
   );
   const issue = [issuePlace, issueDate].filter(Boolean).join(' ');
-  if (issue) put(page, fonts, PLACE_DATE_ISSUE, issue.slice(0, 48));
+  if (issue) put(page, fonts, PLACE_DATE_ISSUE, issue);
 }

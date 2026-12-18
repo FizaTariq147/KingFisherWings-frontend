@@ -2,10 +2,12 @@ import type { InvoiceFormatUiLayout } from '../types/invoiceFormatUiLayout.types
 import { HBL_FORMAT_UI_LAYOUTS } from './hblFormatUiLayouts.generated.ts';
 import { HBL_JASPER_PILOT_UI_LAYOUT } from '../templates/hbl/jasperPilot/hblJasperPilotLayout';
 import { HBL_CMA_CGM_UI_LAYOUT } from '../utils/hblCmaCgmUiLayout';
+import { HBL_SEA_WAYBILL_UI_LAYOUT } from '../utils/hblSeaWaybillUiLayout';
 
 export const HBL_FORMAT_UI_LAYOUT_LIST: InvoiceFormatUiLayout[] = [
-  // Shipping Instructions first — SEA FREIGHT → HBL band top (dashboard + catalogue).
+  // Shipping Instructions first, Sea Waybill second — SEA FREIGHT → HBL band top.
   HBL_CMA_CGM_UI_LAYOUT,
+  HBL_SEA_WAYBILL_UI_LAYOUT,
   HBL_JASPER_PILOT_UI_LAYOUT,
   ...HBL_FORMAT_UI_LAYOUTS,
 ];

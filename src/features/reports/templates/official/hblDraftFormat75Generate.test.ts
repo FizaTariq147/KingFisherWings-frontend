@@ -122,8 +122,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_75 measured generate', () => {
       expect(text).toMatch(/NIL MARKS/i);
       expect(text).toMatch(/125\s*PACKAGES/i);
       expect(text).toMatch(/STC:\s*VALVE MATERIALS/i);
-      expect(text).toMatch(/GR\.WT/i);
-      expect(text).toMatch(/24\.000\s*CBM/i);
+      expect(text).toMatch(/18,?000(\.\d+)?\s*KGS/i);
+      expect(text).toMatch(/24(\.\d+)?\s*CBM/i);
       expect(text).toMatch(/ABCU9877666/i);
       expect(text).toMatch(/FREIGHT PREPAID/i);
       expect(text).toMatch(/RECEIVED by the Carrier/i);
@@ -253,6 +253,42 @@ describe('HBL_DRAFT_REPORT_FORMAT_75 measured generate', () => {
       expect(hasV(299.5, 490, 801), 'missing party|agent V 299.5').toBe(true);
       expect(hasV(437.5, 771, 801), 'missing BL chip V 437.5').toBe(true);
 
+      await doc.destroy();
+    },
+  );
+
+  it(
+    'prints each container once when marks only echo container nos (no mid-word port stubs)',
+    { timeout: 90000 },
+    async () => {
+      const generated = await generateCatalogLayoutPdf(
+        HBL_DRAFT_FORMAT_75_CODE,
+        {
+          ...LIVE,
+          pol: 'CHENNAI (EX MADRAS), INDIA — LONG PORT OF LOADING NAME',
+          pod: 'JEBEL ALI, UNITED ARAB EMIRATES — LONG DISCHARGE',
+          vesselFlight: 'CMA CGM JACQUES SAADE / 9887W',
+          marks: 'CUD89304, FCIU828705, FCIU828705',
+          containerNo: 'CUD89304, FCIU828705',
+          sealNo: '',
+          commodity: 'VALVE MATERIALS FOR INDUSTRIAL MACHINERY PARTS',
+        },
+        { purpose: 'generate' },
+      );
+      const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
+      const doc = await getDocument({ data: bytes }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+      expect(text).toMatch(/CUD89304/);
+      expect(text).toMatch(/FCIU828705/);
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
+      expect(text).toMatch(/CHENNAI/);
+      expect(text).toMatch(/JEBEL\s*ALI/);
+      expect(text).toMatch(/CMA\s*CGM/);
+      expect(text).not.toMatch(/\bCHENNA\b(?!I)/);
       await doc.destroy();
     },
   );

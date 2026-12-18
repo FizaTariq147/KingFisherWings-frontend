@@ -1,5 +1,6 @@
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { OfficialFaceData, OfficialMeasuredFace } from '../officialFace.types';
+import { hblFitWholeWords, hblPrintable } from '../hblShared/hblBoundText';
 import { isHblDraftFormat59Code } from './hblDraftFormat59.types';
 
 type FaceFonts = { latin: PDFFont; latinBold: PDFFont; arabic?: PDFFont | null };
@@ -48,14 +49,7 @@ const LETTERHEAD_CRUMB_WIPE = {
   height: 22,
 };
 
-function printable(text: string): string {
-  return String(text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const printable = hblPrintable;
 
 function wipe(
   page: PDFPage,
@@ -95,13 +89,20 @@ function put(
   text: string,
   bold = false,
 ): void {
-  const cleaned = printable(text).slice(0, 64);
+  const cleaned = printable(text);
   if (!cleaned) return;
+  let size = slot.size;
+  let line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
+  while (size > 5.5 && fonts.latin.widthOfTextAtSize(line, size) > slot.maxW) {
+    size -= 0.25;
+    line = hblFitWholeWords(fonts.latin, cleaned, size, slot.maxW);
+  }
+  if (!line) return;
   wipe(page, slot.x - 1, slot.y - 1, slot.maxW + 2, slot.size + 3, frame);
-  page.drawText(cleaned, {
+  page.drawText(line, {
     x: slot.x,
     y: slot.y,
-    size: slot.size,
+    size: Math.max(5.5, size),
     font: bold && fonts.latinBold ? fonts.latinBold : fonts.latin,
     color: INK,
     maxWidth: slot.maxW,
@@ -144,7 +145,7 @@ export function stampHblDraftFormat59BoundChrome(
     while (size > 6 && fonts.latin.widthOfTextAtSize(hbl, size) > BL_VALUE.maxW) {
       size -= 0.25;
     }
-    page.drawText(hbl.slice(0, 28), {
+    page.drawText(hbl, {
       x: BL_VALUE.x,
       y: BL_VALUE.y,
       size,
@@ -160,7 +161,7 @@ export function stampHblDraftFormat59BoundChrome(
     while (size > 6 && fonts.latin.widthOfTextAtSize(ref, size) > REF_VALUE.maxW) {
       size -= 0.25;
     }
-    page.drawText(ref.slice(0, 28), {
+    page.drawText(ref, {
       x: REF_VALUE.x,
       y: REF_VALUE.y,
       size,

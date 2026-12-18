@@ -1,10 +1,11 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, type PDFPage } from 'pdf-lib';
 import blTermsPdfUrl from '../assets/BL_Terms_and_Conditions.pdf?url';
 import airwayTermsPdfUrl from '../assets/Airway_Terms_and_Conditions.pdf?url';
 import {
   resolveCustomerTermsKind,
   type CustomerTermsKind,
 } from './resolveCustomerTermsKind';
+import { shouldAppendCustomerTermsPage } from './shouldAppendCustomerTermsPage';
 
 const TERMS_URL_BY_KIND: Record<CustomerTermsKind, string> = {
   bl: blTermsPdfUrl,
@@ -59,11 +60,22 @@ export type AppendOfficialCustomerTermsOptions = {
   kind?: CustomerTermsKind;
   /** Catalogue / job format code used to pick BL vs Airway PDF. */
   formatCode?: string;
+  /**
+   * Target page size for terms pages. Defaults to the first layout page so
+   * T&C matches the report face (A4 / letter / landscape).
+   */
+  targetPageSize?: { width: number; height: number };
 };
+
+function pageSizeOf(page: PDFPage): { width: number; height: number } {
+  const { width, height } = page.getSize();
+  return { width, height };
+}
 
 /**
  * Append the official BL or Airway Terms & Conditions PDF after the primary
- * report layout. Legal pages are copied as-is (no logo/footer overlays).
+ * report layout. Legal pages are painted to match the face page size (no
+ * logo/footer overlays).
  */
 export async function appendOfficialCustomerTermsPdf(
   layoutPdfBlob: Blob,
@@ -89,9 +101,45 @@ export async function appendOfficialCustomerTermsPdf(
   const layoutPages = await out.copyPages(layoutDoc, layoutDoc.getPageIndices());
   for (const page of layoutPages) out.addPage(page);
 
-  const termsPages = await out.copyPages(termsDoc, termsDoc.getPageIndices());
-  for (const page of termsPages) out.addPage(page);
+  const face0 = layoutDoc.getPage(0);
+  const target = options.targetPageSize ?? pageSizeOf(face0);
+
+  for (const idx of termsDoc.getPageIndices()) {
+    const srcPage = termsDoc.getPage(idx);
+    const src = pageSizeOf(srcPage);
+    const embedded = await out.embedPage(srcPage);
+    const page = out.addPage([target.width, target.height]);
+
+    // Fit entire terms page into the face page box (letterbox if aspect differs).
+    const scale = Math.min(target.width / src.width, target.height / src.height);
+    const drawW = src.width * scale;
+    const drawH = src.height * scale;
+    const x = (target.width - drawW) / 2;
+    const y = (target.height - drawH) / 2;
+    page.drawPage(embedded, {
+      x,
+      y,
+      xScale: scale,
+      yScale: scale,
+    });
+  }
 
   const merged = await out.save();
   return new Blob([new Uint8Array(merged)], { type: 'application/pdf' });
+}
+
+/**
+ * Append official T&C when the format code resolves to BL / airway and the
+ * caller did not opt out via `appendCustomerTerms: false`.
+ */
+export async function maybeAppendOfficialCustomerTermsPdf(
+  layoutPdfBlob: Blob,
+  formatCode: string,
+  appendCustomerTerms?: boolean,
+): Promise<Blob> {
+  const append = shouldAppendCustomerTermsPage(formatCode, {
+    override: typeof appendCustomerTerms === 'boolean' ? appendCustomerTerms : undefined,
+  });
+  if (!append) return layoutPdfBlob;
+  return appendOfficialCustomerTermsPdf(layoutPdfBlob, { formatCode });
 }

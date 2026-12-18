@@ -6,7 +6,6 @@ import {
   HBL_DRAFT_FORMAT_6_CODE,
   isHblDraftFormat6Code,
 } from '../templates/official/hblDraftFormat6/hblDraftFormat6.types';
-import { appendHblDraftFormat6ReversePdf } from '../templates/official/hblDraftFormat6/appendHblDraftFormat6ReversePdf';
 import {
   HBL_DRAFT_FORMAT_7_CODE,
   isHblDraftFormat7Code,
@@ -37,6 +36,10 @@ import {
   type OrgBlock,
 } from './catalogDynamicFaceKit';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import {
+  hblRealMarksOnly,
+  hblSplitContainerNumbers,
+} from '../templates/official/hblShared/hblBoundText';
 
 export type HblDraft678FamilyVariant = '6' | '7' | '8';
 
@@ -334,7 +337,10 @@ async function draw6(ctx: DrawCtx): Promise<Blob> {
   const shipper = cleanLines(src.shipperLines).join('\n');
   const consignee = cleanLines(src.consigneeLines).join('\n');
   const notify = cleanLines(src.notifyLines).join('\n');
-  const bl = t(src.hblNo || src.hawbNo);
+  const rawBl = t(src.hblNo || src.hawbNo);
+  // Never put a job number (JB…) into Bill of Lading No.
+  const bl =
+    rawBl && !/^JB/i.test(rawBl) && !/\bJOB\b/i.test(rawBl) ? rawBl : '';
   const agent = deliveryAgent(org);
 
   {
@@ -478,12 +484,24 @@ async function draw6(ctx: DrawCtx): Promise<Blob> {
     flow.consume(h);
   }
 
+  const containerNos = hblSplitContainerNumbers(src.containerNo || '');
+  const seal = t(src.sealNo);
+  const load = t(src.loadType);
+  const containerLines = containerNos.map((num, i) => {
+    if (i === 0) {
+      const tail = [seal ? `SEAL NO. : ${seal}` : '', pkgs(src), load]
+        .filter(Boolean)
+        .join(' ');
+      return tail ? `${num} / ${tail}` : num;
+    }
+    return num;
+  });
+  const realMarks =
+    hblRealMarksOnly(src.marks, containerNos) || (containerNos.length ? 'NIL MARKS' : t(src.marks) || 'NIL MARKS');
   const marksCol = [
-    t(src.containerNo)
-      ? `${t(src.containerNo)} / SEAL NO. : ${t(src.sealNo)} ${pkgs(src)} ${t(src.loadType)}`
-      : '',
+    ...containerLines,
     t(src.containerType) ? `/ ${t(src.containerType)} X 1` : '',
-    t(src.marks) || 'NIL MARKS',
+    realMarks,
   ]
     .filter(Boolean)
     .join('\n');
@@ -639,13 +657,8 @@ async function draw6(ctx: DrawCtx): Promise<Blob> {
 
   stampFooter(flow, fonts, printedBy, printedDate);
   const bytes = await pdf.save();
-  const faceBlob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
-  try {
-    return await appendHblDraftFormat6ReversePdf(faceBlob);
-  } catch {
-    // reverse pin optional in environments without the reference PDF
-    return faceBlob;
-  }
+  // Face only — catalogue appends official BL Terms & Conditions as page 2.
+  return new Blob([bytes as BlobPart], { type: 'application/pdf' });
 }
 
 async function draw7(ctx: DrawCtx): Promise<Blob> {
@@ -1350,7 +1363,7 @@ async function draw8(ctx: DrawCtx): Promise<Blob> {
 /**
  * HBL Draft Report Format 6 / 7 / 8 — Jasper BL / Ocean BL / Multimodal MTD
  * dedicated growing-cell faces. Skips measured fixed-slot stamps.
- * Format 6 appends the Forwarder reverse from the pin when available.
+ * Page 2 Terms & Conditions are appended by catalogue generate (official BL T&C).
  */
 export async function generateHblDraftFormat678FamilyPdf(
   code: string,

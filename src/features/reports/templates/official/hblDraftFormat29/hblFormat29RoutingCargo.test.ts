@@ -63,7 +63,9 @@ describe('HBL_DRAFT_REPORT_FORMAT_29 routing + cargo bind', () => {
       expect(text).toMatch(/CHENNAI PORT TRUST/i);
       expect(text).toMatch(/JEBEL ALI FREE ZONE/i);
       expect(text).toMatch(/MSC OSCAR/i);
-      expect(text).toMatch(/MK-29|MSCU1234567/i);
+      expect(text).toMatch(/MK-29/i);
+      expect(text).toMatch(/MSCU1234567/);
+      expect(text.match(/MSCU1234567/g)?.length).toBe(1);
       expect(text).toMatch(/VALVE MATERIALS/i);
       expect(text).toMatch(/40\s*PACKAGES/i);
       expect(text).toMatch(/18000\s*KGS/i);
@@ -123,4 +125,32 @@ describe('HBL_DRAFT_REPORT_FORMAT_29 routing + cargo bind', () => {
       await doc.destroy();
     },
   );
+
+  it(
+    'container-only marks fallback does not double-print container nos',
+    { timeout: 90000 },
+    async () => {
+      const result = await generateOfficialMeasuredPdf(CODE, {
+        entityBound: true,
+        companyName: 'King Fisher Wings Logistics',
+        hblNo: 'KYZ98630',
+        shipperLines: ['Live Shipper'],
+        consigneeLines: ['Live Consignee'],
+        marks: 'CUD89304, FCIU828705, FCIU828705',
+        containerNo: 'CUD89304, FCIU828705',
+        pieces: '2',
+        commodity: 'machines',
+      });
+      const bytes = new Uint8Array(await result.blob.arrayBuffer());
+      const doc = await getDocument({ data: bytes }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705,\s*FCIU828705/);
+      await doc.destroy();
+    },
+  );
 });
+

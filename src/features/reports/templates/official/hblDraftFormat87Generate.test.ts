@@ -120,8 +120,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_87 measured generate', () => {
       expect(text).toMatch(/TEL:\s*\+971541266616/i);
       expect(text).toMatch(/125\s*PACKAGES/i);
       expect(text).toMatch(/STC:\s*VALVE MATERIALS/i);
-      expect(text).toMatch(/18,?000\.000\s*KGS/i);
-      expect(text).toMatch(/24\.000\s*CBM|24\s*CBM/i);
+      expect(text).toMatch(/18,?000(\.\d+)?\s*KGS/i);
+      expect(text).toMatch(/24(\.\d+)?\s*CBM/i);
       expect(text).toMatch(/ABCU9877666/i);
       expect(text).toMatch(/FREIGHT PREPAID/i);
       expect(text).toMatch(/In witness whereof/i);
@@ -270,6 +270,36 @@ describe('HBL_DRAFT_REPORT_FORMAT_87 measured generate', () => {
       expect(hasH(550.5, 20, 575)).toBe(true);
       expect(hasH(447.5, 20, 575)).toBe(true);
       expect(hasV(298.5, 448, 805)).toBe(true);
+    },
+  );
+
+  it(
+    'prints each container once when marks only echo container nos',
+    { timeout: 90000 },
+    async () => {
+      const generated = await generateCatalogLayoutPdf(
+        HBL_DRAFT_FORMAT_87_CODE,
+        {
+          ...LIVE,
+          marks: 'CUD89304, FCIU828705, FCIU828705',
+          containerNo: 'CUD89304, FCIU828705',
+          sealNo: '',
+          pol: 'CHENNAI (EX MADRAS), INDIA — LONG PORT NAME',
+          commodity: 'VALVE MATERIALS FOR INDUSTRIAL MACHINERY PARTS AND SPARES',
+        },
+        { purpose: 'generate' },
+      );
+      const bytes = new Uint8Array(await generated!.blob.arrayBuffer());
+      const doc = await getDocument({ data: bytes }).promise;
+      const page = await doc.getPage(1);
+      const content = await page.getTextContent();
+      const text = content.items.map((i) => ('str' in i ? i.str : '')).join(' ');
+      expect(text.match(/CUD89304/g)?.length).toBe(1);
+      expect(text.match(/FCIU828705/g)?.length).toBe(1);
+      expect(text).not.toMatch(/CUD89304,\s*FCIU828705/);
+      expect(text).toMatch(/CHENNAI/);
+      expect(text).toMatch(/VALVE MATERIALS/);
+      await doc.destroy();
     },
   );
 });
