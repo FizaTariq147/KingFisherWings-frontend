@@ -240,6 +240,7 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
   const flowFirst = listFlowCatalogEntries().map((entry) => entry.code.toUpperCase());
   const pinFirst = [
     'HBL_KINGFISHER_WINGS',
+    'HBL_KINGFISHER_WINGS_DRAFT_1_1',
     'HBL_CMA_CGM_SHIPPING_INSTRUCTIONS',
     'HBL_SEA_WAYBILL',
     'HAWB_KINGFISHER_WINGS',

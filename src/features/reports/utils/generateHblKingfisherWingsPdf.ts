@@ -533,7 +533,11 @@ export async function generateHblKingfisherWingsPdf(
   );
   y -= bannerH;
 
-  const cargoH = 198;
+  // Match the top inset so a little white space sits above the footer bar.
+  const footBottom = 18;
+  const freightH = 128;
+  const footH = 78;
+  const cargoH = Math.max(198, y - 4 - freightH - footH - footBottom);
   const colM = contentW * 0.24;
   const colQ = contentW * 0.14;
   const colD = contentW * 0.42;
@@ -591,7 +595,6 @@ export async function generateHblKingfisherWingsPdf(
   y -= cargoH + 4;
 
   // Freight + witness
-  const freightH = 128;
   const leftFreightW = contentW * 0.62;
   const rightFreightW = contentW - leftFreightW;
   strokeBox(page, M, y, leftFreightW, freightH);
@@ -678,7 +681,6 @@ export async function generateHblKingfisherWingsPdf(
 
   y -= freightH;
 
-  const footH = 78;
   strokeBox(page, M, y, contentW, footH);
   putWrapped(
     page,

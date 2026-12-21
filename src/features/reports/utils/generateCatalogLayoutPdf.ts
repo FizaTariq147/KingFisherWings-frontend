@@ -220,6 +220,10 @@ import {
   isHblKingfisherWingsCode,
 } from './generateHblKingfisherWingsPdf';
 import {
+  generateHblKingfisherWingsDraft11Pdf,
+  isHblKingfisherWingsDraft11Code,
+} from './generateHblKingfisherWingsDraft11Pdf';
+import {
   generateHawbKingfisherWingsPdf,
   isHawbKingfisherWingsCode,
 } from './generateHawbKingfisherWingsPdf';
@@ -1758,6 +1762,29 @@ export async function generateCatalogLayoutPdf(
           code,
           formatNumber: 0,
           name: 'HBL Kingfisher Wings',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          appendCustomerTerms: false,
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Kingfisher Wings Draft 1.1 house Bill of Lading — listed under HBL Kingfisher Wings.
+  if (isHblKingfisherWingsDraft11Code(code)) {
+    const blob = await generateHblKingfisherWingsDraft11Pdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 0,
+          name: 'HBL Kingfisher Wings Draft 1.1',
           samplePdfUrl: null,
           layoutKind: 'generic',
           paper: 'A4',
@@ -3687,6 +3714,7 @@ export function isHblCatalogFormatCode(code: string): boolean {
   if (/^HBL_CMA_CGM_/i.test(needle)) return true;
   if (/^HBL_SEA_WAYBILL$/i.test(needle)) return true;
   if (/^HBL_KINGFISHER_WINGS$/i.test(needle)) return true;
+  if (/^HBL_KINGFISHER_WINGS_DRAFT_1_1$/i.test(needle)) return true;
   if (/^FG_HBL_/i.test(needle)) return true;
   if (/^LEFTOVER_HBL_/i.test(needle)) return true;
   if (/HBL_DRAFT.*JASPER/i.test(needle)) return true;
@@ -3800,6 +3828,7 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isHblCmaCgmShippingInstructionsCode(code)) return true;
   if (isHblSeaWaybillCode(code)) return true;
   if (isHblKingfisherWingsCode(code)) return true;
+  if (isHblKingfisherWingsDraft11Code(code)) return true;
   if (isHawbKingfisherWingsCode(code)) return true;
   if (isFgHblFormat1DedicatedCode(code)) return true;
   if (isFgHblFormat14DedicatedCode(code)) return true;

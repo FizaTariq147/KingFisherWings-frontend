@@ -505,8 +505,10 @@ export function jobRecordToFormatPdfData(job: {
   eta?: string | null;
   shipper_id?: string | null;
   shipper_name?: string | null;
+  shipper_code?: string | null;
   consignee_id?: string | null;
   consignee_name?: string | null;
+  consignee_code?: string | null;
   customer_name?: string | null;
   billing_party_name?: string | null;
   origin_port_code?: string | null;
@@ -582,8 +584,22 @@ export function jobRecordToFormatPdfData(job: {
   origin_port?: { name?: string | null; code?: string | null } | null;
   dest_port?: { name?: string | null; code?: string | null } | null;
   destination_port?: { name?: string | null; code?: string | null } | null;
-  shipper?: { name?: string | null; code?: string | null } | null;
-  consignee?: { name?: string | null; code?: string | null } | null;
+  shipper?: {
+    name?: string | null;
+    code?: string | null;
+    account_number?: string | null;
+    account_no?: string | null;
+  } | null;
+  consignee?: {
+    name?: string | null;
+    code?: string | null;
+    account_number?: string | null;
+    account_no?: string | null;
+  } | null;
+  shipper_account_number?: string | null;
+  shipper_account_no?: string | null;
+  consignee_account_number?: string | null;
+  consignee_account_no?: string | null;
   carrier?: { name?: string | null; code?: string | null } | null;
   pieces?: number | null;
   gross_weight?: number | null;
@@ -776,7 +792,19 @@ export function jobRecordToFormatPdfData(job: {
     billToName: consigneeName || shipperName,
     billToAddress: undefined,
     shipperLines,
+    shipperAccountNo: pickTrimmed(
+      job.shipper_account_number,
+      job.shipper_account_no,
+      job.shipper?.account_number,
+      job.shipper?.account_no,
+    ),
     consigneeLines,
+    consigneeAccountNo: pickTrimmed(
+      job.consignee_account_number,
+      job.consignee_account_no,
+      job.consignee?.account_number,
+      job.consignee?.account_no,
+    ),
     notifyLines,
     pol: origin,
     pod: dest,

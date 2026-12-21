@@ -22,6 +22,8 @@ const LIVE = {
   companyAddress: 'Dubai, UAE',
   shipperLines: ['ACME EXPORTS LLC', 'Jebel Ali, Dubai, UAE'],
   consigneeLines: ['BETA IMPORTS LTD', 'Karachi, Pakistan'],
+  shipperAccountNo: 'SHP-10021',
+  consigneeAccountNo: 'CNE-20045',
   hawbNo: 'KFW-HAWB-260021',
   mawbNo: '176-12345675',
   bookingNo: 'BK-7788',
@@ -106,6 +108,10 @@ describe('AWB Kingfisher Wings', () => {
       expect(text).toMatch(/Air Waybill/i);
       expect(text).toMatch(/KFW-HAWB-260021/);
       expect(text).toMatch(/Shipper's Name and Address/i);
+      expect(text).toMatch(/Shipper's Account Number/i);
+      expect(text).toMatch(/Consignee's Account Number/i);
+      expect(text).toMatch(/SHP-10021/);
+      expect(text).toMatch(/CNE-20045/);
       expect(text).toMatch(/ACME EXPORTS/);
       expect(text).toMatch(/BETA IMPORTS/);
       expect(text).toMatch(/DXB/);

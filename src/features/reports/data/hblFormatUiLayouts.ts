@@ -4,10 +4,12 @@ import { HBL_JASPER_PILOT_UI_LAYOUT } from '../templates/hbl/jasperPilot/hblJasp
 import { HBL_CMA_CGM_UI_LAYOUT } from '../utils/hblCmaCgmUiLayout';
 import { HBL_SEA_WAYBILL_UI_LAYOUT } from '../utils/hblSeaWaybillUiLayout';
 import { HBL_KINGFISHER_WINGS_UI_LAYOUT } from '../utils/hblKingfisherWingsUiLayout';
+import { HBL_KINGFISHER_WINGS_DRAFT_11_UI_LAYOUT } from '../utils/hblKingfisherWingsDraft11UiLayout';
 
 export const HBL_FORMAT_UI_LAYOUT_LIST: InvoiceFormatUiLayout[] = [
-  // House KF BL first, then Shipping Instructions, then Sea Waybill.
+  // House KF BL first, then Draft 1.1, then Shipping Instructions, then Sea Waybill.
   HBL_KINGFISHER_WINGS_UI_LAYOUT,
+  HBL_KINGFISHER_WINGS_DRAFT_11_UI_LAYOUT,
   HBL_CMA_CGM_UI_LAYOUT,
   HBL_SEA_WAYBILL_UI_LAYOUT,
   HBL_JASPER_PILOT_UI_LAYOUT,

@@ -25,6 +25,7 @@ import { isDashboardHouseFormatHighlight } from '../../utils/dashboardHouseHblHi
 /** Pin dedicated formats to the top of their band (KF house BL, Shipping Instructions, Sea Waybill). */
 function cataloguePinRank(code: string): number {
   if (/^HBL_KINGFISHER_WINGS$/i.test(code)) return -110;
+  if (/^HBL_KINGFISHER_WINGS_DRAFT_1_1$/i.test(code)) return -105;
   if (/^HBL_CMA_CGM_SHIPPING_INSTRUCTIONS$/i.test(code)) return -100;
   if (/^HBL_SEA_WAYBILL$/i.test(code)) return -90;
   if (/^HAWB_KINGFISHER_WINGS$/i.test(code)) return -110;
