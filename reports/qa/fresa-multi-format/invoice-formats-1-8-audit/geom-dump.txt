@@ -1,0 +1,772 @@
+
+== INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA rot 90 size 595x842
+"Invoice No." @112.3,302.0 sz 8
+"Shipment No." @134.3,302.0 sz 8
+":" @134.3,374.0 sz 8
+":" @123.3,374.0 sz 8
+"Client :" @113.3,22.0 sz 8
+":" @167.3,374.0 sz 8
+":" @189.3,374.0 sz 8
+"B/EXP/19/0251 / 22-JAN-19" @134.3,380.0 sz 8
+"28-JAN-19" @178.3,380.0 sz 8
+"MBLC9878909999 / 21-JAN-19" @145.3,380.0 sz 8
+"ETD" @178.3,302.0 sz 8
+"05-FEB-19" @189.3,380.0 sz 8
+":" @178.3,374.0 sz 8
+"CEXP190148 / 28-JAN-19" @123.3,380.0 sz 8
+"MAAINV1900717 / 28-JAN-19 (CREATED)" @112.3,380.0 sz 8
+"Vessel / Voyage" @167.3,302.0 sz 8
+"Job No." @123.3,302.0 sz 8
+"ETA" @189.3,302.0 sz 8
+":" @112.3,374.0 sz 8
+"MBL / MAWB No." @145.3,302.0 sz 8
+"MSC MARINA / 876" @167.3,380.0 sz 8
+":" @145.3,374.0 sz 8
+"Origin" @134.3,570.0 sz 8
+"Currency" @156.3,570.0 sz 8
+"INR 1.00000" @156.3,648.0 sz 8
+"TAX INVOICE" @97.7,376.3 sz 8
+"1X20: SHIPMENT TO JEBEL ALI - CMA CGM - PO NO. 9877777 DATE: 17/01/2019" @212.3,76.0 sz 8
+"PLMAAJEA00080 / 23-JAN-19" @156.3,380.0 sz 8
+":" @156.3,374.0 sz 8
+"HBL / HAWB No." @156.3,302.0 sz 8
+":" @200.3,374.0 sz 8
+"CFR" @200.3,380.0 sz 8
+"INCO Terms" @200.3,302.0 sz 8
+"Charges" @226.9,83.0 sz 8
+"SAC Code" @226.9,176.9 sz 8
+"Qty" @226.9,225.7 sz 8
+"Amount / Qty" @226.9,254.5 sz 8
+"Curr." @226.9,309.6 sz 8
+"Ex.Rate" @226.9,336.7 sz 8
+"FCY Amount" @226.9,373.3 sz 8
+"Taxable" @226.9,437.0 sz 8
+"Non Taxable" @226.9,484.7 sz 8
+"SGST %" @226.9,535.4 sz 8
+"SGST" @226.9,576.5 sz 8
+"CGST %" @226.9,609.2 sz 8
+"CGST" @226.9,650.3 sz 8
+"I/UGST %" @226.9,681.8 sz 8
+"I/UGST" @226.9,722.3 sz 8
+"Total Amount (INR)" @226.9,758.2 sz 8
+"FREIGHT CHARGE" @238.3,22.0 sz 8
+"1" @238.3,243.1 sz 8
+"100.00" @238.3,280.6 sz 8
+"USD" @238.3,310.6 sz 8
+"70.00000" @238.3,335.8 sz 8
+"100.00" @238.3,398.6 sz 8
+"7,000.00" @238.3,503.8 sz 8
+"7,000.00" @238.3,792.8 sz 8
+"TERMINAL HANDLING CHARGES 20\"GP" @249.3,22.0 sz 8
+"1" @249.3,243.1 sz 8
+"5,500.00" @249.3,274.8 sz 8
+"INR" @249.3,312.0 sz 8
+"1.00000" @249.3,339.7 sz 8
+"5,500.00" @249.3,392.8 sz 8
+"5,500.00" @249.3,448.8 sz 8
+"9.00" @249.3,549.4 sz 8
+"495.00" @249.3,583.6 sz 8
+"9.00" @249.3,623.4 sz 8
+"495.00" @249.3,657.6 sz 8
+"6,490.00" @249.3,792.8 sz 8
+"1" @260.3,243.1 sz 8
+"300.00" @260.3,280.6 sz 8
+"INR" @260.3,312.0 sz 8
+"1.00000" @260.3,339.7 sz 8
+"300.00" @260.3,398.6 sz 8
+"1" @271.3,243.1 sz 8
+"3,000.00" @271.3,274.8 sz 8
+"INR" @271.3,312.0 sz 8
+"1.00000" @271.3,339.7 sz 8
+"3,000.00" @271.3,392.8 sz 8
+"Total :" @282.3,384.0 sz 8
+"Amount (INR)" @298.3,768.5 sz 8
+"G.Weight Unit" @353.3,392.9 sz 8
+"125.00 PACKAGES" @366.3,243.5 sz 8
+"18,000.000 K" @366.3,388.0 sz 8
+"2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted." @399.8,22.0 sz 8
+"Bank Details" @408.9,22.0 sz 8
+"Beneficiary Name: YOUR COMPANY NAME" @417.9,22.0 sz 8
+"Bank" @427.0,22.0 sz 8
+"This is a computer generated document and does not require a signature" @559.3,291.8 sz 8
+"Created By : RAM" @571.9,236.0 sz 8
+slots invoiceNumber@182.3,302 wundefined | consignee@193.3,570 wundefined | jobNumber@193.3,302 wundefined | shipper@182.3,570 wundefined | mawbNo@215.3,302 wundefined | referenceNo@237.3,570 wundefined | hawbNo@226.3,302 wundefined | hblNo@226.3,302 wundefined
+H-rules near cargo/charges:
+
+== INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC rot undefined size 595x842
+"Invoice No." @21.0,628.3 sz 8
+"INV1800564" @263.0,628.3 sz 8
+"ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ" @531.1,628.3 sz 8
+"ﺗﺎﺭﻳﺦ" @553.8,616.3 sz 8
+"27-NOV-18 (CREATED)" @263.0,616.3 sz 8
+"Invoice Date" @21.0,616.3 sz 8
+"27-NOV-18" @263.0,603.3 sz 8
+"ﺗﺎﺭﻳﺦ ﺍﻻﺳﺘﺤﻘﺎﻕ ﻟﻠﺪﻓﻊ" @501.5,603.3 sz 8
+"Paymet Due Date" @21.0,603.3 sz 8
+"500138050266 / 10-OCT-18" @384.0,551.5 sz 8
+":" @380.4,499.5 sz 8
+":" @380.4,525.5 sz 8
+"Job Number" @302.0,590.5 sz 8
+"27-NOV-18" @384.0,577.5 sz 8
+"Master Number" @302.0,564.5 sz 8
+":" @101.4,499.5 sz 8
+"ETA" @302.0,486.5 sz 8
+":" @101.4,590.5 sz 8
+"Number of Packs" @302.0,538.5 sz 8
+"Customer P/O No." @23.0,486.5 sz 8
+"Notify Name" @23.0,564.5 sz 8
+":" @101.4,525.5 sz 8
+"Consignee" @23.0,577.5 sz 8
+":" @380.4,551.5 sz 8
+"ETD" @302.0,499.5 sz 8
+":" @101.4,577.5 sz 8
+":" @101.4,486.5 sz 8
+"12.00" @384.0,538.5 sz 8
+"Job Date" @302.0,577.5 sz 8
+":" @101.4,564.5 sz 8
+"Volume in CBM" @302.0,512.5 sz 8
+"JEBEL ALI, UAE" @105.0,538.5 sz 8
+":" @380.4,590.5 sz 8
+":" @380.4,512.5 sz 8
+"PAHILAJRAI JAIKISHIN AND CO" @105.0,590.5 sz 8
+"Shipper" @23.0,590.5 sz 8
+"12-OCT-18" @384.0,499.5 sz 8
+"Shipper Ref No." @23.0,499.5 sz 8
+":" @380.4,577.5 sz 8
+"987898" @105.0,486.5 sz 8
+"1,116.000" @384.0,525.5 sz 8
+"NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA" @105.0,551.5 sz 8
+"24-OCT-18" @384.0,486.5 sz 8
+"Voyage / Flight No." @23.0,512.5 sz 8
+"0068" @105.0,512.5 sz 8
+":" @101.4,512.5 sz 8
+"NSA.JEA.18/26917 / 12-OCT-18" @384.0,564.5 sz 8
+"SAME AS CONSIGNEE" @105.0,564.5 sz 8
+"Vessel / Flight" @23.0,525.5 sz 8
+"House No." @302.0,551.5 sz 8
+":" @101.4,551.5 sz 8
+":" @380.4,538.5 sz 8
+":" @380.4,486.5 sz 8
+"Final destination" @23.0,538.5 sz 8
+":" @101.4,538.5 sz 8
+"Weight in Kgs" @302.0,525.5 sz 8
+"Place of Origin" @23.0,551.5 sz 8
+"1.903" @384.0,512.5 sz 8
+"CCDXBSI18000061 / 27-NOV-18" @384.0,590.5 sz 8
+":" @380.4,564.5 sz 8
+"NORTHERN GENERAL / 0068" @105.0,525.5 sz 8
+":" @380.4,472.5 sz 8
+"SHIPMENT FROM INDIA - PO REF # 7778909" @105.0,472.7 sz 8
+"DATE 14/10/2018" @105.0,462.0 sz 8
+":" @101.4,471.3 sz 8
+"BDXBSI180115 Job No. CCDXBSI18000061 / MBL" @384.0,472.5 sz 8
+"No. NSA.JEA.18/26917 / HBL No. 500138050266" @384.0,461.7 sz 8
+"Remarks" @23.0,471.3 sz 8
+"Narration" @302.0,471.3 sz 8
+"Charge Description" @67.1,450.5 sz 7
+"ﺑﻴﺎﻥ ﺍﻟﺮﺳﻮﻡ" @81.1,441.1 sz 7
+".Curr" @178.7,450.5 sz 7
+"ﺍﻟﻌﻤﻠﺔ" @178.4,441.1 sz 7
+"Rate Per Unit" @213.0,450.5 sz 7
+"ﺍﻟﺴﻌﺮ ﻟﻜﻞ" @226.7,441.1 sz 7
+"ﻭﺣﺪﺓ" @240.4,431.8 sz 7
+"Unit" @266.8,450.5 sz 7
+"ﻭﺣﺪﺓ" @265.7,441.1 sz 7
+"Curr. Amount" @295.4,450.5 sz 7
+"ﻣﺒﻠﻎ ﺍﻟﻌﻤﻠﺔ" @308.2,441.1 sz 7
+"/ROE" @369.9,450.5 sz 7
+"ﺳﻌﺮ" @374.7,441.1 sz 7
+"ﺍﻟﺼﺮﻑ" @367.9,431.8 sz 7
+"Total Price" @403.6,450.5 sz 7
+"excl. VAT" @407.1,441.1 sz 7
+"ﺍﻟﺴﻌﺮ ﺍﻟﺠﻤﺎﻟﻲ" @397.9,431.8 sz 7
+"ﺑﺪﻭﻥ ﺍﻟﻀﺮﻳﺒﺔ" @402.5,422.4 sz 7
+"VAT%" @444.2,450.5 sz 7
+"ﺍﻟﻀﺮﻳﺒﺔ" @444.7,441.1 sz 7
+"%" @457.8,431.8 sz 7
+"VAT" @490.4,450.5 sz 7
+"Amount" @479.9,441.1 sz 7
+"ﻗﻴﻤﺔ" @492.0,431.8 sz 7
+"ﺍﻟﻀﺮﻳﺒﺔ" @484.7,422.4 sz 7
+"Total" @557.5,450.5 sz 7
+"ﺍﻟﻤﺠﻤﻮﻉ" @550.1,441.1 sz 7
+"AED" @558.6,431.8 sz 7
+"DELIVERY ORDER CHARGES" @23.0,410.5 sz 7
+"AED" @179.3,410.5 sz 7
+"275.000" @230.7,410.5 sz 7
+"1" @284.1,410.5 sz 7
+"275.000" @312.7,410.5 sz 7
+"1.0000" @366.6,410.5 sz 7
+"275.000" @412.7,410.5 sz 7
+"5" @461.1,410.5 sz 7
+"13.750" @483.6,410.5 sz 7
+"288.750" @548.7,410.5 sz 7
+"THC CHARGES" @23.0,400.5 sz 7
+"AED" @179.3,400.5 sz 7
+"50.000" @234.6,400.5 sz 7
+"1.903" @270.5,400.5 sz 7
+"95.150" @316.6,400.5 sz 7
+"1.0000" @366.6,400.5 sz 7
+"95.150" @416.6,400.5 sz 7
+"5" @461.1,400.5 sz 7
+"4.760" @487.5,400.5 sz 7
+"99.910" @552.6,400.5 sz 7
+"DOCUMENTATION CHARGES" @23.0,390.5 sz 7
+"AED" @179.3,390.5 sz 7
+"100.000" @230.7,390.5 sz 7
+"1" @284.1,390.5 sz 7
+"100.000" @312.7,390.5 sz 7
+"1.0000" @366.6,390.5 sz 7
+"100.000" @412.7,390.5 sz 7
+"5" @461.1,390.5 sz 7
+"5.000" @487.5,390.5 sz 7
+"105.000" @548.7,390.5 sz 7
+"HANDLING CHARGES" @23.0,380.5 sz 7
+"AED" @179.3,380.5 sz 7
+"250.000" @230.7,380.5 sz 7
+"1" @284.1,380.5 sz 7
+"250.000" @312.7,380.5 sz 7
+"1.0000" @366.6,380.5 sz 7
+"250.000" @412.7,380.5 sz 7
+"5" @461.1,380.5 sz 7
+"12.500" @483.6,380.5 sz 7
+"262.500" @548.7,380.5 sz 7
+"Dirham Seven Hundred Fifty-Six and Sixteen Fils Only" @22.0,367.5 sz 8
+"756.160" @544.1,367.5 sz 8
+"Total in : AED" @338.7,367.5 sz 8
+"36.010" @479.5,367.5 sz 8
+"720.150" @408.1,367.5 sz 8
+"." @570.8,348.5 sz 8
+"." @501.8,348.5 sz 8
+"." @434.8,348.5 sz 8
+"Container No." @22.0,330.5 sz 8
+"Type" @112.0,330.5 sz 8
+"No. of Pcs Pack Type" @201.1,330.5 sz 8
+"G.Weight" @334.7,330.5 sz 8
+"Unit" @401.8,330.5 sz 8
+"Volume" @430.9,330.5 sz 8
+"V.Weight" @475.6,330.5 sz 8
+"C.Weight" @540.1,330.5 sz 8
+"TEMU6105051" @22.0,316.5 sz 8
+"40' HC" @112.0,316.5 sz 8
+"12.00 PACKAGES" @219.0,316.5 sz 8
+"1,116.00" @336.9,316.5 sz 8
+"KGS" @399.1,316.5 sz 8
+"1.903" @438.0,316.5 sz 8
+"1.903" @553.0,316.5 sz 8
+slots invoiceNumber@91,628.3 wundefined | jobNumber@372,590.5 wundefined | notify@93,564.5 wundefined | consignee@93,577.5 wundefined | shipper@93,590.5 wundefined | hblNo@454,461.7 wundefined | referenceNo@95,186.2 wundefined
+H-rules near cargo/charges:
+H 19.8-174.3 y 458.0
+H 19.8-174.3 y 418.0
+H 19.8-174.3 y 408.0
+H 19.8-174.3 y 398.0
+H 19.8-174.3 y 388.0
+H 19.8-174.3 y 378.0
+H 19.8-110.3 y 339.0
+H 19.8-110.3 y 325.0
+H 19.8-110.3 y 311.0
+
+== INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE rot undefined size 594x841.9
+"Tax" @489.0,468.6 sz 7.9
+"Amount (AED)" @519.7,468.6 sz 7.9
+"VAT-05" @482.3,457.9 sz 7.9
+"36.010" @552.6,457.9 sz 7.9
+"Collection Branch Address" @107.1,188.8 sz 7.9
+"Bill To :" @99.3,706.0 sz 7.9
+"AL NABHA, DUBAI" @128.0,697.0 sz 7.9
+"Phone : 04-233456" @128.0,687.9 sz 7.9
+"GSTIN No. : 29760737473" @128.0,678.9 sz 7.9
+"TRN No :" @128.0,669.9 sz 7.9
+"VATNO98766655555" @164.0,669.9 sz 7.9
+"Credit Term : CASH" @128.0,660.8 sz 7.9
+"Invoice No. :" @361.6,706.0 sz 7.9
+"INV1800564 / 27-NOV-18 (CREATED)" @408.9,706.0 sz 7.9
+"Consignee :" @82.4,650.6 sz 7.9
+"Shipper :" @374.4,650.6 sz 7.9
+"PAHILAJRAI JAIKISHIN AND CO" @408.9,650.6 sz 7.9
+"Shipment No. :" @71.9,640.5 sz 7.9
+"BDXBSI180115 / 27-NOV-18" @128.0,640.5 sz 7.9
+"Job No. :" @374.8,640.5 sz 7.9
+"CCDXBSI18000061 / 27-NOV-18" @408.9,640.5 sz 7.9
+"MBL / MAWB No. :" @59.1,630.3 sz 7.9
+"NSA.JEA.18/26917 / 12-OCT-18" @128.0,630.3 sz 7.9
+"Place of Receipt :" @342.7,630.3 sz 7.9
+"Port of Loading :" @64.4,620.1 sz 7.9
+"NHAVA SHEVA (JAWAHARLAL NEHRU), INDI" @128.0,620.1 sz 7.9
+"A" @128.0,611.1 sz 7.9
+"Port of Discharge :" @337.9,620.1 sz 7.9
+"JEBEL ALI, UAE" @408.9,620.1 sz 7.9
+"Vessel / Flight Name :" @46.4,600.9 sz 7.9
+"NORTHERN GENERAL" @128.0,600.9 sz 7.9
+"Place of Delivery :" @340.5,600.9 sz 7.9
+"JEBEL ALI, UAE" @408.9,600.9 sz 7.9
+"Voyage / Flight No :" @54.4,590.7 sz 7.9
+"0068" @128.0,590.7 sz 7.9
+"ETD :" @388.0,590.7 sz 7.9
+"12-OCT-18" @408.9,590.7 sz 7.9
+"Narration :" @87.7,580.5 sz 7.9
+"BDXBSI180115 Job No. CCDXBSI18000061 /" @128.0,580.5 sz 7.9
+"MBL No. NSA.JEA.18/26917 / HBL No. 500138" @128.0,571.5 sz 7.9
+"050266" @128.0,562.4 sz 7.9
+"ETA :" @388.6,580.5 sz 7.9
+"24-OCT-18" @408.9,580.5 sz 7.9
+"Reference No. :" @69.7,552.3 sz 7.9
+"REFE NO. 987890/22-NOV-18" @128.0,552.3 sz 7.9
+"Currency :" @369.1,552.3 sz 7.9
+"AED 1.000000" @408.9,552.3 sz 7.9
+"BOE No :" @93.0,542.1 sz 7.9
+"BOE 987666" @128.0,542.1 sz 7.9
+"HBL/AWB No. :" @352.0,542.1 sz 7.9
+"500138050266" @408.9,542.1 sz 7.9
+"Charges" @210.5,528.5 sz 7.9
+"Currency" @454.2,528.5 sz 7.9
+"Amount (AED)" @516.3,528.5 sz 7.9
+"THC CHARGES" @17.2,517.8 sz 7.9
+"AED" @462.1,517.8 sz 7.9
+"95.150" @552.6,517.8 sz 7.9
+"DOCUMENTATION CHARGES" @17.2,507.0 sz 7.9
+"AED" @462.1,507.0 sz 7.9
+"100.000" @548.2,507.0 sz 7.9
+"DELIVERY ORDER CHARGES" @17.2,496.3 sz 7.9
+"AED" @462.1,496.3 sz 7.9
+"275.000" @548.2,496.3 sz 7.9
+"HANDLING CHARGES" @17.2,485.6 sz 7.9
+"AED" @462.1,485.6 sz 7.9
+"250.000" @548.2,485.6 sz 7.9
+"Dirham Seven Hundred Fifty-Six and Sixteen Fils Only" @287.3,443.7 sz 8.5
+"756.160" @546.7,443.7 sz 8.5
+"Container No" @42.2,430.2 sz 7.9
+"Description" @221.8,430.2 sz 7.9
+"Pcs" @384.8,430.2 sz 7.9
+"Weight" @434.6,430.2 sz 7.9
+"Volume Weight" @501.9,430.2 sz 7.9
+"TEMU6105051" @17.2,419.4 sz 7.9
+"STC: 12 PACKAGE(S) 12 PACKAGE(S)" @115.5,419.4 sz 7.9
+"12.000" @379.3,419.4 sz 7.9
+"1,116.000" @429.5,419.4 sz 7.9
+"Remarks :" @88.9,403.0 sz 7.9
+"SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018" @133.6,403.0 sz 7.9
+"Terms and conditions" @16.6,390.0 sz 7.9
+"ELECTRONIC & WIRE TRANSFER INFORMATION" @16.6,371.9 sz 7.9
+"ACCOUNT" @155.9,355.0 sz 7.9
+"Payment shall be made for full amount on or prior to due date, free of charges, without any deductions" @16.6,299.0 sz 7.9
+"All bank charges are for the account of the paying remitter" @16.6,290.0 sz 7.9
+"Payment before Delivery of Bill of Lading (Export) or containers (Import)" @16.6,271.9 sz 7.9
+"Please use Invoice Number or BL number for reference during payment" @16.6,262.8 sz 7.9
+"Terms and Conditions" @16.0,237.4 sz 11.9
+slots invoiceNumber@431.6,706 wundefined | consignee@152.4,650.6 wundefined | shipper@444.4,650.6 wundefined | jobNumber@444.8,640.5 wundefined | mawbNo@129.1,630.3 wundefined | hblNo@198,571.5 wundefined | referenceNo@139.7,552.3 wundefined
+H-rules near cargo/charges:
+H 16.0-434.9 y 483.0
+H 16.6-434.9 y 493.8
+H 16.6-434.9 y 504.5
+H 16.6-434.9 y 515.2
+H 16.0-434.9 y 536.7
+H 16.6-434.9 y 526.0
+H 479.0-578.0 y 416.9
+H 114.4-368.8 y 416.9
+H 16.0-115.0 y 416.9
+H 479.0-578.0 y 438.4
+H 479.0-577.4 y 427.6
+H 114.4-368.8 y 438.4
+H 114.4-368.8 y 427.6
+H 16.0-115.0 y 438.4
+H 16.6-115.0 y 427.6
+
+== INVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA rot undefined size 594x841.9
+"Tax" @473.3,410.4 sz 7.9
+"Amount (INR)" @524.5,410.4 sz 7.9
+"Phone : N/A" @133.6,706.6 sz 7.9
+"GSTIN No. : GSTNO9876666554" @133.6,697.6 sz 7.9
+"Shipper" @20.6,687.4 sz 7.9
+":" @126.9,687.4 sz 7.9
+"4G LOGISTICS INDIA PVT LTD" @133.6,687.4 sz 7.9
+"Consignee" @302.1,687.4 sz 7.9
+":" @409.0,687.4 sz 7.9
+"AL NASER TRADING COMPANY LLC" @415.7,687.4 sz 7.9
+"Job No." @20.6,677.2 sz 7.9
+":" @126.9,677.2 sz 7.9
+"CEXP190148 / 28-JAN-19" @133.6,677.2 sz 7.9
+"Shipment No." @302.1,677.2 sz 7.9
+":" @409.0,677.2 sz 7.9
+"B/EXP/19/0251 / 22-JAN-19" @415.7,677.2 sz 7.9
+"MBL / MAWB No." @20.6,667.0 sz 7.9
+":" @126.9,667.0 sz 7.9
+"MBLC9878909999 / 21-JAN-19" @133.6,667.0 sz 7.9
+"HBL / HAWB No." @302.1,667.0 sz 7.9
+":" @409.0,667.0 sz 7.9
+"PLMAAJEA00080 / 23-JAN-19" @415.7,667.0 sz 7.9
+"Place of Receipt" @20.6,656.8 sz 7.9
+":" @126.9,656.8 sz 7.9
+"CHENNAI" @133.6,656.8 sz 7.9
+"Port of Loading" @302.1,656.8 sz 7.9
+":" @409.0,656.8 sz 7.9
+"CHENNAI (EX MADRAS), INDIA" @415.7,656.8 sz 7.9
+"Port of Discharge" @20.6,646.7 sz 7.9
+":" @126.9,646.7 sz 7.9
+"JEBEL ALI, UNITED ARAB EMIRATES" @133.6,646.7 sz 7.9
+"Place of Delivery" @302.1,646.7 sz 7.9
+":" @409.0,646.7 sz 7.9
+"JEBEL ALI FZE" @415.7,646.7 sz 7.9
+"Vessel / Voyage" @20.6,636.5 sz 7.9
+":" @126.9,636.5 sz 7.9
+"MSC MARINA / 876" @133.6,636.5 sz 7.9
+"ETD" @302.1,636.5 sz 7.9
+":" @409.0,636.5 sz 7.9
+"28-JAN-19" @415.7,636.5 sz 7.9
+"Narration" @20.6,626.3 sz 7.9
+":" @126.9,626.3 sz 7.9
+"B/EXP/19/0251 MBL NO. MBLC9878909999 /" @133.6,626.3 sz 7.9
+"HBL NO. PLMAAJEA00080 / JOB NO.CEXP1" @133.6,617.3 sz 7.9
+"90148" @133.6,608.2 sz 7.9
+"ETA" @302.1,626.3 sz 7.9
+":" @409.0,626.3 sz 7.9
+"05-FEB-19" @415.7,626.3 sz 7.9
+"Reference No." @20.6,598.1 sz 7.9
+":" @126.9,598.1 sz 7.9
+"REFE NO. 987890 / 22-JAN-19" @133.6,598.1 sz 7.9
+"Currency" @302.1,598.1 sz 7.9
+":" @409.0,598.1 sz 7.9
+"INR 1.000000" @415.7,598.1 sz 7.9
+"IGM No." @20.6,587.9 sz 7.9
+":" @126.9,587.9 sz 7.9
+"8987777 / 25-JAN-19" @133.6,587.9 sz 7.9
+"Line / Subline No." @302.1,587.9 sz 7.9
+":" @409.0,587.9 sz 7.9
+"128 / 12" @415.7,587.9 sz 7.9
+"INCO Terms" @20.6,577.7 sz 7.9
+":" @126.9,577.7 sz 7.9
+"CFR" @133.6,577.7 sz 7.9
+"PO No." @302.1,577.7 sz 7.9
+":" @409.0,577.7 sz 7.9
+"987898" @415.7,577.7 sz 7.9
+"Remarks" @20.6,565.8 sz 7.9
+"1X20: SHIPMENT TO JEBEL ALI - CMA CGM - PO NO. 9877777 DATE: 17/01/2019" @135.9,565.8 sz 7.9
+"Charges" @56.5,542.7 sz 7.9
+"Unit" @147.4,542.7 sz 7.9
+"SAC" @188.0,547.2 sz 7.9
+"Code" @186.5,538.1 sz 7.9
+"Qty" @224.0,542.7 sz 7.9
+"Amount" @253.2,547.2 sz 7.9
+"/ Qty" @259.4,538.1 sz 7.9
+"Currency" @289.8,542.7 sz 7.9
+"Ex.Rate" @332.2,542.7 sz 7.9
+"FCY" @376.4,547.2 sz 7.9
+"Amount" @369.4,538.1 sz 7.9
+"Taxable" @406.9,547.2 sz 7.9
+"Amount" @406.4,538.1 sz 7.9
+"Non" @450.7,551.7 sz 7.9
+"Taxable" @444.0,542.7 sz 7.9
+"Amount" @443.4,533.6 sz 7.9
+"Tax%" @479.2,542.7 sz 7.9
+"Tax" @513.5,547.2 sz 7.9
+"Amount" @505.1,538.1 sz 7.9
+"Total" @549.3,551.7 sz 7.9
+"Amount" @543.5,542.7 sz 7.9
+"(INR)" @549.0,533.6 sz 7.9
+"FREIGHT CHARGE" @17.7,515.0 sz 7.9
+"20' DRY" @131.9,519.5 sz 7.9
+"CONTAINER" @131.9,510.4 sz 7.9
+"1" @242.3,515.0 sz 7.9
+"100.00" @260.4,515.0 sz 7.9
+"USD" @298.8,515.0 sz 7.9
+"70.00000" @330.7,515.0 sz 7.9
+"100.00" @375.7,515.0 sz 7.9
+"7,000.00" @443.1,515.0 sz 7.9
+"0.00" @520.2,515.0 sz 7.9
+"7,000.00" @545.5,515.0 sz 7.9
+"TERMINAL HANDLING" @17.7,496.3 sz 7.9
+"CHARGES 20\"GP" @17.7,487.3 sz 7.9
+"20' DRY" @131.9,496.3 sz 7.9
+"CONTAINER" @131.9,487.3 sz 7.9
+"1" @242.3,491.8 sz 7.9
+"5,500.00" @253.8,491.8 sz 7.9
+"INR" @300.4,491.8 sz 7.9
+"1.00000" @335.1,491.8 sz 7.9
+"5,500.00" @369.1,491.8 sz 7.9
+"5,500.00" @407.0,491.8 sz 7.9
+"18.00" @479.6,491.8 sz 7.9
+"990.00" @511.4,491.8 sz 7.9
+"6,490.00" @545.5,491.8 sz 7.9
+"SEAL FEE" @17.7,468.6 sz 7.9
+"PER" @131.9,473.1 sz 7.9
+"CONTAINER" @131.9,464.1 sz 7.9
+"1" @242.3,468.6 sz 7.9
+"300.00" @260.4,468.6 sz 7.9
+"INR" @300.4,468.6 sz 7.9
+"1.00000" @335.1,468.6 sz 7.9
+"300.00" @375.7,468.6 sz 7.9
+"300.00" @413.6,468.6 sz 7.9
+"18.00" @479.6,468.6 sz 7.9
+"54.00" @515.8,468.6 sz 7.9
+"354.00" @552.1,468.6 sz 7.9
+"BILL OF LADING" @17.7,445.4 sz 7.9
+"PER" @131.9,449.9 sz 7.9
+"SHIPMENT" @131.9,440.9 sz 7.9
+"1" @242.3,445.4 sz 7.9
+"3,000.00" @253.8,445.4 sz 7.9
+"INR" @300.4,445.4 sz 7.9
+"1.00000" @335.1,445.4 sz 7.9
+"3,000.00" @369.1,445.4 sz 7.9
+"3,000.00" @407.0,445.4 sz 7.9
+"18.00" @479.6,445.4 sz 7.9
+"540.00" @511.4,445.4 sz 7.9
+"3,540.00" @545.5,445.4 sz 7.9
+"8,800.00" @407.0,426.8 sz 7.9
+"7,000.00" @443.1,426.8 sz 7.9
+"1,584.00" @504.8,426.8 sz 7.9
+"17,384.00" @541.1,426.8 sz 7.9
+slots invoiceNumber@372.1,742.8 wundefined | shipper@90.6,687.4 wundefined | consignee@372.1,687.4 wundefined | jobNumber@90.6,677.2 wundefined | mawbNo@90.6,667 wundefined | hawbNo@372.1,667 wundefined | hblNo@372.1,667 wundefined | referenceNo@90.6,598.1 wundefined
+H-rules near cargo/charges:
+H 14.9-129.7 y 422.5
+H 15.5-129.7 y 436.7
+H 15.5-129.7 y 459.8
+H 15.5-129.7 y 483.0
+H 15.5-129.7 y 506.2
+H 15.5-129.7 y 529.4
+H 498.8-579.1 y 350.2
+H 124.0-352.4 y 350.2
+H 498.8-579.1 y 371.7
+H 124.0-352.4 y 371.7
+H 124.0-352.4 y 360.9
+H 438.3-521.4 y 386.4
+H 438.9-521.4 y 397.1
+H 438.3-521.4 y 418.6
+H 438.9-521.4 y 407.8
+
+== INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE rot undefined size 595x842
+"Terms and conditions" @25.0,419.2 sz 7
+"ELECTRONIC & WIRE TRANSFER INFORMATION" @25.0,403.3 sz 7
+"ACCOUNT" @185.0,395.4 sz 7
+"Payment shall be made for full amount on or prior to due date, free of charges, without any deductions" @25.0,347.8 sz 7
+"All bank charges are for the account of the paying remitter" @25.0,339.9 sz 7
+"Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release." @25.0,332.0 sz 7
+"release." @25.0,324.0 sz 7
+"Payment before Delivery of Bill of Lading (Export) or containers (Import)" @25.0,316.1 sz 7
+"Please use Invoice Number or BL number for reference during payment" @25.0,308.2 sz 7
+slots invoiceNumber@374,711.7 wundefined | jobNumber@374,685.7 wundefined | shipper@94,620.7 wundefined | consignee@94,607.7 wundefined | referenceNo@374,594.7 wundefined | hblNo@464,548.2 wundefined
+H-rules near cargo/charges:
+H 19.8-187.3 y 545.0
+H 19.8-187.3 y 532.0
+H 494.8-575.3 y 545.0
+H 494.8-575.3 y 532.0
+H 19.8-187.3 y 519.0
+H 494.8-575.3 y 519.0
+H 19.8-187.3 y 506.0
+H 494.8-575.3 y 506.0
+H 19.8-187.3 y 493.0
+H 494.8-575.3 y 493.0
+H 19.8-187.3 y 480.0
+H 494.8-575.3 y 480.0
+H 450.0-572.0 y 461.0
+H 450.0-572.0 y 450.0
+H 20.0-575.0 y 432.0
+
+== INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE rot undefined size 594x841.9
+"Office Address :" @16.6,274.7 sz 7.9
+"DUBAI (DXB)" @16.6,265.7 sz 7.9
+"DUBAI, DUBAI" @16.6,256.6 sz 7.9
+"Bill To" @95.9,703.8 sz 7.9
+"Terms and conditions" @16.6,417.7 sz 7.9
+"ELECTRONIC & WIRE TRANSFER INFORMATION" @16.6,399.6 sz 7.9
+"ACCOUNT" @155.9,382.7 sz 7.9
+"#: XXXXXXXXXXXXX (USD)" @260.3,382.7 sz 7.9
+"473A- SAI SHAHI, 10TH STREET" @16.6,373.1 sz 7.9
+"SWIFT ID" @155.9,373.1 sz 7.9
+"#: 0198766" @260.3,373.1 sz 7.9
+"BUR DUBAI," @16.6,363.5 sz 7.9
+"WIRE TRANSFER ROUTING" @155.9,363.5 sz 7.9
+"#: 9877777" @260.3,363.5 sz 7.9
+"DUBAI UAE" @16.6,353.8 sz 7.9
+"ACH/DOMESTIC/ABA ROUTING#: 9876666" @155.9,353.8 sz 7.9
+"Payment shall be made for full amount on or prior to due date, free of charges, without any deductions" @16.6,326.7 sz 7.9
+"All bank charges are for the account of the paying remitter" @16.6,317.7 sz 7.9
+"Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release." @16.6,308.6 sz 7.9
+"Payment before Delivery of Bill of Lading (Export) or containers (Import)" @16.6,299.6 sz 7.9
+"Please use Invoice Number or BL number for reference during payment" @16.6,290.5 sz 7.9
+slots invoiceNumber@428.8,703.8 wundefined | jobNumber@203.6,661.9 wundefined | hblNo@203.6,652.9 wundefined | referenceNo@417.8,661.9 wundefined
+H-rules near cargo/charges:
+H 16.0-182.8 y 498.8
+H 16.6-182.8 y 522.0
+H 16.6-182.8 y 545.2
+H 16.6-182.8 y 559.3
+
+== INVOICE_REPORT_FORMAT_1_TAX_INVOICE_INDIA rot undefined size 594x841.9
+"Remarks" @21.7,564.1 sz 7.9
+"1X20: SHIPMENT TO JEBEL ALI - CMA CGM - PO NO. 9877777 DATE: 17/01/2019" @136.5,564.1 sz 7.9
+"Container No." @31.4,551.7 sz 7.9
+"Type" @108.9,551.7 sz 7.9
+"No of Pcs" @233.0,551.7 sz 7.9
+"Gross Weight" @379.3,551.7 sz 7.9
+"Volume" @453.2,551.7 sz 7.9
+"Volume Weight" @505.4,551.7 sz 7.9
+"TCNU9876543" @30.9,541.0 sz 7.9
+"20' DC" @105.8,541.0 sz 7.9
+"125 PACKAGES" @222.0,541.0 sz 7.9
+"18,000.000 K" @381.4,541.0 sz 7.9
+"20.000" @455.1,541.0 sz 7.9
+"Charges" @35.0,515.5 sz 7.9
+"SAC" @89.4,520.0 sz 7.9
+"Code" @87.8,511.0 sz 7.9
+"Qty" @114.6,515.5 sz 7.9
+"Amount /" @135.1,520.0 sz 7.9
+"Qty" @145.7,511.0 sz 7.9
+"Currency" @175.0,515.5 sz 7.9
+"Ex.Rate" @217.2,515.5 sz 7.9
+"FCY" @261.4,520.0 sz 7.9
+"Amount" @254.4,511.0 sz 7.9
+"Taxable" @291.3,520.0 sz 7.9
+"Amount" @290.8,511.0 sz 7.9
+"Non" @334.5,524.6 sz 7.9
+"Taxable" @327.8,515.5 sz 7.9
+"Amount" @327.3,506.5 sz 7.9
+"SGST" @363.4,520.0 sz 7.9
+"%" @370.6,511.0 sz 7.9
+"SGST" @391.7,515.5 sz 7.9
+"CGST" @419.7,520.0 sz 7.9
+"%" @427.2,511.0 sz 7.9
+"CGST" @448.0,515.5 sz 7.9
+"I/UGST" @476.3,520.0 sz 7.9
+"%" @486.0,511.0 sz 7.9
+"I/UGST" @508.0,515.5 sz 7.9
+"Total" @548.2,524.6 sz 7.9
+"Amount" @542.4,515.5 sz 7.9
+"(INR)" @547.9,506.5 sz 7.9
+"FREIGHT" @18.9,492.3 sz 7.9
+"CHARGE" @18.9,483.3 sz 7.9
+"1" @125.3,487.8 sz 7.9
+"100.00" @145.6,487.8 sz 7.9
+"USD" @184.1,487.8 sz 7.9
+"70.00000" @215.4,487.8 sz 7.9
+"100.00" @260.9,487.8 sz 7.9
+"7,000.00" @327.3,487.8 sz 7.9
+"7,000.00" @544.3,487.8 sz 7.9
+slots invoiceNumber@371.5,741.1 wundefined | shipper@371.5,685.7 wundefined | consignee@91.7,675.5 wundefined | jobNumber@371.5,675.5 wundefined | mawbNo@371.5,665.3 wundefined | hawbNo@91.7,655.2 wundefined | hblNo@91.7,655.2 wundefined | referenceNo@91.7,586.2 wundefined
+H-rules near cargo/charges:
+H 489.2-578.0 y 538.4
+H 364.8-445.1 y 538.4
+H 137.0-365.4 y 538.4
+H 16.0-98.6 y 538.4
+H 489.2-578.0 y 559.9
+H 489.2-577.4 y 549.2
+H 364.8-445.1 y 559.9
+H 364.8-445.1 y 549.2
+H 137.0-365.4 y 559.9
+H 137.0-365.4 y 549.2
+H 16.0-98.6 y 559.9
+H 16.6-98.6 y 549.2
+H 437.8-520.9 y 359.2
+H 438.3-520.9 y 370.0
+H 437.8-520.9 y 391.4
+H 438.3-520.9 y 380.7
+
+== F8 SAMPLE HITS ON LABELS
+
+== F8 CUSTOMER BAND
+"TAX INVOICE" @114.2,724.9
+"ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ" @399.3,724.9
+":" @99.4,710.5
+"Customer" @22.0,710.5
+"AL NABHA, DUBAI" @103.0,699.7
+"Phone : 04-233456" @103.0,689.0
+"GSTIN No. : 29760737473" @103.0,678.3
+"Credit Term : CASH" @103.0,667.6
+"AL NABHA, DUBAI" @300.0,699.7
+"Phone : 04-233456" @300.0,689.0
+"GSTIN No. : 29760737473" @300.0,678.3
+"ﺍﻟﻌﻤﻴﻞ" @546.9,710.5
+"ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ" @489.6,642.3
+"Customer VAT No." @21.0,642.3
+
+== F8 LABEL PROBE
+"Customer VAT No." @21,642.3 leftover=false
+"Invoice No." @21,628.3 leftover=false
+"Invoice Date" @21,616.3 leftover=false
+"Paymet Due Date" @21,603.3 leftover=false
+"Job Number" @302,590.5 leftover=false
+"Master Number" @302,564.5 leftover=false
+"Job Date" @302,577.5 leftover=false
+"House No." @302,551.5 leftover=false
+
+== F8 RULES
+V 20.0 36.8-822.3
+V 575.0 36.8-822.3
+V 20.0 417.8-458.3
+V 174.0 417.8-458.3
+V 199.0 417.8-458.3
+V 257.0 417.8-458.3
+V 289.0 417.8-458.3
+V 339.0 417.8-458.3
+V 389.0 417.8-458.3
+V 439.0 417.8-458.3
+V 466.0 417.8-458.3
+V 506.0 417.8-458.3
+V 575.0 417.8-458.3
+V 20.0 407.8-418.3
+V 174.0 407.8-418.3
+V 199.0 407.8-418.3
+V 257.0 407.8-418.3
+V 289.0 407.8-418.3
+V 339.0 407.8-418.3
+V 389.0 407.8-418.3
+V 439.0 407.8-418.3
+V 466.0 407.8-418.3
+V 506.0 407.8-418.3
+V 575.0 407.8-418.3
+V 20.0 397.8-408.3
+V 174.0 397.8-408.3
+V 199.0 397.8-408.3
+V 257.0 397.8-408.3
+V 289.0 397.8-408.3
+V 339.0 397.8-408.3
+V 389.0 397.8-408.3
+V 439.0 397.8-408.3
+V 466.0 397.8-408.3
+V 506.0 397.8-408.3
+V 575.0 397.8-408.3
+V 20.0 387.8-398.3
+V 174.0 387.8-398.3
+V 199.0 387.8-398.3
+V 257.0 387.8-398.3
+V 289.0 387.8-398.3
+V 339.0 387.8-398.3
+V 389.0 387.8-398.3
+V 439.0 387.8-398.3
+V 466.0 387.8-398.3
+V 506.0 387.8-398.3
+V 575.0 387.8-398.3
+V 20.0 377.8-388.3
+V 174.0 377.8-388.3
+V 199.0 377.8-388.3
+V 257.0 377.8-388.3
+V 289.0 377.8-388.3
+V 339.0 377.8-388.3
+V 389.0 377.8-388.3
+V 439.0 377.8-388.3
+V 466.0 377.8-388.3
+V 506.0 377.8-388.3
+V 575.0 377.8-388.3
+
+== F1 cargo rules
+H 489.2-578.0 y 538.4
+H 444.5-489.8 y 538.4
+H 364.8-445.1 y 538.4
+H 137.0-365.4 y 538.4
+H 16.0-98.6 y 538.4
+H 489.2-578.0 y 559.9
+H 489.2-577.4 y 549.2
+H 444.5-489.8 y 559.9
+H 444.5-489.8 y 549.2
+H 364.8-445.1 y 559.9
+H 364.8-445.1 y 549.2
+H 137.0-365.4 y 559.9
+H 137.0-365.4 y 549.2
+H 16.0-98.6 y 559.9
+H 16.6-98.6 y 549.2
+H 536.7-578.0 y 534.5
+H 536.7-577.4 y 502.2
+H 172.1-212.8 y 534.5
+H 172.1-212.8 y 502.2
+H 131.9-172.6 y 534.5
+H 131.9-172.6 y 502.2
+H 16.0-85.6 y 534.5
+H 16.6-85.6 y 502.2

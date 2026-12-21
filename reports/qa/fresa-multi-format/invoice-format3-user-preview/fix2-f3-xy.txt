@@ -1,0 +1,32 @@
+528.5	210.5	Charges
+528.5	210.5	Charges
+528.5	454.2	Currency
+528.5	454.2	Currency
+528.5	516.3	Amount (AED)
+528.5	516.3	Amount (AED)
+517.8	17.2	Ocean Freight
+517.8	454.2	AED
+517.8	542.1	12,000.00
+468.6	489.0	Tax
+468.6	489.0	Tax
+468.6	519.7	Amount (AED)
+468.6	519.7	Amount (AED)
+443.7	287.3	Dirhams Twelve Thousand Only
+443.7	542.1	12,000.00
+430.2	42.2	Container No
+430.2	42.2	Container No
+430.2	221.8	Description
+430.2	221.8	Description
+430.2	384.8	Pcs
+430.2	384.8	Pcs
+430.2	434.6	Weight
+430.2	434.6	Weight
+430.2	501.9	Volume Weight
+430.2	501.9	Volume Weight
+419.4	17.2	CUD89304
+419.4	115.5	STC: machines
+419.4	379.3	2.000
+419.4	429.5	200.000
+419.4	501.9	0.660
+410.7	17.2	FCIU828705
+403.0	88.9	Remarks :

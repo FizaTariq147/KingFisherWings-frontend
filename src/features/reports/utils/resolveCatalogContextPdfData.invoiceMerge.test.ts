@@ -63,6 +63,21 @@ describe('invoice+job PDF resolve (charges preferred, routing from job)', () => 
     expect(merged.eta).toBeTruthy();
     // Invoice currency wins when already set.
     expect(merged.currencyCode).toBe('INR');
+    // Total is the sum of charge line amounts when charges are present.
+    expect(merged.total).toBe('1,000.00');
+  });
+
+  it('sums multiple charge lines into Total', () => {
+    const invoice = invoiceRecordToFormatPdfData({
+      invoice_number: 'INV-SUM',
+      total_amount: 1,
+      lines: [
+        { description: 'Freight', quantity: 1, amount: 100 },
+        { description: 'THC', quantity: 1, amount: 25.5 },
+        { description: 'Docs', quantity: 2, unit_price: 10, amount: 20 },
+      ],
+    });
+    expect(invoice.total).toBe('145.50');
   });
 
   it('does not let job charges replace invoice lines', () => {

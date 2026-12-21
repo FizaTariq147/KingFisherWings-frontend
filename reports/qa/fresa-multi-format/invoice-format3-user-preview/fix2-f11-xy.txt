@@ -1,0 +1,44 @@
+528.5	93.0	BOE No :
+528.5	352.0	HBL/AWB No. :
+528.5	409.9	XYZ98630
+528.5	409.9	XYZ98630
+518.4	51.6	Marks and Number :
+496.6	88.9	Remarks : SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018 :
+491.8	21.7	Truck No.
+491.8	21.7	Truck No.
+491.8	71.1	Container No.
+491.8	71.1	Container No.
+491.8	137.5	Type
+491.8	231.7	Description
+491.8	358.7	No of Pcs
+491.8	358.7	No of Pcs
+491.8	418.1	Gross Weight
+491.8	418.1	Gross Weight
+491.8	477.4	Volume
+491.8	477.4	Volume
+491.8	516.4	Volume Weight
+491.8	516.4	Volume Weight
+481.0	68.9	CUD89304
+481.0	181.1	STC: machines
+481.0	348.9	2.000
+481.0	424.3	200.000
+481.0	480.7	0.660
+472.3	68.9	FCIU828705
+453.3	60.4	Charges
+453.3	154.9	Unit
+453.3	202.1	Qty
+453.3	279.5	Currency
+453.3	327.3	Ex.Rate
+453.3	455.5	Taxable
+453.3	547.1	Amount
+448.8	243.4	Qty
+448.8	372.1	Amount
+448.8	416.8	Amount
+448.8	494.7	%
+448.8	513.7	Amount
+444.3	455.5	Amount
+444.3	549.9	(AED)
+425.6	18.9	Ocean Freight
+425.6	202.1	1
+425.6	279.5	AED
+425.6	540.4	12,000.00

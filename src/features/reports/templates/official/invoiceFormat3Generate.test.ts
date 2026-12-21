@@ -362,7 +362,7 @@ describe('INVOICE_REPORT_FORMAT_3 Summary Invoice', () => {
       // Pcs under Pcs header (~385), not under Description (~220).
       const pcsHeader = items.find((i) => /^Pcs$/i.test(i.str.trim()) && i.y > 420);
       const pcsVal = items.find(
-        (i) => i.str.trim() === '12' && i.y > 400 && i.y < 430,
+        (i) => /^(12|12\.000)$/.test(i.str.trim()) && i.y > 400 && i.y < 430,
       );
       if (pcsHeader && pcsVal) {
         expect(Math.abs(pcsVal.x - pcsHeader.x)).toBeLessThan(20);

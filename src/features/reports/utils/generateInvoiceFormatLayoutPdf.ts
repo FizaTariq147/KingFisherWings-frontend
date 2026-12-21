@@ -1,5 +1,6 @@
 import type { InvoiceFormatPreview } from '../types/invoiceFormatPreview.types';
 import type { InvoiceFormatPdfData, InvoiceFormatPdfLine } from './invoiceFormatToInvoicePdfModel';
+import { withTotalFromChargeLines } from './sumInvoiceFormatChargeAmounts';
 import { formatReportLayoutDate } from './formatReportLayoutDate';
 import {
   generateInvoiceFormatPreviewPdf,
@@ -73,7 +74,7 @@ export function invoiceRecordToFormatPdfData(invoice: {
       sac: line.sac?.trim() || line.sac_code?.trim() || undefined,
     }))
     .filter((line) => line.description || line.amount || line.qty);
-  return {
+  return withTotalFromChargeLines({
     invoiceNumber: invoice.invoice_number || invoice.number || undefined,
     jobNumber: invoice.job_number?.trim() || undefined,
     invoiceDate: formatReportLayoutDate(invoice.invoice_date),
@@ -88,7 +89,7 @@ export function invoiceRecordToFormatPdfData(invoice: {
     total: money(invoice.total_amount),
     // Prefer invoice charge lines — job charges are only a fallback when empty.
     lines: lines.length ? lines : undefined,
-  };
+  });
 }
 
 /** Map a staff quotation record into layout PDF data (best-effort). */
@@ -153,7 +154,7 @@ export function quotationRecordToFormatPdfData(quotation: {
     quotation.contact_email,
   ].filter((v): v is string => Boolean(v && String(v).trim()));
 
-  return {
+  return withTotalFromChargeLines({
     invoiceNumber: quoteNo,
     quotationNumber: quoteNo,
     jobNumber: quotation.job_number || undefined,
@@ -185,5 +186,5 @@ export function quotationRecordToFormatPdfData(quotation: {
       : total
         ? [{ description: 'Quotation total', qty: '1', amount: total }]
         : undefined,
-  };
+  });
 }

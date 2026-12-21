@@ -1,7 +1,11 @@
 import type { InvoiceFormatUiLayout } from '../types/invoiceFormatUiLayout.types';
 import { HAWB_FORMAT_UI_LAYOUTS } from './hawbFormatUiLayouts.generated.ts';
+import { HAWB_KINGFISHER_WINGS_UI_LAYOUT } from '../utils/hawbKingfisherWingsUiLayout';
 
-export const HAWB_FORMAT_UI_LAYOUT_LIST: InvoiceFormatUiLayout[] = HAWB_FORMAT_UI_LAYOUTS;
+export const HAWB_FORMAT_UI_LAYOUT_LIST: InvoiceFormatUiLayout[] = [
+  HAWB_KINGFISHER_WINGS_UI_LAYOUT,
+  ...HAWB_FORMAT_UI_LAYOUTS,
+];
 
 const byCode = new Map(HAWB_FORMAT_UI_LAYOUT_LIST.map((row) => [row.code.toUpperCase(), row]));
 

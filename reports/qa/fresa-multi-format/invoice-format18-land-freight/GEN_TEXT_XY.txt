@@ -6,13 +6,13 @@
  743.9  281.8 | (TRN # )
  724.7  195.0 | LAND FREIGHT/ TRANSPORTATION
  698.7   23.4 | BILL TO:-
- 698.7   23.4 | Live Bill To LLC Bill To Road 1 Chennai, India
+ 698.7   23.4 | Live Bill To LLC
  698.7  393.1 | PORTS SHIPPING's REFERENCE
+ 690.3   23.4 | Bill To Road 1
+ 679.9  505.5 | MAAINV1900716
  678.9  394.8 | Invoice Number
  678.9  450.1 |  
  678.9  498.8 | :
- 678.9  501.0 |  
- 678.9  507.3 | MAAINV1900716
  666.5  394.8 | Invoice Date
  666.5  438.7 |  
  666.5  498.8 | :
@@ -51,17 +51,16 @@
  556.8  447.2 | Unit Rate
  556.8  480.1 |  
  552.3   27.0 | Date
+ 552.3   51.7 | 04-DEC-26 2:40PM
  552.3   70.8 | Date
  552.3   87.5 |  
- 552.3  137.0 | 04-DEC-26 2:40PM
+ 552.3  120.6 |  
  552.3  397.1 | REF
  552.3  428.9 | %
  552.3  435.9 |  
  552.3  491.5 | Amount
+ 552.3  491.5 | Amount
  552.3  537.2 | Charges
- 435.3  253.7 | Rupee Seventeen Thousand Three Hundred Eighty-Four Only
- 435.3  487.6 |  
- 435.3  539.7 | 17,384.00
  421.1   18.9 | Terms
  404.2   18.9 | 1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.
  387.2   18.9 | 2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.

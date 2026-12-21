@@ -6,28 +6,31 @@
  741.1   21.7 | Bill To
  741.1   43.6 |  
  741.1  127.5 | :
- 741.1  134.2 | Live Bill To LLC Bill To Road 1 Chennai,
+ 741.1  134.2 | Live Bill To LLC
  741.1  301.5 | Invoice No.
  741.1  341.0 |  
  741.1  408.5 | :
  741.1  415.2 | MAAINV1900717
- 732.7  134.2 | India
+ 732.7  134.2 | Bill To Road 1
+ 724.3  134.2 | Chennai, India
  686.8  134.2 | Credit Term : CASH
+ 677.6  134.2 | Live Shipper LLC
+ 677.6  194.8 |  
+ 677.6  415.2 | Live Consignee LLC
  676.6   21.7 | Shipper
  676.6   48.9 |  
  676.6  127.5 | :
  676.6  129.7 |  
- 676.6  134.2 | Live Shipper LLC
- 676.6  194.8 |  
  676.6  301.5 | Consignee
  676.6  339.3 |  
  676.6  408.5 | :
- 676.6  415.2 | Live Consignee LLC
+ 667.5  134.2 | CEXP190148
+ 667.5  182.1 |  
+ 667.5  415.2 | CEXP190148
  666.5   21.7 | Job No.
  666.5   48.9 |  
  666.5  127.5 | :
  666.5  129.7 |  
- 666.5  134.2 | CEXP190148
  666.5  301.5 | Shipment No.
  666.5  349.4 |  
  666.5  408.5 | :
@@ -106,6 +109,13 @@
  532.5  476.6 | Volume
  532.5  503.4 |  
  532.5  514.7 | Volume Weight
+ 474.8  170.6 | Qty
+ 474.8  182.9 |  
+ 474.8  275.0 | Amount
+ 474.8  302.2 |  
+ 474.8  309.5 | Amount
+ 474.8  336.7 |  
+ 470.3  344.0 | Amount
  340.3   16.6 | Terms
  323.3   16.6 | 1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.
  306.4   16.6 | 2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.

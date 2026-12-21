@@ -1,5 +1,6 @@
 import type { OfficialFaceFamily } from './officialFace.types';
 import { MEASURED_OFFICIAL_FACES } from './measuredFaces.generated';
+import { resolveInvoiceFormatMeasuredAlias } from './invoiceFormatMeasuredAliases';
 
 const FACES = MEASURED_OFFICIAL_FACES;
 
@@ -18,6 +19,11 @@ export function getOfficialMeasuredFace(code: string): OfficialMeasuredFace | un
   const needle = code.trim().toUpperCase();
   const hit = BY_CODE.get(needle);
   if (hit) return hit;
+  const aliased = resolveInvoiceFormatMeasuredAlias(needle);
+  if (aliased !== needle) {
+    const aliasHit = BY_CODE.get(aliased);
+    if (aliasHit) return aliasHit;
+  }
   // Collapsed measure duplicates (e.g. …_FORMAT_6_…_REF) resolve to the canonical face.
   if (/_REF$/i.test(needle)) {
     return BY_CODE.get(needle.replace(/_REF$/i, ''));
@@ -29,7 +35,9 @@ export function isOfficialMeasuredNativeCode(code: string): boolean {
   const needle = code.trim().toUpperCase();
   // Do not treat collapsed `_REF` measure duplicates as separate catalogue natives.
   if (/_REF$/i.test(needle) && !BY_CODE.has(needle)) return false;
-  return BY_CODE.has(needle);
+  if (BY_CODE.has(needle)) return true;
+  const aliased = resolveInvoiceFormatMeasuredAlias(needle);
+  return aliased !== needle && BY_CODE.has(aliased);
 }
 
 export function listOfficialMeasuredFacesByFamily(

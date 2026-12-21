@@ -56,6 +56,8 @@ export type InvoiceFormatPdfData = {
   hawbNo?: string;
   /** Master air waybill number from the open job. */
   mawbNo?: string;
+  /** Master bill of lading number from the open job (ocean). */
+  mblNo?: string;
   /** House bill of lading number from the open job or shipment. */
   hblNo?: string;
   invoiceDate?: string;
@@ -384,16 +386,20 @@ export function invoiceFormatToInvoicePdfModel(
         ? []
         : DEMO_LINES;
 
+  const linesSum = lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
+  const hasLineAmounts = lines.some((line) => line.amount != null);
   const subtotal =
+    (hasLineAmounts ? linesSum : undefined) ??
     parseMoney(data.subtotal) ??
-    lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
+    linesSum;
   // When entity-bound, never invent VAT from layout vatRate — use backend tax only.
   const vatAmount = data.entityBound
     ? (parseMoney(data.tax) ?? 0)
     : (parseMoney(data.tax) ??
       (meta.vatRate > 0 ? Math.round(subtotal * (meta.vatRate / 100) * 100) / 100 : 0));
-  const grandTotal = data.entityBound
-    ? (parseMoney(data.total) ?? subtotal + vatAmount)
+  // Formats with charge lines: Total = sum of those charge amounts.
+  const grandTotal = hasLineAmounts
+    ? linesSum
     : (parseMoney(data.total) ?? subtotal + vatAmount);
   // Discount is not invented — pass through only if present on data (else 0 for demo chrome).
   const discountAmount = parseMoney((data as { discount?: string }).discount) ?? 0;

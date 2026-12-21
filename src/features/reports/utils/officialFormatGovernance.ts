@@ -36,7 +36,13 @@ export function classifyHawbFormatStatus(code: string): OfficialFormatStatus {
   return 'unsupported';
 }
 
-/** User-facing catalogue / strip — only the five official Fresa HAWB entries. */
+/** House Kingfisher Wings AWB — listed with HAWB, not a Fresa official format. */
+export function isHouseHawbKingfisherWingsCode(code: string): boolean {
+  return /^HAWB_KINGFISHER_WINGS$/i.test(String(code || '').trim());
+}
+
+/** User-facing catalogue / strip — official Fresa HAWB plus house Kingfisher AWB. */
 export function shouldExposeHawbInPrimaryCatalogue(code: string): boolean {
+  if (isHouseHawbKingfisherWingsCode(code)) return true;
   return classifyHawbFormatStatus(code) === 'official_verified';
 }

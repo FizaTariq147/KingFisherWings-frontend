@@ -1,0 +1,177 @@
+819.9	26.5	1/28/2019
+16.9	556.4	
+16.9	556.4	1/1
+161.1	16.6	
+161.1	16.6	Office Address
+152.0	16.6	
+152.0	16.6	DUBAI (DXB)
+143.0	16.6	
+143.0	16.6	DUBAI, DUBAI
+718.5	249.8	
+718.5	249.8	TRN NO ABC123
+692.5	99.3	
+692.5	99.3	Bill To :
+692.5	125.6	 
+692.5	361.6	Invoice No. :
+692.5	405.5	 
+692.5	408.9	JOB/FE/11/26/00229 / 27-NOV-18 (CREATED)
+637.1	82.4	
+637.1	82.4	Consignee :
+637.1	124.6	 
+637.1	374.4	Shipper :
+626.9	71.9	
+626.9	71.9	Shipment No. :
+626.9	124.2	 
+626.9	374.8	Job No. :
+616.7	59.1	
+616.7	59.1	MBL / MAWB No. :
+616.7	125.4	 
+616.7	342.7	Place of Receipt :
+606.5	64.4	
+606.5	64.4	Port of Loading :
+606.5	122.4	 
+606.5	337.9	Port of Discharge :
+587.3	46.4	
+587.3	46.4	Vessel / Flight Name :
+587.3	123.7	 
+587.3	340.5	Place of Delivery :
+577.1	54.4	
+577.1	54.4	Voyage / Flight No :
+577.1	123.8	 
+577.1	388.0	ETD :
+567.0	87.7	
+567.0	87.7	Narration :
+557.9	128.0	
+557.9	128.0	MBL No. NSA.JEA.18/26917 / HBL No. 500138
+567.0	388.6	
+567.0	388.6	ETA :
+538.7	69.7	
+538.7	69.7	Reference No. :
+538.7	125.0	 
+538.7	369.1	Currency :
+528.5	93.0	
+528.5	93.0	BOE No :
+528.5	126.4	 
+528.5	352.0	HBL/AWB No. :
+518.4	51.6	
+518.4	51.6	Marks and Number :
+491.8	21.7	
+491.8	21.7	Truck No.
+491.8	55.9	 
+491.8	71.1	Container No.
+491.8	119.8	 
+491.8	358.7	No of Pcs
+491.8	392.9	 
+491.8	418.1	Gross Weight
+491.8	466.0	 
+491.8	477.4	Volume
+491.8	504.2	 
+491.8	516.4	Volume Weight
+304.1	16.6	
+304.1	16.6	Terms and conditions
+286.0	16.6	
+286.0	16.6	ELECTRONIC & WIRE TRANSFER INFORMATION
+269.1	155.9	
+269.1	155.9	ACCOUNT
+269.1	195.0	 
+269.1	260.3	#: XXXXXXXXXXXXX (USD)
+259.4	155.9	
+259.4	155.9	SWIFT ID
+259.4	190.6	 
+259.4	260.3	#: 0198766
+249.8	155.9	
+249.8	155.9	WIRE TRANSFER ROUTING
+249.8	260.3	#: 9877777
+240.2	155.9	
+240.2	155.9	ACH/DOMESTIC/ABA ROUTING#: 9876666
+213.1	16.6	
+213.1	16.6	Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+204.0	16.6	
+204.0	16.6	All bank charges are for the account of the paying remitter
+186.0	16.6	
+186.0	16.6	Payment before Delivery of Bill of Lading (Export) or containers (Import)
+176.9	16.6	
+176.9	16.6	Please use Invoice Number or BL number for reference during payment
+122.6	159.6	
+122.6	159.6	This is a computer generated document and does not require a signature
+102.3	16.6	
+102.3	16.6	Created By :
+811.7	454.7	
+811.7	454.7	Zoyan Logistics
+33.9	16.0	
+33.9	16.0	Printed By :
+33.9	51.1	 
+33.9	70.0	Zoyan Logistics
+33.9	117.2	 
+33.9	224.3	Printed Date :
+33.9	265.9	 
+33.9	296.3	19-DEC-26 01:05PM
+16.9	554.0	
+16.9	554.0	1/1
+638.1	408.9	
+638.1	408.9	Zoyan Logistics
+692.5	408.9	
+692.5	408.9	JOB/FE/11/26/00229
+627.9	409.9	
+627.9	409.9	JOB/FE/11/26/00229
+627.9	128.0	JOB/FE/11/26/00229
+539.8	408.9	
+539.8	408.9	AED
+425.6	18.9	
+425.6	18.9	Ocean Freight
+425.6	69.0	 
+425.6	202.1	1
+425.6	206.5	 
+425.6	279.5	AED
+425.6	295.7	 
+425.6	540.4	10,000.00
+411.6	18.9	
+411.6	18.9	Documentation Charges
+411.6	104.1	 
+411.6	202.1	1
+411.6	206.5	 
+411.6	279.5	AED
+411.6	295.7	 
+411.6	544.8	1,500.00
+397.6	18.9	
+397.6	18.9	Handling Charges
+397.6	82.1	 
+397.6	202.1	1
+397.6	206.5	 
+397.6	279.5	AED
+397.6	295.7	 
+397.6	551.4	500.00
+342.0	489.0	
+342.0	489.0	Tax
+342.0	502.2	 
+342.0	519.7	Amount (AED)
+331.2	553.1	
+331.2	553.1	600.00
+317.1	287.3	
+317.1	287.3	Dirhams Twelve Thousand Only
+317.1	399.7	 
+317.1	540.4	12,000.00
+342.0	489.0	
+342.0	489.0	Tax
+342.0	502.2	 
+342.0	519.7	Amount (AED)
+331.2	553.1	
+331.2	553.1	600.00
+448.8	243.4	
+448.8	243.4	Qty
+448.8	255.7	 
+448.8	372.1	Amount
+448.8	399.3	 
+448.8	416.8	Amount
+448.8	444.0	 
+444.3	455.5	Amount
+444.3	482.7	 
+448.8	513.7	Amount
+732.0	221.2	
+732.0	221.2	TAX INVOICE - JOB/FE/11/26/00229
+269.1	16.6	
+269.1	16.6	Zoyan Logistics
+259.4	16.6	
+259.4	16.6	-
+195.0	16.6	
+195.0	16.6	Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.

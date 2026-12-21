@@ -24,6 +24,7 @@ import {
   applyReportCompanyBrandingToPdfData,
   resolveReportCompanyBranding,
 } from './resolveReportCompanyBranding';
+import { withTotalFromChargeLines } from './sumInvoiceFormatChargeAmounts';
 
 /** Accept UUID v1–v8 (lib isUuid is v1–v5 only and skips modern v7 ids). */
 function isEntityId(value: string | undefined | null): value is string {
@@ -378,7 +379,7 @@ export function mergeJobPdfData(
   if (base.jobNumber) {
     // Keep existing job number unless overlay has one.
   }
-  return mergePdfData(base, overlay);
+  return withTotalFromChargeLines(mergePdfData(base, overlay));
 }
 
 /** Format charge lines for the Freight Manifest Charges column. */
@@ -1577,5 +1578,6 @@ export async function resolveCatalogContextPdfData(
     data.printedDate = formatInvoicePrintedAt();
   }
 
-  return data;
+  // Formats with charge lines: Total = sum of all charge amounts.
+  return withTotalFromChargeLines(data);
 }

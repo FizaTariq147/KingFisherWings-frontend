@@ -23,6 +23,8 @@ describe('prefersDedicatedClientPdfOverPack', () => {
     expect(prefersDedicatedClientPdfOverPack('CARGO_MANIFEST_REPORT_FORMAT')).toBe(true);
     expect(prefersDedicatedClientPdfOverPack('ARRIVAL_NOTICE_REPORT_FORMAT_1')).toBe(true);
     expect(prefersDedicatedClientPdfOverPack('SHIPPING_INSTRUCTION_REPORT_FORMAT')).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('INVOICE_REPORT_FORMAT_22')).toBe(true);
+    expect(prefersDedicatedClientPdfOverPack('LEFTOVER_INVOICE_FORMAT1_JASPER')).toBe(true);
   });
 
   it('routes HBL Draft Format 1–89 to client PDF for job hydrate (not sea.hbl pack)', () => {

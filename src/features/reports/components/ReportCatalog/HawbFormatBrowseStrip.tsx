@@ -1,4 +1,4 @@
-import { listHawbFormats } from '../../constants/hawbFormatCatalog';
+import { listHawbFormatsWithHouse } from '../../constants/hawbFormatCatalog';
 import { resolveCatalogFormatStatus } from '../../utils/catalogFormatStatus';
 import { catalogSharedLayoutHint } from '../../utils/catalogSharedLayoutHint';
 import { filterCatalogStripRows } from '../../utils/filterCatalogStripRows';
@@ -24,7 +24,7 @@ export function HawbFormatBrowseStrip({
 }: Props) {
   if (!visible) return null;
 
-  const all = listHawbFormats();
+  const all = listHawbFormatsWithHouse();
   const { items, scopedTotal, filterActive } = filterCatalogStripRows(all, {
     searchQuery,
     allowedCodes,

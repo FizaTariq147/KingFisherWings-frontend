@@ -238,7 +238,12 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
   }
 
   const flowFirst = listFlowCatalogEntries().map((entry) => entry.code.toUpperCase());
-  const pinFirst = ['HBL_CMA_CGM_SHIPPING_INSTRUCTIONS', 'HBL_SEA_WAYBILL'];
+  const pinFirst = [
+    'HBL_KINGFISHER_WINGS',
+    'HBL_CMA_CGM_SHIPPING_INSTRUCTIONS',
+    'HBL_SEA_WAYBILL',
+    'HAWB_KINGFISHER_WINGS',
+  ];
   return [...byCode.values()].filter((row) => reportsCatalogCodeVisible({ code: row.code })).sort((a, b) => {
     const ap = pinFirst.indexOf(a.code.toUpperCase());
     const bp = pinFirst.indexOf(b.code.toUpperCase());

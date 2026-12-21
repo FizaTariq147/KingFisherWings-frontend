@@ -4,23 +4,23 @@
  776.0  514.9 | +971541266616
  765.0  498.2 | ops@zoyan.example
  699.3  252.8 | TAX INVOICE
- 699.3  252.8 | TAX INVOICE - INV1800564
- 685.7  395.9 | INV1800564
+ 686.8  395.9 | INV1800564
  684.7   24.0 | Client
  684.7   44.5 |  
  684.7   94.2 | :
  684.7   96.4 |  
- 684.7  100.9 | Live Bill To LLC Bill To Road 1 Dubai, UAE
+ 684.7  100.9 | Live Bill To LLC, Bill To Road 1, Dubai, UAE
  684.7  304.0 | Invoice No.
  684.7  389.2 | :
+ 673.8  395.9 | 04-DEC-26 2:18PM
  672.7  394.0 | 27-NOV-18 (CREATED)
- 672.7  395.9 | 04-DEC-26 2:18PM
  671.7  304.0 | Date
  671.7  320.9 |  
  671.7  389.2 | :
- 659.7  395.9 | CCDXBSI18000061
+ 660.8  395.9 | CCDXBSI18000061
  658.7  304.0 | Job No.
  658.7  389.2 | :
+ 646.7  395.9 | CCDXBSI18000061
  645.7  304.0 | Shipment No.
  645.7  389.2 | :
  633.7  394.0 | LCL IMPORT
@@ -38,17 +38,17 @@
  606.7   94.2 | :
  606.7  304.0 | Origin
  606.7  389.2 | :
- 594.7  100.9 | Live Shipper LLC
+ 595.8  100.9 | Live Shipper LLC
  594.7  394.0 | JEBEL ALI, UAE
  593.7   24.0 | Shipper
  593.7   51.6 |  
  593.7   94.2 | :
  593.7  304.0 | Destination
  593.7  389.2 | :
+ 581.8  100.9 | Live Consignee LLC
  580.7   24.0 | Consignee
  580.7   62.3 |  
  580.7   94.2 | :
- 580.7  100.9 | Live Consignee LLC
  580.7  304.0 | Vsl / Voyage
  580.7  348.9 |  
  580.7  389.2 | :
@@ -70,7 +70,6 @@
  536.2  225.4 |  
  536.2  229.8 | 1.903
  536.2  249.9 | , V.Weight :
- 526.0   99.0 | SHIPMENT FROM INDIA - PO REF # 7778909 DATE
  524.7   24.0 | Remarks
  524.7   56.0 |  
  524.7  304.0 | Narration

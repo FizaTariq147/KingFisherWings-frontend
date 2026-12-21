@@ -6,7 +6,6 @@
  753.0  499.6 | www.zoyan.example
  722.3  476.0 | Page 1 of 1
  717.8   27.6 | INVOICE MAAINV1900716
- 717.8  247.7 |  
  703.5   24.0 | Live Bill To LLC
  702.7  332.1 | INVOICE DATE
  702.7  388.6 |  
@@ -16,19 +15,18 @@
  684.8   24.0 | Chennai, India
  674.7  347.7 | SHIPMENT
  660.7  348.1 | DUE DATE
+ 647.5  393.0 | CEXP190148
  646.7  335.2 | JOB NUMBER
- 646.7  387.6 |  
- 646.5  393.0 | CEXP190148
  632.7  304.1 | TERMS OF SHIPMENT
  632.7  389.0 |  
  632.5  393.0 | CFR
  617.7   24.0 | SHIPMENT DETAILS
  605.7   24.0 | SHIPPER
  605.7   59.1 |  
- 605.7  134.0 | Live Shipper LLC Shipper Road
- 605.7  246.5 |  
+ 605.7   67.1 | Live Shipper LLC
  605.7  302.0 | CONSIGNEE
- 605.7  412.0 | Live Consignee LLC
+ 605.7  358.0 | Live Consignee LLC
+ 597.2   67.1 | Shipper Road
  579.7  302.0 | REFERENCE NO / DATE
  541.7   24.0 | GROSS WEIGHT
  541.7  113.0 | PACKAGES
@@ -40,9 +38,6 @@
  517.7   24.0 | VESSEL / VOYAGE / IMO(LLOYDS)
  517.7  154.3 |  
  517.7  436.0 | HOUSE BILL OF LADING
- 506.5   24.0 | MSC MARINA 876
- 506.5  301.0 | MBLC9878909999
- 506.5  436.0 | PLMAAJEA00080
  493.7   24.0 | ORIGIN
  493.7   52.4 |  
  493.7  206.0 | ETD
@@ -52,20 +47,20 @@
  481.5  301.0 | AEJEA - JEBEL ALI, UNITED ARAB EMIRATES
  481.5  481.0 | 05-FEB-19
  468.7   24.0 | CONTAINERS
- 455.5   24.0 | TCNU9876543 / 20' DC
  443.2   24.0 | CHARGES
- 212.7  178.6 | Rupee Seventeen Thousand Three Hundred Eighty-Four Only
- 212.7  398.7 |  
+ 430.2  303.8 | Qty
+ 430.2  316.2 |  
+ 430.2  455.9 | Amount
+ 430.2  483.5 |  
+ 430.2  512.8 | Total Amt (INR)
  212.7  423.0 | Total :
- 212.7  445.2 |  
  212.7  478.2 | INR
- 212.7  535.4 | 17,384.00
  199.2   25.0 | Terms & conditions
  191.2   25.0 | 1. Kindly arrange DD, Cheques, Online payments favouring "Zoyan Logistics".
  183.3   25.0 | 2. Any discrepancies in the invoices to be notified to "Zoyan Logistics" within 7 working days from the date of invoice
  175.4   25.0 | and in absence of such notification the invoice will be presumed as correct in all aspects.
- 167.5   25.0 | 3. Interest is chargeable on all overdue invoices at 18% p.a. if payments not received within the stipulated credit peri
- 159.5   25.0 | 4. For Air and Ocean Import shipments, cargo has not been checked while issuing this invoice. Delivery order will be iss
+ 167.5   25.0 | 3. Interest is chargeable on all overdue invoices at 18% p.a. if payments not received within the stipulated credit period.
+ 159.5   25.0 | 4. For Air and Ocean Import shipments, cargo has not been checked while issuing this invoice. Delivery order will be issued only
  151.6   25.0 | after cargo is checked and handed over to the custodian.
  143.7   25.0 | 5. Kindly produce proper authorization letter while approaching us for documents collection.
  135.7   25.0 | 6. Exchange rate applied is subject to upward revisions.

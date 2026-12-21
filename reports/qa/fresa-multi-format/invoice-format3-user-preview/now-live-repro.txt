@@ -1,0 +1,77 @@
+   1/28/2019
+                                                                                                                                    Zoyan Logistics
+                                                                                                                                             QuickParcel hub Dubai
+                                                                                                                                                   +971541266616
+                                                                                                                                               ops@zoyan.example
+                                                                                                                                          WEB : www.zoyan.example
+
+
+
+
+                                                           TAX INVOICE - INV/12/26/00013
+
+                          Bill To : Zoyan Logistics                                                  Invoice No. : INV/12/26/00013 / 27-NOV-18 (CREATED)
+
+
+
+
+                     Consignee : Zoyan Logistics                                                         Shipper : Live Shipper Trading LLC
+                  Shipment No. : JOB/FE/11/26/00029                                                      Job No. : JOB/FE/11/26/00029
+               MBL / MAWB No. :                                                                Place of Receipt : AEJEA
+                Port of Loading : AEJEA                                                       Port of Discharge : USNYC
+
+           Vessel / Flight Name : LIVE VESSEL / VY09                                          Place of Delivery : New York
+             Voyage / Flight No : VY09                                                                      ETD :
+                        Narration :                                                                         ETA :
+
+
+                 Reference No. :                                                                      Currency : AED
+                       BOE No :                                                                   HBL/AWB No. :
+                                                        Charges                                                                     Currency         Amount (AED)
+
+Ocean Freight                                                                                                                       AED                     1,210.00
+
+
+
+
+                                                                                                                                               Tax   Amount (AED)
+
+
+                                                                               Dirhams One Thousand Two Hundred Ten Only                                    1,210.00
+        Container No                                        Description                                    Pcs            Weight                 Volume Weight
+STD40891                       STC: GENERAL CARGO                                                         1.000         1,116.000
+
+                       Remarks :
+Terms and conditions
+
+ELECTRONIC & WIRE TRANSFER INFORMATION
+
+Zoyan Logistics                           ACCOUNT               #: XXXXXXXXXXXXX (USD)
+QuickParcel hub Dubai                     SWIFT ID              #: 0198766
+                                          WIRE TRANSFER ROUTING#: 9877777
+                                          ACH/DOMESTIC/ABA ROUTING#: 9876666
+
+
+Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+All bank charges are for the account of the paying remitter
+Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.
+Payment before Delivery of Bill of Lading (Export) or containers (Import)
+Please use Invoice Number or BL number for reference during payment
+
+
+Terms and Conditions
+
+                                           This is a computer generated document and does not require a signature
+
+                            Collection Branch Address
+DUBAI (DXB),
+DUBAI, DUBAI
+
+
+
+
+Printed By :     Zoyan Logistics                            Printed Date :       19-DEC-26 01:11PM
+
+                                                                                                                                                             1/1
+                                                                                                                                                              1/1
+

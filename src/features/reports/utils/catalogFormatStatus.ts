@@ -9,6 +9,7 @@ import { isHblJasperPilotCode } from '../templates/hbl/jasperPilot';
 import { isOfficialMeasuredNativeCode } from '../templates/official/officialFaceRegistry';
 import {
   classifyHawbFormatStatus,
+  isHouseHawbKingfisherWingsCode,
   isOfficialHawbFormatCode,
 } from './officialFormatGovernance';
 import { hasOfficialSamplePdf } from './preferOfficialSamplePdf';
@@ -71,6 +72,15 @@ export function resolveCatalogFormatStatus(code: string): CatalogFormatStatus {
   }
 
   const shared = getSharedLayoutSource(needle);
+
+  if (isHouseHawbKingfisherWingsCode(needle)) {
+    return {
+      id: 'native_layout',
+      label: LABEL.native_layout,
+      detail:
+        'Kingfisher Wings house Air Waybill. Generate draws the house face from the open job and organization profile.',
+    };
+  }
 
   // HAWB extras (not the official five): historical / unverified — still resolvable.
   if (/^HAWB_/i.test(needle) && !isOfficialHawbFormatCode(needle)) {

@@ -16,6 +16,13 @@ import {
   type DashboardReportCardModel,
 } from '../utils/dashboardFilters';
 import { moduleLabelForFamily } from '../utils/dashboardCategories';
+import {
+  DASHBOARD_HOUSE_HAWB_NAME,
+  DASHBOARD_HOUSE_HBL_NAME,
+  isDashboardHouseFormatHighlight,
+  isDashboardHouseHawbHighlight,
+  isDashboardHouseHblHighlight,
+} from '../utils/dashboardHouseHblHighlight';
 
 export type DashboardCatalogRow = DashboardReportCardModel & {
   template: ReportTemplate;
@@ -94,18 +101,40 @@ export function useReportingDashboardCatalog() {
       const listedTemplate: ReportTemplate = clientReady
         ? { ...template, is_active: true }
         : template;
+      const houseHbl = isDashboardHouseHblHighlight(entry.code);
+      const houseHawb = isDashboardHouseHawbHighlight(entry.code);
+      const houseFormat = isDashboardHouseFormatHighlight(entry.code);
+      const dashboardTemplate: ReportTemplate = houseHbl
+        ? {
+            ...listedTemplate,
+            code: entry.code,
+            name: DASHBOARD_HOUSE_HBL_NAME,
+            family: 'sea_docs',
+            contexts: listedTemplate.contexts?.length ? listedTemplate.contexts : ['job'],
+            is_active: true,
+          }
+        : houseHawb
+          ? {
+              ...listedTemplate,
+              code: entry.code,
+              name: DASHBOARD_HOUSE_HAWB_NAME,
+              family: 'air_docs',
+              contexts: listedTemplate.contexts?.length ? listedTemplate.contexts : ['job'],
+              is_active: true,
+            }
+          : listedTemplate;
 
       out.push({
-        code: listedTemplate.code,
-        name: listedTemplate.name || entry.name,
-        description: listedTemplate.description || meta?.description || '',
-        family: listedTemplate.family || entry.family,
+        code: dashboardTemplate.code,
+        name: dashboardTemplate.name || entry.name,
+        description: dashboardTemplate.description || meta?.description || '',
+        family: dashboardTemplate.family || entry.family,
         categoryLabel:
-          REPORT_FAMILY_LABELS[listedTemplate.family || entry.family] || entry.family,
-        moduleLabel: moduleLabelForFamily(listedTemplate.family || entry.family),
+          REPORT_FAMILY_LABELS[dashboardTemplate.family || entry.family] || entry.family,
+        moduleLabel: moduleLabelForFamily(dashboardTemplate.family || entry.family),
         reportType: mapDocumentTypeToDashboardType(
           enrichment?.documentType,
-          listedTemplate.family || entry.family,
+          dashboardTemplate.family || entry.family,
         ),
         formats: [...formats],
         availability,
@@ -113,8 +142,8 @@ export function useReportingDashboardCatalog() {
         keywords: [entry.kind, ...(entry.contexts || []), enrichment?.templateType || '']
           .filter(Boolean)
           .join(' '),
-        is_active: listedActive,
-        template: listedTemplate,
+        is_active: houseFormat ? true : listedActive,
+        template: dashboardTemplate,
       });
     });
     return out;

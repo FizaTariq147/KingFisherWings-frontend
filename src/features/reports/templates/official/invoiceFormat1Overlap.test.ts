@@ -55,6 +55,8 @@ describe('INVOICE_REPORT_FORMAT_1 Tax Invoice India overlap', () => {
       const text = items.map((i) => i.str).join(' ');
       expect(text).toMatch(/Zoyan Logistics/);
       expect(text).toMatch(/TAX INVOICE/i);
+      expect(text).toMatch(/Invoice No\.\/Date/i);
+      expect(text).not.toMatch(/TAX INVOICE\s*-\s*INV-1/i);
       expect(text).toMatch(/QuickParcel/i);
       expect(text).toMatch(/\+971541266610/);
       expect(text).toMatch(/ops@zoyan\.example/);

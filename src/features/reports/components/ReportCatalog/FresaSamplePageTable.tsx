@@ -20,11 +20,14 @@ import {
   reportConformanceStatus,
 } from '../../utils/reportConformanceStatus';
 import { groupColumnIntoBands } from '../../utils/fresaCatalogBand';
+import { isDashboardHouseFormatHighlight } from '../../utils/dashboardHouseHblHighlight';
 
-/** Pin dedicated formats to the top of their band (Shipping Instructions, then Sea Waybill). */
+/** Pin dedicated formats to the top of their band (KF house BL, Shipping Instructions, Sea Waybill). */
 function cataloguePinRank(code: string): number {
+  if (/^HBL_KINGFISHER_WINGS$/i.test(code)) return -110;
   if (/^HBL_CMA_CGM_SHIPPING_INSTRUCTIONS$/i.test(code)) return -100;
   if (/^HBL_SEA_WAYBILL$/i.test(code)) return -90;
+  if (/^HAWB_KINGFISHER_WINGS$/i.test(code)) return -110;
   return 0;
 }
 
@@ -210,6 +213,7 @@ function FormatLink({
     status: reportConformanceStatus(template.code),
   });
   const status = resolveCatalogFormatStatus(template.code);
+  const houseHbl = isDashboardHouseFormatHighlight(template.code);
   return (
     <button
       type="button"
@@ -217,15 +221,29 @@ function FormatLink({
       title={`${template.code} — ${status.label}: ${status.detail}`}
       className={[
         'w-full px-3 py-2 text-left transition',
-        active
-          ? 'bg-[var(--color-primary-50)] font-semibold text-[var(--color-primary-900)] ring-1 ring-inset ring-[var(--color-primary-300)]'
-          : 'text-[var(--color-neutral-800)] hover:bg-[var(--color-neutral-50)]',
+        houseHbl
+          ? 'bg-red-50 font-bold text-red-700 ring-1 ring-inset ring-red-300 hover:bg-red-100'
+          : active
+            ? 'bg-[var(--color-primary-50)] font-semibold text-[var(--color-primary-900)] ring-1 ring-inset ring-[var(--color-primary-300)]'
+            : 'text-[var(--color-neutral-800)] hover:bg-[var(--color-neutral-50)]',
       ].join(' ')}
     >
       {appearance === 'index' ? (
         <span className="flex gap-2 text-[12px] leading-snug">
-          <span className="shrink-0 text-[11px] text-[var(--color-neutral-400)]">{serial}.</span>
-          <span className="whitespace-normal break-words text-[var(--color-primary-800)] underline-offset-2 hover:underline">
+          <span
+            className={[
+              'shrink-0 text-[11px]',
+              houseHbl ? 'font-bold text-red-600' : 'text-[var(--color-neutral-400)]',
+            ].join(' ')}
+          >
+            {serial}.
+          </span>
+          <span
+            className={[
+              'whitespace-normal break-words underline-offset-2 hover:underline',
+              houseHbl ? 'font-bold text-red-700' : 'text-[var(--color-primary-800)]',
+            ].join(' ')}
+          >
             {template.name}
           </span>
         </span>
@@ -240,7 +258,14 @@ function FormatLink({
             ) : null}
             <FormatStatusBadge status={status} />
           </span>
-          <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug">{template.name}</span>
+          <span
+            className={[
+              'mt-0.5 line-clamp-2 text-[12px] leading-snug',
+              houseHbl ? 'font-bold text-red-700' : '',
+            ].join(' ')}
+          >
+            {template.name}
+          </span>
           <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-wide text-amber-800">
             {reportConformanceLabel(reportConformanceStatus(template.code))}
             {reportConformanceStatus(template.code) === 'accepted'
