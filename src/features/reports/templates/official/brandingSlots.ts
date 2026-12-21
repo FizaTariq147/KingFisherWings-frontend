@@ -213,43 +213,85 @@ export function normalizeInvoiceFormat2BrandingSlots(
   }
   const band = slots.headerBand;
   if (!band) return slots;
-  // Pin outer left ≈20; band.x≈22. Leave room for rotate-90 footprint toward -X.
-  const frameLeft = 20;
-  const logoHeight = 26;
-  const logoWidth = 46;
-  const logoX = Math.max(frameLeft + logoHeight + 3, (band.x || 22) + logoHeight + 2);
-  const logoY = Math.max((band.y || 28) + 8, 36);
+  // /Rotate 90: media +X is visual down, media +Y is visual right.
+  // Pin letterhead sits on the visual top-right — company then hub/phone/email.
   const logo: ReportBrandingBox = {
-    x: round(logoX),
-    y: round(logoY),
-    width: logoWidth,
-    height: logoHeight,
+    x: 34,
+    y: 36,
+    width: 48,
+    height: 28,
   };
-  const companyX = Math.max(slots.company?.x ?? 36, logo.x + 2);
-  // Letterhead chrome sits on the visual right (high Y). Keep wipe/overlap boxes
-  // out of Bank Details values @y≈102 — only cover the right ~300pt of the strip.
-  const letterheadY = 520;
-  const letterheadW = 300;
-  const company: ReportBrandingBox | null = slots.company
-    ? {
-        ...slots.company,
-        x: round(companyX),
-        y: round(letterheadY),
-        width: letterheadW,
-      }
-    : null;
-  const addressLines: ReportBrandingBox[] = (slots.addressLines || []).map((line, i) => ({
-    ...line,
-    x: round(Math.max(line.x, companyX + 10 + i * 9)),
-    y: round(letterheadY),
+  const letterheadY = 468;
+  const letterheadW = 352;
+  const company: ReportBrandingBox = {
+    x: 36,
+    y: letterheadY,
     width: letterheadW,
+    height: 12,
+    size: 12,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  const addressLines: ReportBrandingBox[] = [48, 58.5, 69, 79.5].map((x) => ({
+    x,
+    y: letterheadY,
+    width: letterheadW,
+    height: 8,
+    size: 7.2,
+    color: '#0F4D96',
+    align: 'right' as const,
   }));
   return {
     ...slots,
     logo,
     company,
     addressLines,
-    companyWipes: company ? [company, ...addressLines] : [],
+    companyWipes: [company, ...addressLines],
+  };
+}
+
+/**
+ * INVOICE_REPORT_FORMAT_7 Simple Invoice: Format-3 twin letterhead.
+ * Measured address slots are ~25–86pt and clip hub/phone/email.
+ */
+export function normalizeInvoiceFormat7BrandingSlots(
+  slots: ReportBrandingSlots,
+): ReportBrandingSlots {
+  if (!/^INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE$/i.test(slots.code || '')) {
+    return slots;
+  }
+  const right = 575;
+  const width = 300;
+  const company: ReportBrandingBox = {
+    x: right - width,
+    y: 811.7,
+    width,
+    height: 12,
+    size: 15.8,
+    color: '#0F4D96',
+    align: 'right',
+  };
+  const pinYs = [800.4, 791.4, 782.3, 773.3, 764.3];
+  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
+    x: right - width,
+    y: round(y),
+    width,
+    height: 7.9,
+    size: 7.9,
+    color: '#000000',
+    align: 'right' as const,
+  }));
+  return {
+    ...slots,
+    logo: slots.logo || {
+      x: 27.4,
+      y: 775.6,
+      width: 82,
+      height: 39.6,
+    },
+    company,
+    addressLines,
+    companyWipes: [company, ...addressLines],
   };
 }
 
@@ -365,7 +407,7 @@ export function normalizeInvoiceFormat8BrandingSlots(
     return slots;
   }
   const right = 573;
-  const width = 230;
+  const width = 280;
   const company: ReportBrandingBox = {
     x: right - width,
     y: 804,
@@ -503,7 +545,7 @@ export function normalizeInvoiceFormat4BrandingSlots(
     return slots;
   }
   const right = 573;
-  const width = 230;
+  const width = 280;
   const company: ReportBrandingBox = {
     x: right - width,
     y: 804,
@@ -1060,24 +1102,25 @@ export function normalizeFgTaxInvoiceIndiaFormat5BrandingSlots(
   }
   const right = 573;
   const width = 220;
+  // JOB NO. @785.5 / INVOICE NO. @768.5 sit in the top-right meta column.
+  // Keep org chrome above that band so address wipes never erase those labels.
   const company: ReportBrandingBox = {
     x: right - width,
-    y: 778,
+    y: 800,
     width,
     height: 12,
     size: 12,
     color: '#0F4D96',
     align: 'right',
   };
-  const pinYs = [767, 756, 745, 734, 723].filter((y) => y >= 700);
-  const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
-    x: right - width,
+  const addressLines: ReportBrandingBox[] = [790, 780].map((y) => ({
+    x: 112,
     y: round(y),
-    width,
+    width: 230,
     height: 8,
     size: 8,
     color: '#0F4D96',
-    align: 'right' as const,
+    align: 'left' as const,
   }));
   return {
     ...slots,
@@ -8287,6 +8330,7 @@ export function ensureReportBrandingChrome(
   base = normalizeInvoiceFormat4BrandingSlots(base);
   base = normalizeInvoiceFormat5BrandingSlots(base);
   base = normalizeInvoiceFormat6BrandingSlots(base);
+  base = normalizeInvoiceFormat7BrandingSlots(base);
   base = normalizeInvoiceFormat8BrandingSlots(base);
   base = normalizeInvoiceFormat9BrandingSlots(base);
   base = normalizeInvoiceFormat10BrandingSlots(base);

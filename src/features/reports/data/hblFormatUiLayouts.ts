@@ -3,9 +3,11 @@ import { HBL_FORMAT_UI_LAYOUTS } from './hblFormatUiLayouts.generated.ts';
 import { HBL_JASPER_PILOT_UI_LAYOUT } from '../templates/hbl/jasperPilot/hblJasperPilotLayout';
 import { HBL_CMA_CGM_UI_LAYOUT } from '../utils/hblCmaCgmUiLayout';
 import { HBL_SEA_WAYBILL_UI_LAYOUT } from '../utils/hblSeaWaybillUiLayout';
+import { HBL_KINGFISHER_WINGS_UI_LAYOUT } from '../utils/hblKingfisherWingsUiLayout';
 
 export const HBL_FORMAT_UI_LAYOUT_LIST: InvoiceFormatUiLayout[] = [
-  // Shipping Instructions first, Sea Waybill second — SEA FREIGHT → HBL band top.
+  // House KF BL first, then Shipping Instructions, then Sea Waybill.
+  HBL_KINGFISHER_WINGS_UI_LAYOUT,
   HBL_CMA_CGM_UI_LAYOUT,
   HBL_SEA_WAYBILL_UI_LAYOUT,
   HBL_JASPER_PILOT_UI_LAYOUT,

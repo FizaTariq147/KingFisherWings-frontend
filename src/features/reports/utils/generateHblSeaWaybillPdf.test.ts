@@ -61,8 +61,9 @@ const LIVE = {
 describe('HBL Sea Waybill', () => {
   it('is registered directly under HBL Shipping Instructions', () => {
     expect(isHblSeaWaybillCode(HBL_SEA_WAYBILL_CODE)).toBe(true);
-    expect(listHblFormatUiLayouts()[0]?.code).toBe(HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE);
-    expect(listHblFormatUiLayouts()[1]?.code).toBe(HBL_SEA_WAYBILL_CODE);
+    expect(listHblFormatUiLayouts()[0]?.code).toBe('HBL_KINGFISHER_WINGS');
+    expect(listHblFormatUiLayouts()[1]?.code).toBe(HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE);
+    expect(listHblFormatUiLayouts()[2]?.code).toBe(HBL_SEA_WAYBILL_CODE);
     expect(
       listAllRegisteredFormatCatalogEntries().some(
         (row) => row.code.toUpperCase() === HBL_SEA_WAYBILL_CODE,
@@ -70,9 +71,10 @@ describe('HBL Sea Waybill', () => {
     ).toBe(true);
 
     const list = listHblFormats();
-    expect(list[0]?.code).toBe(HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE);
-    expect(list[1]?.code).toBe(HBL_SEA_WAYBILL_CODE);
-    expect(list[1]?.name).toBe('HBL Sea Waybill');
+    expect(list[0]?.code).toBe('HBL_KINGFISHER_WINGS');
+    expect(list[1]?.code).toBe(HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE);
+    expect(list[2]?.code).toBe(HBL_SEA_WAYBILL_CODE);
+    expect(list[2]?.name).toBe('HBL Sea Waybill');
 
     const seaItems = listAllRegisteredFormatCatalogEntries()
       .filter((row) => row.family === 'sea_docs')
@@ -88,20 +90,23 @@ describe('HBL Sea Waybill', () => {
       );
     const bands = groupColumnIntoBands('sea', seaItems, (a, b) => {
       const pin = (code: string) =>
-        /^HBL_CMA_CGM_SHIPPING_INSTRUCTIONS$/i.test(code)
-          ? -100
-          : /^HBL_SEA_WAYBILL$/i.test(code)
-            ? -90
-            : 0;
+        /^HBL_KINGFISHER_WINGS$/i.test(code)
+          ? -110
+          : /^HBL_CMA_CGM_SHIPPING_INSTRUCTIONS$/i.test(code)
+            ? -100
+            : /^HBL_SEA_WAYBILL$/i.test(code)
+              ? -90
+              : 0;
       const p = pin(a.code) - pin(b.code);
       if (p !== 0) return p;
       return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
     });
     const hbl = bands.find((b) => b.id === 'hbl');
     expect(hbl).toBeTruthy();
-    expect(hbl!.items[0]?.code).toBe(HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE);
-    expect(hbl!.items[1]?.code).toBe(HBL_SEA_WAYBILL_CODE);
-    expect(fresaCatalogBandForTemplate(hbl!.items[1]!)).toBe('hbl');
+    expect(hbl!.items[0]?.code).toBe('HBL_KINGFISHER_WINGS');
+    expect(hbl!.items[1]?.code).toBe(HBL_CMA_CGM_SHIPPING_INSTRUCTIONS_CODE);
+    expect(hbl!.items[2]?.code).toBe(HBL_SEA_WAYBILL_CODE);
+    expect(fresaCatalogBandForTemplate(hbl!.items[2]!)).toBe('hbl');
   });
 
   it(

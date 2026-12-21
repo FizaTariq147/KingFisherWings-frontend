@@ -165,9 +165,21 @@ const OFFICIAL_BY_CODE = new Map(
   HAWB_FORMAT_CATALOG.map((r) => [r.code.toUpperCase(), r]),
 );
 
+/** Kingfisher Wings house Air Waybill — listed first in HAWB / AWB. */
+export const HAWB_KINGFISHER_WINGS_SPEC: HawbFormatSpec = {
+  code: 'HAWB_KINGFISHER_WINGS',
+  name: 'AWB Kingfisher Wings',
+  kind: 'hawb_kingfisher_wings',
+  sortOrder: -1,
+  family: 'air_docs',
+  samplePdfUrl: '',
+  officialVerified: false,
+};
+
 export function isHawbFormatCode(code: string): boolean {
   const needle = code.trim().toUpperCase();
   if (!needle) return false;
+  if (needle === HAWB_KINGFISHER_WINGS_SPEC.code) return true;
   if (OFFICIAL_BY_CODE.has(needle)) return true;
   return /^HAWB_(DRAFT_REPORT_FORMAT|ORIGINAL_PRE_PRINTED_REPORT_FORMAT)(_\d+)?$/i.test(
     needle,
@@ -176,6 +188,7 @@ export function isHawbFormatCode(code: string): boolean {
 
 export function getHawbFormatSpec(code: string): HawbFormatSpec | undefined {
   const needle = code.trim().toUpperCase();
+  if (needle === HAWB_KINGFISHER_WINGS_SPEC.code) return HAWB_KINGFISHER_WINGS_SPEC;
   const official = OFFICIAL_BY_CODE.get(needle);
   if (official) return official;
   if (isHawbFormatCode(needle)) return hawbSpecFromCode(needle, 999);
@@ -183,13 +196,19 @@ export function getHawbFormatSpec(code: string): HawbFormatSpec | undefined {
 }
 
 /**
- * User-facing HAWB catalogue — exactly the five official Fresa entries.
+ * User-facing official HAWB catalogue — exactly the five official Fresa entries.
+ * House Kingfisher AWB is listed separately via listHawbFormatsWithHouse().
  * Does not invent Format-3…N as official formats.
  */
 export function listHawbFormats(): HawbFormatSpec[] {
   return HAWB_FORMAT_CATALOG.slice().sort(
     (a, b) => a.sortOrder - b.sortOrder || a.code.localeCompare(b.code),
   );
+}
+
+/** HAWB browse strip: house Kingfisher AWB first, then the five official Fresa formats. */
+export function listHawbFormatsWithHouse(): HawbFormatSpec[] {
+  return [HAWB_KINGFISHER_WINGS_SPEC, ...listHawbFormats()];
 }
 
 /** Official code list (stable order). */
@@ -202,5 +221,5 @@ export function resolveHawbFormatDisplayName(code: string, fallbackName: string)
 }
 
 export function hawbFormatsMatchSearch(searchQuery: string): boolean {
-  return catalogRowsMatchSearch(listHawbFormats(), searchQuery);
+  return catalogRowsMatchSearch(listHawbFormatsWithHouse(), searchQuery);
 }

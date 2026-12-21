@@ -69,6 +69,10 @@ describe('Format-3 Summary Invoice — compact charges + cargo columns', () => {
       expect(text).toMatch(/Live Shipper Trading/);
       expect(text).toMatch(/JOB\/FE\/11\/26\/00029/);
       expect(text).toMatch(/Ocean Freight/);
+      expect(text).toMatch(/\bTax\b/);
+      expect(text).toMatch(/Amount \(AED\)/);
+      expect(text).not.toMatch(/VAT-05/);
+      expect(text).not.toMatch(/36\.010/);
       expect(text).toMatch(/STD40891/);
       expect(text).toMatch(/LIVE VESSEL/);
       expect(text).toMatch(/Remarks/i);
@@ -87,7 +91,7 @@ describe('Format-3 Summary Invoice — compact charges + cargo columns', () => {
 
       const pcsHeader = items.find((i) => /^Pcs$/i.test(i.str.trim()) && i.y > 420);
       const pcsVal = items.find(
-        (i) => i.str.trim() === '1' && i.y > 400 && i.y < 430,
+        (i) => /^(1|1\.000)$/.test(i.str.trim()) && i.y > 400 && i.y < 430,
       );
       expect(pcsHeader).toBeTruthy();
       expect(pcsVal).toBeTruthy();
@@ -95,7 +99,7 @@ describe('Format-3 Summary Invoice — compact charges + cargo columns', () => {
       expect(Math.abs(pcsVal!.x - pcsHeader!.x)).toBeLessThan(20);
 
       const weightVal = items.find(
-        (i) => /1116/.test(i.str) && i.y > 400 && i.y < 430,
+        (i) => /1,?116/.test(i.str) && i.y > 400 && i.y < 430,
       );
       expect(weightVal).toBeTruthy();
       expect(weightVal!.x).toBeGreaterThan(400);

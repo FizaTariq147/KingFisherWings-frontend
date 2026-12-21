@@ -121,7 +121,7 @@ describe('INVOICE_REPORT_FORMAT_16 Standard Tax Invoice Preprinted', () => {
       expect(letterhead.length).toBeGreaterThanOrEqual(1);
       expect(letterhead[0]!.x).toBeGreaterThan(300);
 
-      const client = items.filter((i) => /^Live Bill To LLC$/i.test(i.str.trim()));
+      const client = items.filter((i) => /^Live Bill To LLC\b/i.test(i.str.trim()));
       expect(client.length).toBeGreaterThanOrEqual(1);
       expect(client[0]!.x).toBeLessThan(200);
       expect(client[0]!.y).toBeGreaterThan(660);

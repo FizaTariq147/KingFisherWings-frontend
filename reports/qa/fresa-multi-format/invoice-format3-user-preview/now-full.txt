@@ -1,0 +1,75 @@
+   1/28/2019
+                                                                                                                                    Zoyan Logistics
+                                                                                                                                           QuickParcel hub Dubai
+                                                                                                                             Dubai Airport Free Zone, Dubai, UAE
+                                                                                                                                                 +971541266616
+                                                                                                                                             ops@zoyan.example
+                                                                                                                                      WEB : www.zoyan.example
+
+
+
+                                                            TAX INVOICE - JOB/FE/11/26/00229
+
+                         Bill To : Zoyan Logistics                                                   Invoice No. : JOB/FE/11/26/00229 / 27-NOV-18 (CREATED)
+
+
+
+
+                     Consignee : Zoyan Logistics                                                         Shipper : JOB/FE/11/26/00029
+                  Shipment No. : JOB/FE/11/26/00229                                                      Job No. : JOB/FE/11/26/00229
+               MBL / MAWB No. :                                                                Place of Receipt : AEAUH
+                Port of Loading : AEAUH                                                       Port of Discharge : AEFIU
+
+          Vessel / Flight Name : MBL No. NSA.JEA.18/26917 / HBL No. 500138                    Place of Delivery : ATFGT
+            Voyage / Flight No : 26917                                                                      ETD : 24-NOV-2020
+                       Narration : Live remarks                                                             ETA : 01-NOV-2020
+
+
+                 Reference No. :                                                                      Currency : AED
+                       BOE No :                                                                   HBL/AWB No. :
+                                                         Charges                                                                    Currency          Amount (AED)
+
+Ocean Freight                                                                                                                       AED                        10,000.00
+Documentation Charges                                                                                                               AED                         1,500.00
+Handling Charges                                                                                                                    AED                           500.00
+
+                                                                                                                                               Tax        Amount (AED)
+                                                                                                                                                                  600.00
+                                                                               Dirhams Twelve Thousand Only                                                    12,000.00
+        Container No                                         Description                                   Pcs            Weight                 Volume Weight
+MSCU1234567                  STC: General merchandise                                                     12.000        1,116.000                20.000
+
+                       Remarks : Live remarks
+Terms and conditions
+
+ELECTRONIC & WIRE TRANSFER INFORMATION
+
+Zoyan Logistics                            ACCOUNT               #: XXXXXXXXXXXXX (USD)
+QuickParcel hub Dubai                      SWIFT ID              #: 0198766
+Dubai Airport Free Zone                    WIRE TRANSFER ROUTING#: 9877777
+Dubai, UAE                                 ACH/DOMESTIC/ABA ROUTING#: 9876666
+
+
+Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+All bank charges are for the account of the paying remitter
+Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.
+Payment before Delivery of Bill of Lading (Export) or containers (Import)
+Please use Invoice Number or BL number for reference during payment
+
+
+Terms and Conditions
+
+                                            This is a computer generated document and does not require a signature
+
+                           Collection Branch Address
+DUBAI (DXB),
+DUBAI, DUBAI
+
+
+
+
+Printed By :     ops@zoyan.example                           Printed Date :      19-DEC-26 01:12PM
+
+                                                                                                                                                                  1/1
+                                                                                                                                                                   1/1
+

@@ -157,7 +157,7 @@ function pageFromSpecPage(pageSpec, fallbackPage) {
       .replace(/<[^>]+>/g, '')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 120);
+      .slice(0, 800);
     if (!text || /fresa/i.test(text)) continue;
     const size = round(span.size || 8);
     const bold = /bold/i.test(span.font || '') || size >= 12 ? 1 : 0;

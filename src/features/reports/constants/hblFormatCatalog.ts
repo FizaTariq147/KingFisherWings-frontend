@@ -69,7 +69,19 @@ const HBL_JASPER_PILOT_SPEC: HblFormatSpec = {
   samplePdfUrl: HBL_JASPER_PILOT_CONFIG.samplePdfUrl,
 };
 
-/** Shipping Instructions BL — pinned local reference; listed first in HBL. */
+/** Kingfisher Wings house Bill of Lading — listed first in HBL. */
+const HBL_KINGFISHER_WINGS_SPEC: HblFormatSpec = {
+  code: 'HBL_KINGFISHER_WINGS',
+  name: 'HBL Kingfisher Wings',
+  kind: 'hbl_kingfisher_wings',
+  sortOrder: -2,
+  family: 'sea_docs',
+  hblFamily: 'jasper',
+  variant: 'ocean',
+  samplePdfUrl: '',
+};
+
+/** Shipping Instructions BL — pinned local reference; listed under house KF BL. */
 const HBL_CMA_CGM_SPEC: HblFormatSpec = {
   code: 'HBL_CMA_CGM_SHIPPING_INSTRUCTIONS',
   name: 'HBL Shipping Instructions',
@@ -95,7 +107,8 @@ const HBL_SEA_WAYBILL_SPEC: HblFormatSpec = {
 
 const ALL_HBL_FORMATS: HblFormatSpec[] = (() => {
   const by = new Map<string, HblFormatSpec>();
-  // Shipping Instructions first, Sea Waybill second (user-requested HBL order).
+  // House KF BL first, then Shipping Instructions, then Sea Waybill.
+  by.set(HBL_KINGFISHER_WINGS_SPEC.code.toUpperCase(), HBL_KINGFISHER_WINGS_SPEC);
   by.set(HBL_CMA_CGM_SPEC.code.toUpperCase(), HBL_CMA_CGM_SPEC);
   by.set(HBL_SEA_WAYBILL_SPEC.code.toUpperCase(), HBL_SEA_WAYBILL_SPEC);
   // Pilot next so catalogue + AutoPdf resolve the correct Jasper reference URL.

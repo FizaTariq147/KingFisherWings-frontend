@@ -32,6 +32,17 @@ This workspace is the React frontend. There is no NestJS app and no PostgreSQL s
 
 ## Decisions
 
+- **AWB Kingfisher Wings charges footer (2026-12-21):** User asked the Prepaid / Weight Charge / Collect block to match `KF_Document (1).pdf`. Generate now draws the IATA tab layout: Prepaid | Weight Charge | Collect header tabs; Weight Charge (Prepaid)/(Collect); Valuation / Tax / Agent / Carrier tabs with prepaid-collect labels; grey bar; Total Prepaid | Total Collect; Currency Conversion Rates | CC Charges in Dest. Currency; For Carriers Use only at Destination | Charges at Destination; Total Collect Charges box. **Not `accepted`**.
+- **HBL / AWB Kingfisher Wings house faces (2026-12-21):** User asked to add `KF_Document (1).pdf` as a house AWB, keep both house formats job-bound and dynamic, drop the HBL terms page, and use the reference navy/orange on both faces. Dedicated `HAWB_KINGFISHER_WINGS` (display name **AWB Kingfisher Wings**) recreates the IATA-style house Air Waybill. `HBL_KINGFISHER_WINGS` is now a 1-page face only. Shared chrome: navy `#0D357A`, orange `#FD7B01`. Catalogue pins: first in SEA FREIGHT → HBL and AIR FREIGHT → HAWB; dashboard rows stay red-highlighted. Generate uses live job/org fields; missing values stay blank. **Not `accepted`**. Dashboard `/reports/dashboard` verified: both house rows first and red. QA PNGs `reports/qa/kf-house-faces/`.
+- **HBL Kingfisher Wings house BL (2026-12-21):** User asked to add `KF_Document.pdf` to the HBL dashboard section, with the HBL number as a bold red heading. Dedicated `HBL_KINGFISHER_WINGS` A4 face recreates the house Bill of Lading (parties, routing, demurrage tariff, cargo, freight, signature). Live HBL number stamps bold red under **Bill of Lading Number**. Catalogue pin: first in SEA FREIGHT → HBL. Vitest generateHblKingfisherWingsPdf. **Not `accepted`**.
+- **Invoice Formats 1/2/3/4/5/7/8 visual cleanup (2026-12-21):** User asked for pin-matched, non-truncated, non-overlapping tables on Formats 1–5, 7, 8. Fixes: Format-1 `fitPartyLine` + charge `numericEndFit` (no Taxable=amount mirror); Format-2 rotate-90 party wrap steps media +X; Format-7 letterhead normalizer + party/Reference restamp + totals band + bank left; Format-8 tall header fill skip + bank ACCOUNT/SWIFT wipe+restamp + charge row below bilingual header; charge columns shrink-to-fit between neighbors; Cur./Tax% header matching; demo leftover expands (XXXX / 500138 / HBL NO.); Narration/Remarks `clearWhenEmpty`. QA PNGs `reports/qa/fresa-multi-format/invoice-formats-1-8-audit/live5-f*.png`. Vitest Format-1 overlap 3/3, Format-4/5/7/8 generate + Format-5 job-bound pass. **Remaining (honest):** Format-2 meta still crowded on rotate-90; Format-4 charge row can sit on a H rule; Format-8 second container still tight under the cargo floor; long Shipper/Consignee still shrink/clip on dense single-row pins; bank live account empty when org has none. **Not `accepted`**. Browser modal not re-verified this pass (PNG substitute). pdfjs can still extract wiped pin glyphs.
+- **Invoice live charges + multi-container cargo (2026-12-19):** Bound Summary Invoice and sibling measured invoices were reprinting pin charge leftovers and a one-row container cell. Fix: live charge row stays on the pin baseline; charge/cargo headers restamp after wipe; extra containers get their own row inside the grid; Format-11 Remarks stay above cargo; Format-1 stacks both container numbers inside the cargo cell. Live-like job `JOB/FE/11/26/00029` PNG check: Format-3 Ocean Freight / AED / 12,000.00, CUD89304 + FCIU828705 inside the container table; Format-11 cargo headers and charge headers readable; Format-5 pcs/weight/volume in their columns; Format-1 both containers above the Charges header. Vitest Format-3 compact/cargo/generate 8/8 and Format-1 overlap 3/3. **Not `accepted`**. Live browser modal was not reopened this pass (Computer Use sidecar unavailable). pdfjs can still extract wiped pin glyphs.
+- **Invoice catalogue family bind + dynamic charges (2026-12-19):** User asked for Invoice Formats (114). Registry catalogue invoice family is **119** codes (`INVOICE_REPORT_FORMAT_*` / purchase / proforma / leftover). Formats **1–21** have dedicated measured pins. Formats **22–85** (and leftover / most proforma 3–17) have no dedicated Fresa pin (`codes-without-reference.csv`); Generate aliases them to the closest official/FG measured twin (`invoiceFormatMeasuredAliases.ts`). Outstanding letter 5 is not an invoice document. Bound generate stamps live invoice/job, org chrome, and charge lines; Total is the charge-line sum. Charge tables grow/shrink with live lines (catalogue audit uses **9** lines, total **1,335.00**) and shift Total/Terms/Bank when the pin table is too short. Format-19 combined `Invoice ref no. : …` is restamped in place (label-only `Invoice No. :` / `INVOICE# :` rows stay). Debit Note filename crumbs are dropped. Classic invoice Generate PDF is unchanged. **Not `accepted`** — no pixel harness / sign-off; 22–85 are alias twins, not dedicated pin matches; pdfjs can still see wiped pin glyphs; Format 84 pin has Invoice No. and no Job No. slot (job is not invented).
+- **Invoice Formats 11–19 bound + live charges (2026-12-18):** Formats 14/15/17 kept pin title/job (INVOICE MAAINV… / JOB NUMBER); 18 missed Invoice Number; 19 charge band missed DESCRIPTION header and DEBIT NOTE title; pin FREIGHT/SEAL/STC leftovers. Fix: title skip+restamp for INVOICE/DEBIT NOTE+doc no; Job Number / Invoice Number / Invoice ref no labels; charge header DETAILS OF CHARGES + DESCRIPTION+NO/QTY + Amount/Qty fallback; expand invoiceDemoLeftover. Vitest `invoiceFormats11to19BoundGenerate` (10). Not `accepted`.
+- **Invoice Formats 1–10 meta truncate + charge grid (2026-12-18):** Format-3 Consignee/Shipper/Shipment/POR looked cut (tall value wipes / fieldSlots / single-row drop); charge H/V rules broke (3-segment pin H, wipe left of descX, short Total stubs, Vs ending ~483). Fix: dense single-row shrink-to-fit + tight wipe/baseline nudge; skip invoice fieldSlots when bound; charge wipe from outer V; restroke snapFullWidth + stretch main Vs through Total floor; gridTop includes header H @526. Vitest `invoiceFormat3CargoClearance` + Formats 1–10 bound + Format-2 letterhead. Not `accepted`.
+- **Invoice Format-3 cargo clip / Total-in-cargo (2026-12-18):** Bound Summary Invoice stamped live Total/`AED` onto the Container Pcs/Weight row (pinBareTotal sorted lowest-Y and hit cargo `16.000` @419), so digits looked cut by cell rules. Fix: pinBareTotal above Container No + highest-Y under charges; cargo stamp uses pin `valueY` + grid restroke; pin Remarks demo leftover skip. Vitest `invoiceFormat3CargoClearance` + Formats 1–10 bound. Not `accepted`.
+- **Invoice Formats 1–10 bound job/invoice data (2026-12-18):** All ten measured faces bind live invoice/job parties, meta, charges, and charge-line Total sum (`entityBound`). Format-2 `/Rotate 90` previously returned before labeled/charge stamps — invoice faces now continue; fieldSlots still skipped. Format-2 charges use media-X rows / +Y columns (`stampInvoiceFormat2RotatedCharges`); labeled values wipe/draw with `face.rotateDeg`; sample-nearness finds same-X +Y values (Invoice No → live number). Vitest `invoiceFormats1to10BoundGenerate` (11) + `format2Letterhead` (2). Not `accepted`.
+- **Charge-line Total sum (2026-12-18):** Formats that include one or more charge lines stamp Total as the sum of those line amounts (`sumInvoiceFormatChargeAmounts` / `withTotalFromChargeLines` in catalog resolve + invoice/quotation mappers; measured invoice faces prefer charge sum in `invoiceLiveChargeTotal`). Not `accepted`.
 - **HBL Sea Waybill (TP-251218) (2026-12-18):** Dedicated `HBL_SEA_WAYBILL` uses pin page-1 underlay (`HBL_Sea_Waybill_Pin_Page1.pdf`) for exact grid/colors/mid-page watermark — no invented outer page border; wipe+stamp job/org values; catalogue under Shipping Instructions. BL Terms page 2. Vitest generateHblSeaWaybillPdf. Not `accepted`.
 - **HBL official BL Terms as page 2 (2026-12-18):** Every HBL Generate path appends `BL_Terms_and_Conditions.pdf` (same asset as Downloads “BL Terms & Conditions.pdf”) after the face. `appendOfficialCustomerTermsPdf` paints terms into a page matching the face page size (A4/Letter/etc.). Dedicated catalogue early-returns + measured faces use `withOptionalCustomerTerms`; Format 6 drops pin Forwarder reverse in favor of official BL T&C; measured faces drop pin page-2 stubs except Format-122 annex. Vitest appendOfficialCustomerTermsPdf + Format 6/23. Not `accepted`.
 - **HBL Jasper 23–147 truncate + Format 147 container dedupe (2026-12-18):** BoundChrome `put()` / `fitText` char-slice across formats 40–146; Format 147 dedicated cargo joined marks+containers. Fix: `hblFitWholeWords` put upgrades (waves 40–72, 86–109, 114–146) + strip per-field `.slice(0,20–60)` on routing/cargo/parties; 23/25/26 raised wrap maxLines; 27/36 BL put whole-word; `drawSafeText` whole-word box fit; Format 147 family `marksCell`/`containerCell` dedupe. Vitest 147 family + 23/25/27/88/140/10. Not `accepted`.
@@ -459,6 +470,94 @@ Three registered sea delivery-order codes (`FG_E_DELIVERY_ORDER`, `FG_E_DELIVERY
 Six registered sea delivery-order catalogue codes (`FG_DELIVERY_ORDER_SEA_FORMAT_1`, `_3`, `_5`, `_6`, `_7`, `_10`) plus RPM aliases (`FORMAT1_RPM_REF_538`, `FORMAT3_RPM_REF_560`, `FORMAT5_RPM_REF_628`, `FORMAT6_RPM_REF_668`, `FORMAT7_RPM_REF_755`, `FORMAT10_RPM_REF_1395`) now render through one dedicated pdf-lib module `src/features/reports/utils/generateFgDeliveryOrderSeaFamilyPdf.ts` (org letterhead, growing wrap cells, KingFisher Wings footer). Format-10 shares the Format-3 face (BL Status / Manifest / Dear Sir | Remarks / Terms header only). Matchers reject `DELIVERY_ORDER_REPORT_FORMAT_*`, `FG_E_DELIVERY_ORDER_SEA_FORMAT_1`, Abu Dhabi, Air, Trucker, and SEA Format-8; Format-10 is matched before Format-1 so `FORMAT_10` does not steal `FORMAT_1`. Wired in `generateCatalogLayoutPdf.ts` with `prefersDedicatedClientPdfOverPack` true for all six. Not accepted — no pin raster diff or sign-off.
 
 ## Verification log
+
+### 2026-12-21 — AWB Kingfisher Wings charges footer (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateHawbKingfisherWingsPdf.test.ts
+# Test Files  1 passed
+```
+
+Generated AWB charges crop `reports/qa/kf-house-faces/awb-charges.png` vs reference `reports/qa/kf-awb-pin/ref-charges-hi.png`. Labels and tab structure follow the house pin. Not accepted.
+
+### 2026-12-21 — HBL / AWB Kingfisher Wings house faces (not accepted)
+
+```text
+npx vitest run src/features/reports/utils/generateHblKingfisherWingsPdf.test.ts src/features/reports/utils/generateHawbKingfisherWingsPdf.test.ts src/features/reports/utils/officialFormatGovernance.test.ts src/features/reports/constants/hawbFormatCatalog.test.ts
+# Test Files  4 passed (4)
+# Tests  12 passed (12)
+```
+
+Dashboard `/reports/dashboard` after staff login: **HBL Kingfisher Wings** first in HBL and **AWB Kingfisher Wings** first in HAWB, both bold red. Generated faces are 1-page A4 with no terms page. PNGs: `reports/qa/kf-house-faces/hbl-1.png`, `awb-1.png`, `dashboard.png`. Not accepted.
+
+### 2026-12-21 — Invoice Formats 1/2/3/4/5/7/8 cleanup (not accepted)
+
+Live-like generate for Formats 1–5, 7, 8 + pdftoppm PNGs. Browser modal not reopened (PNG substitute).
+
+```text
+npx vitest run invoiceFormat1Overlap.test.ts invoiceFormat4Generate.test.ts invoiceFormat5Generate.test.ts invoiceFormat7Generate.test.ts invoiceFormat8Generate.test.ts --maxWorkers=1
+# Format-1/4/5/7/8 generate suites passed (Format-5 job-bound retried after file lock)
+```
+
+PNG: `reports/qa/fresa-multi-format/invoice-formats-1-8-audit/live5-f{1,2,3,4,5,7,8}-1.png` vs `pin-f*-1.png`. Remaining defects logged under Decisions. Not accepted.
+
+### 2026-12-19 — Invoice live charges and container rows (not accepted)
+
+PDF generate + pdftoppm PNG check against the live job shape. Browser modal not reopened.
+
+```text
+npx vitest run invoiceFormat3CompactCharges.test.ts invoiceFormat3CargoClearance.test.ts invoiceFormat3Generate.test.ts --maxWorkers=1
+# Test Files 3 passed — 8 tests
+npx vitest run invoiceFormat1Overlap.test.ts --maxWorkers=1
+# Test Files 1 passed — 3 tests
+```
+
+PNG: `reports/qa/fresa-multi-format/invoice-format3-user-preview/live10-f3-band.png`, `live10-f11-band.png`, `live8-f1-band.png`, `live8-f5-cargo.png`. Not accepted.
+
+### 2026-12-19 — Invoice catalogue family bound generate (not accepted)
+
+PDF generate/pdfjs verification (no Reports UI chrome change this pass). Classic invoice PDF unchanged.
+
+```text
+npx vitest run invoiceFormatsCatalogueBound.test.ts invoiceFormatsMeasuredFamilyBound.test.ts
+  invoiceFormats1to10BoundGenerate.test.ts invoiceFormats11to19BoundGenerate.test.ts
+  invoiceFormatsAllBoundGenerate.test.ts referenceAccurate.test.ts --maxWorkers=1
+# Catalogue bound: Test Files 1 passed — 119 catalogue invoice codes, 9 live charge lines, total 1,335.00
+# Measured family bound: Test Files 1 passed
+# Formats 1–10 / 11–19 / AllBound / referenceAccurate: passed
+
+npx vitest run invoiceFormat{1Overlap,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21}Generate
+  purchaseInvoiceFormat{1,2}Generate format2Letterhead --maxWorkers=1
+# Dedicated format generate suites passed after re-run of Windows UNKNOWN file-lock writes
+```
+
+Caveats: Formats 22–85 aliased (no dedicated pin). Pixel/raster vs Fresa not run. Some bound sparse fixtures still keep pin bank/port sample text when the record has no replacement field. Not `accepted`.
+
+### 2026-12-18 — Invoice Formats 1–10 meta + charge grid (not accepted)
+
+```text
+npx vitest run …invoiceFormat3CargoClearance.test.ts …invoiceFormats1to10BoundGenerate.test.ts …format2Letterhead.test.ts --maxWorkers=1
+# Test Files  3 passed (3)
+# Tests  15 passed (15)
+```
+
+### 2026-12-18 — Invoice Format-3 cargo clearance (not accepted)
+
+```text
+npx vitest run …invoiceFormat3CargoClearance.test.ts …invoiceFormats1to10BoundGenerate.test.ts …format2Letterhead.test.ts --maxWorkers=1
+# Test Files  3 passed (3)
+# Tests  14 passed (14)
+```
+
+### 2026-12-18 — Invoice Formats 1–10 bound generate (not accepted)
+
+Format-2 rotate early-return fixed; rotated charge stamp; labeled wipe/draw uses `rotateDeg`. Bound suite + Format-2 letterhead pass.
+
+```text
+npx vitest run …invoiceFormats1to10BoundGenerate.test.ts …format2Letterhead.test.ts --maxWorkers=1
+# Test Files  2 passed (2)
+# Tests  13 passed (13)
+```
 
 ### 2026-12-18 — HBL Sea Waybill TP-251218 (not accepted)
 

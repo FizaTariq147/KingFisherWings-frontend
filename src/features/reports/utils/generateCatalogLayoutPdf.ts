@@ -216,6 +216,14 @@ import {
   isHblSeaWaybillCode,
 } from './generateHblSeaWaybillPdf';
 import {
+  generateHblKingfisherWingsPdf,
+  isHblKingfisherWingsCode,
+} from './generateHblKingfisherWingsPdf';
+import {
+  generateHawbKingfisherWingsPdf,
+  isHawbKingfisherWingsCode,
+} from './generateHawbKingfisherWingsPdf';
+import {
   generateHblDraftFormat147FamilyPdf,
   isHblDraft147FamilyCode,
   resolveHblDraft147FamilyVariant,
@@ -1738,6 +1746,52 @@ export async function generateCatalogLayoutPdf(
     }
   }
 
+  // Kingfisher Wings house Bill of Lading — dedicated A4 face (top of HBL catalogue).
+  if (isHblKingfisherWingsCode(code)) {
+    const blob = await generateHblKingfisherWingsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 0,
+          name: 'HBL Kingfisher Wings',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          appendCustomerTerms: false,
+          sections: [],
+        },
+      };
+    }
+  }
+
+  // Kingfisher Wings house Air Waybill — dedicated A4 face, no terms page.
+  if (isHawbKingfisherWingsCode(code)) {
+    const blob = await generateHawbKingfisherWingsPdf(code, data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    if (blob) {
+      return {
+        blob,
+        preview: {
+          code,
+          formatNumber: 0,
+          name: 'AWB Kingfisher Wings',
+          samplePdfUrl: null,
+          layoutKind: 'generic',
+          paper: 'A4',
+          orientation: 'portrait',
+          appendCustomerTerms: false,
+          sections: [],
+        },
+      };
+    }
+  }
+
   // HBL Shipping Instructions — dedicated A4 face (top of HBL catalogue).
   if (isHblCmaCgmShippingInstructionsCode(code)) {
     const blob = await generateHblCmaCgmShippingInstructionsPdf(code, data, {
@@ -3222,7 +3276,7 @@ export async function generateCatalogLayoutPdf(
       /^(HBL_|FG_HBL_|HAWB_|MAWB_|LEFTOVER_HBL)/i.test(code) ||
       /\bHBL\b|\bHAWB\b|\bMAWB\b/i.test(code);
     const isInvoiceFamily =
-      /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^FG_INVOICE_/i.test(
+      /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_|^FG_INVOICE_|^FG_STANDARD_|^FG_SIMPLE_|^FG_TAX_|^FG_KSA_|^FG_OVERSEAS_|^LAND_FREIGHT_/i.test(
         code,
       );
     // Prefer explicit consignee/party lines. Drop route·commodity pseudo-addresses
@@ -3305,7 +3359,8 @@ export async function generateCatalogLayoutPdf(
                   invoiceNumber: data.invoiceNumber,
                   hawbNo: data.hawbNo || (isBlOrAwb ? data.hblNo : undefined),
                   hblNo: data.hblNo,
-                  mawbNo: data.mawbNo,
+                  mawbNo: data.mawbNo || data.mblNo,
+                  mblNo: data.mblNo || data.mawbNo,
                   pieces: data.pieces,
                   grossWeight: data.grossWeight,
                   chargeableWeight: data.measurement,
@@ -3314,10 +3369,11 @@ export async function generateCatalogLayoutPdf(
                     ? `TOTAL : (${data.pieces}) PACKAGES ONLY`
                     : undefined,
                   marks: data.marks || data.handling,
-                  containerNo:
-                    [data.containerNo, data.sealNo ? `SEAL NO. : ${data.sealNo}` : '']
-                      .filter(Boolean)
-                      .join(' / ') || data.containerNo,
+                  containerNo: isInvoiceFamily
+                    ? data.containerNo
+                    : [data.containerNo, data.sealNo ? `SEAL NO. : ${data.sealNo}` : '']
+                        .filter(Boolean)
+                        .join(' / ') || data.containerNo,
                   containerType: data.containerType,
                   containersInWords: data.containersInWords,
                   containerRows: data.containerRows,
@@ -3357,8 +3413,8 @@ export async function generateCatalogLayoutPdf(
                   shipmentNumber: data.shipmentNumber,
                   etd: data.etd,
                   eta: data.eta,
-                  pol: data.pol,
-                  pod: data.pod,
+                  pol: data.pol || data.portOfLoading || data.placeOfReceipt,
+                  pod: data.pod || data.portOfDischarge || data.placeOfDelivery,
                   vesselFlight: data.vesselFlight,
                   commodity: data.commodity,
                   incoterm: data.incoterm,
@@ -3630,6 +3686,7 @@ export function isHblCatalogFormatCode(code: string): boolean {
   if (/^HBL_ORIGINAL/i.test(needle)) return true;
   if (/^HBL_CMA_CGM_/i.test(needle)) return true;
   if (/^HBL_SEA_WAYBILL$/i.test(needle)) return true;
+  if (/^HBL_KINGFISHER_WINGS$/i.test(needle)) return true;
   if (/^FG_HBL_/i.test(needle)) return true;
   if (/^LEFTOVER_HBL_/i.test(needle)) return true;
   if (/HBL_DRAFT.*JASPER/i.test(needle)) return true;
@@ -3659,6 +3716,14 @@ export function isSeaFreightCatalogCode(code: string): boolean {
  * (e.g. sea.arrival_notice). Packs clip titles/labels and collapse formats.
  */
 export function prefersDedicatedClientPdfOverPack(code: string): boolean {
+  // Invoice Formats: client PDF + job/invoice hydrate (measured pins / aliases).
+  if (
+    /^(INVOICE_REPORT_FORMAT_|PURCHASE_INVOICE_|PROFORMA_INVOICE_|LEFTOVER_INVOICE_|LEFTOVER_PROFORMA_INVOICE_|FG_INVOICE_|FG_STANDARD_|FG_SIMPLE_|FG_TAX_|FG_KSA_|FG_OVERSEAS_|LAND_FREIGHT_)/i.test(
+      code,
+    )
+  ) {
+    return true;
+  }
   // All HBL faces: client PDF + job hydrate (do not change faces).
   if (isHblCatalogFormatCode(code)) return true;
   // Entire SEA FREIGHT column: client PDF + job hydrate (do not change faces).
@@ -3681,6 +3746,7 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isCargoArrivalNoticeAirWithoutChargesCode(code)) return true;
   if (isDeliveryOrderAirJasperCode(code)) return true;
   if (isHawbOfficialNativeCode(code)) return true;
+  if (isHawbKingfisherWingsCode(code)) return true;
   if (isDeliveryOrderFormat1Code(code)) return true;
   if (isDeliveryOrderFormat17Code(code)) return true;
   if (isDeliveryOrderFormat18Code(code)) return true;
@@ -3733,6 +3799,8 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isSailingConfirmationReportFormatCode(code)) return true;
   if (isHblCmaCgmShippingInstructionsCode(code)) return true;
   if (isHblSeaWaybillCode(code)) return true;
+  if (isHblKingfisherWingsCode(code)) return true;
+  if (isHawbKingfisherWingsCode(code)) return true;
   if (isFgHblFormat1DedicatedCode(code)) return true;
   if (isFgHblFormat14DedicatedCode(code)) return true;
   if (isHblDraft147FamilyCode(code)) return true;

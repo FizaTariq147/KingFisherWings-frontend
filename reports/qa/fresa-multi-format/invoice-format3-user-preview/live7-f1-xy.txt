@@ -1,0 +1,5 @@
+551.7 31.4 "Container No."
+542.2 30.9 "CUD89304"
+536.6 30.9 "FCIU828705"
+515.5 35.0 "Charges"
+487.8 18.9 "Ocean Freight"

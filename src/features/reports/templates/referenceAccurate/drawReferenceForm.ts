@@ -176,7 +176,7 @@ function drawPlaced(
 export async function drawReferenceFormPdf(options: {
   face: OfficialMeasuredFace;
   data: InvoiceFormatPdfData;
-  keepLabel: (text: string) => boolean;
+  keepLabel: (text: string, x?: number, y?: number) => boolean;
   fields: PlacedText[];
   letterhead?: PlacedText[];
   logoUrl?: string;
@@ -267,7 +267,7 @@ export async function drawReferenceFormPdf(options: {
       // plainLabel strips tags and would duplicate the real title banner.
       if (/[<>]/.test(raw)) continue;
       const text = plainLabel(raw).replace(/[\u2013\u2014]/g, '-');
-      if (!text || isFresaIdentityText(text) || !keepLabel(text)) continue;
+      if (!text || isFresaIdentityText(text) || !keepLabel(text, run[1], run[2])) continue;
       const size = Math.max(6, Math.min(run[3] || 8, 16));
       drawPlaced(
         page,

@@ -80,7 +80,36 @@ const CHARGE_DESC_MAX_W = 68;
 const CHARGE_DESC_MAX_LINES = 3;
 const CHARGE_ROW_H = 16;
 
-export function keepInvoiceIndiaLabel(text: string): boolean {
+const SHIFT_META_LABELS = new Set([
+  'Shipment No.',
+  'MBL / MAWB No.',
+  'HBL / HAWB No.',
+  'Place of Receipt',
+  'POR',
+  'POL',
+  'POD',
+  'Place of Delivery',
+  'Vessel / Voyage',
+  'ETD',
+  'ETA',
+  'Narration',
+  'Reference No.',
+  'Currency',
+  'IGM No.',
+  'INCO Terms',
+  'Remarks',
+  'Job No.',
+]);
+
+export function keepInvoiceIndiaLabel(text: string, x?: number, y?: number): boolean {
+  // Job No. shares the Consignee baseline — always redrawn so a wrapped Shipper
+  // can push the right column down without leaving the pin label behind.
+  if (text === 'Job No.') return false;
+  if (text === ':' && y != null && y > 670 && y < 680 && (x || 0) > 400) return false;
+  // Party wrap redraws the meta labels under Shipper/Consignee at a shifted Y.
+  if (y != null && y < 670 && y > 558 && (SHIFT_META_LABELS.has(text) || text === ':')) {
+    return false;
+  }
   return LABELS.has(text);
 }
 
@@ -99,6 +128,39 @@ function numericEnd(text: string, right: number, y: number, size = 7.9): PlacedT
   return numeric(text, text.trim() ? right - width : right, y, size);
 }
 
+/** Shrink Courier until the figure stays inside [left, right] — never spill into the next column. */
+function numericEndFit(
+  text: string,
+  left: number,
+  right: number,
+  y: number,
+  size = 7.9,
+): PlacedText {
+  const raw = text.trim();
+  if (!raw) return numeric('', right, y, size);
+  const maxW = Math.max(10, right - left - 1.5);
+  // Courier advance is ~0.6em; keep a safety margin so 12,000.00 never crosses Vs.
+  let drawSize = size;
+  while (drawSize > 4.6 && raw.length * drawSize * 0.68 > maxW) drawSize -= 0.2;
+  const width = Math.min(maxW, raw.length * drawSize * 0.68);
+  return numeric(raw, right - width, y, drawSize);
+}
+
+/** Wrap the full party string. Never drop the tail of a live Shipper/Consignee. */
+function wrapPartyLines(
+  lines: Array<string | undefined> | undefined,
+  x: number,
+  y: number,
+  maxWidth: number,
+): PlacedText[] {
+  const joined = (lines || [])
+    .map((line) => pdfSafe(line || '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join(', ');
+  if (!joined) return [];
+  return wrapStackLines([joined], x, y, 5.6, 6.2, maxWidth, 3);
+}
+
 /**
  * Pin letterhead: company @353×811.7 (~15.8) then hub / phone|email @800.4→782.3.
  * One long companyAddress string at y≈798 overlaps the company baseline — split like measured.
@@ -106,25 +168,24 @@ function numericEnd(text: string, right: number, y: number, size = 7.9): PlacedT
 export function invoiceIndiaLetterhead(data: InvoiceFormatPdfData): PlacedText[] {
   const name = pdfSafe(data.companyName || '');
   if (!name) return [];
-  const hub =
-    pdfSafe(data.companyAddress || '')
-      .split(/[,\n]/)[0]
-      ?.trim()
-      .replace(/\s+/g, ' ')
-      .slice(0, 42) || '';
-  const phone = pdfSafe(data.companyPhone || '').slice(0, 28);
-  const web = pdfSafe(data.companyWeb || '').slice(0, 36);
-  const email = pdfSafe(data.companyEmail || '').slice(0, 36);
+  const address = pdfSafe(data.companyAddress || '').replace(/\s+/g, ' ').trim();
+  const phone = pdfSafe(data.companyPhone || '');
+  const web = pdfSafe(data.companyWeb || '');
+  const email = pdfSafe(data.companyEmail || '');
   const contact = [
-    hub,
+    ...wrapStackLines(address ? [address] : [], 353, 800.4, 7.4, 8.2, 220, 2).map(
+      (row) => row.text,
+    ),
     phone || undefined,
     web ? (web.startsWith('WEB') ? web : `WEB : ${web}`) : email || undefined,
   ].filter(Boolean) as string[];
   const fields: PlacedText[] = [
-    { text: name.slice(0, 36), x: 353, y: 811.7, size: 15.8, bold: true },
+    ...wrapStackLines([name], 353, 811.7, 15.8, 12, 220, 2),
   ];
-  contact.slice(0, 3).forEach((line, i) => {
-    fields.push({ text: line, x: 353, y: 800.4 - i * 9, size: 7.9 });
+  contact.slice(0, 4).forEach((line, i) => {
+    fields.push(
+      ...wrapStackLines([line], 353, 800.4 - i * 8.2, 7.4, 8.2, 220, 1),
+    );
   });
   return fields;
 }
@@ -134,54 +195,151 @@ export function invoiceIndiaFields(data: InvoiceFormatPdfData): PlacedText[] {
     ? [data.billToName, ...(data.consigneeLines || []).filter((line) => line !== data.billToName)]
     : data.consigneeLines;
   const house = [data.hblNo, data.hawbNo].filter(Boolean).join(' / ');
-  const master = data.mawbNo || '';
+  const master = data.mblNo || data.mawbNo || '';
+  const pol = data.pol || data.portOfLoading || data.placeOfReceipt || '';
+  const pod = data.pod || data.portOfDischarge || data.placeOfDelivery || '';
+  const por = data.placeOfReceipt || pol;
+  const delivery = data.placeOfDelivery || pod;
+  const shipmentNo = data.shipmentNumber || '';
+  const shipperFields = wrapPartyLines(data.shipperLines, 415.1, 685.7, 158);
+  const consigneeFields = wrapPartyLines(data.consigneeLines, 134.2, 675.5, 158);
+  // Keep Remarks above the cargo header (~549). Extra wrap uses a tighter leading
+  // so the shift stays inside the gap instead of landing on Container No.
+  const rightShift = Math.min(7, Math.max(0, shipperFields.length - 1) * 6.2);
+  const leftShift = Math.min(7, Math.max(0, consigneeFields.length - 1) * 6.2);
+  const metaLabel = (text: string, x: number, y: number): PlacedText => ({
+    text,
+    x,
+    y,
+    size: 7.9,
+  });
   const invoiceRef = [data.invoiceNumber, data.invoiceDate].filter(Boolean).join(' / ');
   const cargo = data.tableRows?.[0] || [];
+  const containerLines = String(data.containerNo || cargo[0] || '')
+    .split(/[,;|/]+/)
+    .map((part) => part.replace(/^SEAL\s*NO\.?\s*:?\s*/i, '').trim())
+    .filter((part) => part && !/^SEAL\b/i.test(part));
+  const containerJoined = containerLines.join('  ');
+  const containerOneLine = containerJoined.length > 0 && containerJoined.length <= 22;
   const chargeFields: PlacedText[] = [];
-  (data.lines || []).slice(0, 8).forEach((line, index) => {
-    const y = 487.8 - index * CHARGE_ROW_H;
+  const chargeLines = data.lines || [];
+  const chargeRowH =
+    chargeLines.length * CHARGE_ROW_H > 128
+      ? Math.max(8.5, 128 / Math.max(1, chargeLines.length))
+      : CHARGE_ROW_H;
+  const invoiceCurrency = pdfSafe(data.currencyCode || '');
+  chargeLines.forEach((line, index) => {
+    const y = 487.8 - index * chargeRowH;
     const desc = pdfSafe(line.description || '');
+    const lineCurrency = pdfSafe(line.currency || invoiceCurrency);
+    const qtyNum = Number(String(line.qty || '').replace(/,/g, ''));
+    const amountNum = Number(String(line.amount || '').replace(/,/g, ''));
+    const unitRate =
+      String(line.rate || '').trim() ||
+      (Number.isFinite(qtyNum) && qtyNum !== 0 && Number.isFinite(amountNum)
+        ? (amountNum / qtyNum).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        : '');
+    const sameCurrency =
+      Boolean(lineCurrency) &&
+      Boolean(invoiceCurrency) &&
+      lineCurrency.toUpperCase() === invoiceCurrency.toUpperCase();
+    const exchangeRate = sameCurrency ? '1.00000' : '';
+    const fcyAmount = sameCurrency ? String(line.amount || '').trim() : '';
     // Pin wraps charge names inside the Charges column (see TERMINAL / HANDLING / CHARGES).
     chargeFields.push(
       ...wrapStackLines([desc], 18.9, y, 7.9, 9, CHARGE_DESC_MAX_W, CHARGE_DESC_MAX_LINES),
       numeric(line.sac || '', 89.4, y),
       numeric(line.qty || '', 125.3, y),
-      numeric(line.rate || '', 145.6, y),
-      { text: data.currencyCode || '', x: 184.1, y, size: 7.9 },
-      numeric(line.rate || line.amount ? '1.00000' : '', 215.4, y),
-      numeric(line.amount || '', 260.9, y),
-      numeric(line.taxable || line.amount || '', 291.3, y),
+      numericEndFit(unitRate, 136.5, 172, y, 6.4),
+      { text: lineCurrency || invoiceCurrency, x: 176.2, y, size: 6.6 },
+      numericEndFit(exchangeRate, 214.5, 250, y, 6.4),
+      numericEndFit(fcyAmount, 253.5, 288, y, 6.4),
+      // Do not mirror total into Taxable when GST is blank — that collides with Non Taxable.
+      numericEndFit(line.taxable || '', 292.5, 324, y, 6.4),
       numeric(line.sgstRate || '', 363.4, y),
-      numericEnd(line.sgstAmount || '', 417, y),
+      numericEndFit(line.sgstAmount || '', 384, 416, y, 6.4),
       numeric(line.cgstRate || '', 419.7, y),
-      numericEnd(line.cgstAmount || '', 474, y),
+      numericEndFit(line.cgstAmount || '', 440, 473, y, 6.4),
       numeric(line.igstRate || '', 476.3, y),
-      numericEnd(line.igstAmount || '', 536, y),
-      numeric(line.amount || '', 542.4, y),
+      numericEndFit(line.igstAmount || '', 498, 535, y, 6.4),
+      numericEndFit(line.amount || '', 540, 575.5, y, 6.4),
     );
   });
   const bankAddress = pdfSafe(data.bankAddress || '');
   return [
-    ...wrapStackLines(bill, 134.2, 741.1, 7.9, 9.1, 200, 5),
+    ...wrapStackLines(bill, 134.2, 741.1, 7.9, 9.1, 158, 5),
     { text: invoiceRef, x: 415.1, y: 741.1, size: 7.9 },
     { text: data.dueDate || '', x: 134.2, y: 685.7, size: 7.9 },
-    { text: data.shipperLines?.[0] || '', x: 415.1, y: 685.7, size: 7.9 },
-    { text: data.consigneeLines?.[0] || '', x: 134.2, y: 675.5, size: 7.9 },
-    { text: data.jobNumber || '', x: 415.1, y: 675.5, size: 7.9 },
-    { text: data.shipmentNumber || '', x: 134.2, y: 665.3, size: 7.9 },
-    { text: master, x: 415.1, y: 665.3, size: 7.9 },
-    { text: house, x: 134.2, y: 655.2, size: 7.9 },
-    { text: data.pol || '', x: 415.1, y: 655.2, size: 7.9 },
-    { text: data.placeOfReceipt || data.pol || '', x: 415.1, y: 645, size: 7.9 },
-    { text: data.pod || '', x: 134.2, y: 634.8, size: 7.9 },
-    { text: data.vesselFlight || '', x: 134.2, y: 624.6, size: 7.9 },
-    { text: data.etd || '', x: 415.1, y: 624.6, size: 7.9 },
-    { text: data.eta || '', x: 415.1, y: 614.5, size: 7.9 },
-    { text: data.referenceNo || '', x: 134.2, y: 586.2, size: 7.9 },
-    { text: data.currencyCode || '', x: 415.1, y: 586.2, size: 7.9 },
-    { text: data.incoterm || '', x: 415.1, y: 576, size: 7.9 },
-    { text: data.commodity || '', x: 136.5, y: 564.1, size: 7.9 },
-    { text: data.containerNo || cargo[0] || '', x: 30.9, y: 541, size: 7.9 },
+    ...shipperFields,
+    ...consigneeFields,
+    metaLabel('Job No.', 301.5, 675.5 - rightShift),
+    metaLabel(':', 408.5, 675.5 - rightShift),
+    { text: data.jobNumber || '', x: 415.1, y: 675.5 - rightShift, size: 7.9 },
+    metaLabel('Shipment No.', 21.7, 665.3 - leftShift),
+    metaLabel(':', 127.5, 665.3 - leftShift),
+    { text: shipmentNo, x: 134.2, y: 665.3 - leftShift, size: 7.9 },
+    metaLabel('MBL / MAWB No.', 301.5, 665.3 - rightShift),
+    metaLabel(':', 408.5, 665.3 - rightShift),
+    { text: master, x: 415.1, y: 665.3 - rightShift, size: 7.9 },
+    metaLabel('HBL / HAWB No.', 21.7, 655.2 - leftShift),
+    metaLabel(':', 127.5, 655.2 - leftShift),
+    { text: house, x: 134.2, y: 655.2 - leftShift, size: 7.9 },
+    metaLabel('Place of Receipt', 301.5, 655.2 - rightShift),
+    metaLabel(':', 408.5, 655.2 - rightShift),
+    { text: por, x: 415.1, y: 655.2 - rightShift, size: 7.9 },
+    metaLabel('POR', 21.7, 645 - leftShift),
+    metaLabel(':', 127.5, 645 - leftShift),
+    { text: por, x: 134.2, y: 645 - leftShift, size: 7.9 },
+    metaLabel('POL', 301.5, 645 - rightShift),
+    metaLabel(':', 408.5, 645 - rightShift),
+    { text: pol, x: 415.1, y: 645 - rightShift, size: 7.9 },
+    metaLabel('POD', 21.7, 634.8 - leftShift),
+    metaLabel(':', 127.5, 634.8 - leftShift),
+    { text: pod, x: 134.2, y: 634.8 - leftShift, size: 7.9 },
+    metaLabel('Place of Delivery', 301.5, 634.8 - rightShift),
+    metaLabel(':', 408.5, 634.8 - rightShift),
+    { text: delivery, x: 415.1, y: 634.8 - rightShift, size: 7.9 },
+    metaLabel('Vessel / Voyage', 21.7, 624.6 - leftShift),
+    metaLabel(':', 127.5, 624.6 - leftShift),
+    { text: data.vesselFlight || '', x: 134.2, y: 624.6 - leftShift, size: 7.9 },
+    metaLabel('ETD', 301.5, 624.6 - rightShift),
+    metaLabel(':', 408.5, 624.6 - rightShift),
+    { text: data.etd || '', x: 415.1, y: 624.6 - rightShift, size: 7.9 },
+    metaLabel('Narration', 21.7, 614.5 - leftShift),
+    metaLabel(':', 127.5, 614.5 - leftShift),
+    metaLabel('ETA', 301.5, 614.5 - rightShift),
+    metaLabel(':', 408.5, 614.5 - rightShift),
+    { text: data.eta || '', x: 415.1, y: 614.5 - rightShift, size: 7.9 },
+    metaLabel('Reference No.', 21.7, 586.2 - leftShift),
+    metaLabel(':', 127.5, 586.2 - leftShift),
+    { text: data.referenceNo || '', x: 134.2, y: 586.2 - leftShift, size: 7.9 },
+    metaLabel('Currency', 301.5, 586.2 - rightShift),
+    metaLabel(':', 408.5, 586.2 - rightShift),
+    { text: data.currencyCode || '', x: 415.1, y: 586.2 - rightShift, size: 7.9 },
+    metaLabel('IGM No.', 21.7, 576 - leftShift),
+    metaLabel(':', 127.5, 576 - leftShift),
+    { text: data.igmNo || '', x: 134.2, y: 576 - leftShift, size: 7.9 },
+    metaLabel('INCO Terms', 301.5, 576 - rightShift),
+    metaLabel(':', 408.5, 576 - rightShift),
+    { text: data.incoterm || '', x: 415.1, y: 576 - rightShift, size: 7.9 },
+    metaLabel('Remarks', 21.7, 564.1 - leftShift),
+    { text: data.remarks || '', x: 136.5, y: 564.1 - leftShift, size: 7.9 },
+    ...(containerOneLine
+      ? [{ text: containerJoined, x: 18.4, y: 542.2, size: 6.1 }]
+      : containerLines.flatMap((ctn, index) =>
+          wrapStackLines(
+            [ctn],
+            18.4,
+            545.2 - index * 5.3,
+            5.5,
+            5.4,
+            78,
+            1,
+          ),
+        )),
     { text: data.containerType || cargo[1] || '', x: 105.8, y: 541, size: 7.9 },
     { text: data.pieces || cargo[2] || '', x: 222, y: 541, size: 7.9 },
     { text: data.grossWeight || cargo[3] || '', x: 381.4, y: 541, size: 7.9 },

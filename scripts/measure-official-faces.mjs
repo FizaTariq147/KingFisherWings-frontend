@@ -457,7 +457,7 @@ async function measurePdf(buf) {
       const size = round(Math.abs(transform[3]) || Math.abs(transform[0]) || 8);
       const bold = /bold/i.test(item.fontName || '') || size >= 12 ? 1 : 0;
       texts.push([
-        item.str.trim().replace(/\s+/g, ' ').slice(0, 120),
+        item.str.trim().replace(/\s+/g, ' ').slice(0, 800),
         round(transform[4]),
         round(transform[5]),
         size,

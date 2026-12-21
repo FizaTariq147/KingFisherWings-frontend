@@ -7,19 +7,22 @@
  732.0  234.3 | INVOICE - INV1800564
  706.0  100.9 | Client :
  706.0  125.5 |  
- 706.0  128.0 | Live Client LLC Client Road 1 Dubai, UAE
+ 706.0  128.0 | Live Client LLC
  706.0  363.8 | Invoice No :
  706.0  408.9 | INV1800564
+ 697.6  128.0 | Client Road 1
+ 689.2  128.0 | Dubai, UAE
+ 669.8  128.1 | Live Consignee LLC
+ 669.8  411.3 | 04-DEC-26 3:10PM
  668.7   82.4 | Consignee :
  668.7  124.6 |  
- 668.7  128.1 | Live Consignee LLC
  668.7  386.7 | Date :
  668.7  407.8 |  
  668.7  408.9 | 27-NOV-18 (CREATED)
- 668.7  411.3 | 04-DEC-26 3:10PM
+ 659.5  129.0 | CCDXBSI18000061
+ 659.5  408.9 | CCDXBSI18000061
  658.5   96.1 | Job No :
  658.5  125.5 |  
- 658.5  129.0 | CCDXBSI18000061
  658.5  355.0 | Shipment No :
  648.4   93.0 | MBL No :
  648.4  125.9 |  
@@ -36,7 +39,6 @@
  598.6   87.7 | Narration :
  598.6  352.8 | Reference No :
  589.6  128.0 | MBL No. NSA.JEA.18/26917 / HBL No. 500138
- 567.5   88.9 | Remarks : SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018
  554.0   59.1 | Container No
  554.0  105.6 |  
  554.0  324.8 | Gross Weight
@@ -61,7 +63,7 @@
  363.5  155.9 | ACH/DOMESTIC/ABA ROUTING#: 9876666
  336.3   16.6 | Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
  327.3   16.6 | All bank charges are for the account of the paying remitter
- 318.2   16.6 | Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees fo
+ 318.2   16.6 | Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.
  309.2   16.6 | Payment before Delivery of Bill of Lading (Export) or containers (Import)
  300.1   16.6 | Please use Invoice Number or BL number for reference during payment
  284.3   16.6 | Collection Branch Address

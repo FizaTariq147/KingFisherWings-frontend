@@ -120,6 +120,8 @@ export type OfficialFaceData = {
   hawbNo?: string;
   hblNo?: string;
   mawbNo?: string;
+  /** Ocean master BL when distinct from mawbNo. */
+  mblNo?: string;
   /** HAWB cargo / routing (measured HAWB faces). */
   pieces?: string;
   grossWeight?: string;
