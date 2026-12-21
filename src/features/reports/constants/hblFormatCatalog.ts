@@ -74,6 +74,18 @@ const HBL_KINGFISHER_WINGS_SPEC: HblFormatSpec = {
   code: 'HBL_KINGFISHER_WINGS',
   name: 'HBL Kingfisher Wings',
   kind: 'hbl_kingfisher_wings',
+  sortOrder: -3,
+  family: 'sea_docs',
+  hblFamily: 'jasper',
+  variant: 'ocean',
+  samplePdfUrl: '',
+};
+
+/** Kingfisher Wings Draft 1.1 — listed directly under house KF BL. */
+const HBL_KINGFISHER_WINGS_DRAFT_11_SPEC: HblFormatSpec = {
+  code: 'HBL_KINGFISHER_WINGS_DRAFT_1_1',
+  name: 'HBL Kingfisher Wings Draft 1.1',
+  kind: 'hbl_kingfisher_wings_draft_1_1',
   sortOrder: -2,
   family: 'sea_docs',
   hblFamily: 'jasper',
@@ -107,8 +119,9 @@ const HBL_SEA_WAYBILL_SPEC: HblFormatSpec = {
 
 const ALL_HBL_FORMATS: HblFormatSpec[] = (() => {
   const by = new Map<string, HblFormatSpec>();
-  // House KF BL first, then Shipping Instructions, then Sea Waybill.
+  // House KF BL first, then Draft 1.1, then Shipping Instructions, then Sea Waybill.
   by.set(HBL_KINGFISHER_WINGS_SPEC.code.toUpperCase(), HBL_KINGFISHER_WINGS_SPEC);
+  by.set(HBL_KINGFISHER_WINGS_DRAFT_11_SPEC.code.toUpperCase(), HBL_KINGFISHER_WINGS_DRAFT_11_SPEC);
   by.set(HBL_CMA_CGM_SPEC.code.toUpperCase(), HBL_CMA_CGM_SPEC);
   by.set(HBL_SEA_WAYBILL_SPEC.code.toUpperCase(), HBL_SEA_WAYBILL_SPEC);
   // Pilot next so catalogue + AutoPdf resolve the correct Jasper reference URL.

@@ -37,6 +37,8 @@ describe('jobRecordToFormatPdfData (job → Reports formats)', () => {
     expect(data.jobNumber).toBe('JOB/FE/12/26/00042');
     expect(data.shipperLines).toEqual(['Nested Shipper LLC']);
     expect(data.consigneeLines).toEqual(['Nested Consignee SA']);
+    expect(data.shipperAccountNo).toBeUndefined();
+    expect(data.consigneeAccountNo).toBeUndefined();
     expect(data.notifyLines).toEqual(['Nested Consignee SA']);
     expect(data.billToName).toBe('Nested Consignee SA');
     // Route/commodity must not pollute Bill To address on invoice formats.
@@ -173,6 +175,28 @@ describe('jobRecordToFormatPdfData (job → Reports formats)', () => {
     expect(data.freightTermsNote).toBe('Prepaid');
     expect(data.placeOfReceipt).toBe('Nhava Sheva CFS');
     expect(data.placeOfDelivery).toBe('Jebel Ali');
+  });
+
+  it('binds shipper and consignee account numbers from job party fields', () => {
+    const explicit = jobRecordToFormatPdfData({
+      job_number: 'JOB/AIR/AWB/0001',
+      shipper_account_number: 'SHP-10021',
+      consignee_account_no: 'CNE-20045',
+      shipper_code: 'IGNORE-SHIPPER',
+      consignee_code: 'IGNORE-CONSIGNEE',
+    });
+    expect(explicit.shipperAccountNo).toBe('SHP-10021');
+    expect(explicit.consigneeAccountNo).toBe('CNE-20045');
+
+    const fromParty = jobRecordToFormatPdfData({
+      job_number: 'JOB/AIR/AWB/0002',
+      shipper: { name: 'Nested Shipper LLC', code: 'SHP-CODE' },
+      consignee: { name: 'Nested Consignee SA', account_number: 'CNE-ACCT' },
+      shipper_code: 'SHP-FLAT',
+      consignee_code: 'CNE-FLAT',
+    });
+    expect(fromParty.shipperAccountNo).toBeUndefined();
+    expect(fromParty.consigneeAccountNo).toBe('CNE-ACCT');
   });
 
   it('falls marks back to container numbers when cargo marks are empty', () => {

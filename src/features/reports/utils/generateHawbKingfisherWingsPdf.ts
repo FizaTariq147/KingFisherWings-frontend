@@ -287,6 +287,8 @@ export async function generateHawbKingfisherWingsPdf(
 
   const shipper = cleanLines(data.shipperLines).join('\n');
   const consignee = cleanLines(data.consigneeLines).join('\n');
+  const shipperAccountNo = t(data.shipperAccountNo);
+  const consigneeAccountNo = t(data.consigneeAccountNo);
   const awbNo = t(data.hawbNo || data.hblNo);
   const issuedBy = t(org.company);
   const agent = cleanLines([org.company, org.address, org.phone]).join('\n');
@@ -325,10 +327,20 @@ export async function generateHawbKingfisherWingsPdf(
   let y = PAGE_H - 16;
 
   const shipperH = 72;
+  const partyNameW = leftW * 0.62;
+  const partyAcctW = leftW - partyNameW;
+  const drawAccountField = (top: number, value: string) => {
+    const boxX = M + partyNameW + 4;
+    const boxW = partyAcctW - 8;
+    const boxH = 16;
+    strokeBox(page, boxX, top - 13, boxW, boxH);
+    putWrapped(page, fonts, boxX, top - 14, boxW, value, 6.4, 1);
+  };
   strokeBox(page, M, y, leftW, shipperH);
-  navyBand(page, fonts, M, y, leftW * 0.62, "Shipper's Name and Address");
-  lightBand(page, fonts, M + leftW * 0.62, y, leftW * 0.38, "Shipper's Account Number");
-  putWrapped(page, fonts, M, y - 12, leftW, shipper, 6.8, 6);
+  navyBand(page, fonts, M, y, partyNameW, "Shipper's Name and Address");
+  lightBand(page, fonts, M + partyNameW, y, partyAcctW, "Shipper's Account Number");
+  putWrapped(page, fonts, M, y - 12, partyNameW, shipper, 6.8, 6);
+  drawAccountField(y, shipperAccountNo);
 
   strokeBox(page, rightX, y, rightW, shipperH);
   fillRect(page, rightX, y, rightW, 12, KF_HOUSE_PEACH);
@@ -400,9 +412,10 @@ export async function generateHawbKingfisherWingsPdf(
 
   const consH = 88;
   strokeBox(page, M, y, leftW, consH);
-  navyBand(page, fonts, M, y, leftW * 0.62, "Consignee's Name and Address");
-  lightBand(page, fonts, M + leftW * 0.62, y, leftW * 0.38, "Consignee's Account Number");
-  putWrapped(page, fonts, M, y - 12, leftW, consignee, 6.8, 8);
+  navyBand(page, fonts, M, y, partyNameW, "Consignee's Name and Address");
+  lightBand(page, fonts, M + partyNameW, y, partyAcctW, "Consignee's Account Number");
+  putWrapped(page, fonts, M, y - 12, partyNameW, consignee, 6.8, 8);
+  drawAccountField(y, consigneeAccountNo);
 
   strokeBox(page, rightX, y, rightW, consH);
   putWrapped(page, fonts, rightX, y - 2, rightW, LEGAL, 4.45, 15);

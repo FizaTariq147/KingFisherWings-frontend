@@ -83,8 +83,12 @@ export type InvoiceFormatPdfData = {
   igmNo?: string;
   /** Dynamic Shipper / From block lines from party or job. */
   shipperLines?: string[];
+  /** Shipper IATA / carrier account number when the job stores one. */
+  shipperAccountNo?: string;
   /** Dynamic Consignee / To / Customer block lines. */
   consigneeLines?: string[];
+  /** Consignee IATA / carrier account number when the job stores one. */
+  consigneeAccountNo?: string;
   /** Dynamic Notify / third party block lines. */
   notifyLines?: string[];
   pol?: string;

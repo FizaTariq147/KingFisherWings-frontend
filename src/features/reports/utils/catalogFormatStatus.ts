@@ -81,6 +81,14 @@ export function resolveCatalogFormatStatus(code: string): CatalogFormatStatus {
         'Kingfisher Wings house Air Waybill. Generate draws the house face from the open job and organization profile.',
     };
   }
+  if (/^HBL_KINGFISHER_WINGS(_DRAFT_1_1)?$/i.test(needle)) {
+    return {
+      id: 'native_layout',
+      label: LABEL.native_layout,
+      detail:
+        'Kingfisher Wings house Bill of Lading. Generate draws the house face from the open job and organization profile.',
+    };
+  }
 
   // HAWB extras (not the official five): historical / unverified — still resolvable.
   if (/^HAWB_/i.test(needle) && !isOfficialHawbFormatCode(needle)) {
