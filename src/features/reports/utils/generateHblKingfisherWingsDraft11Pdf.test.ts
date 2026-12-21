@@ -9,6 +9,11 @@ import {
   HBL_KINGFISHER_WINGS_DRAFT_11_CODE,
   isHblKingfisherWingsDraft11Code,
 } from './generateHblKingfisherWingsDraft11Pdf';
+import {
+  DASHBOARD_HOUSE_HBL_DRAFT_NAME,
+  isDashboardHouseFormatHighlight,
+  isDashboardHouseHblDraftHighlight,
+} from './dashboardHouseHblHighlight';
 import type { ReportTemplate } from '../types/reportCatalog.types';
 
 const LIVE = {
@@ -87,6 +92,9 @@ describe('HBL Kingfisher Wings Draft 1.1', () => {
     expect(hbl!.items[0]?.code).toBe('HBL_KINGFISHER_WINGS');
     expect(hbl!.items[1]?.code).toBe(HBL_KINGFISHER_WINGS_DRAFT_11_CODE);
     expect(fresaCatalogBandForTemplate(hbl!.items[1]!)).toBe('hbl');
+    expect(isDashboardHouseHblDraftHighlight(HBL_KINGFISHER_WINGS_DRAFT_11_CODE)).toBe(true);
+    expect(isDashboardHouseFormatHighlight(HBL_KINGFISHER_WINGS_DRAFT_11_CODE)).toBe(true);
+    expect(DASHBOARD_HOUSE_HBL_DRAFT_NAME).toBe('HBL Kingfisher Wings Draft 1.1');
   });
 
   it(
