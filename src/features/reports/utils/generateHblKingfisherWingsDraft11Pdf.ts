@@ -293,6 +293,13 @@ export async function generateHblKingfisherWingsDraft11Pdf(
   const rightW = contentW - leftW;
   let y = PAGE_H - 16;
 
+  page.drawLine({
+    start: { x: M, y },
+    end: { x: M + contentW, y },
+    thickness: TH,
+    color: BLACK,
+  });
+
   const shipperH = 62;
   const consigneeH = 62;
   const notifyH = 78;
