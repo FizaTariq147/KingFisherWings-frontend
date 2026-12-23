@@ -110,6 +110,9 @@ export type OfficialFaceData = {
   notifyLines?: string[];
   /** Invoice Bill To party (customer) — separate from BL shipper. */
   billToLines?: string[];
+  billToPhone?: string;
+  billToEmail?: string;
+  billToGstin?: string;
   jobNumber?: string;
   referenceNo?: string;
   invoiceNumber?: string;

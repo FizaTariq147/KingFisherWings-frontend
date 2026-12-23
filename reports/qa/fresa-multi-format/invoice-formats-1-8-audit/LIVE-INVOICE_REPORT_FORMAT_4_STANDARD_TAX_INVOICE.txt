@@ -1,63 +1,100 @@
-                                                                                                                                                                               Zoyan Logistics
-                                                                                                                                                                  QuickParcel hub - Dubai Airport Free Zone
-                                                                                                                                                                                   Recipient - Khalifa City A
-                                                                                                                                                                                                  Abu Dhabi
-                                                                                                                                                                                                         Dubai
+                                                                                                                                                               Zoyan Logistics
+                                                                                                                                      QuickParcel hub - Dubai Airport Free Zone, Recipient -
+                                                                                                                                                       Khalifa City A, Abu Dhabi, Dubai, AE
+                                                                                                                                                                           +971541266616
+                                                                                                                                                          oliviacontentmarketing@gmail.com
 
 
 
-                                                                                                       TAX INVOICE
-Client                 : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan, Faisalabad, AE,   Invoice No.              JOB/FE/11/26/00029
-                                                                                                                                                     JOB/FE/11/26/00029
+                                                                                TAX INVOICE
+Client                  : Hassan Ahmed, house no p33, street 06, Peoples colony no 2,             Invoice No.                        JOB/FE/11/26/00029
+                                                                                                                                    JOB/FE/11/26/00029
+                            faisalabad, Pakistan, Faisalabad, AE, +97134878928
+                                                                                                  Date
+                                                                                                  Job No.                           JOB/FE/11/26/00029
 
-                                                                                                                             Date
-                                                                                                                             Job No.                  JOB/FE/11/26/00029
+                                                                                                  Shipment No.                      JOB/FE/11/26/00029
 
-                                                                                                                             Shipment No.             JOB/FE/11/26/00029
+                                                                                                  Department
+TRN No.                 :                                                                                                       : XYZ98630
+MBL No.                 : FEC128932                                                               Origin                        : AEAMU
+Shipper                 : Hassan Ahmed, house no p33, street 06, Peoples colony no 2,             Destination                   : ATFG7
+                            faisalabad, Pakistan
+Consignee               :                                                                         Vsl / Voyage                  :
+ETD
+Consignee               : Hassan Ahmed, house no p33, street 06, Peoples colony Reference   No. Pakistan,
+                                                                                no 2, faisalabad,     : Faisalabad, AE, +97134878928
+ETA
+ETD                     : 24-NOV-2026                                                             Currency
+                                                                                                  Reference No.                 : FEC128932
+ETA                     : 01-NOV-2026               , Volume :       , V.Weight : Currency                                      : AED
+Remarks                :
+Total No. of Pcs : 2 , G.Weight : 200 , Volume : 0.66 , V.Weight :                Narration                                     :
+Remarks          :       SHIPMENT
+                       : 14/10/2018 FROM   INDIA - PO  REF # 7778909 DATE         Narration                                     :
+Charge                                                     Qty Cur.     Ex.Rate Amount / Qty                                                                              Amount (AED)
+Charge                                                     Qty Cur.     Ex.Rate Amount / Qty                      Tax %        FCY Amount              VAT                Amount (AED)
+Ocean Freight                                                    1      AED
+                                                                        AED       1.00000
+                                                                                 1.000000            12,000.00                        12,000.00                                  12,000.00
 
-                                                                                                                             Department
-TRN No.                : VATNO98766655555                                                                                    HBL No.             : XYZ98630
-MBL No.                : FEC128932                                                                                           Origin              :
-Shipper                : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan Destination             : JEBEL ALI, UAE
-Consignee              : Hassan Ahmed, house no p33, street 06, Peoples colony Vsl                        no 2, faisalabad, Pakistan,
-                                                                                                             / Voyage             : Faisalabad, AE, +97134878928
-ETD                    : 24-NOV-2026                                                                                         Reference No.       : FEC128932
-ETA                    : 01-NOV-2026                                                                                         Currency            : AED
-                      12.00, G.Weight : 1,116.00, Volume : 1.903, V.Weight :
-Remarks                :                                                                                                     Narration           :
+                                                                        AED      1.000000
+                                                                        AED      1.000000
+                                                                        AED      1.000000
 
-Charge                                                                            Qty Cur.               Ex.Rate Amount / Qty                                                              Amount (AED)
-Ocean Freight                                                                     1                                                                                                                12,000.00
-
-
-
-
-                                                                                                                                                                                                   12,000.00
-
-
-
-                                                                              Dirhams Twelve Thousand Only                                                  Total :         AED
-                                                                                                                                                                            AED                    12,000.00
-
+                                                                                                                                                       Sub Total :
+                                                                                                                                                                                12,000.00
+                                                                                                                                                                            VAT-05 : 36.01
+                                                                                                                                           Total :           AED
+                                                               Dirhams Twelve Thousand Only                                                Total :           AED                 12,000.00
 Terms and conditions
-
+Terms and
+Terms  andconditions
+           conditions
 ELECTRONIC & WIRE TRANSFER INFORMATION
-Zoyan Logistics                           ACCOUNT                                                                            #: XXXXXXXXXXXXX (USD)
-QuickParcel hub - Dubai Airport Free Zone SWIFT ID                                                                           #: 0198766
-Recipient - Khalifa City A                WIRE TRANSFER ROUTING                                                              #: 9877777
-Abu Dhabi, Dubai, AE                      ACH/DOMESTIC/ABA ROUTING                                                           #: 9876666
-
-
+ELECTRONIC & WIRE WIRE TRANSFER
+                        TRANSFER INFORMATION  ACCOUNT
+                                    INFORMATION
+Zoyan Logistics                               SWIFT ID
+                                              ACCOUNT
+QuickParcel hub - Dubai Airport Free          WIRE
+                                              SWIFTTRANSFER
+                                                    ID      ROUTING
+Zone, Recipient - Khalifa City A,             ACH/DOMESTIC/ABA ROUTING
+                                              WIRE TRANSFER ROUTING
+Abu Dhabi,
+DUBAI UAEDubai, AE                                      ACH/DOMESTIC/ABA ROUTING
 Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
-All bank charges are for the account of the paying remitter
-Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.
+All bank charges
+Payment   shall beare
+                  madefor for
+                           thefull
+                               account   of on
+                                    amount  theor
+                                                paying   remitter
+                                                   prior to due date, free of charges, without any deductions
+Telex Released
+All bank chargesissued
+                  are forinthe
+                             USA:    Please
+                               account   of note  that a remitter
+                                            the paying    local service charge of $50 applies, in addition to any carrier fees for telex release.
 release.
-Payment before Delivery of Bill of Lading (Export) or containers (Import)
+Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.
+Payment
+release. before Delivery of Bill of Lading (Export) or containers (Import)
+Please
+Payment use Invoice
+          before    Number
+                 Delivery      or BL
+                            of Bill    number(Export)
+                                    of Lading  for reference    during payment
+                                                         or containers  (Import)
 Please use Invoice Number or BL number for reference during payment
 
 
 
 
-                                                            This is a computer generated document and does not require a signature
-Printed By : oliviacontentmarketing@gmail.com                                                      Printed Date :21-DEC-26 10:38AM                                                         Page 1 of 1
+                                                   This is a computer generated document and does not require a signature
+Printed By : oliviacontentmarketing@gmail.com                                 Printed Date :22-DEC-26 09:33AM                                                             Page 1 of 1
 

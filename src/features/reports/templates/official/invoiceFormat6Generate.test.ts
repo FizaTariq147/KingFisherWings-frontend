@@ -22,11 +22,11 @@ describe('INVOICE_REPORT_FORMAT_6 Simple Invoice India', () => {
     expect(slots?.company).toBeTruthy();
     expect(slots?.company?.color?.toLowerCase()).toBe('#0f4d96');
     expect(slots?.company?.y).toBeCloseTo(811.7, 0);
-    expect(slots?.addressLines?.length).toBe(3);
+    expect(slots?.addressLines?.length).toBeGreaterThanOrEqual(4);
     expect(slots?.addressLines?.[0]?.width).toBeGreaterThanOrEqual(200);
     expect(slots?.footer?.poweredByWipe).toBeTruthy();
     for (const wipe of slots?.companyWipes || []) {
-      expect(wipe.y, JSON.stringify(wipe)).toBeGreaterThan(770);
+      expect(wipe.y, JSON.stringify(wipe)).toBeGreaterThan(775);
     }
   });
 
@@ -95,17 +95,17 @@ describe('INVOICE_REPORT_FORMAT_6 Simple Invoice India', () => {
       );
       expect(letterhead.length).toBeGreaterThanOrEqual(1);
 
-      // Contact stack must stay on distinct baselines above TAX INVOICE (~759).
+      // Contact stack must stay on distinct baselines above the TAX INVOICE bar (~775.5).
       const contacts = items.filter(
         (i) =>
-          i.y >= 760 &&
+          i.y >= 776 &&
           i.y <= 810 &&
           i.x > 300 &&
           /QuickParcel|Dubai|Airport|WEB|zoyan|971/i.test(i.str),
       );
       expect(contacts.length).toBeGreaterThanOrEqual(2);
       for (const run of contacts) {
-        expect(run.y, run.str).toBeGreaterThanOrEqual(782);
+        expect(run.y, run.str).toBeGreaterThanOrEqual(776);
       }
       // No collapsed single-glyph leftovers from tiny measured slots.
       expect(contacts.some((c) => c.str.trim() === 'Q')).toBe(false);

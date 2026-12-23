@@ -1,0 +1,4 @@
+dashboard count=116 lines=233
+dashboard-invoice count=116 lines=233
+catalog-invoice count=115 lines=597
+catalog-all count=116 lines=602

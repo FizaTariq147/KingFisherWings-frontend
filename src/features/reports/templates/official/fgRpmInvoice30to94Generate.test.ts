@@ -67,6 +67,8 @@ describe('FG RPM Invoice Formats ~30–94 branding catch-all', () => {
       ),
     ).toBe(true);
     expect(isFgRpmMeasuredInvoiceCode('INVOICE_REPORT_FORMAT_14_INVOICE')).toBe(false);
+    expect(isFgRpmMeasuredInvoiceCode('SIMPLE_INVOICE_RPM_REF_325')).toBe(false);
+    expect(isFgRpmMeasuredInvoiceCode('WAREHOUSE_INVOICE_RPM_REF_201')).toBe(false);
   });
 
   it('sample codes get letterhead addressLines + letterhead-only companyWipes', () => {

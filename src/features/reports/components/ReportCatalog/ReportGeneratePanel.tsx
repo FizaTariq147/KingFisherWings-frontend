@@ -27,6 +27,7 @@ import {
   invoiceRecordToFormatPdfData,
 } from '../../utils/generateInvoiceFormatLayoutPdf';
 import { resolveCatalogContextPdfData } from '../../utils/resolveCatalogContextPdfData';
+import { accountsFaceFor } from '../../accounts/generateAccountsFacePdf';
 import { overlayHtmlPilotPayload } from '../../utils/htmlPilotPayload';
 import {
   generateCatalogLayoutPdf,
@@ -64,6 +65,9 @@ import { coalesceCompanyName } from '../../templates/official/officialBranding';
 import { getInvoiceFormatPreview } from '../../data/invoiceFormatPreviews';
 import { isInvoiceReportFormatCode } from '../../types/invoiceFormatPreview.types';
 import { InvoiceFormatAutoPdf } from './InvoiceFormatAutoPdf';
+import { CommercialNotePicker } from './CommercialNotePicker';
+import { isCreditNoteReportFormatCode } from '../../utils/generateCreditNoteReportFormatPdf';
+import { isDebitNoteReportFormatCode } from '../../utils/generateDebitNoteReportFormatPdf';
 import { ReportParameterForm } from './ReportParameterForm';
 import { invoiceService } from '@/features/invoices/services/invoice.service';
 import { reportsCatalogueGate, reportsEngine } from '../../engine/reportsEngine';
@@ -282,6 +286,14 @@ export function ReportGeneratePanel({
     })();
   }, [jobQuery.data, format, resolved.code]);
 
+  const noteKind = isCreditNoteReportFormatCode(resolved.code)
+    ? 'credit'
+    : isDebitNoteReportFormatCode(resolved.code)
+      ? 'debit'
+      : undefined;
+  const noteParam = `${noteKind}_note_id`;
+  const noteChosen = Boolean(noteKind && params[noteParam]);
+
   const isInvoiceFormatPdf =
     isInvoiceReportFormatCode(resolved.code) && format === 'PDF';
 
@@ -289,9 +301,14 @@ export function ReportGeneratePanel({
     setError(null);
     setMessage(null);
 
+    if (noteKind && format === 'PDF' && !noteChosen) {
+      setError(`Select a ${noteKind} note first.`);
+      return;
+    }
+
     const hasLayout = hasCatalogLayoutPdf(resolved.code);
     const contextIds = mergeReportContextIds(context, params);
-    const entityBound = hasReportEntityContext(contextIds);
+    const entityBound = hasReportEntityContext(contextIds) || noteChosen;
     const packReady = isReportPackReady(resolved);
     const dedicatedClientFace = prefersDedicatedClientPdfOverPack(resolved.code);
 
@@ -413,6 +430,7 @@ export function ReportGeneratePanel({
         const orgChrome = await resolveReportOrgChrome();
         let data = await resolveCatalogContextPdfData(contextIds, {
           formatCode: resolved.code,
+          parameters: params,
         });
         if (isHtmlCssPilotCode(resolved.code)) {
           const preview = await reportCatalogService.previewHtmlPilot(resolved.code, {
@@ -437,6 +455,7 @@ export function ReportGeneratePanel({
         // (wrong colours, tables, and bilingual header vs Fresa: logo left, company right).
         if (
           isInvoiceFormatPdf &&
+          !accountsFaceFor(resolved.code) &&
           !isReferenceAccuratePdfCode(resolved.code) &&
           !isOfficialMeasuredNativeCode(resolved.code)
         ) {
@@ -697,7 +716,8 @@ export function ReportGeneratePanel({
     jobQuery.data?.status === 'running';
 
   const packReadyForGenerate = isReportPackReady(resolved);
-  const entityBoundForUi = hasReportEntityContext(mergeReportContextIds(context, params));
+  const entityBoundForUi =
+    hasReportEntityContext(mergeReportContextIds(context, params)) || noteChosen;
   const officialSampleForUi = hasOfficialSamplePdf(resolved.code);
   const measuredNative = isOfficialMeasuredNativeCode(resolved.code);
   const dedicatedClientFace = prefersDedicatedClientPdfOverPack(resolved.code);
@@ -992,6 +1012,15 @@ export function ReportGeneratePanel({
         </select>
       </div>
 
+      {noteKind ? (
+        <CommercialNotePicker
+          kind={noteKind}
+          value={params[noteParam] ?? ''}
+          onChange={(id) => setParams((p) => ({ ...p, [noteParam]: id }))}
+          context={context}
+        />
+      ) : null}
+
       {fields.length > 0 ? (
         <ReportParameterForm
           fields={fields}
@@ -1058,7 +1087,9 @@ export function ReportGeneratePanel({
         >
           {busy && (generate.isPending || clientGenerating)
             ? 'Generating…'
-            : canClientLayoutPdf && (!entityBoundForUi || !packReadyForGenerate)
+            : canClientLayoutPdf &&
+              !noteKind &&
+              (!entityBoundForUi || !packReadyForGenerate)
               ? 'Generate sample PDF'
               : 'Generate'}
         </Button>

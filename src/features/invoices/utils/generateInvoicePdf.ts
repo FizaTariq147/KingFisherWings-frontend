@@ -361,6 +361,31 @@ function wrapLines(font: PDFFont, text: string, size: number, maxW: number, maxL
   return lines;
 }
 
+/** All of `text`, on as many lines as it needs. A word wider than the column is split. */
+function wrapAll(font: PDFFont, text: string, size: number, maxW: number): string[] {
+  const whole = safePdfText(text);
+  if (!whole || measure(font, whole, size) <= maxW) return [whole];
+  const lines: string[] = [];
+  let cur = '';
+  for (let word of whole.split(/\s+/).filter(Boolean)) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (measure(font, next, size) <= maxW) {
+      cur = next;
+      continue;
+    }
+    if (cur) lines.push(cur);
+    while (word.length > 1 && measure(font, word, size) > maxW) {
+      let cut = word.length - 1;
+      while (cut > 1 && measure(font, word.slice(0, cut), size) > maxW) cut -= 1;
+      lines.push(word.slice(0, cut));
+      word = word.slice(cut);
+    }
+    cur = word;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
 function drawMiniIcon(
   page: PDFPage,
   kind: 'phone' | 'mail' | 'web',
@@ -1065,16 +1090,18 @@ function drawCommercialNoteBody(opts: {
     drawText(page, title, x, top, 8, fontBold, NAVY);
     let py = top - 14;
     const name = party.client || '—';
-    drawText(page, fit(fontBold, name, 9, colW - 4), x, py, 9, fontBold, TEXT);
-    py -= 12;
+    for (const line of wrapAll(fontBold, name, 9, colW - 4)) {
+      drawText(page, line, x, py, 9, fontBold, TEXT);
+      py -= 12;
+    }
     const lines = [
       party.attn ? `Attn: ${party.attn}` : '',
       ...(party.addressLines ?? []),
       party.phone ? `Phone: ${party.phone}` : '',
       party.email ? `Email: ${party.email}` : '',
     ].filter(Boolean);
-    for (const line of lines.slice(0, 5)) {
-      drawText(page, fit(font, line, 7.5, colW - 4), x, py, 7.5, font, MUTED);
+    for (const line of lines.flatMap((l) => wrapAll(font, l, 7.5, colW - 4))) {
+      drawText(page, line, x, py, 7.5, font, MUTED);
       py -= 10;
     }
     return py;
@@ -1097,8 +1124,11 @@ function drawCommercialNoteBody(opts: {
   for (const [label, value] of metaRows) {
     drawText(page, label.toUpperCase(), metaX, metaY, 7, fontBold, NAVY);
     metaY -= 11;
-    drawText(page, fit(font, value, 9, colW - 4), metaX, metaY, 9, font, TEXT);
-    metaY -= 16;
+    for (const line of wrapAll(font, value, 9, colW - 4)) {
+      drawText(page, line, metaX, metaY, 9, font, TEXT);
+      metaY -= 11;
+    }
+    metaY -= 5;
   }
 
   y = Math.min(leftBottom, midBottom, metaY) - 18;
@@ -1135,7 +1165,7 @@ function drawCommercialNoteBody(opts: {
     : [{ description: 'No charge lines', qty: undefined, rate: undefined, amount: undefined }];
 
   lines.forEach((line, index) => {
-    const descLines = wrapLines(font, line.description || '—', 8, cols.desc.w - 4, 3);
+    const descLines = wrapAll(font, line.description || '—', 8, cols.desc.w - 4);
     const h = Math.max(18, descLines.length * 11 + 6);
     if (y - h < FOOTER_RESERVE + 8) {
       // New page + redraw header, then continue this row.
@@ -1236,31 +1266,27 @@ function drawCommercialNoteBody(opts: {
     }
   }
 
+  const termsX = MARGIN + contentW * 0.42;
+  const termsW = contentW * 0.58;
+  const defaultTerms =
+    'Payment is due by the due date. Please quote the note number on all correspondence. This is a computer-generated credit / debit note.';
+  const termLines = wrapAll(font, model.remarks?.trim() || defaultTerms, 7, termsW - 16);
+  const termsExtra = Math.max(0, termLines.length - 6) * 10;
+
   y -= 10;
-  ensureSpace(90);
+  ensureSpace(90 + termsExtra);
 
   // Thank you (left) + Terms (right)
   drawText(page, 'Thank you', MARGIN, y, 16, fontBold, NAVY);
 
-  const termsX = MARGIN + contentW * 0.42;
-  const termsW = contentW * 0.58;
   page.drawRectangle({
     x: termsX,
-    y: y - 72,
+    y: y - 72 - termsExtra,
     width: 2.5,
-    height: 78,
+    height: 78 + termsExtra,
     color: NAVY,
   });
   drawText(page, 'TERMS & CONDITIONS', termsX + 10, y, 8, fontBold, ORANGE);
-  const defaultTerms =
-    'Payment is due by the due date. Please quote the note number on all correspondence. This is a computer-generated credit / debit note.';
-  const termLines = wrapLines(
-    font,
-    model.remarks?.trim() || defaultTerms,
-    7,
-    termsW - 16,
-    6,
-  );
   let ty = y - 14;
   for (const line of termLines) {
     drawText(page, line, termsX + 10, ty, 7, font, TEXT);

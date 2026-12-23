@@ -47,25 +47,25 @@ describe('fresaCatalogBandForTemplate', () => {
     ).toBe('arrival');
   });
 
-  it('keeps LEFTOVER invoice Jasper codes in Additional Formats, not Invoice Formats', () => {
+  it('keeps official Invoice Formats Jasper rows in the Invoice Formats band', () => {
     expect(
       fresaCatalogBandForTemplate(
         tpl({
           code: 'LEFTOVER_INVOICE_SINGAPORE_JASPER',
-          name: 'Invoice Singapore –Jasper',
+          name: 'Invoice Singapore – Jasper',
           family: 'commercial',
         }),
       ),
-    ).toBe('leftover');
+    ).toBe('invoice');
     expect(
       fresaCatalogBandForTemplate(
         tpl({
           code: 'LEFTOVER_INVOICE_FORMAT12_JASPER',
-          name: 'Invoice Format12 –Jasper',
+          name: 'Invoice Format12 – Jasper',
           family: 'commercial',
         }),
       ),
-    ).toBe('leftover');
+    ).toBe('invoice');
   });
 
   it('parks INVOICE_REPORT_FORMAT_22+ in Additional Formats (not Invoice Formats 1–21)', () => {

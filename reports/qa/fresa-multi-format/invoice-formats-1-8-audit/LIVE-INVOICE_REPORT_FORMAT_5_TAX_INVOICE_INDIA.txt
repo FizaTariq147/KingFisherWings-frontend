@@ -1,73 +1,121 @@
-                                                                                                                                                                                     Zoyan Logistics
-                                                                                                                                                                   QuickParcel hub - Dubai Airport Free Zone
-                                                                                                                                                              Recipient - Khalifa City A, Abu Dhabi, Dubai, AE
-                                                                                                                                                                           oliviacontentmarketing@gmail.com
+                                                                                                                                      Zoyan Logistics
+                                                                                                                            QuickParcel hub - Dubai Airport Free Zone,
+                                                                                                                        Recipient - Khalifa City A, Abu Dhabi, Dubai, AE
+                                                                                                                     +971541266616 oliviacontentmarketing@gmail.com
 
-                                                                                                             INVOICE - JOB/FE/11/26/00029
- Bill To                           : Hassan Ahmed, house no p33, street 06,                                                Invoice No.                        JOB/FE/11/26/00029 / 28-JAN-19 (CREATED)
-                                     Peoples colony no 2, faisalabad, Pakistan,
-                                     Faisalabad, AE, +97134878928
+                                                                                INVOICE - JOB/FE/11/26/00029
+ Bill To                             : Hassan Ahmed, house no p33, street 06,          Invoice No.                       JOB/FE/11/26/00029
+                                       Peoples colony no 2, faisalabad, Pakistan,
+                                       Faisalabad, AE, +97134878928
 
 
 
- Shipper                           : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan      Consignee                          Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan,
 
- Job No.                           : JOB/FE/11/26/00029                                                                    Shipment No.                     JOB/FE/11/26/00029
- MBL / MAWB No.                    : FEC128932                                                                             HBL / HAWB No.                   XYZ98630
- Place of Receipt                  : AEAMU                                                                                 Port of Loading                  AEAMU
- Port of Discharge                 : ATFG7                                                                                 Place of Delivery              : ATFG7
- Vessel / Voyage                   : LIBRA                                                                                 ETD                            : 24-NOV-2026
- Narration                         :                                                                                       ETA                            : 01-NOV-2026
-                                                                                                                           XYZ98630
-
- Reference No.                     : FEC128932                                                                             Currency                       : AED
- IGM No.                           :                                                                                       Line / Subline No.             : 128 / 12
- INCO Terms                        :                                                                                       PO No.                         :
+ Shipper                             : Hassan Ahmed, house no p33, street 06,          Consignee                         Hassan Ahmed, house no p33, street 06,
+ Job No.                             : Peoples colony no 2, faisalabad, Pakistan       Shipment No.                      Peoples colony no 2, faisalabad, Pakistan,
+                                                                                                                         Faisalabad, AE, +97134878928
+ MBL / MAWB No.                      :                                                 HBL / HAWB No.
+ Place of Receipt                    :                                                 Port of Loading
+ Job No.                             : JOB/FE/11/26/00029                              Shipment No.                    : JOB/FE/11/26/00029
+ Port of Discharge                   :                                                 Place of Delivery               :
+ MBL / MAWB No.                         FEC128932
+                                     : MBLC9878909999    / 21-JAN-19                   HBL / HAWB No.                  : XYZ98630
+ Vessel / Voyage                     :                                                 ETD                             :
+ Place of Receipt                    : AEAMU                                           Port of Loading                 : AEAMU
+ Narration                           :                                                 ETA                             :
+ Port of Discharge                   : ATFG7                                           Place of Delivery               : ATFG7
+ Vessel / Voyage                     : LIBRA                                           ETD                             : 24-NOV-2026
+ Narration
+ Reference No.                       ::                                                ETA
+                                                                                       Currency                        :: 01-NOV-2026
+                                                                                       XYZ98630
+ IGM No.                              : HBL NO. PLMAAJEA00080 / JOB NO.CEXP1           Line / Subline No.              : 128 / 12
+ INCO Terms                          :                                                 PO No.                          :
+ Reference No.                       : FEC128932                                       Currency                        : AED
  Remarks :
-                                                                                                                                                                             Non                                                 Total
-                                                                 SAC                               Amount                                         FCY     Taxable                         Tax
-               Charges                       Unit                                    Qty                                Currency   Ex.Rate                                  Taxable Tax%                                        Amount
-                                                                 Code                               / Qty                                        Amount   Amount                         Amount
-                                                                                                                                                                            Amount                                               (INR)
-Ocean Freight                                                                        1                                  AED                                                                                                     12,000.00
+ IGM No.                             :                                                                                 :
+ INCO Terms                          :                                                 PO No.                          :          Non                         Total
+                                                                          Amount                             FCY       Taxable                 Tax
+ Remarks  Charges                                               Qty                 Currency                                             Tax%                Amount
+ Remarks                         :                                         / Qty                            Amount     Amount                 Amount
+                                                                                                                                 Amount
+                                                                                                                                  Non                         (INR)
+                                                                                                                                                              Total
+                                                     SAC                  Amount                             FCY       Taxable                 Tax
+               Charges                    Unit                  Qty                 Currency    Ex.Rate                          Taxable Tax%                Amount
+                                                     Code                  / Qty                            Amount     Amount                 Amount
+                                                                                                                                 Amount                       (INR)
+Ocean Freight                         20' DRY                   1         12,000.00 AED          1.00000 12,000.00                                          12,000.00
+                                                                      1               USD       70.00000
+                                      CONTAINER
+                                      20' DRY
+                                                                      1               INR        1.00000
+CHARGES 20"GP                         CONTAINER
+                                      PER
+                                                                      1               INR        1.00000
+                                      CONTAINER
+                                      PER
+                                                                      1               INR        1.00000
+                                      SHIPMENT
+                                                                                                                                         Tax            Amount (INR)
+                                                                                                                                                           12,000.00
+
+                                                                                                                                         Tax            Amount (INR)
 
 
-
-
-                                                                                                                                                                                                                                12,000.00
-
-                                                                                                                                                                                            Tax                        Amount (INR)
-
-
-
-                                                                                                    Dirhams Twelve Thousand Only
-   Container No.          Type                                                  No. of Pkgs                                                    Gross Weight             Volume (CBM)                           Volume Weight
-   CUD89304                                                                  2.000                                                              200.000                        0.660
-   FCIU828705
-Terms
-
-1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.
-
+   Container No.          Type                                No. of Pkgs                          Gross Weight                Volume (CBM)         Volume Weight
+                                                                        Dirhams Twelve Thousand Only
+   Container No.
+Terms                   Type                                No. of Pkgs                               Gross Weight       Volume (CBM)               Volume Weight
+   CUD89304            20' DC                            2.000                                        200.000                0.660
+1. Payment
+   FCIU828705 to be made by cash. The company is not responsible for any cash settlement without an official receipt.
+Terms                  20' DC
 2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.
-
+1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.
+Terms
 Bank Details
-
+2.
+1. Any discrepancy
+   Payment         should
+            to be made by be notified
+                          cash.       to us in writing
+                                The company     is not within 15 days
+                                                       responsible forfrom the invoice
+                                                                       any cash        date without
+                                                                                 settlement after which NONEreceipt.
+                                                                                                    an official will be accepted.
 Beneficiary Name: Zoyan Logistics
-Bank               : HDFC
-A/c No             : XXXXXXXXXXX
-IBAN Code          : ABA:XXXXXX
-Swift Code         : XXXXXX
-Address            : CHENNAI.
+Bank
+2. AnyDetails
+       discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.
+Bank
+A/c
+BankNoDetails
+IBAN
+Bank Code
+Swift
+A/c NoCode
+Address
+Bank
+IBAN Code
+A/c No
+Swift Code
+IBAN  Code
+Address                                   This is a computer generated document and does not require a signature
+Swift Code
+Address By :
+Created                                   This is a computer generated document and does not require a signature
 
-                                                   This is a computer generated document and does not require a signature
+Created By :                                  This is a computer generated document and does not require a signature
 
 Created By :
 
 
 
 
-Printed By :      oliviacontentmarketing@gmail.com                                Printed Date :                        21-DEC-26 10:38AM
+Printed By :      oliviacontentmarketing@gmail.com             Printed Date :       22-DEC-26 09:33AM
 
-                                                                                                                                                                                                                                      1/1
-                                                                                                                                                                                                                                       1/1
+                                                                                                                                                                1/1
+                                                                                                                                                                 1/1
 

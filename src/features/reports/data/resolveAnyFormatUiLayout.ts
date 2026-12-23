@@ -40,6 +40,7 @@ import { reportsCatalogCodeVisible } from '../engine/invoiceV2Gate';
 import { listOfficialMeasuredFaces } from '../templates/official/officialFaceRegistry';
 import { shouldExposeDebitNoteReportFormatInCatalogue } from '../utils/generateDebitNoteReportFormatPdf';
 import { shouldExposeProformaInvoiceReportFormatInCatalogue } from '../utils/proformaInvoiceReportFormatCatalog';
+import { FRESA_INVOICE_SECTION } from '../constants/fresaInvoiceSection';
 import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
 import { shouldExposeCargoManifestReportFormatInCatalogue } from '../utils/cargoManifestReportFormatCatalog';
 import { shouldExposeArrivalNoticeSeaMeasuredFaceInCatalogue } from '../utils/arrivalNoticeSeaMeasuredDuplicateCatalog';
@@ -47,6 +48,7 @@ import { shouldExposeDeliveryOrderMeasuredFaceInCatalogue } from '../utils/deliv
 import { shouldExposeHblMeasuredFaceInCatalogue } from '../utils/hblMeasuredDuplicateCatalog';
 import { shouldExposeSeaDocsExtraFaceInCatalogue } from '../utils/seaDocsExtraDuplicateCatalog';
 import { shouldExposeWmsAsnFaceInCatalogue } from '../utils/wmsAsnDuplicateCatalog';
+import { shouldExposeInvoiceFormatInCatalogue } from '../utils/invoiceDuplicateCatalog';
 import { shouldExposeJobHouseRecordListFaceInCatalogue } from '../utils/jobHouseRecordListDuplicateCatalog';
 import type { OfficialFaceFamily } from '../templates/official/officialFace.types';
 
@@ -127,6 +129,20 @@ function fromLayouts(
 
 /** Every permanent JSON layout as a catalogue entry (openable PDF). */
 export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalogEntry[] {
+  return collectRegisteredFormatCatalogEntries().filter((row) =>
+    shouldExposeInvoiceFormatInCatalogue(row.code),
+  );
+}
+
+/** One entry by code, including codes that are not listed twice, so existing links keep opening. */
+export function findRegisteredFormatCatalogEntry(
+  code: string,
+): RegisteredFormatCatalogEntry | undefined {
+  const needle = code.trim().toUpperCase();
+  return collectRegisteredFormatCatalogEntries().find((row) => row.code.toUpperCase() === needle);
+}
+
+function collectRegisteredFormatCatalogEntries(): RegisteredFormatCatalogEntry[] {
   const rows: RegisteredFormatCatalogEntry[] = [
     ...listFlowCatalogEntries(),
     ...fromLayouts(listInvoiceFormatUiLayouts(), 'commercial', ['invoice'], 'invoice'),
@@ -235,6 +251,31 @@ export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalog
       contexts: contextsFromCode(face.code, contextsFromMeasured(face.family)),
       kind: `measured_${face.family}`,
     });
+  }
+
+  // Official Invoice Formats rows that have a pinned sample but no JSON shell.
+  for (const row of FRESA_INVOICE_SECTION) {
+    const key = row.code.toUpperCase();
+    if (byCode.has(key)) continue;
+    const reg = getRegistryByCode(row.code);
+    byCode.set(key, {
+      code: row.code,
+      name: row.name,
+      family: reg?.family || 'commercial',
+      contexts: (reg?.contexts as ReportContext[] | undefined) || ['invoice'],
+      kind: 'fresa_invoice_section',
+    });
+  }
+
+  // Official Invoice Formats rows stay openable from an invoice, including
+  // Outstanding Letter Format-5 whose registry contexts are gl/list.
+  for (const row of FRESA_INVOICE_SECTION) {
+    const existing = byCode.get(row.code.toUpperCase());
+    if (!existing) continue;
+    if (!existing.contexts.includes('invoice')) {
+      existing.contexts = [...existing.contexts, 'invoice'];
+    }
+    existing.name = row.name;
   }
 
   const flowFirst = listFlowCatalogEntries().map((entry) => entry.code.toUpperCase());

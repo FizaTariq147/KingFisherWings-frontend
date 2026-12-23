@@ -89,6 +89,66 @@ export function stackLines(
     .map((text, index) => ({ text, x, y: y - index * step, size, align }));
 }
 
+/** Helvetica widths, units per 1000 em. Format-1 draws with Helvetica. */
+const HELVETICA_WIDTHS: Record<string, number> = {
+  ' ': 278, '!': 278, '"': 355, '#': 556, '$': 556, '%': 889, '&': 667, "'": 191,
+  '(': 333, ')': 333, '*': 389, '+': 584, ',': 278, '-': 333, '.': 278, '/': 278,
+  '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556,
+  '8': 556, '9': 556, ':': 278, ';': 278, '<': 584, '=': 584, '>': 584, '?': 556,
+  '@': 1015, A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722,
+  I: 278, J: 500, K: 667, L: 556, M: 833, N: 722, O: 778, P: 667, Q: 778,
+  R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611,
+  '[': 278, '\\': 278, ']': 278, '^': 469, _: 556, '`': 333, a: 556, b: 556,
+  c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500,
+  l: 222, m: 833, n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278,
+  u: 556, v: 500, w: 722, x: 500, y: 500, z: 500, '{': 334, '|': 260, '}': 334,
+  '~': 584,
+};
+
+/** Measured Helvetica advance. Used by Format-1 wrapping so lines stay in the cell. */
+export function referenceTextWidth(text: string, size: number, bold = false): number {
+  let units = 0;
+  for (const ch of String(text || '')) {
+    units += HELVETICA_WIDTHS[ch] ?? 556;
+  }
+  return (units * size) / 1000 * (bold ? 1.06 : 1);
+}
+
+function wrapMeasuredLine(line: string, size: number, maxWidth: number, bold = false): string[] {
+  if (referenceTextWidth(line, size, bold) <= maxWidth) return [line];
+  const words = line.split(/\s+/).filter(Boolean);
+  const out: string[] = [];
+  let current = '';
+  const pushPiece = (piece: string) => {
+    const next = current ? `${current} ${piece}` : piece;
+    if (current && referenceTextWidth(next, size, bold) > maxWidth) {
+      out.push(current);
+      current = piece;
+    } else {
+      current = next;
+    }
+  };
+  for (const word of words) {
+    if (referenceTextWidth(word, size, bold) <= maxWidth) {
+      pushPiece(word);
+      continue;
+    }
+    let chunk = '';
+    for (const ch of word) {
+      const next = chunk + ch;
+      if (chunk && referenceTextWidth(next, size, bold) > maxWidth) {
+        pushPiece(chunk);
+        chunk = ch;
+      } else {
+        chunk = next;
+      }
+    }
+    if (chunk) pushPiece(chunk);
+  }
+  if (current) out.push(current);
+  return out;
+}
+
 /** Word-wrap then stack — keeps long party / cargo lines inside a column. */
 export function wrapStackLines(
   lines: Array<string | undefined> | undefined,
@@ -99,13 +159,24 @@ export function wrapStackLines(
   maxWidth: number,
   max = 6,
   align: 'left' | 'right' | 'center' = 'left',
+  charFactor = 0.52,
+  measured = false,
 ): PlacedText[] {
-  const approxCharW = Math.max(3.2, size * 0.52);
+  const approxCharW = Math.max(3.2, size * charFactor);
   const maxChars = Math.max(12, Math.floor(maxWidth / approxCharW));
   const wrapped: string[] = [];
   for (const raw of lines || []) {
     const line = pdfSafe(raw || '');
     if (!line) continue;
+    if (measured) {
+      // One-line slots (company name) stay one line; the drawer shrinks them.
+      if (max <= 1) {
+        wrapped.push(line);
+        continue;
+      }
+      wrapped.push(...wrapMeasuredLine(line, size, maxWidth));
+      continue;
+    }
     if (line.length <= maxChars) {
       wrapped.push(line);
       continue;
@@ -130,7 +201,10 @@ export function wrapStackLines(
     }
     if (current) wrapped.push(current);
   }
-  return stackLines(wrapped, x, y, size, step, max, align);
+  // Measured Format-1 wrap keeps every line. The approximate path keeps its
+  // existing line cap so arrival-notice faces are unchanged.
+  const lineCap = measured ? Math.max(max, wrapped.length) : max;
+  return stackLines(wrapped, x, y, size, step, lineCap, align);
 }
 
 function drawPlaced(
@@ -140,8 +214,8 @@ function drawPlaced(
   fontBold: PDFFont,
   fontMono: PDFFont,
 ): void {
-  // Hard cap only for runaway strings; wrapStackLines keeps party/cargo in-column.
-  const text = pdfSafe(item.text).slice(0, 320);
+  // Keep the placed string. Measured wrap already splits lines to the column.
+  const text = pdfSafe(item.text);
   if (!text || isFresaIdentityText(text)) return;
   const face = item.mono ? fontMono : item.bold ? fontBold : font;
   let size = item.size;
@@ -177,6 +251,8 @@ export async function drawReferenceFormPdf(options: {
   face: OfficialMeasuredFace;
   data: InvoiceFormatPdfData;
   keepLabel: (text: string, x?: number, y?: number) => boolean;
+  /** Rewrite a kept pin label, e.g. a currency code that follows the live invoice. */
+  labelText?: (text: string) => string;
   fields: PlacedText[];
   letterhead?: PlacedText[];
   logoUrl?: string;
@@ -201,6 +277,7 @@ export async function drawReferenceFormPdf(options: {
   const {
     face,
     keepLabel,
+    labelText,
     fields,
     letterhead,
     logoUrl,
@@ -266,9 +343,12 @@ export async function drawReferenceFormPdf(options: {
       // Pin HTML leftovers (e.g. FCL `<h3>FCL QUOTATION </h3>`) must never redraw —
       // plainLabel strips tags and would duplicate the real title banner.
       if (/[<>]/.test(raw)) continue;
-      const text = plainLabel(raw).replace(/[\u2013\u2014]/g, '-');
-      if (!text || isFresaIdentityText(text) || !keepLabel(text, run[1], run[2])) continue;
-      const size = Math.max(6, Math.min(run[3] || 8, 16));
+      const kept = plainLabel(raw).replace(/[\u2013\u2014]/g, '-');
+      if (!kept || isFresaIdentityText(kept) || !keepLabel(kept, run[1], run[2])) continue;
+      const text = labelText ? labelText(kept) : kept;
+      // Charge-grid headers on Tax Invoice India are ~5pt stacked labels.
+      // Forcing them up to 6pt makes Amount / Qty and the tax columns collide.
+      const size = Math.max(4.4, Math.min(run[3] || 8, 16));
       drawPlaced(
         page,
         {

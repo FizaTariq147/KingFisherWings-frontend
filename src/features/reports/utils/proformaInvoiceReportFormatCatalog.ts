@@ -20,13 +20,13 @@ export function parseProformaInvoiceReportFormatNumber(
 }
 
 /**
- * Formats 2–17 (Accounts Invoice S.No ~95–110) reuse Format-1.
- * Only Format-1 stays in the catalogue / dashboard.
+ * Format-1 and Format-2 are rows 25–26 of the official Invoice Formats section.
+ * Formats 3–17 reuse that face and stay off the catalogue.
  */
 export function shouldExposeProformaInvoiceReportFormatInCatalogue(
   code: string,
 ): boolean {
   const n = parseProformaInvoiceReportFormatNumber(code);
   if (n == null) return true;
-  return n === 1;
+  return n === 1 || n === 2;
 }

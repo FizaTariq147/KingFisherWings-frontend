@@ -18,6 +18,11 @@ import {
   type InvoiceFormatPdfLine,
 } from './generateInvoiceFormatLayoutPdf';
 import { formatReportLayoutDate } from './formatReportLayoutDate';
+import { accountsFaceFor } from '../accounts/generateAccountsFacePdf';
+import { financeKindFor, loadAccountsFinance, loadOutstanding, outstandingFor } from '../accounts/finance/loadAccountsFinance';
+import { isCreditNoteReportFormatCode } from './generateCreditNoteReportFormatPdf';
+import { isDebitNoteReportFormatCode } from './generateDebitNoteReportFormatPdf';
+import { loadCreditNoteReportRecord, loadDebitNoteReportRecord } from './loadCreditNoteReportRecord';
 import { formatInvoicePrintedAt } from './invoiceUserFooter';
 import { partyToFormatPdfLines } from './partyToFormatPdfLines';
 import {
@@ -1338,8 +1343,31 @@ export function catalogContextCacheKey(context?: ReportContextIds | null): strin
  */
 export async function resolveCatalogContextPdfData(
   context?: ReportContextIds | null,
-  opts?: { formatCode?: string },
+  opts?: { formatCode?: string; parameters?: Record<string, string> },
 ): Promise<InvoiceFormatPdfData> {
+  // Accounts ledgers, vouchers and aging read the finance services. A failure is shown, not printed as a blank report.
+  const creditNoteId = opts?.parameters?.credit_note_id?.trim();
+  if (creditNoteId && opts?.formatCode && isCreditNoteReportFormatCode(opts.formatCode)) {
+    return { entityBound: true, creditNote: await loadCreditNoteReportRecord(creditNoteId) };
+  }
+  const debitNoteId = opts?.parameters?.debit_note_id?.trim();
+  if (debitNoteId && opts?.formatCode && isDebitNoteReportFormatCode(opts.formatCode)) {
+    return { entityBound: true, debitNote: await loadDebitNoteReportRecord(debitNoteId) };
+  }
+  const accountsFace = opts?.formatCode ? accountsFaceFor(opts.formatCode) : undefined;
+  const financeKind = financeKindFor(accountsFace);
+  if (financeKind) {
+    const [record, finance] = await Promise.all([
+      resolveCatalogContextPdfData(context),
+      loadAccountsFinance(financeKind, context ?? {}, opts?.parameters),
+    ]);
+    return finance ? { ...record, finance } : record;
+  }
+  const outstandingMode = outstandingFor(accountsFace);
+  if (outstandingMode && context) {
+    const [record, outstanding] = await Promise.all([resolveCatalogContextPdfData(context), loadOutstanding(outstandingMode, context)]);
+    return outstanding ? { ...record, outstanding } : record;
+  }
   if (!context) return {};
 
   let data: InvoiceFormatPdfData = {};

@@ -3,6 +3,9 @@ import type {
   InvoicePdfModel,
 } from '@/features/invoices/utils/generateInvoicePdf';
 import type { InvoiceFormatPreview } from '../types/invoiceFormatPreview.types';
+import type { CreditNoteReportRecord } from './generateCreditNoteReportFormatPdf';
+import type { DebitNoteReportRecord } from './generateDebitNoteReportFormatPdf';
+import type { AccountsFinanceData } from '../accounts/finance/buildAccountsFinance';
 
 export type InvoiceFormatPdfLine = {
   /** Invoice line or job charge id when hydrated from a live record. */
@@ -107,6 +110,25 @@ export type InvoiceFormatPdfData = {
   subtotal?: string;
   tax?: string;
   total?: string;
+  /** Ready-to-print ledger, aging, voucher or statement data for Accounts finance faces. */
+  finance?: AccountsFinanceData;
+  /** Unpaid invoices of the customer, for Accounts invoices that list them. */
+  outstanding?: Pick<AccountsFinanceData, 'rows' | 'aging'>;
+  /** The credit note chosen on the reports screen, for Credit Note Report Format-1…10. */
+  creditNote?: CreditNoteReportRecord;
+  /** The debit note chosen on the reports screen, for Debit Note Report Format-1…10. */
+  debitNote?: DebitNoteReportRecord;
+  /** Figures stored on the invoice record. `lineSum` is the line total they belong to. Used by Accounts faces. */
+  storedTotals?: {
+    subtotal?: number;
+    tax?: number;
+    total?: number;
+    paid?: number;
+    balance?: number;
+    exchangeRate?: number;
+    taxRate?: number;
+    lineSum?: number;
+  };
   /** Cargo figures from the job or shipment. Omitted when the record has none. */
   pieces?: string;
   grossWeight?: string;

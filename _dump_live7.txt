@@ -1,0 +1,279 @@
+==== f2
+Reference No.                            x=167.3 y=570.0
+INCO Terms                               x=200.3 y=302.0
+Amount / Qty                             x=226.9 y=254.5
+FCY Amount                               x=226.9 y=373.3
+Taxable                                  x=226.9 y=437.0
+Non Taxable                              x=226.9 y=484.7
+Total Amount (INR)                       x=226.9 y=758.2
+Tax                                      x=298.3 y=645.1
+Amount (INR)                             x=298.3 y=768.5
+Terms                                    x=381.7 y=22.0
+Bank Details                             x=408.9 y=22.0
+FEC128932                                x=145.3 y=380.0
+LIBRA                                    x=167.3 y=380.0
+FEC128932                                x=145.3 y=380.0
+LIBRA                                    x=167.3 y=380.0
+AED                                      x=177.3 y=648.0
+Reference No.                            x=188.3 y=568.0
+FEC128932                                x=188.3 y=648.0
+INCO Terms                               x=200.3 y=302.0
+Ocean Freight                            x=241.7 y=22.0
+12,000.00                                x=241.7 y=280.8
+AED                                      x=241.7 y=310.6
+12,000.00                                x=241.7 y=407.5
+12,000.00                                x=241.7 y=800.9
+12,000.00                                x=282.3 y=800.9
+TAX INVOICE                              x=97.7 y=376.3
+FEC128932                                x=145.3 y=380.0
+LIBRA                                    x=167.3 y=380.0
+FEC128932                                x=145.3 y=380.0
+LIBRA                                    x=167.3 y=380.0
+AED                                      x=177.3 y=648.0
+Reference No.                            x=188.3 y=568.0
+FEC128932                                x=188.3 y=648.0
+INCO Terms                               x=200.3 y=302.0
+Amount / Qty                             x=227.4 y=254.5
+FCY Amount                               x=227.4 y=373.3
+Taxable                                  x=227.4 y=437.0
+Non Taxable                              x=227.4 y=484.7
+Total Amount (INR)                       x=227.4 y=758.2
+12,000.00                                x=338.3 y=802.4
+Terms                                    x=389.4 y=22.0
+Bank Details                             x=415.9 y=22.0
+Amount / Qty                             x=227.6 y=254.5
+FCY Amount                               x=227.6 y=373.3
+Taxable                                  x=227.6 y=437.0
+Non Taxable                              x=227.6 y=484.7
+Total Amount (INR)                       x=227.6 y=758.2
+==== f3
+Tax                                      x=489.0 y=468.6
+Amount (AED)                             x=519.7 y=468.6
+Reference No. :                          x=69.7 y=552.3
+Amount (AED)                             x=516.3 y=528.5
+Terms and conditions                     x=16.6 y=390.0
+Payment shall be made for full amount on x=16.6 y=299.0
+Please use Invoice Number or BL number f x=16.6 y=262.8
+Terms and Conditions                     x=16.0 y=237.4
+Tax                                      x=489.0 y=442.1
+Amount (AED)                             x=519.7 y=442.1
+Amount (AED)                             x=516.3 y=502.0
+AED                                      x=462.1 y=491.3
+AED                                      x=462.1 y=480.5
+AED                                      x=462.1 y=469.8
+AED                                      x=462.1 y=459.1
+Terms and conditions                     x=16.6 y=363.5
+Payment shall be made for full amount on x=16.6 y=272.5
+Please use Invoice Number or BL number f x=16.6 y=236.3
+Terms and Conditions                     x=16.0 y=210.9
+Reference No. :                          x=69.7 y=525.8
+LIBRA                                    x=128.0 y=575.4
+LIBRA                                    x=128.0 y=575.4
+AED                                      x=408.9 y=526.8
+FEC128932                                x=128.0 y=604.8
+FEC128932                                x=128.0 y=526.8
+Ocean Freight                            x=17.2 y=484.0
+AED                                      x=454.2 y=484.0
+12,000.00                                x=539.6 y=484.0
+12,000.00                                x=539.6 y=417.2
+Tax                                      x=489.0 y=442.1
+Amount (AED)                             x=519.7 y=442.1
+Amount (AED)                             x=516.3 y=502.0
+TAX INVOICE - JOB/FE/11/26/00029         x=221.2 y=732.0
+Terms and conditions                     x=16.6 y=346.3
+Payment shall be made for full amount on x=16.6 y=255.3
+Please use Invoice Number or BL number f x=16.6 y=219.1
+Terms and Conditions                     x=16.0 y=193.7
+Amount (AED)                             x=516.3 y=502.0
+AED                                      x=408.9 y=526.8
+LIBRA                                    x=128.0 y=575.4
+FEC128932                                x=128.0 y=604.8
+Amount (AED)                             x=516.3 y=502.0
+Terms and conditions                     x=16.6 y=346.3
+Payment shall be made for full amount on x=16.6 y=255.3
+Please use Invoice Number or BL number f x=16.6 y=219.1
+Terms and Conditions                     x=16.0 y=193.7
+Terms and conditions                     x=16.6 y=346.3
+Payment shall be made for full amount on x=16.6 y=255.3
+Please use Invoice Number or BL number f x=16.6 y=219.1
+Terms and Conditions                     x=16.0 y=193.7
+Terms and conditions                     x=16.6 y=346.3
+Payment shall be made for full amount on x=16.6 y=255.3
+Please use Invoice Number or BL number f x=16.6 y=219.1
+Terms and Conditions                     x=16.0 y=193.7
+Terms and conditions                     x=16.6 y=346.3
+Payment shall be made for full amount on x=16.6 y=255.3
+Please use Invoice Number or BL number f x=16.6 y=219.1
+Terms and Conditions                     x=16.0 y=193.7
+Payment shall be made for full amount on x=16.6 y=255.3
+Please use Invoice Number or BL number f x=16.6 y=219.1
+==== f4
+Reference No.                            x=304.0 y=594.7
+Amount / Qty                             x=293.8 y=535.2
+Amount (AED)                             x=518.3 y=535.2
+AED                                      x=473.1 y=434.7
+Terms and conditions                     x=25.0 y=419.2
+Payment shall be made for full amount on x=25.0 y=347.8
+Please use Invoice Number or BL number f x=25.0 y=308.2
+Amount / Qty                             x=293.8 y=524.3
+Tax %                                    x=350.9 y=524.3
+FCY Amount                               x=386.6 y=524.3
+Amount (AED)                             x=518.3 y=524.3
+AED                                      x=230.8 y=511.7
+AED                                      x=230.8 y=498.7
+AED                                      x=230.8 y=485.7
+AED                                      x=230.8 y=472.7
+AED                                      x=473.1 y=423.8
+Terms and conditions                     x=25.0 y=408.3
+Payment shall be made for full amount on x=25.0 y=336.9
+Please use Invoice Number or BL number f x=25.0 y=297.3
+Reference No.                            x=304.0 y=581.3
+LIBRA                                    x=395.9 y=595.4
+AED                                      x=395.9 y=569.4
+FEC128932                                x=100.9 y=635.8
+FEC128932                                x=395.9 y=582.4
+Ocean Freight                            x=22.0 y=513.5
+12,000.00                                x=312.3 y=513.5
+AED                                      x=230.0 y=513.5
+12,000.00                                x=403.3 y=513.5
+12,000.00                                x=540.9 y=513.5
+12,000.00                                x=540.9 y=445.4
+12,000.00                                x=540.9 y=423.8
+Amount / Qty                             x=293.8 y=524.3
+Tax %                                    x=350.9 y=524.3
+FCY Amount                               x=386.6 y=524.3
+Amount (AED)                             x=518.3 y=524.3
+TAX INVOICE                              x=252.8 y=725.3
+Amount / Qty                             x=293.8 y=524.3
+Tax %                                    x=350.9 y=524.3
+FCY Amount                               x=386.6 y=524.3
+Amount (AED)                             x=518.3 y=524.3
+AED                                      x=395.9 y=569.4
+LIBRA                                    x=395.9 y=595.4
+Amount / Qty                             x=293.8 y=524.3
+Tax %                                    x=350.9 y=524.3
+FCY Amount                               x=386.6 y=524.3
+Amount (AED)                             x=518.3 y=524.3
+Payment shall be made for full amount on x=25.0 y=336.9
+Please use Invoice Number or BL number f x=25.0 y=297.3
+Payment shall be made for full amount on x=25.0 y=336.9
+Please use Invoice Number or BL number f x=25.0 y=297.3
+Payment shall be made for full amount on x=25.0 y=336.9
+Please use Invoice Number or BL number f x=25.0 y=297.3
+Payment shall be made for full amount on x=25.0 y=336.9
+Please use Invoice Number or BL number f x=25.0 y=297.3
+AED                                      x=230.0 y=513.5
+12,000.00                                x=316.9 y=513.5
+12,000.00                                x=390.0 y=513.5
+12,000.00                                x=530.0 y=513.5
+LIBRA                                    x=395.9 y=594.3
+Amount / Qty                             x=293.8 y=524.3
+Tax %                                    x=350.9 y=524.3
+FCY Amount                               x=386.6 y=524.3
+Amount (AED)                             x=500.0 y=524.3
+AED                                      x=230.0 y=513.5
+12,000.00                                x=316.9 y=513.5
+12,000.00                                x=390.0 y=513.5
+12,000.00                                x=530.0 y=513.5
+Terms and conditions                     x=25.0 y=408.3
+Payment shall be made for full amount on x=25.0 y=336.9
+Please use Invoice Number or BL number f x=25.0 y=297.3
+Reference No.                            x=304.0 y=594.7
+AED                                      x=230.0 y=513.5
+12,000.00                                x=316.9 y=513.5
+12,000.00                                x=390.0 y=513.5
+Amount / Qty                             x=293.8 y=524.3
+Tax %                                    x=350.9 y=524.3
+FCY Amount                               x=386.6 y=524.3
+Amount (AED)                             x=500.0 y=524.3
+Payment shall be made for full amount on x=25.0 y=336.9
+Please use Invoice Number or BL number f x=25.0 y=297.3
+==== f5
+Tax                                      x=473.3 y=410.4
+Amount (INR)                             x=524.5 y=410.4
+Reference No.                            x=20.6 y=598.1
+INCO Terms                               x=20.6 y=577.7
+Amount                                   x=253.2 y=547.2
+Amount                                   x=369.4 y=538.1
+Taxable                                  x=406.9 y=547.2
+Amount                                   x=406.4 y=538.1
+Amount                                   x=443.4 y=533.6
+Tax%                                     x=479.2 y=542.7
+Tax                                      x=513.5 y=547.2
+Amount                                   x=505.1 y=538.1
+Amount                                   x=543.5 y=542.7
+Terms                                    x=15.5 y=338.6
+Bank Details                             x=15.5 y=287.7
+Tax                                      x=473.3 y=389.1
+Amount (INR)                             x=524.5 y=389.1
+Amount                                   x=253.2 y=525.9
+Amount                                   x=369.4 y=516.8
+Taxable                                  x=406.9 y=525.9
+Amount                                   x=406.4 y=516.8
+Taxable                                  x=444.0 y=521.4
+Amount                                   x=443.4 y=512.3
+Tax%                                     x=479.2 y=521.4
+Tax                                      x=513.5 y=525.9
+Amount                                   x=505.1 y=516.8
+Amount                                   x=543.5 y=521.4
+Terms                                    x=15.5 y=317.3
+Bank Details                             x=15.5 y=266.4
+Reference No.                            x=20.6 y=571.7
+INCO Terms                               x=20.6 y=551.3
+LIBRA                                    x=133.6 y=611.1
+AED                                      x=415.7 y=571.7
+FEC128932                                x=133.6 y=641.6
+FEC128932                                x=133.6 y=571.7
+Ocean Freight                            x=17.7 y=498.2
+12,000.00                                x=252.0 y=498.2
+AED                                      x=289.8 y=498.2
+12,000.00                                x=369.1 y=498.2
+12,000.00                                x=540.7 y=498.2
+12,000.00                                x=540.7 y=405.5
+Tax                                      x=473.3 y=389.1
+Amount (INR)                             x=524.5 y=389.1
+Amount                                   x=253.2 y=525.9
+Amount                                   x=369.4 y=516.8
+Amount                                   x=406.4 y=516.8
+Taxable                                  x=406.9 y=525.9
+Amount                                   x=443.4 y=512.3
+Taxable                                  x=444.0 y=521.4
+Tax%                                     x=479.2 y=521.4
+Amount                                   x=505.1 y=516.8
+Tax                                      x=513.5 y=525.9
+Amount                                   x=543.5 y=521.4
+Terms                                    x=15.5 y=300.1
+Bank Details                             x=15.5 y=249.2
+Amount                                   x=253.2 y=525.9
+Amount                                   x=369.4 y=516.8
+Amount                                   x=406.4 y=516.8
+Taxable                                  x=406.9 y=525.9
+Amount                                   x=443.4 y=512.3
+Taxable                                  x=444.0 y=521.4
+Tax%                                     x=479.2 y=521.4
+Amount                                   x=505.1 y=516.8
+Tax                                      x=513.5 y=525.9
+Amount                                   x=543.5 y=521.4
+AED                                      x=415.7 y=571.7
+Amount                                   x=253.2 y=525.9
+Amount                                   x=369.4 y=516.8
+Amount                                   x=406.4 y=516.8
+Taxable                                  x=406.9 y=525.9
+Amount                                   x=443.4 y=512.3
+Taxable                                  x=444.0 y=521.4
+Tax%                                     x=479.2 y=521.4
+Amount                                   x=505.1 y=516.8
+Tax                                      x=513.5 y=525.9
+Amount                                   x=543.5 y=521.4
+Reference No.                            x=20.6 y=576.0
+FEC128932                                x=132.6 y=576.0
+INCO Terms                               x=20.6 y=556.0
+AED                                      x=414.1 y=576.0
+12,000.00                                x=248.0 y=498.2
+AED                                      x=293.5 y=498.2
+Terms                                    x=15.5 y=300.1
+Ocean Freight                            x=17.7 y=498.2
+12,000.00                                x=248.0 y=498.2
+AED                                      x=293.5 y=498.2
+12,000.00                                x=406.9 y=498.2
+12,000                                   x=574.0 y=498.2

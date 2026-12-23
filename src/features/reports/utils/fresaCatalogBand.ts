@@ -6,6 +6,11 @@ import {
   isOfficialInvoiceReportFormatNumber,
   parseInvoiceFormatNumber,
 } from '../constants/invoiceFormatCatalogNames';
+import {
+  compareFresaInvoiceSection,
+  fresaInvoiceSectionName,
+  isFresaInvoiceSectionCode,
+} from '../constants/fresaInvoiceSection';
 
 /** Band order inside each Fresa page column (matches sample-report-formats scanning). */
 export const FRESA_COLUMN_BAND_ORDER: Record<FresaPageColumnId, FresaCatalogSectionId[]> = {
@@ -23,9 +28,11 @@ export function fresaCatalogBandForTemplate(t: ReportTemplate): FresaCatalogSect
   const name = (t.name || '').toUpperCase();
   const family = (t.family || '').toLowerCase();
 
-  // LEFTOVER_* always belongs in Additional Formats — never Invoice Formats.
-  // (Name often contains "Invoice", which used to pull Jasper leftovers into the
-  // Invoice band and make S.No 28+ mirror the Fresa leftover sequence.)
+  // Official Invoice Formats section (116 rows) stays together, including the
+  // Jasper leftover names that the Fresa page lists inside that section.
+  if (isFresaInvoiceSectionCode(code)) return 'invoice';
+
+  // Other LEFTOVER_* rows stay in Additional Formats.
   if (code.startsWith('LEFTOVER_')) return 'leftover';
 
   if (/^HAWB_|HAWB/.test(code) || /\bHAWB\b/.test(name)) return 'hawb';
@@ -46,7 +53,8 @@ export function fresaCatalogBandForTemplate(t: ReportTemplate): FresaCatalogSect
 
   if (/FG_INVOICE|TAX_INVOICE|DEBIT_NOTE/.test(code) || /INVOICE/.test(name)) {
     if (family === 'finance' && !/INVOICE/.test(code) && !/INVOICE/.test(name)) return 'accounts';
-    return 'invoice';
+    // FG / RPM twins that are not on the official Invoice Formats list stay additional.
+    return 'leftover';
   }
   if (
     /JOURNAL_VOUCHER|PAYMENT_VOUCHER|PROFIT_AND_LOSS|TRIAL_BALANCE|LEDGER|RECEIPT/.test(code) ||
@@ -96,7 +104,7 @@ export function groupColumnIntoBands(
     out.push({
       id,
       title: fresaCatalogBandTitle(id),
-      items: [...list].sort(compare),
+      items: sortBandItems(id, list, compare),
     });
   }
   for (const [id, list] of buckets) {
@@ -104,8 +112,22 @@ export function groupColumnIntoBands(
     out.push({
       id,
       title: fresaCatalogBandTitle(id),
-      items: [...list].sort(compare),
+      items: sortBandItems(id, list, compare),
     });
   }
   return out;
+}
+
+function sortBandItems(
+  id: FresaCatalogSectionId,
+  list: ReportTemplate[],
+  compare: (a: ReportTemplate, b: ReportTemplate) => number,
+): ReportTemplate[] {
+  const named = list.map((item) =>
+    id === 'invoice' ? { ...item, name: fresaInvoiceSectionName(item.code, item.name) } : item,
+  );
+  if (id !== 'invoice') return named.sort(compare);
+  return named.sort(
+    (a, b) => compareFresaInvoiceSection(a.code, b.code) || compare(a, b),
+  );
 }

@@ -69,9 +69,11 @@ import {
 import {
   INVOICE_INDIA_REFERENCE_CODE,
   invoiceHeadingBold,
+  invoiceIndiaChargeGridLines,
   invoiceIndiaFields,
   invoiceIndiaLetterhead,
   keepInvoiceIndiaLabel,
+  skipInvoiceIndiaChargeRowLine,
 } from './invoiceIndiaReference';
 import { ACTIVITY_COMPLETED_JOBS_CODE } from './activityCompletedJobsWorkbook';
 import { HAWB_DRAFT2_LAYOUT } from '../hawb/official/layouts/hawbDraft2.layout';
@@ -420,6 +422,14 @@ export async function generateReferenceAccuratePdf(
     face,
     data,
     keepLabel: builder.keepLabel,
+    labelText:
+      key === INVOICE_INDIA_REFERENCE_CODE
+        ? (text) => {
+            const live = String(data.currencyCode || '').trim().toUpperCase();
+            if (!/^[A-Z]{3}$/.test(live) || live === 'INR') return text;
+            return text.replace(/\(INR\)/g, `(${live})`).replace(/\bINR\b/g, live);
+          }
+        : undefined,
     fields: builder.fields(data),
     letterhead: letterheadFor(key, data),
     logoUrl: data.logoUrl || resolveCommercialPdfLogoUrl() || undefined,
@@ -452,9 +462,16 @@ export async function generateReferenceAccuratePdf(
             : undefined,
     barcode: barcodeFor(key, data),
     chromeRects: [...(airChrome?.rects || []), ...arrivalBarcodeWipe],
-    chromeLines: airChrome?.lines,
+    chromeLines: [
+      ...(airChrome?.lines || []),
+      ...(key === INVOICE_INDIA_REFERENCE_CODE ? invoiceIndiaChargeGridLines(data) : []),
+    ],
     skipFaceFill: airFace ? skipAirQuotationFaceFill : undefined,
-    skipFaceLine: airFace ? skipAirQuotationFaceLine : undefined,
+    skipFaceLine: airFace
+      ? skipAirQuotationFaceLine
+      : key === INVOICE_INDIA_REFERENCE_CODE && (data.lines || []).length
+        ? skipInvoiceIndiaChargeRowLine
+        : undefined,
   });
   const blob = new Blob([bytes], { type: 'application/pdf' });
   return { blob, preview: previewFor(key) };

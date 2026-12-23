@@ -12,6 +12,7 @@ import { filterRegistry, getRegistryByCode } from '../data/fresaReportRegistry';
 import type { ReportFamily, ReportTemplate } from '../types/reportCatalog.types';
 import { reportContextLabel, reportFamilyLabel } from '../types/reportCatalog.types';
 import { metaToTemplate } from '../utils/normalizeReportCatalog';
+import { isInvoiceDuplicateCatalogCode } from '../utils/invoiceDuplicateCatalog';
 import { reportFamilyAllowed } from '../utils/reportModuleAccess';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -69,10 +70,15 @@ import { hasSeaDocsExtraFormatUiLayout } from '../data/seaDocsExtraFormatUiLayou
 import { hasLeftoverFormatUiLayout } from '../data/leftoverFormatUiLayouts';
 import {
   hasAnyFormatUiLayout,
+  findRegisteredFormatCatalogEntry,
   listAllRegisteredFormatCatalogEntries,
   resolveAnyFormatUiLayout,
 } from '../data/resolveAnyFormatUiLayout';
 import { isDistinctLayoutCode } from '../data/sharedLayoutSource';
+import {
+  fresaInvoiceSectionName,
+  isFresaInvoiceSectionCode,
+} from '../constants/fresaInvoiceSection';
 import { catalogSharedLayoutHint } from '../utils/catalogSharedLayoutHint';
 import { resolveCatalogFormatStatus } from '../utils/catalogFormatStatus';
 import { getReportEnrichment } from '../registry';
@@ -439,11 +445,26 @@ export default function ReportCatalogPage() {
     const q = searchQuery.trim().toLowerCase();
     const rows: ReportTemplate[] = [];
     registeredLayoutEntries.forEach((entry, index) => {
-      if (!reportFamilyAllowed(entry.family, enabledModules)) return;
-      if (familyAllow && !familyAllow.has(entry.family as ReportFamily)) return;
-      if (family !== 'all' && !familyAllow && entry.family !== family) return;
+      const officialInvoice = isFresaInvoiceSectionCode(entry.code);
+      if (!reportFamilyAllowed(entry.family, enabledModules) && !officialInvoice) return;
+      if (
+        familyAllow &&
+        !familyAllow.has(entry.family as ReportFamily) &&
+        !(contextFilter === 'invoice' && officialInvoice)
+      ) {
+        return;
+      }
+      if (
+        family !== 'all' &&
+        !familyAllow &&
+        entry.family !== family &&
+        !(contextFilter === 'invoice' && officialInvoice)
+      ) {
+        return;
+      }
       if (
         contextFilter !== 'all' &&
+        !officialInvoice &&
         !(entry.contexts ?? []).includes(
           contextFilter as 'job' | 'quotation' | 'list' | 'invoice' | 'gl' | 'wms' | 'party',
         )
@@ -459,6 +480,7 @@ export default function ReportCatalogPage() {
       }
       // Entity deep-link: only formats whose contexts fit this invoice/quote/job/…
       if (
+        !officialInvoice &&
         !templateCompatibleWithEntityContext(
           { contexts: entry.contexts ?? [] },
           reportContext,
@@ -469,33 +491,40 @@ export default function ReportCatalogPage() {
       if (
         distinctLayoutsOnly &&
         !isDistinctLayoutCode(entry.code) &&
+        !isFresaInvoiceSectionCode(entry.code) &&
         entry.code.toUpperCase() !== selectedCode.toUpperCase()
       ) {
         return;
       }
       const live = liveByCode.get(entry.code.toUpperCase());
       if (live) {
-        rows.push(live);
+        rows.push({
+          ...live,
+          name: fresaInvoiceSectionName(entry.code, live.name),
+          family: isFresaInvoiceSectionCode(entry.code) ? entry.family : live.family,
+        });
         return;
       }
       const meta = getRegistryByCode(entry.code);
-      rows.push(
-        meta
-          ? metaToTemplate(meta, index)
-          : metaToTemplate(
-              {
-                code: entry.code,
-                name: entry.name,
-                family: entry.family,
-                contexts: entry.contexts,
-                formats: ['PDF'],
-                gapStatus: 'covered_document_pdf',
-                rolloutPhase: 1,
-                defaultParams: [],
-              },
-              index,
-            ),
-      );
+      const built = meta
+        ? metaToTemplate(meta, index)
+        : metaToTemplate(
+            {
+              code: entry.code,
+              name: entry.name,
+              family: entry.family,
+              contexts: entry.contexts,
+              formats: ['PDF'],
+              gapStatus: 'covered_document_pdf',
+              rolloutPhase: 1,
+              defaultParams: [],
+            },
+            index,
+          );
+      rows.push({
+        ...built,
+        name: fresaInvoiceSectionName(entry.code, built.name),
+      });
     });
     return rows;
   }, [
@@ -780,6 +809,26 @@ export default function ReportCatalogPage() {
             leftover.contexts[0] === 'invoice'
               ? [{ name: 'invoice_id', label: 'Invoice', type: 'uuid', required: true }]
               : [{ name: 'job_id', label: 'Job', type: 'uuid', required: true }],
+        },
+        0,
+      );
+    }
+
+    // Codes listed once under Invoice Formats still open from their own links.
+    const unlisted = isInvoiceDuplicateCatalogCode(selectedCode)
+      ? findRegisteredFormatCatalogEntry(selectedCode)
+      : undefined;
+    if (unlisted) {
+      return metaToTemplate(
+        {
+          code: unlisted.code,
+          name: unlisted.name,
+          family: unlisted.family,
+          contexts: unlisted.contexts,
+          formats: ['PDF'],
+          rolloutPhase: 1,
+          gapStatus: 'covered_document_pdf',
+          defaultParams: [],
         },
         0,
       );

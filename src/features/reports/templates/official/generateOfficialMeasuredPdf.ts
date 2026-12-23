@@ -7,6 +7,7 @@ import {
   ensureReportBrandingChrome,
   getReportBrandingSlots,
   isFgRpmMeasuredInvoiceCode,
+  isRpmInvoiceMeasuredCode,
 } from './brandingSlots';
 import {
   assertNoFresaIdentity,
@@ -693,22 +694,31 @@ function pickFont(fonts: FaceFonts, text: string, bold: boolean): PDFFont {
 function fitLineToWidth(font: PDFFont, text: string, size: number, maxWidth: number): string {
   const cleaned = String(text || '').trim();
   if (!cleaned) return '';
-  if (font.widthOfTextAtSize(cleaned, size) <= maxWidth) return cleaned;
-  const words = cleaned.split(/\s+/).filter(Boolean);
-  if (words.length > 1) {
-    let fitted = '';
-    for (const word of words) {
-      const next = fitted ? `${fitted} ${word}` : word;
-      if (fitted && font.widthOfTextAtSize(next, size) > maxWidth) break;
-      fitted = next;
+  // Keep the full string. Callers that have a column must wrap or shrink;
+  // dropping the tail or clipping glyphs hides live invoice values.
+  void font;
+  void size;
+  void maxWidth;
+  return cleaned;
+}
+
+/** Break one token that is wider than the cell. Every character is kept. */
+function splitTokenToWidth(font: PDFFont, token: string, size: number, maxWidth: number): string[] {
+  if (!token) return [];
+  if (font.widthOfTextAtSize(token, size) <= maxWidth) return [token];
+  const parts: string[] = [];
+  let current = '';
+  for (const ch of token) {
+    const next = current + ch;
+    if (current && font.widthOfTextAtSize(next, size) > maxWidth) {
+      parts.push(current);
+      current = ch;
+    } else {
+      current = next;
     }
-    if (fitted) return fitted;
   }
-  let clipped = cleaned;
-  while (clipped.length > 1 && font.widthOfTextAtSize(clipped, size) > maxWidth) {
-    clipped = clipped.slice(0, -1);
-  }
-  return clipped;
+  if (current) parts.push(current);
+  return parts;
 }
 
 function wrapTextToWidth(
@@ -726,39 +736,51 @@ function wrapTextToWidth(
     .map((p) => p.trim())
     .filter(Boolean);
   if (!rawParagraphs.length) return [];
+  const width = Math.max(8, maxWidth);
   const lines: string[] = [];
   for (const paragraph of rawParagraphs) {
-    if (lines.length >= maxLines) break;
-    if (maxLines - lines.length < 2) {
-      // Final available line: fit whole words inside the column (no mid-word spill).
-      lines.push(fitLineToWidth(font, paragraph, size, maxWidth));
-      continue;
-    }
-    if (font.widthOfTextAtSize(paragraph, size) <= maxWidth) {
+    if (font.widthOfTextAtSize(paragraph, size) <= width) {
       lines.push(paragraph);
       continue;
     }
     const words = paragraph.split(/\s+/).filter(Boolean);
     let current = '';
-    let i = 0;
-    while (i < words.length) {
-      const word = words[i]!;
-      const next = current ? `${current} ${word}` : word;
-      if (current && font.widthOfTextAtSize(next, size) > maxWidth) {
-        lines.push(current);
-        current = '';
-        if (lines.length >= maxLines - 1) {
-          lines.push(fitLineToWidth(font, words.slice(i).join(' '), size, maxWidth));
-          return lines.slice(0, maxLines);
+    const flush = () => {
+      if (current) lines.push(current);
+      current = '';
+    };
+    for (const word of words) {
+      const pieces =
+        font.widthOfTextAtSize(word, size) > width
+          ? splitTokenToWidth(font, word, size, width)
+          : [word];
+      for (const piece of pieces) {
+        const next = current ? `${current} ${piece}` : piece;
+        if (current && font.widthOfTextAtSize(next, size) > width) {
+          flush();
+          current = piece;
+        } else {
+          current = next;
         }
-        continue;
       }
-      current = next;
-      i += 1;
     }
-    if (current) lines.push(current);
+    flush();
   }
-  return lines.slice(0, maxLines);
+  // maxLines is a layout hint for the caller. Returning every wrapped line
+  // keeps the live value intact; the caller shrinks or opens rows to fit.
+  void maxLines;
+  return lines;
+}
+
+/** Set while an invoice measured face is drawing, so overflow wraps at the pin size. */
+let invoiceReferenceTextPass = false;
+
+function invoiceFaceUsesReferenceText(code: string): boolean {
+  return (
+    /^(INVOICE_REPORT_FORMAT_|PURCHASE_INVOICE_|PROFORMA_INVOICE_|LEFTOVER_INVOICE_|LEFTOVER_PROFORMA_INVOICE_|LEFTOVER_SIMPLE_INVOICE|LEFTOVER_STANDARD_|LEFTOVER_TAX_INVOICE|LEFTOVER_WAREHOUSE_|LEFTOVER_LAND_FREIGHT_|LEFTOVER_OVERSEAS_DEBIT_|LEFTOVER_SAUDI_TAX_|OUTSTANDING_LETTER_REPORT_FORMAT_5)/i.test(
+      code,
+    ) || isRpmInvoiceMeasuredCode(code)
+  );
 }
 
 function drawSafeText(
@@ -784,38 +806,50 @@ function drawSafeText(
     !fontIsStandardHelvetica(font);
   let printable =
     font === fonts.arabic
-      ? cleaned.slice(0, 800)
+      ? cleaned
       : keepLatinExt
-        ? latinExtendedLabel(cleaned).slice(0, 800)
-        : winAnsiLabel(cleaned).slice(0, 800);
+        ? latinExtendedLabel(cleaned)
+        : winAnsiLabel(cleaned);
   if (!printable) return;
   // HAWB Draft-1 pin uses 4–5pt legal/micro labels — do not clamp those up to 6.
-  const fontSize = Math.max(4, Math.min(size || 8, 18));
-  // boxWidth clips both alignments — right letterhead (Format-1 hub/email) must
-  // not spill into the next contact baseline or past the logo column.
+  let fontSize = Math.max(4, Math.min(size || 8, 18));
+  // Long live values wrap at the reference size. Short table headers stay on
+  // one line and shrink only when the pin column is narrower than the label.
+  // Rotated Format-2 text stays on one run.
+  const invoiceOverflow =
+    Boolean(boxWidth && boxWidth > 0) &&
+    font.widthOfTextAtSize(printable, fontSize) > (boxWidth || 0) + 0.4;
+  const invoiceLongValue =
+    printable.length > 22 || printable.trim().split(/\s+/).length > 3;
+  if (
+    invoiceReferenceTextPass &&
+    textRotateDeg === 0 &&
+    invoiceOverflow &&
+    invoiceLongValue
+  ) {
+    const lines = wrapTextToWidth(font, printable, fontSize, boxWidth, 8);
+    const leading = fontSize + 1.35;
+    lines.forEach((line, index) => {
+      const lineWidth = font.widthOfTextAtSize(line, fontSize);
+      let lineX = x;
+      if (align === 'right') {
+        lineX = Math.max(8, x + boxWidth - lineWidth);
+      }
+      page.drawText(line, {
+        x: lineX,
+        y: y - index * leading,
+        size: fontSize,
+        font,
+        color,
+      });
+    });
+    return;
+  }
+  // boxWidth keeps both alignments inside the column. Shrink the full string
+  // so labels and live values stay inside the cell and are not clipped.
   if (boxWidth && boxWidth > 0) {
-    // Whole-word fit first; only char-clip a single unbreakable token.
-    const words = printable.split(/\s+/).filter(Boolean);
-    if (words.length > 1) {
-      let fitted = '';
-      for (const word of words) {
-        const next = fitted ? `${fitted} ${word}` : word;
-        if (fitted && font.widthOfTextAtSize(next, fontSize) > boxWidth) break;
-        fitted = next;
-      }
-      printable = fitted || printable;
-    }
-    while (printable.length > 1 && font.widthOfTextAtSize(printable, fontSize) > boxWidth) {
-      const breakAt = Math.max(
-        printable.lastIndexOf('-'),
-        printable.lastIndexOf('/'),
-        printable.lastIndexOf('_'),
-      );
-      if (breakAt > 4) {
-        printable = printable.slice(0, breakAt);
-        continue;
-      }
-      printable = printable.slice(0, -1);
+    while (fontSize > 3.2 && font.widthOfTextAtSize(printable, fontSize) > boxWidth) {
+      fontSize -= 0.15;
     }
   }
   let drawX = x;
@@ -908,6 +942,44 @@ function inferOuterFrame(
   }
   if (topY - bottomY < heightPt * 0.4) return null;
   return { left: left.x, right: right.x, top: topY, bottom: bottomY };
+}
+
+function isInvoiceMeasuredFaceCode(code: string): boolean {
+  return (
+    /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_/i.test(
+      code,
+    ) || isRpmInvoiceMeasuredCode(code)
+  );
+}
+
+/** RPM invoices often paint the page box as tall gray rails, not long vector rules. */
+function inferInvoicePageRailFrame(
+  facePage: OfficialMeasuredFace['pages'][number],
+  widthPt: number,
+  heightPt: number,
+): PageFrame | null {
+  const rails = (facePage.rects || []).filter((rect) => {
+    const w = Number(rect[2] || 0);
+    const h = Number(rect[3] || 0);
+    return Number(rect[7] || 0) === 1 && w > 0.4 && w <= 3.2 && h >= heightPt * 0.45;
+  });
+  if (rails.length < 2) return null;
+  const leftRail = rails.reduce((best, rect) =>
+    Number(rect[0] || 0) < Number(best[0] || 0) ? rect : best,
+  );
+  const rightRail = rails.reduce((best, rect) =>
+    Number(rect[0] || 0) > Number(best[0] || 0) ? rect : best,
+  );
+  const left = Number(leftRail[0] || 0);
+  const right = Number(rightRail[0] || 0) + Number(rightRail[2] || 0);
+  if (right - left < widthPt * 0.4) return null;
+  const top = Math.max(
+    Number(leftRail[1] || 0) + Number(leftRail[3] || 0),
+    Number(rightRail[1] || 0) + Number(rightRail[3] || 0),
+  );
+  const bottom = Math.min(Number(leftRail[1] || 0), Number(rightRail[1] || 0));
+  if (top - bottom < heightPt * 0.4) return null;
+  return { left, right, top, bottom };
 }
 
 /** Re-stroke the outer frame so branding wipes cannot leave a broken box. */
@@ -2911,24 +2983,14 @@ function applyBrandingSlots(
           .slice(0, 3)
     : isInvoiceFmt3 || isInvoiceFmt11
       ? [
-          // Format-3/11 pin letterhead: address crumbs + WEB above TAX INVOICE bar.
-          (data.companyAddress || '')
-            .split(/[,\n]/)[0]
-            ?.trim()
-            .replace(/\s+/g, ' ')
-            .slice(0, 56) || '',
-          (data.companyAddress || '')
-            .split(/[,\n]/)
-            .slice(1)
-            .join(',')
-            .trim()
-            .replace(/\s+/g, ' ')
-            .slice(0, 56) || '',
-          data.companyPhone ? String(data.companyPhone).trim().slice(0, 28) : '',
-          data.companyEmail ? String(data.companyEmail).trim().slice(0, 42) : '',
+          // Format-3/11: wrap the full org address, then phone / email / WEB.
+          ...packInvoiceLetterheadLines([data.companyAddress], 52, 3),
+          data.companyPhone ? String(data.companyPhone).trim() : '',
           data.companyWeb
-            ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim().slice(0, 40)}`
-            : '',
+            ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim()}`
+            : data.companyEmail
+              ? String(data.companyEmail).trim()
+              : '',
         ]
           .filter(Boolean)
           .slice(0, 5)
@@ -3008,7 +3070,7 @@ function applyBrandingSlots(
               : [
                   ...packInvoiceLetterheadLines(
                     [data.companyAddress],
-                    isInvoiceFmt4 || isInvoiceFmt8 ? 58 : 62,
+                    isInvoiceFmt4 || isInvoiceFmt8 ? 54 : 58,
                     3,
                   ),
                   data.companyPhone ? String(data.companyPhone).trim() : '',
@@ -3021,7 +3083,7 @@ function applyBrandingSlots(
           ]
             .filter(Boolean)
             .slice(0, 5)
-      : isInvoiceFmt5 || isInvoiceFmt6
+      : isInvoiceFmt5
         ? (() => {
             const webLine = data.companyWeb
               ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim()}`
@@ -3029,26 +3091,30 @@ function applyBrandingSlots(
             const contact = [data.companyPhone, data.companyEmail]
               .map((part) => String(part || '').trim())
               .filter(Boolean);
-            // Pin keeps WEB on the last letterhead row (y 783.5). Phone/email
-            // share the address rows so WEB is not sliced off the 3-line stack.
-            if (webLine) {
-              return [
-                ...packInvoiceLetterheadLines(
-                  [data.companyAddress, ...contact],
-                  46,
-                  2,
-                ),
-                webLine,
-              ]
-                .filter(Boolean)
-                .slice(0, 3);
+            // Wide slot keeps the live hub address on one row. Phone and email stay
+            // separate unless WEB would add a fourth baseline against the INVOICE bar.
+            const addressLines = packInvoiceLetterheadLines([data.companyAddress], 96, 2);
+            const rows = [...addressLines, ...contact, webLine].filter(Boolean);
+            if (rows.length > 3 && contact.length === 2) {
+              return [...addressLines, contact.join('   '), webLine].filter(Boolean).slice(0, 4);
             }
+            return rows.slice(0, 4);
+          })()
+      : isInvoiceFmt6
+        ? (() => {
+            const webLine = data.companyWeb
+              ? `WEB : ${String(data.companyWeb).replace(/^https?:\/\//i, '').trim()}`
+              : '';
+            const contact = [data.companyPhone, data.companyEmail]
+              .map((part) => String(part || '').trim())
+              .filter(Boolean);
             return [
-              ...packInvoiceLetterheadLines([data.companyAddress], 48, 2),
-              contact.join('  '),
+              ...packInvoiceLetterheadLines([data.companyAddress], 62, 2),
+              ...contact,
+              webLine,
             ]
               .filter(Boolean)
-              .slice(0, 3);
+              .slice(0, 5);
           })()
       : isHblDraft137
       ? [
@@ -3257,7 +3323,7 @@ function applyBrandingSlots(
                 ].filter(Boolean)
               : isInvoiceFmt7
                 ? [
-                    ...packInvoiceLetterheadLines([data.companyAddress], 62, 2),
+                    ...packInvoiceLetterheadLines([data.companyAddress], 56, 3),
                     data.companyPhone ? String(data.companyPhone).trim() : '',
                     data.companyEmail ? String(data.companyEmail).trim() : '',
                   ]
@@ -3265,13 +3331,21 @@ function applyBrandingSlots(
                     .slice(0, 5)
               : /^INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA$/i.test(slots.code || '')
                 ? [
-                    ...packInvoiceLetterheadLines([data.companyAddress], 58, 2),
+                    ...packInvoiceLetterheadLines([data.companyAddress], 54, 2),
                     data.companyPhone ? String(data.companyPhone).trim() : '',
                     data.companyEmail ? String(data.companyEmail).trim() : '',
                   ]
                     .filter(Boolean)
                     .slice(0, 4)
-              : contactLines(data, letterheadStyle);
+              : isRpmInvoiceMeasuredCode(slots.code || '')
+                ? [
+                    ...packInvoiceLetterheadLines([data.companyAddress], 62, 2),
+                    data.companyPhone ? String(data.companyPhone).trim() : '',
+                    data.companyEmail ? String(data.companyEmail).trim() : '',
+                  ]
+                    .filter(Boolean)
+                    .slice(0, 5)
+                : contactLines(data, letterheadStyle);
   const companyAlign = slots.company?.align === 'right' ? 'right' : 'left';
   const band = slots.headerBand;
   // Clamp company into the letterhead strip so chrome never lands on IGM/body.
@@ -3818,8 +3892,8 @@ function applyBrandingSlots(
               ? // Stay above TAX INVOICE @699.3; last contact @765.
                 710
             : isInvoiceFmt5
-              ? // Stay above INVOICE title bar (~760); WEB sits @783.5.
-                782
+              ? // Stay above the INVOICE title bar (top ~777); last contact sits @784.
+                780
         : isFgHblMagicOr10
           ? // Stay above issuer legal floor (H 662 / "Taken in charge…" @655.8).
             Math.max(668, Math.min(...targets.map((b) => b.y)) - 2)
@@ -3975,12 +4049,15 @@ function applyBrandingSlots(
     let lastY = companySlot?.y ?? targets[0]?.y ?? 0;
     // Format-1/3/4/5/6/8/9/10 pin leading ≈9–11pt; never let live hub wrap/crowd into next line.
     const minContactGap =
-      isInvoiceFmt1 ||
+      isInvoiceFmt6
+        ? 6.2
+        : isInvoiceFmt5
+        ? 9
+        : isInvoiceFmt1 ||
       isInvoiceFmt3 ||
       isInvoiceFmt11 ||
       isInvoiceFmt18 ||
       isInvoiceFmt4 ||
-      isInvoiceFmt5 ||
       isInvoiceFmt6 ||
       isInvoiceFmt8 ||
       isInvoiceFmt9 ||
@@ -4007,13 +4084,15 @@ function applyBrandingSlots(
       if (!textRotateDeg && index > 0 && lastY - drawY < minContactGap) {
         drawY =
           lastY -
-          (isInvoiceFmt1 ||
+          (isInvoiceFmt6
+            ? 6.2
+            : isInvoiceFmt5
+            ? 9
+            : isInvoiceFmt1 ||
           isInvoiceFmt3 ||
           isInvoiceFmt11 ||
           isInvoiceFmt18 ||
           isInvoiceFmt4 ||
-          isInvoiceFmt5 ||
-          isInvoiceFmt6 ||
           isInvoiceFmt8 ||
           isInvoiceFmt9 ||
           isInvoiceFmt10 ||
@@ -4025,9 +4104,12 @@ function applyBrandingSlots(
             ? 9.1
             : 9);
       }
-      // Format-1/6: never drop a contact baseline through the letterhead rule (~780.4).
-      if ((isInvoiceFmt1 || isInvoiceFmt6) && !textRotateDeg && drawY < 782.3) {
+      // Format-1/6: keep contact above the title bar; Format-6 needs phone/email rows.
+      if (isInvoiceFmt1 && !textRotateDeg && drawY < 782.3) {
         drawY = 782.3;
+      }
+      if (isInvoiceFmt6 && !textRotateDeg && drawY < 780.7) {
+        drawY = 780.7;
       }
       // Format-3: keep WEB / last contact above the TAX INVOICE bar (~732).
       if ((isInvoiceFmt3 || isInvoiceFmt11) && !textRotateDeg && drawY < 764.3) {
@@ -4069,9 +4151,11 @@ function applyBrandingSlots(
       if (isInvoiceFmt16 && !textRotateDeg && drawY < 765) {
         drawY = 765;
       }
-      // Format-5: keep WEB above the light-blue INVOICE bar (~760).
-      if (isInvoiceFmt5 && !textRotateDeg && drawY < 783.5) {
-        drawY = 783.5;
+      // Format-5: 9pt rows when three contacts fit; last baseline stays above the bar.
+      if (isInvoiceFmt5 && !textRotateDeg) {
+        const count = Math.max(1, targets.length);
+        const step = count <= 3 ? 9 : 7.2;
+        drawY = 784 + (count - 1 - index) * step;
       }
       lastY = drawY;
       wipeTextSlot(
@@ -4091,8 +4175,9 @@ function applyBrandingSlots(
                   ? 280
                   : isInvoiceFmt4 || isInvoiceFmt8
                     ? 280
-                    : isInvoiceFmt5 ||
-                      isInvoiceFmt9 ||
+                    : isInvoiceFmt5
+                      ? 340
+                    : isInvoiceFmt9 ||
                       isInvoiceFmt10 ||
                       isInvoiceFmt12 ||
                       isInvoiceFmt14 ||
@@ -4112,7 +4197,7 @@ function applyBrandingSlots(
         textRotateDeg === 90
           ? pageHeight - drawY - 16
           : isInvoiceFmt1 || isInvoiceFmt6
-            ? 222
+            ? 280
             : isInvoiceFmt3 || isInvoiceFmt7 || isInvoiceFmt11
               ? 300
               : isInvoiceFmt18
@@ -4121,8 +4206,9 @@ function applyBrandingSlots(
                 ? 280
                 : isInvoiceFmt4 || isInvoiceFmt8
                   ? 280
-                  : isInvoiceFmt5 ||
-                    isInvoiceFmt9 ||
+                  : isInvoiceFmt5
+                    ? 340
+                  : isInvoiceFmt9 ||
                     isInvoiceFmt10 ||
                     isInvoiceFmt12 ||
                     isInvoiceFmt14 ||
@@ -4147,11 +4233,23 @@ function applyBrandingSlots(
                   isHblDraft142 ||
                   isHblDraft143
                 ? 245
-                : 220,
+                : isRpmInvoiceMeasuredCode(slots.code || '')
+                  ? 280
+                  : 220,
       );
       // FORMAT_96/97/99/100/120/128: shrink long EMAIL/hub so the agent cell keeps full domain.
       let drawSize = drawBox.size || 7;
-      let drawValue = value.slice(0, 90);
+      const invoiceLetterhead =
+        /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_/i.test(
+          slots.code || '',
+        ) || isRpmInvoiceMeasuredCode(slots.code || '');
+      // Invoice letterhead must keep the full org line; 90-char slices dropped city/email tails.
+      let drawValue = invoiceLetterhead ? value : value.slice(0, 90);
+      if (invoiceLetterhead && fonts.latin) {
+        while (drawSize > 5.6 && fonts.latin.widthOfTextAtSize(drawValue, drawSize) > maxW) {
+          drawSize -= 0.2;
+        }
+      }
       if (
         (isHblDraft96 ||
           isHblDraft97 ||
@@ -4270,18 +4368,29 @@ function applyBrandingSlots(
             pageWidth - companySlot.x - 8,
           );
     const font = pickFont(fonts, company, true);
-    const companyLines =
+    let companySize = size;
+    let companyLines =
       textRotateDeg === 90
         ? [company]
-        : wrapTextToWidth(font, company, size, Math.max(80, maxAdvance - 4), 2);
-    const lineGap = size + 2;
+        : wrapTextToWidth(font, company, companySize, Math.max(80, maxAdvance - 4), 2);
+    while (textRotateDeg !== 90 && companyLines.length > 2 && companySize > 7) {
+      companySize -= 0.25;
+      companyLines = wrapTextToWidth(
+        font,
+        company,
+        companySize,
+        Math.max(80, maxAdvance - 4),
+        2,
+      );
+    }
+    const lineGap = companySize + 2;
     const wipeH = companyLines.length > 1 ? size + lineGap + 2 : size + 2;
     const wipeY =
       companyLines.length > 1
         ? companySlot.y - (companyLines.length - 1) * lineGap
         : companySlot.y;
     const widest = Math.max(
-      ...companyLines.map((line) => font.widthOfTextAtSize(line, size)),
+      ...companyLines.map((line) => font.widthOfTextAtSize(line, companySize)),
       40,
     );
     const advance = Math.min(Math.max(companySlot.width || 0, widest) + 8, maxAdvance);
@@ -4301,7 +4410,7 @@ function applyBrandingSlots(
     companyLines.forEach((line, index) => {
       const drawY = textRotateDeg === 90
         ? companySlot.y
-        : companySlot.y - index * lineGap;
+        :         companySlot.y - index * lineGap;
       const drawX =
         textRotateDeg === 90
           ? companySlot.x + index * lineGap
@@ -4312,7 +4421,7 @@ function applyBrandingSlots(
         line,
         drawX,
         drawY,
-        size,
+        companySize,
         true,
         colorFromHex(companySlot.color, rgb(0, 0, 0)),
         companyAlign,
@@ -5147,13 +5256,13 @@ function drawFacePage(
   const isInvoiceFacePage =
     /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_/i.test(
       face.code,
-    ) || isFgRpmMeasuredInvoiceCode(face.code);
+    ) || isRpmInvoiceMeasuredCode(face.code);
   const hawbDemoLeftover =
     /BABU|AL NASER|FRESA|176-?23456882|\d{3}\|[A-Z0-9]+\|\d+|[A-Z]{3}\/[A-Z]{3}\/\d+|MAA\/DXB|1,?250\.00|EK9876|18-FEB|20-FEB|STC:|CTN\s|N\.V\.D|AS PER INV|N\.C\.V|^NIL$|^INR$|^DXB$|^PP$|AS ARRANGED|^RAM$|PAPER CUPS|DIMS IN|CHENNAI, INDIA|DUBAI INTERNATIONAL|NEELANKARAI|MAKTHOOM|UNITED ARAB|SHARJAH|PHONE:|04-233|CAE190028|GLOBAL EXPORT|GULF IMPORT|^100$|^0\.00$|TOTAL\s*:\s*\(|EMIRATES|PACKAGES ONLY/i;
   // Invoice sample party/demo leftovers (Format 2/14/15/17): wipe+label skip alone
   // misses same-column Consignee blocks and rotated Format 2 value glyphs.
   const invoiceDemoLeftover =
-    /BABU|AL NASER|FRESA\s*DEMO|YOUR COMPANY NAME|HDFC|ABA:XXXXXX|^CHENNAI\.?$|^:?\s*HDFC$|^:?\s*CHENNAI\.?$|^:?\s*X{5,}$|^#:\s*X{5,}|^#:\s*\d{5,}|^#:\s*X+\s*\(USD\)$|^XXXXXXXXXXX$|^:?\s*XXXXXXXXXXX$|^X{6,}$|0198766|9877777|9876666|XXXXXXXXXXXX|GST18-(?:CGST|SGST)9%|^792\.00$|^776\.750$|^815\.590$|^720\.15$|^720\.150$|^36\.01$|^36\.010$|Total No\. of Pcs|G\.Weight\s*:|1\/28\/2019|Standard Invoice-INV|TAX_INVOICE_|4G\s*LOGISTICS|4GLOGIST001|DEMOCLIE\w+|DEMO\s*LOGISTICS|DEMO-?SHIPPER|DEMO\s*STEEL|DEMO-?PERSON|PORT\s*BLAIR|POR\s*T\s*BLAIR|KRISHNA\s*ST|MANNARGUDI|TAMIL\s*NADU,\s*INDIA|T\s*AMIL\s*NADU|B\/EXP\/19\/0251|BOM\/EXP\/23|BOMINV230500382|MAAINV\d+|INV1800\d+|CEXP\d+|Phone\s*:\s*798798798|Fax\s*:\s*9879878|GLOBAL EXPORT|GULF IMPORT|PAHILAJRAI|AL NABHA|TRANS WORLD SHIPPING|SAME AS CONSIGNEE|^RAM$|ram\.ae@fresatechnologies|fresatechnologies\.com|NSAJED85630124277|NSA\.JEA\.|CAP\s*SAN\s*JUAN|TTNU0712894|TEMU\d+|NORTHERN\s*GENERAL|NHAVA\s*SHEVA|DELIVERY\s*ORDER\s*CHARGES|THC\s*CHARGES|DOCUMENTATION\s*CHARGES|HANDLING\s*CHARGES|FREIGHT\s*CHARGE|LOCAL\s*CHARGES|SEA\s*FREIGHT\s*CHARGE|EMAIL\s*SERVICE\s*CHARGE|CONTAINER\s*CLEANING\s*FEE|SEAL\s*FEE|TERMINAL\s*HANDLING\s*CHARGES|SHIPMENT\s+FROM\s+INDIA|PO\s*REF\s*#\s*\d+|1,?116\.000|1\.903\s*CBM|STC:\s*|VALVE\s*MATERIALS|Dirham\s+Seven|Rupee\s+(?:Seventeen|Four\s+Thousand)|17,?384\.00|4,?200\.00|4,?776\.00|otal\s*\(\s*INR\s*\)|Net\s*Payable|756\.16|PARTICULARS\s+FURNISHED|MSC\s*MARINA|PLMAAJEA\d+|MBLC\d+|TCNU\d+|500138050266|12\.00\s*PACKAGES|^12\.00$|^1,?116\.00$|^1\.903$|HBL NO\.\s*PLMAAJEA|HBL NO\.|JOB NO\.CEXP|\(CREATED\)|VATNO98766655555|GSTIN No\.\s*:\s*29760737473|29760737473|^(?:\.\s*){2,}\.?$|^\.{2,}$|^…+$|^BOE\s*\d{4,}$/i;
+    /BABU|AL NASER|FRESA\s*DEMO|YOUR COMPANY NAME|HDFC|ABA:XXXXXX|^CHENNAI\.?$|^:?\s*HDFC$|^:?\s*CHENNAI\.?$|^:?\s*X{5,}$|^#:\s*X{5,}|^#:\s*\d{5,}|^#:\s*X+\s*\(USD\)$|^XXXXXXXXXXX$|^:?\s*XXXXXXXXXXX$|^X{6,}$|0198766|9877777|9876666|XXXXXXXXXXXX|GST18-(?:CGST|SGST)9%|^792\.00$|^776\.750$|^815\.590$|^720\.15$|^720\.150$|^36\.01$|^36\.010$|Total No\. of Pcs|G\.Weight\s*:|1\/28\/2019|Standard Invoice-INV|TAX_INVOICE_|4G\s*LOGISTICS|4GLOGIST001|DEMOCLIE\w+|DEMO\s*LOGISTICS|DEMO-?SHIPPER|DEMO\s*STEEL|DEMO-?PERSON|PORT\s*BLAIR|POR\s*T\s*BLAIR|KRISHNA\s*ST|MANNARGUDI|TAMIL\s*NADU,\s*INDIA|T\s*AMIL\s*NADU|B\/EXP\/19\/0251|BOM\/EXP\/23|BOMINV230500382|MAAINV\d+|INV1800\d+|CEXP\d+|Phone\s*:\s*798798798|Fax\s*:\s*9879878|GLOBAL EXPORT|GULF IMPORT|PAHILAJRAI|AL NABHA|TRANS WORLD SHIPPING|SAME AS CONSIGNEE|^RAM$|ram\.ae@fresatechnologies|fresatechnologies\.com|NSAJED85630124277|NSA\.JEA\.|CAP\s*SAN\s*JUAN|TTNU0712894|TEMU\d+|NORTHERN\s*GENERAL|NHAVA\s*SHEVA|DELIVERY\s*ORDER\s*CHARGES|THC\s*CHARGES|DOCUMENTATION\s*CHARGES|HANDLING\s*CHARGES|FREIGHT\s*CHARGE|LOCAL\s*CHARGES|SEA\s*FREIGHT\s*CHARGE|EMAIL\s*SERVICE\s*CHARGE|CONTAINER\s*CLEANING\s*FEE|SEAL\s*FEE|TERMINAL\s*HANDLING\s*CHARGES|SHIPMENT\s+FROM\s+INDIA|PO\s*REF\s*#\s*\d+|1,?116\.000|1\.903\s*CBM|STC:\s*|VALVE\s*MATERIALS|Dirham\s+Seven|Rupee\s+(?:Seventeen|Four\s+Thousand)|17,?384\.00|4,?200\.00|4,?776\.00|otal\s*\(\s*INR\s*\)|Net\s*Payable|756\.16|PARTICULARS\s+FURNISHED|MSC\s*MARINA|PLMAAJEA\d+|MBLC\d+|TCNU\d+|500138050266|12\.00\s*PACKAGES|^12\.00$|^1,?116\.00$|^1\.903$|HBL NO\.\s*PLMAAJEA|HBL NO\.|JOB NO\.CEXP|\(CREATED\)|VATNO98766655555|GSTIN No\.\s*:\s*29760737473|29760737473|68768978898098|888329087642356|100617975600003|17-MAY-23|16-MAY-23|24-MAY-23|01-MAR-23|20-MAR-23|Credit\s*Term\s*:\s*CASH|^:?\s*MUMBAI\.?,?$|MUMBAI,|MAHARASTRA|473A|SAI SHAHI|CORPORATE PARK|SECTOR 21|400001|406,\s*4TH FLOOR|^9879878$|^GST18$|24-MAY-23|INMAA-?CHENNAI|JEDDAH,?\s*SAUDI|GENERAL CARGO|^(?:\.\s*){2,}\.?$|^\.{2,}$|^…+$|^BOE\s*\d{4,}$/i;
   // Format-1: pin Narration shares the ETA row — drop sample narration value runs
   // when bound so leftover MBL/HBL text cannot collide with the right column.
   const invoiceFmt1NarrationLeftover =
@@ -5251,7 +5360,7 @@ function drawFacePage(
       (/^INVOICE_REPORT_FORMAT_14_INVOICE$|^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(
         face.code,
       ) ||
-        isFgRpmMeasuredInvoiceCode(face.code)) &&
+        isRpmInvoiceMeasuredCode(face.code)) &&
       /FRESA\s*DEMO|DEMO\s*INDIA/i.test(text)
     ) {
       if (/^For\s+FRESA|^FOR\s+FRESA/i.test(text)) continue;
@@ -7099,6 +7208,23 @@ function drawFacePage(
     ) {
       continue;
     }
+    // Format-14 pin prints a stray "." immediately before Terms.
+    if (
+      isInvoiceFacePage &&
+      data.entityBound &&
+      text.trim() === '.' &&
+      facePage.texts.some((run) => {
+        const raw = String(run[0] || '').trim();
+        return (
+          /^Terms\b/i.test(raw) &&
+          Math.abs((run[2] || 0) - y) <= 3 &&
+          (run[1] || 0) >= x &&
+          (run[1] || 0) <= x + 16
+        );
+      })
+    ) {
+      continue;
+    }
     if (
       invoiceChargeBand &&
       y < invoiceChargeBand.top &&
@@ -7439,7 +7565,7 @@ function drawFacePage(
   const isInvoiceFaceEarly =
     /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_/i.test(
       face.code,
-    ) || isFgRpmMeasuredInvoiceCode(face.code);
+    ) || isRpmInvoiceMeasuredCode(face.code);
   // HAWB Draft-1 is a 9-page copy set — stamp every face. Invoice continuation
   // pages (Format-16 Cum AN page 2, FG Format-22 copies) still bind live charges.
   if (pageIndex !== 0 && !isHawbFaceEarly && !isInvoiceFaceEarly) return;
@@ -7466,7 +7592,10 @@ function drawFacePage(
     mawbNo: data.mawbNo || '',
     pieces: data.pieces || '',
     grossWeight: data.grossWeight || '',
-    chargeableWeight: data.chargeableWeight || data.measurement || '',
+    chargeableWeight:
+      data.chargeableWeight ||
+      (isInvoiceFaceEarly ? '' : data.measurement) ||
+      '',
     // HBL uses measurement (CBM); HAWB faces also read chargeableWeight.
     measurement: data.measurement || data.chargeableWeight || '',
     nature: data.nature || data.commodity || data.handling || '',
@@ -8107,7 +8236,7 @@ function drawFacePage(
   const isInvoiceFace =
     /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_/i.test(
       face.code,
-    ) || isFgRpmMeasuredInvoiceCode(face.code);
+    ) || isRpmInvoiceMeasuredCode(face.code);
   if (isInvoiceFace && (data.entityBound || invoiceHasOrgChrome(data))) {
     prepareInvoicePartyMetaShift(page, fonts, facePage, face, data);
     stampInvoiceFormat2RotatedMeta(page, fonts, facePage, face, data, frame);
@@ -8201,8 +8330,7 @@ function drawFacePage(
       );
     }
     // Proforma Format-1: Notify1 column (pin sample 4G).
-    const notify =
-      (data.notifyLines || []).filter(Boolean).join('\n') || consignee || billTo;
+    const notify = (data.notifyLines || []).filter(Boolean).join('\n');
     if (
       notify &&
       /^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$|^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$/i.test(
@@ -8380,7 +8508,9 @@ function drawFacePage(
         );
       }
       // Live meta grid — only stamp when the value is present (never invent).
-      stampInvoiceLabeledValue(page, fonts, facePage, face, 'Due\\s*Date', data.dueDate, frame);
+      stampInvoiceLabeledValue(page, fonts, facePage, face, 'Due\\s*Date', data.dueDate, frame, {
+        clearWhenEmpty: true,
+      });
       // Header / meta date slots (Invoice Date, bare Date) — live record only.
       stampInvoiceLabeledValue(
         page,
@@ -8426,8 +8556,9 @@ function drawFacePage(
         facePage,
         face,
         '^Date(?:\\s*:)?$',
-        data.invoiceDate || data.printedDate,
+        data.invoiceDate,
         frame,
+        { clearWhenEmpty: true },
       );
       stampInvoiceLabeledValue(
         page,
@@ -8605,6 +8736,19 @@ function drawFacePage(
         data.vesselFlight,
         frame,
       );
+      // Format-4 pin label is "Vsl / Voyage", which the Vessel matcher misses.
+      if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
+        stampInvoiceLabeledValue(
+          page,
+          fonts,
+          facePage,
+          face,
+          'Vsl\\s*/\\s*Voyage',
+          data.vesselFlight,
+          frame,
+          { clearWhenEmpty: true },
+        );
+      }
       // Format-3 pin may split "V" + "essel / Flight Name".
       stampInvoiceLabeledValue(
         page,
@@ -8743,6 +8887,7 @@ function drawFacePage(
         'INCO\\s*Terms?',
         data.incoterm,
         frame,
+        { clearWhenEmpty: true },
       );
       stampInvoiceLabeledValue(
         page,
@@ -8863,6 +9008,10 @@ function drawFacePage(
           const neededBottom = valueY - extraCargo - cargoBand.size - 3;
           const chargeTop = invoiceChargeHeaderBandYs(facePage, chargeBand.headerY).top;
           if (neededBottom < chargeTop + 2) {
+            const cargoShift = Math.min(
+              chargeTop + 2 - neededBottom,
+              extraCargo + 16,
+            );
             shiftInvoicePinFooter(
               page,
               fonts,
@@ -8870,7 +9019,7 @@ function drawFacePage(
               face,
               'y',
               chargeTop,
-              chargeTop + 2 - neededBottom,
+              cargoShift,
             );
           }
         }
@@ -8878,6 +9027,24 @@ function drawFacePage(
       stampInvoiceMeasuredCharges(page, fonts, facePage, face, data, frame);
       stampInvoiceBoundDocTitle(page, fonts, facePage, face, data, frame);
       stampInvoiceMeasuredCargo(page, fonts, facePage, face, data, frame);
+      if (data.entityBound && isInvoiceFace) {
+        stampInvoiceLabeledValue(page, fonts, facePage, face, 'Pieces', data.pieces, frame, {
+          clearWhenEmpty: true,
+        });
+        stampInvoiceLabeledValue(page, fonts, facePage, face, 'Gross\\s*weight', data.grossWeight, frame, {
+          clearWhenEmpty: true,
+        });
+        stampInvoiceLabeledValue(
+          page,
+          fonts,
+          facePage,
+          face,
+          'Chargeable\\s*unit',
+          data.chargeableWeight,
+          frame,
+          { clearWhenEmpty: true },
+        );
+      }
       if (data.entityBound) {
         const chargeBand = resolveInvoiceMeasuredChargeBand(facePage, face);
         const cargoBand = resolveInvoiceMeasuredCargoBand(facePage);
@@ -8930,24 +9097,14 @@ function drawFacePage(
       stampInvoiceFormat4BankLeft(page, fonts, face, data);
       stampInvoiceFormat7BankLeft(page, fonts, face, data);
       stampInvoiceFormat8BankLeft(page, fonts, face, data);
-      // Bank left wipes run after the first footer restamp and can clip payment lines.
+      // Bank left wipes can clip payment lines. One footer restamp follows the bank block.
       restampInvoiceShiftedFooterLines(page, fonts, facePage, face, data);
       restoreInvoiceWireHeading(page, fonts, facePage, face, data);
-      stampInvoiceFormat3BankLeft(page, fonts, face, data);
-      stampInvoiceFormat4BankLeft(page, fonts, face, data);
-      stampInvoiceFormat7BankLeft(page, fonts, face, data);
-      stampInvoiceFormat8BankLeft(page, fonts, face, data);
-      restampInvoiceShiftedFooterLines(page, fonts, facePage, face, data);
-      restoreInvoiceWireHeading(page, fonts, facePage, face, data);
-      stampInvoiceFormat3BankLeft(page, fonts, face, data);
-      stampInvoiceFormat4BankLeft(page, fonts, face, data);
-      stampInvoiceFormat7BankLeft(page, fonts, face, data);
-      stampInvoiceFormat8BankLeft(page, fonts, face, data);
-      restampInvoiceShiftedFooterLines(page, fonts, facePage, face, data);
-      restoreInvoiceWireHeading(page, fonts, facePage, face, data);
+      cleanupInvoiceFinalPass(page, fonts, facePage, face, data, frame);
       if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
         stampInvoiceFormat4CargoMeta(page, fonts, face, data);
       }
+      polishInvoiceBoundFaces(page, fonts, face, data);
       stampInvoiceFormat9BankLeft(page, fonts, face, data);
       stampInvoiceFormat10BankLeft(page, fonts, face, data);
       stampInvoiceFormat11BankLeft(page, fonts, face, data);
@@ -8956,11 +9113,15 @@ function drawFacePage(
       stampInvoiceFormat16BankLeft(page, fonts, face, data);
       stampInvoiceFormat14PartyBlock(page, fonts, face, data);
       stampInvoiceFormat14Terms(page, fonts, face, data);
+      finalizeInvoiceBoundSectionFace(page, fonts, face, data, frame);
     }
     // Face extract caps Telex at 120 glyphs — always restamp pin string for Format-9/11/16.
     stampInvoiceFormat9TelexTerms(page, fonts, face);
     stampInvoiceFormat11TelexTerms(page, fonts, face);
     stampInvoiceFormat16TelexTerms(page, fonts, face);
+    finishInvoiceFormat12Preprinted(page, fonts, face, data);
+    finishOfficialInvoiceRepairPass(page, fonts, face, data);
+    finishInvoiceTableBorderPass(page, fonts, facePage, face, data);
   }
   // Catalogue unbound without org chrome: still wrap explicit fixture parties.
   if (isInvoiceFace && !data.entityBound && !invoiceHasOrgChrome(data)) {
@@ -10793,7 +10954,7 @@ function isInvoiceSampleNearLabel(
 ): boolean {
   // Format-14 "CUSTOMER ID" is a meta-grid label — never a party header.
   const partyHeader =
-    /^(?:\d+\.?\s*)?(Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Bill\s*To|Bill\s*T|Client|Customer(?!\s*ID))\b/i.test(
+    /^(?:\d+\.?\s*)?(Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Bill\s*To|Bill\s*T|Invoice\s*To|Client|Customer(?!\s*ID))\b/i.test(
       labelText,
     );
   // Bill To / Customer / Shipper-Bill To pin wraps name + addr + Phone + GSTIN.
@@ -10805,7 +10966,7 @@ function isInvoiceSampleNearLabel(
       faceCode || '',
     );
   const belowPad =
-    /^(?:\d+\.?\s*)?(Bill\s*To|Client|Customer(?!\s*ID)|Shipper\/Bill\s*To|Consignee\s*\/\s*Notify)\b/i.test(
+    /^(?:\d+\.?\s*)?(Bill\s*To|Invoice\s*To|Client|Customer(?!\s*ID)|Shipper\/Bill\s*To|Consignee\s*\/\s*Notify)\b/i.test(
       labelText,
     ) ||
     (isProformaFmt1Party &&
@@ -10880,7 +11041,7 @@ function collectInvoiceSampleValueRuns(
   // demo party values are collected/wiped before the Format-7 party restamp.
   const labelRe = opts?.partiesOnly
     ? /^(?:\d+\.?\s*)?(Bill\s*To|Bill\s*T|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*)\b/i
-    : /^(?:\d+\.?\s*)?(Bill\s*To|Bill\s*T|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL(?:\s*\/\s*AWB)?|Shipment\s*No|Payable\s*to|Due\s*Date|Place of Receipt|Place of Delivery|Port of Loading|Port of Discharge|Vessel|Voyage|Flight|ETD|ETA|Currency|INCO|Narration|Remarks|Reference|BOE|IGM|PO\s*No|Exchange|Tracking|Description\s*of\s*Packages|Booking\s*No|BL\s*No|HBL\s*No|File\s*No|Carrier|Origin Vessel|Final Dest)\b/i;
+    : /^(?:\d+\.?\s*)?(Bill\s*To|Bill\s*T|Invoice\s*To|Client|Customer(?!\s*ID)|Shipper(?:\/Bill\s*To)?|Consignee(?:\s*\/\s*Notify)?|Notify\d*|Invoice\s*No|Job\s*No|MBL|MAWB|HAWB|HBL(?:\s*\/\s*AWB)?|Shipment\s*No|Payable\s*to|Due\s*Date|Place of Receipt|Place of Delivery|Port of Loading|Port of Discharge|Vessel|Voyage|Flight|ETD|ETA|Currency|INCO|Narration|Remarks|Reference|BOE|IGM|PO\s*No|Exchange|Tracking|Description\s*of\s*Packages|Booking\s*No|BL\s*No|HBL\s*No|File\s*No|Carrier|Origin Vessel|Final Dest|Pieces|Gross\s*weight|Chargeable\s*unit|No\.?\s*of\s*Pkgs|No\.?\s*of\s*Pcs|Weight in)\b/i;
   const labels = facePage.texts.filter(
     (run) => labelRe.test(String(run[0] || '')) && (run[1] || 0) < face.widthPt * 0.92,
   );
@@ -10917,7 +11078,7 @@ function stampInvoiceFormat3BankLeft(
     codeRe: /^INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE$/i,
     x: 16.6,
     size: 7.9,
-    maxW: 128,
+    maxW: 136,
     pinYs: [355, 345.4, 335.8, 326.1],
   });
 }
@@ -10955,7 +11116,8 @@ function stampInvoiceFormat4BankLeft(
     codeRe: /^INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE$/i,
     x: 25,
     size: 7,
-    maxW: 148,
+    // SWIFT starts at 185. 152 keeps "Dubai, AE" on one line and clear of the label.
+    maxW: 152,
     pinYs: [395.4, 387.5, 379.5, 371.6],
   });
 }
@@ -10974,7 +11136,7 @@ function stampInvoiceFormat7BankLeft(
     codeRe: /^INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE$/i,
     x: 16.6,
     size: 7.9,
-    maxW: 132,
+    maxW: 136,
     pinYs: [382.7, 373.1, 363.5, 353.8],
   });
 }
@@ -10991,7 +11153,8 @@ function stampInvoiceFormat8BankLeft(
     x: 25,
     size: 7,
     // ACCOUNT label starts @185 — stay clear so "ACCOUNT" is never clipped.
-    maxW: 148,
+    // 152 keeps a trailing country token with the city phrase instead of orphaning it.
+    maxW: 152,
     pinYs: [273.4, 265.5, 257.5, 249.6],
   });
   const yShift = invoiceFooterShiftAmount(page, 'y');
@@ -11140,9 +11303,9 @@ function stampInvoiceFormat12BankLeft(
   stampInvoiceBankLeftColumn(page, fonts, face, data, {
     codeRe: /^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$/i,
     x: 20,
-    size: 10,
+    size: 7.2,
     maxW: 155,
-    pinYs: [115.9, 103.3, 90.7, 78.2],
+    pinYs: [122.4, 112.2, 102.0, 91.8],
   });
 }
 
@@ -11179,13 +11342,21 @@ function stampInvoiceFormat12PartyBlock(
   const lines = (data.billToLines || []).filter(Boolean);
   if (!lines.length) return;
   const x = 97;
-  const size = 10;
+  const size = 7.2;
   const maxW = 195;
-  const pinYs = [675.6, 663, 650.5];
-  const fitted = lines
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter(Boolean)
-    .slice(0, pinYs.length);
+  const pinYs = [675.6, 665.4, 655.2];
+  const joined = lines.map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join(', ');
+  const fitted: string[] = [];
+  let cur = '';
+  for (const word of joined.split(/\s+/).filter(Boolean)) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (!cur || fonts.latin.widthOfTextAtSize(next, size) <= maxW) cur = next;
+    else {
+      fitted.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) fitted.push(cur);
   for (let i = 0; i < pinYs.length; i += 1) {
     const y = pinYs[i]!;
     page.drawRectangle({
@@ -11464,19 +11635,30 @@ function stampInvoiceFormat9TelexTerms(
 ): void {
   if (!/^INVOICE_REPORT_FORMAT_9_STANDARD_INVOICE_USA$/i.test(face.code)) return;
   const pin =
-    'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex';
+    'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.';
   const x = 26;
-  const y = 206.95;
   const size = 7;
+  const inkColor = rgb(0.05, 0.05, 0.08);
   page.drawRectangle({
-    x: x - 0.5,
-    y: y - 1.5,
-    width: 545,
-    height: size + 2.5,
+    x: 22,
+    y: 176,
+    width: 548,
+    height: 50,
     color: rgb(1, 1, 1),
     borderWidth: 0,
   });
-  drawSafeText(page, fonts, pin, x, y, size, false, rgb(0.05, 0.05, 0.08), 'left', 545);
+  const lines = [
+    [221.3, 'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions'],
+    [213.4, 'All bank charges are for the account of the paying remitter'],
+    [205.5, pin.slice(0, 108)],
+    [197.5, pin.slice(108).trim()],
+    [189.6, 'Payment before Delivery of Bill of Lading (Export) or containers (Import)'],
+    [181.7, 'Please use Invoice Number or BL number for reference during payment'],
+  ] as const;
+  for (const [y, text] of lines) {
+    if (!text) continue;
+    drawSafeText(page, fonts, text, x, y, size, false, inkColor, 'left', 545);
+  }
 }
 
 /** Format-11: measured face truncates Telex @120 — restamp full pin string @16.6,195. */
@@ -11559,11 +11741,23 @@ function stampInvoiceBankLeftColumn(
           addressParts.slice(2).join(', '),
         ];
   const fitBankLine = (raw: string): string => raw.replace(/\s+/g, ' ').trim();
-  const packedAddress = packInvoiceLetterheadLines(
-    addressParts,
-    Math.max(22, Math.floor(maxW / 4.1)),
-    Math.max(1, pinYs.length - 1),
-  );
+  const packedAddress: string[] = [];
+  let bankLine = '';
+  const bankSlots = Math.max(1, pinYs.length - 1);
+  for (const phrase of addressParts) {
+    const next = bankLine ? `${bankLine}, ${phrase}` : phrase;
+    if (bankLine && fonts.latin.widthOfTextAtSize(next, size) > maxW) {
+      packedAddress.push(bankLine);
+      bankLine = phrase;
+    } else {
+      bankLine = next;
+    }
+  }
+  if (bankLine) packedAddress.push(bankLine);
+  if (packedAddress.length > bankSlots) {
+    const tail = packedAddress.splice(bankSlots - 1).join(', ');
+    packedAddress.push(tail);
+  }
   const lines = [fitBankLine(company), ...packedAddress.map((p) => fitBankLine(p))]
     .filter(Boolean)
     .slice(0, pinYs.length);
@@ -11587,7 +11781,7 @@ function stampInvoiceBankLeftColumn(
     const y = pinY - invoiceFooterShiftAmount(page, 'y');
     const raw = lines[i] || '';
     let drawSize = size;
-    while (drawSize > 5.8 && fonts.latin.widthOfTextAtSize(raw, drawSize) > maxW) {
+    while (drawSize > 5.2 && fonts.latin.widthOfTextAtSize(raw, drawSize) > maxW) {
       drawSize -= 0.2;
     }
     drawSafeText(page, fonts, raw, x, y, drawSize, i === 0, rgb(0.05, 0.05, 0.08), 'left', maxW);
@@ -11605,7 +11799,7 @@ function shouldStampMeasuredInvoiceCharges(code: string): boolean {
   return (
     /^(INVOICE_REPORT_FORMAT_|PURCHASE_INVOICE_|PROFORMA_INVOICE_|LEFTOVER_INVOICE_|LEFTOVER_PROFORMA_INVOICE_)/i.test(
       code,
-    ) || isFgRpmMeasuredInvoiceCode(code)
+    ) || isRpmInvoiceMeasuredCode(code)
   );
 }
 
@@ -11623,6 +11817,7 @@ function resolveInvoiceMeasuredCargoBand(
   pcsX: number;
   weightX: number;
   volumeX: number;
+  volumeWeightX?: number;
   size: number;
   pinUsesStc?: boolean;
   typeX?: number;
@@ -11657,12 +11852,18 @@ function resolveInvoiceMeasuredCargoBand(
     near.find(
       (run) => /^eight$/i.test(String(run[0] || '').trim()) && (run[1] || 0) < 480,
     );
+  const volumeWeightH =
+    find(/^Volume\s*Weight$/i) ||
+    near.find((run) => /^olume\s*W/i.test(String(run[0] || '').trim()));
   const volumeH =
-    find(/^(Volume(?:\s*\(?\s*CBM\)?|\s*Weight)?|CBM|Measurement)$/i) ||
+    find(/^(Volume(?:\s*\(?\s*CBM\)?)?|CBM|Measurement)$/i) ||
     near.find(
-      (run) => /^V$/i.test(String(run[0] || '').trim()) && (run[1] || 0) >= 480,
+      (run) =>
+        /^V$/i.test(String(run[0] || '').trim()) &&
+        (run[1] || 0) >= 480 &&
+        !volumeWeightH,
     ) ||
-    near.find((run) => /^olume\b/i.test(String(run[0] || '').trim()));
+    near.find((run) => /^olume\b/i.test(String(run[0] || '').trim()) && !/weight/i.test(String(run[0] || '')));
   const footer = texts
     .filter((run) => {
       const y = run[2] || 0;
@@ -11730,7 +11931,12 @@ function resolveInvoiceMeasuredCargoBand(
   const typeX = typeH?.[1];
   const pcsX = pinNear(pcsHeaderX, pcsHeaderX ?? 380);
   const weightX = pinNear(weightHeaderX, weightHeaderX ?? 430);
-  const volumeX = pinNear(volumeHeaderX, volumeHeaderX ?? 500);
+  const volumeX = volumeH ? pinNear(volumeHeaderX, volumeHeaderX ?? 500) : -1;
+  const volumeWeightHeaderX = volumeWeightH?.[1];
+  const volumeWeightX =
+    volumeWeightHeaderX != null
+      ? pinNear(volumeWeightHeaderX, volumeWeightHeaderX)
+      : undefined;
   // Description values often start left of the Description header (Format-3 STC @115).
   const descHeaderX = descH?.[1] ?? 220;
   const descPin =
@@ -11759,6 +11965,7 @@ function resolveInvoiceMeasuredCargoBand(
     pcsX,
     weightX,
     volumeX,
+    volumeWeightX,
     size: (valueRow?.[3] as number | undefined) || (header[3] as number | undefined) || 7.9,
     pinUsesStc: pinVals.some((run) => /^STC:/i.test(String(run[0] || '').trim())),
     typeX,
@@ -11877,6 +12084,17 @@ type InvoiceMeasuredChargeBand = {
  * `bandBottom` is the floor of the *used* charge rows so empty pin rows stay
  * wiped (table height follows live charge count).
  */
+/** Live charge rows that outgrew the pin pitch. Restroke uses these bottoms. */
+type InvoiceLiveChargeGrid = {
+  headerBottom: number;
+  rowBottoms: number[];
+  left: number;
+  right: number;
+  shift: number;
+};
+
+const invoiceLiveChargeGrid = new WeakMap<PDFPage, InvoiceLiveChargeGrid>();
+
 function restrokeInvoiceChargeGrid(
   page: PDFPage,
   facePage: OfficialMeasuredFace['pages'][number],
@@ -11887,10 +12105,44 @@ function restrokeInvoiceChargeGrid(
   // Charge pins (Format-3) split each row into 3 H segments and leave short
   // Total-cell stubs below the data rows. Snap to outer V edges and ignore
   // stub-only H runs so joins and floating boxes do not reappear.
+  const live = invoiceLiveChargeGrid.get(page);
+  const liveShift = live ? live.shift : yShift;
+  console.log(
+    'live-grid',
+    JSON.stringify({
+      hasLive: Boolean(live),
+      yShift,
+      liveShift,
+      headerBottom: live?.headerBottom,
+      rowBottoms: live?.rowBottoms,
+      bandTop,
+      bandBottom,
+    }),
+  );
   restrokeInvoiceTableGrid(page, facePage, bandTop, bandBottom, {
     snapFullWidth: true,
-    yShift,
+    yShift: liveShift,
+    skipInteriorH: live
+      ? {
+          below: Math.min(...live.rowBottoms, bandBottom) - liveShift - 1.2,
+          above: live.headerBottom - liveShift - 0.4,
+        }
+      : undefined,
   });
+  if (!live) return;
+  const color = ink(0, 0, 0);
+  const drawnBottom = bandBottom - liveShift;
+  const drawnTop = bandTop - liveShift;
+  for (const rowBottom of live.rowBottoms) {
+    const y = rowBottom - liveShift;
+    if (y < drawnBottom - 1.5 || y > drawnTop + 1) continue;
+    page.drawLine({
+      start: { x: live.left, y },
+      end: { x: live.right, y },
+      thickness: 0.55,
+      color,
+    });
+  }
 }
 
 /** Restroke Container/Pcs/Weight cargo cell rules after the value wipe. */
@@ -11905,12 +12157,60 @@ function restrokeInvoiceCargoGrid(
   });
 }
 
+/** Vertical rules that cross a table band, merged when the pin split one rule. */
+function invoiceVerticalRuleXs(
+  facePage: OfficialMeasuredFace['pages'][number],
+  bandBottom: number,
+  bandTop: number,
+): number[] {
+  const xs: number[] = [];
+  for (const line of facePage.lines || []) {
+    const x1 = line[0];
+    const y1 = line[1];
+    const x2 = line[2];
+    const y2 = line[3];
+    if (Math.abs(x1 - x2) > 0.8) continue;
+    const minY = Math.min(y1, y2);
+    const maxY = Math.max(y1, y2);
+    if (maxY < bandBottom - 2 || minY > bandTop + 2) continue;
+    if (maxY - minY < 6) continue;
+    xs.push(x1);
+  }
+  const sorted = xs.sort((a, b) => a - b);
+  const merged: number[] = [];
+  for (const x of sorted) {
+    const prev = merged[merged.length - 1];
+    if (prev == null || x - prev > 0.8) merged.push(x);
+    else merged[merged.length - 1] = (prev + x) / 2;
+  }
+  return merged;
+}
+
+/** Cell that contains a header x, using the pin vertical rules as the edges. */
+function invoiceCellForHeaderX(
+  rules: number[],
+  colX: number,
+  fallbackW: number,
+): { left: number; right: number; width: number } {
+  const leftRule = [...rules].reverse().find((x) => x <= colX + 1.5);
+  const rightRule = rules.find((x) => x > colX + 1.5);
+  const left = leftRule != null ? leftRule + 2.2 : colX;
+  const right = rightRule != null ? rightRule - 2.2 : colX + fallbackW;
+  return { left, right, width: Math.max(16, right - left) };
+}
+
 function restrokeInvoiceTableGrid(
   page: PDFPage,
   facePage: OfficialMeasuredFace['pages'][number],
   bandTop: number,
   bandBottom: number,
-  opts?: { snapFullWidth?: boolean; minSpanRatio?: number; yShift?: number },
+  opts?: {
+    snapFullWidth?: boolean;
+    minSpanRatio?: number;
+    yShift?: number;
+    /** Drop pin row rules that would cut wrapped live charge text. */
+    skipInteriorH?: { below: number; above: number };
+  },
 ): void {
   const color = ink(0, 0, 0);
   const yShift = opts?.yShift || 0;
@@ -11922,6 +12222,10 @@ function restrokeInvoiceTableGrid(
     number,
     { y1: number; y2: number; width: number }
   >();
+  const bucketKey = (value: number, keys: number[], tol: number) => {
+    const hit = keys.find((key) => Math.abs(key - value) <= tol);
+    return hit ?? Math.round(value * 10) / 10;
+  };
   for (const line of facePage.lines || []) {
     const [x1, rawY1, x2, rawY2, , , , width] = line;
     const y1 = rawY1 - yShift;
@@ -11935,7 +12239,14 @@ function restrokeInvoiceTableGrid(
     const isV = Math.abs(x1 - x2) <= 0.75 && maxY - minY > 4;
     if (isH) {
       if (y1 < bandBottom - 1 || y1 > bandTop + 2) continue;
-      const key = Math.round(y1 * 10) / 10;
+      if (
+        opts?.skipInteriorH &&
+        y1 > opts.skipInteriorH.below &&
+        y1 < opts.skipInteriorH.above
+      ) {
+        continue;
+      }
+      const key = bucketKey(y1, [...hBuckets.keys()], 0.6);
       const prev = hBuckets.get(key);
       if (!prev) hBuckets.set(key, { x1: minX, x2: maxX, width: thick });
       else {
@@ -11947,7 +12258,7 @@ function restrokeInvoiceTableGrid(
     }
     if (isV) {
       if (maxY < bandBottom - 1 || minY > bandTop + 1) continue;
-      const key = Math.round(x1 * 10) / 10;
+      const key = bucketKey(x1, [...vBuckets.keys()], 0.7);
       const top = Math.min(maxY, bandTop + 2);
       const bottom = Math.max(minY, bandBottom - 1);
       if (top - bottom < 2) continue;
@@ -12283,7 +12594,7 @@ function restoreInvoiceWireHeading(
   );
   if (!heading) return;
   const y = (heading[2] || 0) - invoiceFooterShiftAmount(page, 'y');
-  wipeBox(page, { x: (heading[1] || 16) - 1, y: y - 1.5, width: 250, height: 11 }, 0.3, null);
+  wipeBox(page, { x: (heading[1] || 16) - 1, y: y - 1.5, width: 280, height: 12 }, 0.3, null);
   drawSafeText(
     page,
     fonts,
@@ -12294,7 +12605,7 @@ function restoreInvoiceWireHeading(
     true,
     rgb(0.05, 0.05, 0.08),
     'left',
-    250,
+    280,
   );
 }
 
@@ -12317,12 +12628,17 @@ function restoreInvoiceFormat8MetaLabels(
     'Weight in Kgs',
     'Voyage / Flight No.',
     'Volume in CBM',
-    'Vessel / Flight',
-  ];
+      'Vessel / Flight',
+    ];
   for (const name of labels) {
     const run = facePage.texts.find((item) => String(item[0] || '').trim() === name);
     if (!run) continue;
     const y = (run[2] || 0) - invoiceMetaShiftAt(page, run[2] || 0);
+    const labelW = Math.min(
+      name.startsWith('Voyage') || name.startsWith('Vessel') ? 96 : 88,
+      Math.max(36, fonts.latin.widthOfTextAtSize(name, (run[3] as number | undefined) || 8) + 4),
+    );
+    wipeBox(page, { x: (run[1] || 0) - 1, y: y - 1.4, width: labelW, height: 10 }, 0.2, null);
     drawSafeText(
       page,
       fonts,
@@ -12333,7 +12649,7 @@ function restoreInvoiceFormat8MetaLabels(
       false,
       rgb(0.05, 0.05, 0.08),
       'left',
-      90,
+      labelW,
     );
   }
 }
@@ -12591,9 +12907,39 @@ function stampInvoiceAmountInWords(
       String(run[0] || '').trim(),
     ) || /(?:Dirham|Rupee|Dollar).+Only$/i.test(String(run[0] || '').trim()),
   );
-  for (const run of pinWords) {
+  const wordsRuns =
+    /^INVOICE_REPORT_FORMAT_7_/i.test(face.code) && !String(data.tax || '').trim()
+      ? pinWords.slice().sort((a, b) => (a[2] || 0) - (b[2] || 0)).slice(0, 1)
+      : pinWords;
+  for (const run of wordsRuns) {
     const x = (run[1] || 24) + invoiceFooterShiftAmount(page, 'x');
-    const y = (run[2] || 0) - invoiceFooterShiftAmount(page, 'y');
+    let y = (run[2] || 0) - invoiceFooterShiftAmount(page, 'y');
+    const cargoHeaderPin = facePage.texts
+      .filter((item) => /^(?:\d+\.?\s*)?Container\s*No/i.test(String(item[0] || '').trim()))
+      .map((item) => item[2] || 0)
+      .sort((a, b) => b - a)[0];
+    const cargoShift =
+      cargoHeaderPin != null && /^INVOICE_REPORT_FORMAT_3_/i.test(face.code)
+        ? Math.min(
+            invoiceFooterShiftAmount(page, 'y'),
+            Math.max(0, (cargoHeaderPin - 12) - 402),
+          )
+        : invoiceFooterShiftAmount(page, 'y');
+    const cargoHeader = cargoHeaderPin != null ? cargoHeaderPin - cargoShift : null;
+    // Words sit above the cargo header. A larger footer shift than the cargo
+    // shift was painting "Dirhams … Only" through Pcs / Weight.
+    // Only lift words that already belong just under that cargo header.
+    // Faces with cargo above Charges keep their pin words baseline lower down.
+    if (
+      cargoHeader != null &&
+      y < cargoHeader + 14 &&
+      y > cargoHeader - 36
+    ) {
+      y = cargoHeader + 14;
+    }
+    if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code) && cargoHeader != null) {
+      y = Math.max(y, cargoHeader + 14);
+    }
     const size = Math.min(drawSize, (run[3] as number | undefined) || drawSize);
     wipeBox(
       page,
@@ -12601,8 +12947,8 @@ function stampInvoiceAmountInWords(
         x: Math.max(14, x - 2),
         y: y - 2,
         // Stop before the grand-total amount column (Format-3 756.160 @546.7).
-        width: Math.min(face.widthPt - x - 96, 400),
-        height: size + 5,
+        width: Math.min(face.widthPt - x - 118, 360),
+        height: Math.min(size + 5, cargoHeader != null ? Math.max(8, y - cargoHeader - 3) : size + 5),
       },
       1,
       null,
@@ -12617,7 +12963,7 @@ function stampInvoiceAmountInWords(
       false,
       inkColor,
       'left',
-      Math.min(400, face.widthPt - x - 24),
+      Math.min(340, face.widthPt - x - 120),
       rot,
     );
   }
@@ -13008,10 +13354,68 @@ function resolveInvoiceMeasuredChargeBand(
       isInvoiceChargeHeaderLabel(raw)
     );
   });
-  const lowestHeaderY = headerLabelRuns.length
+  let lowestHeaderY = headerLabelRuns.length
     ? Math.min(...headerLabelRuns.map((run) => run[2] || headerY))
     : headerY;
-  const top = lowestHeaderY - 2.6;
+  // Bilingual and two-line headers (Format-8 Arabic, FG "Charge Details") sit
+  // below headerY-8. The header underline is the lowest rule still above the
+  // first pin charge name, so those continuation labels are not treated as data.
+  const chargeHeaderLabelRe =
+    /^(?:\d+\.?\s*)?(charges?(?:\s*(?:details|name))?|charge(?:\s*(?:description|details))?|description(?:\s+of\s+charges)?|particulars\b.*)$/i;
+  const firstChargeDataY = texts
+    .filter((run) => {
+      const y = run[2] || 0;
+      const x = run[1] || 0;
+      const raw = String(run[0] || '').trim();
+      return (
+        y < headerY - 6 &&
+        y > headerY - 90 &&
+        x < 200 &&
+        raw.length > 3 &&
+        !chargeHeaderLabelRe.test(raw) &&
+        /(?:\bCHARGES?\b|FREIGHT|\bTHC\b|FEE|HANDLING|DOCUMENT|DELIVER|OCEAN|LOCAL|SEA FREIGHT|AIR )/i.test(
+          raw,
+        )
+      );
+    })
+    .map((run) => run[2] || 0)
+    .sort((a, b) => b - a)[0];
+  const headerUnderlineY =
+    firstChargeDataY != null
+      ? (facePage.lines || [])
+          .filter(
+            (line) =>
+              Math.abs((line[1] || 0) - (line[3] || 0)) <= 0.8 &&
+              Math.abs((line[0] || 0) - (line[2] || 0)) > 40,
+          )
+          .map((line) => Math.min(line[1] || 0, line[3] || 0))
+          .filter(
+            (y) =>
+              y < headerY - 1 &&
+              y > firstChargeDataY + 1.2 &&
+              y > headerY - 70,
+          )
+          .sort((a, b) => a - b)[0]
+      : undefined;
+  if (headerUnderlineY != null) {
+    const headerStackYs = texts
+      .filter((run) => {
+        const y = run[2] || 0;
+        return (
+          y > headerUnderlineY + 0.8 &&
+          y <= headerY + 3 &&
+          String(run[0] || '').trim().length > 0
+        );
+      })
+      .map((run) => run[2] || 0);
+    if (headerStackYs.length) {
+      lowestHeaderY = Math.min(lowestHeaderY, ...headerStackYs);
+    }
+  }
+  const top =
+    headerUnderlineY != null
+      ? Math.max(headerUnderlineY + 0.5, lowestHeaderY - 2.6)
+      : lowestHeaderY - 2.6;
   // Keep a separate Tax | Amount box out of the charge wipe (Format-3 Tax @468.6).
   // Wiping through amount-in-words erased Tax headers and left a rough nested grid.
   const taxSummary = resolveInvoiceMeasuredTaxSummary(facePage, headerY);
@@ -13032,15 +13436,21 @@ function resolveInvoiceMeasuredChargeBand(
   // Description ends at Unit (Format-7) or SAC/Qty/Currency — never at Amount.
   const descRightEdge =
     unitX ?? sacX ?? qtyX ?? rateX ?? currencyX ?? totalX ?? headerX + 180;
+  const pinDescCeiling =
+    headerUnderlineY != null &&
+    (firstChargeDataY == null || firstChargeDataY < headerUnderlineY - 1.2)
+      ? headerUnderlineY - 1.2
+      : headerY - 8;
   const pinDescRuns = texts.filter((run) => {
     const y = run[2] || 0;
     const x = run[1] || 0;
     const s = String(run[0] || '').trim();
     return (
-      y < headerY - 8 &&
+      y < pinDescCeiling &&
       y > bottom &&
       x < descRightEdge - 4 &&
       s.length > 2 &&
+      !chargeHeaderLabelRe.test(s) &&
       !/^(Terms|Bank|Container|Tax|GST|Rupee|SHIPMENT|PER|CONTAINER|Currency|Amount|Total|Telex|THANK)/i.test(
         s,
       )
@@ -13188,8 +13598,12 @@ function invoiceChargeHeaderBandYs(
   let barTop = topLabel + 8.4;
   for (const rect of facePage.rects || []) {
     const y = Number(rect[1] || 0);
+    const w = Number(rect[2] || 0);
     const h = Number(rect[3] || 0);
     if (Number(rect[7] || 0) !== 1) continue;
+    // Page rails are 1pt filled strips nearly as tall as the sheet. They are
+    // not the charge header bar; using their top shoved the footer by ~360pt.
+    if (w < 8 || h > 36) continue;
     if (headerY < y - 2 || headerY > y + h + 2) continue;
     barTop = Math.max(barTop, y + h);
   }
@@ -13403,11 +13817,13 @@ function isInvoiceDocumentTitleRun(
       /^TAX\s+DISBURSEMENT\s+INVOICE$/i.test(t) ||
       /^(?:PURCHASE|EXPORT)\s+INVOICE$/i.test(t) ||
       /^DEBIT\s+NOTE$/i.test(t) ||
+      /^REIMBURSEMENT\s+BILL$/i.test(t) ||
       /^PROFORMA(?:\s+INVOICE)?$/i.test(t)) &&
     titleSize
   ) {
     return true;
   }
+  if (/^REIMBURSEMENT\s+BILL\b/i.test(t) && titleSize) return true;
   if (/^TAX\s+INVOICE\s*\/\s*RECEIPT$/i.test(t)) return true;
   if (/^INVOICE\s*\/\s*DEBIT\s+NOTE$/i.test(t)) return true;
   if (/^TAX\s+INVOICE\s+OMAN$/i.test(t)) return true;
@@ -13521,7 +13937,9 @@ function stampInvoiceBoundDocTitle(
             ? 'PURCHASE INVOICE'
             : /^EXPORT\s+INVOICE/i.test(pin)
               ? 'EXPORT INVOICE'
-              : /^TAX\s*INVOICE/i.test(pin)
+              : /^REIMBURSEMENT\s+BILL/i.test(pin)
+        ? 'REIMBURSEMENT BILL'
+        : /^TAX\s*INVOICE/i.test(pin)
                 ? 'TAX INVOICE'
                 : /^T?AX\s+INVOICE/i.test(pin)
                   ? 'TAX INVOICE'
@@ -13536,9 +13954,7 @@ function stampInvoiceBoundDocTitle(
       ? liveNo
         ? pin.replace(demoDocRe, liveNo)
         : prefix
-      : liveNo && /^INVOICE$/i.test(pin)
-        ? `INVOICE - ${liveNo}`
-        : pin;
+      : pin;
     const rot = Number(face.rotateDeg) || 0;
     const band = resolveInvoiceTitleBandFill(facePage, y);
     const hairline = resolveInvoiceTitleHairlineBand(facePage, y, face.widthPt);
@@ -13548,11 +13964,11 @@ function stampInvoiceBoundDocTitle(
       fonts.latinBold.widthOfTextAtSize(next, size) + 10,
     );
     if (band) {
-      // Repaint the blue title strip under the title text — never leave a white hole.
+      // Repaint the full blue title strip so later rules cannot cut the bar.
       page.drawRectangle({
-        x: Math.max(band.x, x - 4),
+        x: band.x,
         y: band.y,
-        width: Math.min(band.width - Math.max(0, x - 4 - band.x), Math.max(textW + 8, 80)),
+        width: band.width,
         height: band.height,
         color: band.color,
       });
@@ -13687,11 +14103,22 @@ function stampInvoiceFormat2RotatedCargo(
     );
   };
   containers.forEach((ctn, index) => {
-    stamp(ctn, 22, 110, index * 9.2);
+    stamp(ctn, 22, 110, index * 6.6);
   });
+  // Close the cargo box under the last container. Terms are owned by the finish pass.
+  const cargoBottom =
+    rowX + Math.max(0, containers.length - 1) * 6.6 + (containers.length > 1 ? 16.5 : 7.4);
+  page.drawLine({
+    start: { x: cargoBottom, y: 16 },
+    end: { x: cargoBottom, y: 590 },
+    thickness: 0.6,
+    color: rgb(0.15, 0.15, 0.18),
+  });
+  // Cargo wipe can cover the Container No. header. Put the pin label back.
+  drawSafeText(page, fonts, 'Container No.', 353.3, 22, 7.2, false, inkColor, 'left', 70, rot);
   stamp(String(data.containerType || ''), 142, 70);
   const pcs = String(data.pieces || '').trim();
-  if (pcs) stamp(`${pcs} PACKAGES`, 228.9, 120);
+  if (pcs) stamp(pcs, 228.9, 52);
   const weight = String(data.grossWeight || '').trim();
   if (weight) stamp(weight, 392.9, 80);
   const volume = String(data.measurement || '').trim();
@@ -13746,10 +14173,15 @@ function stampInvoiceMeasuredCargo(
   // Prefer the pin value baseline so Pcs/Weight/Volume sit inside the cell
   // (Format-3 cell ≈416.9→427.6, pin values @419.4). Heuristic headerY-12 sat
   // too low and collided with Total stamps / bottom rules.
-  const cargoShift =
+  const cargoShiftRaw =
     chargeBand && band.headerY < chargeBand.headerY - 8
       ? invoiceFooterShiftAmount(page, 'y')
       : 0;
+  // Format-3 cargo values must stay inside the pin band (container y > 400).
+  const cargoShift =
+    /^INVOICE_REPORT_FORMAT_3_/i.test(face.code) && band.valueY != null
+      ? Math.min(cargoShiftRaw, Math.max(0, band.valueY - 402))
+      : cargoShiftRaw;
   // Format-8 multi-container: pin value row is tight under the header — start
   // slightly higher so the second container clears the bottom H rule.
   const pinValueY =
@@ -13796,7 +14228,7 @@ function stampInvoiceMeasuredCargo(
     (remarksBelowCargo != null
       ? Math.max(60, remarksBelowCargo + 2 - cargoShiftLive)
       : Math.max(60, softFloor - 36 - cargoShiftLive)) - cargoShift;
-  const leading = rowCount > 1 ? Math.max(size + 0.4, 7.6) : Math.max(size + 0.6, 7.5);
+  const leading = rowCount > 1 ? Math.max(size + 1.1, 8.4) : Math.max(size + 0.6, 7.5);
   // Keep drawSize inside the value cell: above bottom H-rule / Remarks, below header.
   const cellTop = band.headerY - 8 - cargoShift;
   let drawSize = Math.min(size, Math.max(5.5, cellTop - y0 - 0.5));
@@ -13853,10 +14285,21 @@ function stampInvoiceMeasuredCargo(
         (terms[2] || 0) -
         invoiceFooterShiftAmount(page, 'y');
       // Keep the live cargo box above Terms so column rules do not run through the footer.
-      liveGridBottom = Math.max(liveGridBottom, termsY + 10);
+      liveGridBottom = Math.max(liveGridBottom, termsY + 12);
+    } else if (/^INVOICE_REPORT_FORMAT_(5|8)_/i.test(face.code)) {
+      const termsLoose = facePage.texts.find((run) =>
+        /^Terms\b/i.test(String(run[0] || '').trim()),
+      );
+      if (termsLoose) {
+        liveGridBottom = Math.max(
+          liveGridBottom,
+          (termsLoose[2] || 0) - invoiceFooterShiftAmount(page, 'y') + 12,
+        );
+      }
     }
   }
-  strokeInvoiceCargoLiveGrid(page, facePage, band, liveGridBottom - cargoShift, cargoShift);
+  // strokeInvoiceCargoLiveGrid already subtracts cargoShift from the floor.
+  strokeInvoiceCargoLiveGrid(page, facePage, band, liveGridBottom, cargoShift);
   restoreInvoiceCargoHeaderChrome(page, fonts, facePage, band, cargoShift);
   // Remarks wipe is a single line. A tall band erased the second container row.
   if (remarksY != null) {
@@ -13865,6 +14308,8 @@ function stampInvoiceMeasuredCargo(
       (remarksBelowCargo != null ? cargoShiftLive : 0) -
       (remarksBelowCargo != null ? cargoShift : 0);
     for (const wipeY of new Set([remarksY, remarksDrawY])) {
+      // A full-width remarks wipe on the cargo header baseline erased Container No.
+      if (Math.abs(wipeY - (band.headerY - cargoShift)) < 11) continue;
       wipeBox(
         page,
         {
@@ -13899,39 +14344,50 @@ function stampInvoiceMeasuredCargo(
     return;
   }
   const inkColor = rgb(0.05, 0.05, 0.08);
+  const cargoRules = invoiceVerticalRuleXs(facePage, wipeBottom, band.headerY + 2);
+  const cargoCell = (colX: number, fallbackW: number) => {
+    const cell = invoiceCellForHeaderX(cargoRules, colX, fallbackW);
+    const x = colX >= cell.left - 1 && colX <= cell.right - 8 ? colX : cell.left;
+    return { x, width: Math.max(16, cell.right - x) };
+  };
   const colW = (nextX: number, curX: number) => Math.max(28, nextX - curX - 6);
   for (let i = 0; i < rowCount; i += 1) {
     const y = y0 - i * leading;
     if (y < wipeBottom + 1) break;
     const ctn = containerLines[i];
     if (ctn) {
+      const containerCell = cargoCell(
+        band.containerX,
+        colW(band.typeX ?? band.descriptionX, band.containerX),
+      );
       drawSafeText(
         page,
         fonts,
         ctn,
-        band.containerX,
+        containerCell.x,
         y,
         drawSize,
         false,
         inkColor,
         'left',
-        colW(band.typeX ?? band.descriptionX, band.containerX),
+        containerCell.width,
       );
     }
     // Description / pcs / weight / measurement on the first cargo row only.
     if (i !== 0) continue;
     if (data.containerType && band.typeX != null) {
+      const typeCell = cargoCell(band.typeX, colW(band.descriptionX, band.typeX));
       drawSafeText(
         page,
         fonts,
         String(data.containerType),
-        band.typeX,
+        typeCell.x,
         y,
         drawSize,
         false,
         inkColor,
         'left',
-        colW(band.descriptionX, band.typeX),
+        typeCell.width,
       );
     }
     const hasDescriptionCol = facePage.texts.some(
@@ -13950,59 +14406,69 @@ function stampInvoiceMeasuredCargo(
       ]
         .filter(Boolean)
         .join(' · ');
+      const descCell = cargoCell(band.descriptionX, colW(band.pcsX, band.descriptionX));
       drawSafeText(
         page,
         fonts,
         desc,
-        band.descriptionX,
+        descCell.x,
         y,
         drawSize,
         false,
         inkColor,
         'left',
-        colW(band.pcsX, band.descriptionX),
+        descCell.width,
       );
     }
     if (pieces) {
+      const pcsCell = cargoCell(band.pcsX, colW(band.weightX, band.pcsX));
       drawSafeText(
         page,
         fonts,
         formatInvoiceCargoMeasure(pieces, 3),
-        band.pcsX,
+        pcsCell.x,
         y,
         drawSize,
         false,
         inkColor,
         'left',
-        colW(band.weightX, band.pcsX),
+        pcsCell.width,
       );
     }
     if (weight) {
+      const weightCell = cargoCell(
+        band.weightX,
+        colW(band.volumeX >= 0 ? band.volumeX : band.volumeWeightX ?? face.widthPt - 18, band.weightX),
+      );
       drawSafeText(
         page,
         fonts,
         formatInvoiceCargoMeasure(weight, 3),
-        band.weightX,
+        weightCell.x,
         y,
         drawSize,
         false,
         inkColor,
         'left',
-        colW(band.volumeX, band.weightX),
+        weightCell.width,
       );
     }
-    if (measurement) {
+    if (measurement && band.volumeX >= 0) {
+      const volumeCell = cargoCell(
+        band.volumeX,
+        Math.max(36, face.widthPt - band.volumeX - 18),
+      );
       drawSafeText(
         page,
         fonts,
         formatInvoiceCargoMeasure(measurement, 3),
-        band.volumeX,
+        volumeCell.x,
         y,
         drawSize,
         false,
         inkColor,
         'left',
-        Math.max(36, face.widthPt - band.volumeX - 18),
+        volumeCell.width,
       );
     }
   }
@@ -14055,9 +14521,12 @@ function restoreInvoiceChargeHeaderChrome(
   const headerFill = (facePage.rects || []).find((rect) => {
     const y = Number(rect[1] || 0);
     const h = Number(rect[3] || 0);
+    const w = Number(rect[2] || 0);
     const b = Number(rect[6] || 0);
     return (
       Number(rect[7] || 0) === 1 &&
+      w >= 40 &&
+      h <= 36 &&
       b >= 120 &&
       band.headerY >= y - 1 &&
       band.headerY <= y + h + 2
@@ -14076,7 +14545,7 @@ function restoreInvoiceChargeHeaderChrome(
       if (Number(rect[7] || 0) !== 1) continue;
       if (band.headerY < y - 2 || band.headerY > y + h + 8) continue;
       if (Number(rect[6] || 0) < 120) continue;
-      if (h > 22) continue;
+      if (Number(rect[2] || 0) < 8 || h > 36) continue;
       page.drawRectangle({
         x: Number(rect[0] || 0),
         y: y - yShift,
@@ -14086,24 +14555,39 @@ function restoreInvoiceChargeHeaderChrome(
       });
     }
   }
-  for (const run of facePage.texts) {
+  const headerRuns = facePage.texts
+    .filter((run) => {
+      const y = run[2] || 0;
+      const raw = String(run[0] || '').trim();
+      return Boolean(raw) && y <= headerBand.top + 1 && y >= headerBand.bottom - 1.2 && isInvoiceChargeHeaderLabel(raw);
+    })
+    .sort((a, b) => (a[1] || 0) - (b[1] || 0) || (b[2] || 0) - (a[2] || 0));
+  for (let i = 0; i < headerRuns.length; i += 1) {
+    const run = headerRuns[i]!;
     const y = run[2] || 0;
     const raw = String(run[0] || '').trim();
-    if (!raw || y > headerBand.top + 1 || y < headerBand.bottom - 1.2) continue;
-    if (!isInvoiceChargeHeaderLabel(raw)) {
-      continue;
-    }
+    const x = run[1] || 0;
+    const next = headerRuns
+      .slice(i + 1)
+      .find((item) => Math.abs((item[2] || 0) - y) <= 2.4 && (item[1] || 0) > x + 2);
+    const colW =
+      rot === 90 || rot === 270
+        ? Math.max(14, ((next?.[2] || y + 64) as number) - y - 2)
+        : Math.max(12, (next?.[1] || x + 72) - x - 2);
+    let size = (run[3] as number | undefined) || 7.9;
+    const font = fonts.latin;
+    while (size > 4.8 && font.widthOfTextAtSize(raw, size) > colW) size -= 0.15;
     drawSafeText(
       page,
       fonts,
       raw,
-      run[1] || 0,
+      x,
       y - yShift,
-      (run[3] as number | undefined) || 7.9,
+      size,
       Boolean(run[4]),
       labelColor,
       'left',
-      undefined,
+      colW,
       rot,
     );
   }
@@ -14120,6 +14604,7 @@ function strokeInvoiceCargoLiveGrid(
     pcsX: number;
     weightX: number;
     volumeX: number;
+    volumeWeightX?: number;
     typeX?: number;
   },
   bottom: number,
@@ -14145,7 +14630,7 @@ function strokeInvoiceCargoLiveGrid(
       band.typeX ?? band.descriptionX - 8,
       band.pcsX - 8,
       band.weightX - 8,
-      band.volumeX - 8,
+      (band.volumeX >= 0 ? band.volumeX : band.volumeWeightX ?? 500) - 8,
       578,
     );
   }
@@ -14243,7 +14728,7 @@ function stampInvoiceFormat2RotatedCharges(
   }
   if (
     !/^(INVOICE_REPORT_FORMAT_|PURCHASE_INVOICE_|PROFORMA_INVOICE_)/i.test(face.code) &&
-    !isFgRpmMeasuredInvoiceCode(face.code)
+    !isRpmInvoiceMeasuredCode(face.code)
   ) {
     return false;
   }
@@ -14276,7 +14761,9 @@ function stampInvoiceFormat2RotatedCharges(
         .map((run) => Math.round((run[1] || 0) * 10) / 10),
     ),
   ].sort((a, b) => a - b);
-  const firstRowX = pinRowXs[0] ?? headerX + 11.4;
+  // Keep the first live row below the header glyphs. Pin row @238.3 sat on the
+  // header rule once Helvetica headers were restamped at full size.
+  const firstRowX = (pinRowXs[0] ?? headerX + 11.4) + 3.4;
   const pinGap =
     pinRowXs.length >= 2
       ? Math.max(10, Math.min(14, pinRowXs[1]! - pinRowXs[0]!))
@@ -14416,12 +14903,13 @@ function stampInvoiceFormat2RotatedCharges(
     const f2QtyY = 243.1;
     const f2RateY = 280.6;
     const f2CurrY = 310.6;
-    stampAt(line.qty, f2QtyY, 22);
+    wipeBox(page, { x: rowX - 1.2, y: f2QtyY - 2, width: 10, height: 28 }, 0.2, frame);
+    stampAt(line.qty, f2QtyY, 18);
     stampAt(invoiceChargeUnitRate(line), f2RateY, 26, 'right');
     stampAt(data.currencyCode || data.currency || line.currency, f2CurrY, 22);
     stampAt(invoiceChargeExchangeRate(line, data), 336.7, 30, 'right');
     stampAt(invoiceChargeFcyAmount(line, data), 398.6, 40, 'right');
-    stampAt(line.amount, 786.0, 46, 'right');
+    stampAt(line.amount, 746.0, 44, 'right');
   });
 
   const liveTotal = invoiceLiveChargeTotal(data);
@@ -14443,12 +14931,12 @@ function stampInvoiceFormat2RotatedCharges(
       fonts,
       liveTotal,
       totalRowX,
-      786,
+      746,
       drawSize,
       true,
       inkColor,
       'right',
-      46,
+      44,
       rot,
     );
   }
@@ -14520,17 +15008,45 @@ function stampInvoiceMeasuredCharges(
   // Clears pin demo rows AND empty pin grid so the table can shrink to live lines.
   // /Rotate 90: pin charge rows share X bands with +Y advance — keep media wipeBox
   // (not wipeTextSlot) so the whole grid rectangle clears in media coordinates.
+  // Some faces report bandBottom at the header rule, with data-row rules below it.
+  let chargeWipeBottom = bandBottom;
+  for (const line of facePage.lines || []) {
+    const [x1, y1, x2, y2] = line;
+    if (Math.abs(y1 - y2) > 0.8 || Math.abs(x1 - x2) < 40) continue;
+    const y = Math.min(y1, y2);
+    if (y < headerY - 2 && y > Math.max(72, bandBottom - 96)) {
+      chargeWipeBottom = Math.min(chargeWipeBottom, y);
+    }
+  }
+  if (/FORMAT_8_/i.test(face.code)) {
+    console.log('f8-wipe', JSON.stringify({ headerY, bandTop, bandBottom, chargeWipeBottom, yShift }));
+  }
   wipeBox(
     page,
     {
       x: wipeLeft - 0.5,
-      y: bandBottom - yShift,
+      y: chargeWipeBottom - yShift,
       width: Math.min(face.widthPt - 12, face.widthPt - wipeLeft + 2),
-      height: bandTop - bandBottom,
+      height: bandTop - chargeWipeBottom,
     },
     1,
     frame,
   );
+  // A shifted wipe leaves the pin row rules in place. Clear those rules too so
+  // wrapped live text is not cut by the original pitch.
+  if (yShift > 0.4) {
+    wipeBox(
+      page,
+      {
+        x: wipeLeft - 0.5,
+        y: chargeWipeBottom,
+        width: Math.min(face.widthPt - 12, face.widthPt - wipeLeft + 2),
+        height: bandTop - chargeWipeBottom,
+      },
+      1,
+      frame,
+    );
+  }
   // Prefer a floor through the bare Total amount (Format-3 @~443) so V/H rules
   // continue under empty pin rows; snapFullWidth turns right-only Total stubs
   // into full table rules instead of floating boxes.
@@ -14551,9 +15067,12 @@ function stampInvoiceMeasuredCharges(
       .filter((rect) => {
         const y = Number(rect[1] || 0);
         const h = Number(rect[3] || 0);
+        const w = Number(rect[2] || 0);
         return (
           Number(rect[7] || 0) === 1 &&
+          w >= 8 &&
           h > 10 &&
+          h <= 36 &&
           band.headerY >= y - 1 &&
           band.headerY <= y + h + 2
         );
@@ -14614,8 +15133,15 @@ function stampInvoiceMeasuredCharges(
     const plannedGap = pinFits
       ? Math.max(minGap, Math.min(pinGap, 14))
       : minGap;
+    const wrapExtra = liveLines.reduce((sum, line) => {
+      const desc = String(line.description || '').trim();
+      if (!desc) return sum;
+      const descFont = pickFont(fonts, desc, false);
+      const lines = wrapTextToWidth(descFont, desc, drawSize, Math.max(24, descMaxW), 8);
+      return sum + Math.max(0, lines.length - 1) * (drawSize + 1.4);
+    }, 0);
     const lastNeededY =
-      firstRowY - Math.max(0, liveLines.length - 1) * plannedGap;
+      firstRowY - Math.max(0, liveLines.length - 1) * plannedGap - wrapExtra;
     let footerShift = 0;
     if (pinTotalY != null && lastNeededY - 12 < pinTotalY + 1) {
       footerShift = pinTotalY + 1 - (lastNeededY - 12);
@@ -14653,7 +15179,7 @@ function stampInvoiceMeasuredCharges(
     );
     const readableGap = plannedGap;
     let drawBottom = bandBottom - footerShift;
-    const neededBottom = firstRowY - liveLines.length * plannedGap - 12;
+    const neededBottom = firstRowY - liveLines.length * plannedGap - 12 - wrapExtra;
     if (neededBottom < drawBottom) {
       drawBottom = Math.max(floor, neededBottom);
     }
@@ -14690,62 +15216,46 @@ function stampInvoiceMeasuredCharges(
         )
       : plannedGap;
     const leading = Math.max(Math.min(drawSize + 1.4, rowGap - 0.4), 7.2);
-    // Prefer 2+ wrap lines so charge names are not mid-word / last-word truncated
-    // when the description column is narrow (Format-6 India tax grid).
-    const maxDescLines =
-      rowGap < 12
-        ? 1
-        : Math.max(2, Math.min(4, Math.floor((rowGap + leading) / leading) || 2));
-
+    // Charge names wrap at the pin size. Row height follows the wrapped lines.
     let cursorY = firstRowY;
     let lastBaseline = firstRowY;
+    const liveRowFloors: Array<{ baseline: number; textBottom: number; usedLines: number }> = [];
     for (const line of liveLines) {
       if (cursorY < 48) break;
       const desc = String(line.description || '').trim();
+      const descCell = invoiceCellForHeaderX(
+        invoiceVerticalRuleXs(facePage, bandBottom, headerY + 4),
+        descX,
+        descMaxW,
+      );
+      const descWidth = Math.max(24, Math.min(descMaxW, descCell.width));
+      const descSize = drawSize;
+      const descFont = pickFont(fonts, desc, false);
       const wrapped = desc
-        ? wrapTextToWidth(fonts.latin, desc, drawSize, descMaxW, maxDescLines)
+        ? wrapTextToWidth(descFont, desc, descSize, descWidth, 8)
         : [];
       wrapped.forEach((part, index) => {
         drawSafeText(
           page,
           fonts,
           part,
-          descX,
+          descCell.left,
           cursorY - yShift - index * leading,
-          drawSize,
+          descSize,
           false,
           inkColor,
           'left',
-          descMaxW,
+          descWidth,
           rot,
         );
       });
-      // Currency / amount share the first description baseline (pin table rhythm).
-      const numY = cursorY;
+      // Wrapped rows center Qty, rate, currency and amount between the lines.
+      const usedPreview = Math.max(1, wrapped.length);
+      const numY = cursorY - ((usedPreview - 1) * leading) / 2;
       lastBaseline = cursorY - (Math.max(1, wrapped.length) - 1) * leading;
-      const chargeRuleXs = [
-        ...new Set(
-          (facePage.lines || [])
-            .filter((line) => {
-              const x1 = line[0];
-              const y1 = line[1];
-              const x2 = line[2];
-              const y2 = line[3];
-              if (Math.abs(x1 - x2) > 0.8) return false;
-              const minY = Math.min(y1, y2);
-              const maxY = Math.max(y1, y2);
-              return maxY >= headerY - 18 && minY <= headerY + 6 && maxY - minY > 6;
-            })
-            .map((line) => Math.round(line[0] * 10) / 10),
-        ),
-      ].sort((a, b) => a - b);
-      const columnBox = (colX: number, fallbackW: number) => {
-        const leftRule = [...chargeRuleXs].reverse().find((x) => x <= colX + 3);
-        const rightRule = chargeRuleXs.find((x) => x > colX + 6);
-        const left = leftRule != null ? leftRule + 2.4 : colX;
-        const right = rightRule != null ? rightRule - 2.6 : colX + fallbackW;
-        return { left, right, width: Math.max(16, right - left) };
-      };
+      const chargeRuleXs = invoiceVerticalRuleXs(facePage, bandBottom, headerY + 4);
+      const columnBox = (colX: number, fallbackW: number) =>
+        invoiceCellForHeaderX(chargeRuleXs, colX, fallbackW);
       const stampNumFit = (
         value: string | undefined,
         colX: number | undefined,
@@ -14756,20 +15266,28 @@ function stampInvoiceMeasuredCharges(
         if (!v || colX == null) return;
         const box = columnBox(colX, fallbackW);
         let size = drawSize;
-        while (size > 5.2 && fonts.latin.widthOfTextAtSize(v, size) > box.width) {
-          size -= 0.2;
+        let valueWidth = fonts.latin.widthOfTextAtSize(v, size);
+        const fitPad = 4.2;
+        const fitW = Math.max(12, box.width - fitPad);
+        while (size > 5.2 && valueWidth > fitW) {
+          size -= 0.15;
+          valueWidth = fonts.latin.widthOfTextAtSize(v, size);
         }
+        const drawX =
+          align === 'right'
+            ? Math.max(box.left + 1.6, box.right - valueWidth - 2.2)
+            : Math.max(colX, box.left);
         drawSafeText(
           page,
           fonts,
           v,
-          align === 'right' ? box.left : Math.max(colX, box.left),
+          drawX,
           numY - yShift,
           size,
           false,
           inkColor,
-          align,
-          box.width,
+          'left',
+          undefined,
           rot,
         );
       };
@@ -14825,29 +15343,83 @@ function stampInvoiceMeasuredCharges(
           amountBox.right,
           amountRightX ?? amountBox.right,
         );
-        const boxW = Math.max(28, right - amountBox.left);
         let size = drawSize;
-        while (size > 5.2 && fonts.latin.widthOfTextAtSize(amt, size) > boxW) {
-          size -= 0.2;
+        let amountWidth = fonts.latin.widthOfTextAtSize(amt, size);
+        const fitW = Math.max(12, amountBox.width - 1.6);
+        while (size > 6.2 && amountWidth > fitW) {
+          size -= 0.15;
+          amountWidth = fonts.latin.widthOfTextAtSize(amt, size);
         }
         drawSafeText(
           page,
           fonts,
           amt,
-          amountBox.left,
+          Math.max(amountBox.left, right - amountWidth - 1.2),
           numY - yShift,
           size,
           false,
           inkColor,
-          'right',
-          boxW,
+          'left',
+          undefined,
           rot,
         );
       }
       const usedLines = Math.max(1, wrapped.length);
-      cursorY -= Math.max(rowGap, usedLines * Math.min(leading, rowGap));
+      const rowAdvance = Math.max(rowGap, usedLines * leading + 2.2);
+      liveRowFloors.push({
+        baseline: cursorY,
+        textBottom: cursorY - (usedLines - 1) * leading - drawSize * 0.28,
+        usedLines,
+      });
+      cursorY -= rowAdvance;
     }
-    const lastRowFloor = lastBaseline - 4.5;
+    const pinRowFloors = [
+      ...new Set(
+        (facePage.lines || [])
+          .filter((line) => Math.abs((line[1] || 0) - (line[3] || 0)) <= 0.8)
+          .filter((line) => Math.abs((line[0] || 0) - (line[2] || 0)) > 40)
+          .map((line) => Math.round((line[1] || 0) * 10) / 10)
+          .filter((y) => y < headerY + 2 && y > bandBottom - 1),
+      ),
+    ].sort((a, b) => b - a);
+    const firstBaseline = liveRowFloors[0]?.baseline ?? firstRowY;
+    // The header underline is the top rule above the first live baseline.
+    // A lower pin row rule can sit through that baseline and must not be kept.
+    const headerBottom =
+      pinRowFloors.find((y) => y >= firstBaseline - 0.4) ??
+      pinRowFloors[0] ??
+      headerY - 8;
+    const dataFloors = pinRowFloors.filter((y) => y < headerBottom - 1.2);
+    const overflow = liveRowFloors.some((row, index) => {
+      const pinFloor = dataFloors[index];
+      return row.usedLines > 1 || (pinFloor != null && row.textBottom < pinFloor + 1.4);
+    });
+    if (overflow && liveRowFloors.length) {
+      const ruleXs = invoiceVerticalRuleXs(facePage, bandBottom, headerY + 4);
+      const left = ruleXs[0] ?? wipeLeft;
+      const right = ruleXs[ruleXs.length - 1] ?? face.widthPt - 16;
+      const rowBottoms = liveRowFloors.map((row, index) => {
+        const pinFloor = dataFloors[index];
+        const opened = row.textBottom - 2.6;
+        if (pinFloor != null && row.usedLines === 1 && row.textBottom >= pinFloor + 1.4) {
+          return pinFloor;
+        }
+        return pinFloor != null ? Math.min(pinFloor, opened) : opened;
+      });
+      invoiceLiveChargeGrid.set(page, {
+        headerBottom,
+        rowBottoms,
+        left,
+        right,
+        shift: yShift,
+      });
+    } else {
+      invoiceLiveChargeGrid.delete(page);
+    }
+    const liveGrid = invoiceLiveChargeGrid.get(page);
+    const lastRowFloor = liveGrid
+      ? Math.min(lastBaseline - 4.5, ...liveGrid.rowBottoms)
+      : lastBaseline - 4.5;
     // Charge grid stops at the last live row. bandTop-12 kept one extra empty
     // pin row under a single live charge (Format-3 H @504.5).
     usedBottom = lastRowFloor;
@@ -14994,28 +15566,5430 @@ function packInvoiceLetterheadLines(
   maxChars: number,
   maxLines: number,
 ): string[] {
-  const words = parts
+  const source = parts
     .map((part) => String(part || '').replace(/\s+/g, ' ').trim())
     .filter(Boolean)
-    .join(', ')
-    .split(' ')
+    .join(', ');
+  const phrases = source
+    .split(',')
+    .map((part) => part.trim())
     .filter(Boolean);
   const lines: string[] = [];
   let current = '';
-  for (const word of words) {
-    const next = current ? `${current} ${word}` : word;
+  const pushWords = (text: string) => {
+    const words = text.split(' ').filter(Boolean);
+    for (const word of words) {
+      const next = current ? `${current} ${word}` : word;
+      if (current && next.length > maxChars) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = next;
+      }
+    }
+  };
+  for (const phrase of phrases) {
+    const next = current ? `${current}, ${phrase}` : phrase;
     if (current && next.length > maxChars) {
       lines.push(current);
-      current = word;
+      current = '';
+      if (phrase.length > maxChars) pushWords(phrase);
+      else current = phrase;
+    } else if (!current && phrase.length > maxChars) {
+      pushWords(phrase);
     } else {
       current = next;
     }
   }
   if (current) lines.push(current);
   if (lines.length <= maxLines) return lines;
+  // Keep every word. Extra wrap rows stay on the last slot only when the caller
+  // has no further baseline; the drawer then shrinks that line to the slot width.
   const kept = lines.slice(0, maxLines - 1);
   kept.push(lines.slice(maxLines - 1).join(' '));
   return kept;
+}
+
+/** Final invoice pass after footer restamps, which can revive pin branch leftovers. */
+function cleanupInvoiceFinalPass(
+  page: PDFPage,
+  fonts: FaceFonts,
+  facePage: OfficialMeasuredFace['pages'][number],
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+  frame?: PageFrame | null,
+): void {
+  if (!data.entityBound) return;
+  if (!/^INVOICE_REPORT_FORMAT_(3|4|5|7|8)_/i.test(face.code)) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  if (/^INVOICE_REPORT_FORMAT_(3|7)_/i.test(face.code)) {
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/^DUBAI(?:\s*\(DXB\))?,?$/i.test(raw) && !/^DUBAI,\s*DUBAI$/i.test(raw) && !/^DUBAI UAE$/i.test(raw)) {
+        continue;
+      }
+      const shift = invoiceFooterShiftAmount(page, 'y');
+      for (const drop of [0, shift]) {
+        wipeBox(
+          page,
+          { x: (run[1] || 16) - 1, y: (run[2] || 0) - drop - 2, width: 140, height: 12 },
+          0.25,
+          frame,
+        );
+      }
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/PLMAAJEA|CEXP1|128\s*\/\s*12|HBL NO\./i.test(raw)) continue;
+      const meta = invoiceMetaShiftAt(page, run[2] || 0);
+      for (const drop of [0, meta]) {
+        wipeBox(
+          page,
+          {
+            x: (run[1] || 0) - 2,
+            y: (run[2] || 0) - drop - 2,
+            width: Math.max(36, raw.length * 4.4),
+            height: 12,
+          },
+          0.25,
+          frame,
+        );
+      }
+    }
+    for (const name of ['Job No.', 'Place of Receipt', 'Port of Discharge']) {
+      const run = facePage.texts.find((item) => String(item[0] || '').trim() === name);
+      if (!run) continue;
+      const y = (run[2] || 0) - invoiceMetaShiftAt(page, run[2] || 0);
+      drawSafeText(page, fonts, name, run[1] || 20.6, y, 7.9, false, inkColor, 'left', 88);
+    }
+    stampInvoiceLabeledValue(page, fonts, facePage, face, 'Port of Discharge', data.portOfDischarge || data.pod, frame, {
+      clearWhenEmpty: true,
+    });
+    stampInvoiceLabeledValue(page, fonts, facePage, face, 'Job\\s*No', data.jobNumber, frame, {
+      clearWhenEmpty: true,
+    });
+    stampInvoiceLabeledValue(page, fonts, facePage, face, 'HBL\\s*/\\s*HAWB', data.hblNo || data.hawbNo, frame, {
+      clearWhenEmpty: true,
+    });
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
+    if (shipper) {
+      wipeBox(page, { x: 132, y: 676, width: 164, height: 16 }, 0.2, frame);
+      const shipLines: string[] = [];
+      let shipCur = '';
+      for (const word of shipper.split(/\s+/)) {
+        const next = shipCur ? `${shipCur} ${word}` : word;
+        if (fonts.latin.widthOfTextAtSize(next, 6.3) <= 158) shipCur = next;
+        else {
+          if (shipCur) shipLines.push(shipCur);
+          shipCur = word;
+        }
+      }
+      if (shipCur) shipLines.push(shipCur);
+      shipLines.forEach((line, index) => {
+        drawSafeText(page, fonts, line, 133.6, 687.4 - index * 6.4, 6.3, false, inkColor, 'left', 160);
+      });
+    }
+    if (consignee) {
+      wipeBox(page, { x: 412, y: 668, width: 168, height: 24 }, 0.2, frame);
+      const parts = consignee.split(', ');
+      const cLines = [
+        parts.slice(0, 2).join(', '),
+        parts.slice(2, 4).join(', '),
+        parts.slice(4).join(', '),
+      ].filter(Boolean);
+      cLines.forEach((line, index) => {
+        drawSafeText(page, fonts, line, 415.7, 687.4 - index * 6.3, 6.2, false, inkColor, 'left', 164);
+      });
+    }
+    // Pin demo qty rows stay under the live charge line after the header restamp.
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      const y = run[2] || 0;
+      if (raw !== '1' || y > 496 || y < 410) continue;
+      wipeBox(page, { x: 238, y: y - 2.4, width: 14, height: 12 }, 0.25, frame);
+    }
+    if (data.lines?.[0]?.qty) {
+      drawSafeText(page, fonts, String(data.lines[0].qty), 224, 498.2, 7.2, false, inkColor, 'left', 16);
+    }
+    // ETA is owned by the polish pass so a fixed baseline cannot double the label.
+    // Lower meta must stay above the charge-header rule. A shifted Remarks
+    // baseline was sitting inside that rule, and the pin "1X20" note left a stray 1.
+    wipeBox(page, { x: 16, y: 536, width: 560, height: 46 }, 0.35, frame);
+    const metaRows: Array<[string, string, number, number]> = [
+      ['Reference No.', String(data.referenceNo || ''), 20.6, 576],
+      ['IGM No.', String(data.igmNo || ''), 20.6, 566],
+      ['INCO Terms', String(data.incoterm || ''), 20.6, 556],
+      ['Remarks', String(data.remarks || ''), 20.6, 550],
+      ['Currency', String(data.currencyCode || data.currency || ''), 302.1, 576],
+      ['Line / Subline No.', '', 302.1, 566],
+      ['PO No.', '', 302.1, 546],
+    ];
+    wipeBox(page, { x: 230, y: 548, width: 140, height: 16 }, 0.3, frame);
+    // Pin remarks "1X20" left a stray 1 between ETA and Reference.
+    wipeBox(page, { x: 250, y: 580, width: 90, height: 16 }, 0.25, frame);
+    for (const [label, value, x, y] of metaRows) {
+      drawSafeText(page, fonts, label, x, y, 7.2, false, inkColor, 'left', 96);
+      drawSafeText(page, fonts, ':', x + 100, y, 7.9, false, inkColor, 'left', 10);
+      if (value) {
+        drawSafeText(page, fonts, value, x + 112, y, 7.6, false, inkColor, 'left', 150);
+      }
+    }
+    const charge = (data.lines || [])[0];
+    if (charge) {
+      const rate = invoiceChargeUnitRate(charge);
+      if (rate) {
+        wipeBox(page, { x: 246, y: 494, width: 48, height: 11 }, 0.2, frame);
+        drawSafeText(page, fonts, rate, 248, 498.2, 6.6, false, inkColor, 'left', 44);
+      }
+      const cur5 = String(charge.currency || data.currencyCode || data.currency || '').trim();
+      if (cur5) {
+        // The Currency rule was covering the first letter of AED.
+        wipeBox(page, { x: 286, y: 494.5, width: 28, height: 11 }, 0.15, frame);
+        drawSafeText(page, fonts, cur5, 293.5, 498.2, 7.2, false, inkColor, 'left', 24);
+      }
+    }
+    // Close the cargo box above Terms and put bank colons back.
+    page.drawLine({
+      start: { x: 16, y: 312 },
+      end: { x: 578, y: 312 },
+      thickness: 0.7,
+      color: rgb(0.05, 0.05, 0.08),
+    });
+    wipeBox(page, { x: 16, y: 292, width: 562, height: 18 }, 0.2, frame);
+    drawSafeText(page, fonts, 'Terms', 15.5, 300.1, 7.9, true, inkColor, 'left', 60);
+    for (const [label, y] of [
+      ['Bank', 222.6],
+      ['A/c No', 213],
+      ['IBAN Code', 203.4],
+      ['Swift Code', 193.8],
+      ['Address', 184.2],
+    ] as const) {
+      drawSafeText(page, fonts, label, 15.5, y, 7.6, false, inkColor, 'left', 70);
+      drawSafeText(page, fonts, ':', 78, y, 7.6, false, inkColor, 'left', 10);
+    }
+    const createdBy = String(data.printedBy || data.companyEmail || '').trim();
+    if (createdBy) {
+      drawSafeText(page, fonts, createdBy, 78, 143.5, 7.6, false, inkColor, 'left', 220);
+    }
+    const words5 = invoiceAmountInWords(
+      invoiceLiveChargeTotal(data),
+      String(data.currencyCode || data.currency || 'AED'),
+    );
+    if (words5) {
+      drawSafeText(page, fonts, words5, 254.3, 356.2, 8, false, inkColor, 'left', 250);
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) {
+    restoreInvoiceWireHeading(page, fonts, facePage, face, data);
+    const jobLabel = facePage.texts.find((run) => /^Job\s*No/i.test(String(run[0] || '').trim()));
+    if (jobLabel) {
+      const y = (jobLabel[2] || 0) - invoiceMetaShiftAt(page, jobLabel[2] || 0);
+      drawSafeText(
+        page,
+        fonts,
+        'Job No. :',
+        jobLabel[1] || 374.8,
+        y,
+        7.9,
+        false,
+        inkColor,
+        'left',
+        52,
+      );
+    }
+    stampInvoiceFormat3BankLeft(page, fonts, face, data);
+    const cargoBand = resolveInvoiceMeasuredCargoBand(facePage);
+    if (cargoBand) {
+      const cargoShift =
+        cargoBand.valueY != null
+          ? Math.min(
+              invoiceFooterShiftAmount(page, 'y'),
+              Math.max(0, cargoBand.valueY - 402),
+            )
+          : invoiceFooterShiftAmount(page, 'y');
+      const headerY = cargoBand.headerY - cargoShift;
+      // Earlier words stamps can land on the shifted cargo header. Clear that
+      // band, put the header labels back, then draw each cargo value once.
+      wipeBox(page, { x: 250, y: headerY - 3, width: 280, height: 14 }, 0.3, frame);
+      wipeBox(page, { x: 16, y: headerY - 28, width: 560, height: 24 }, 0.2, frame);
+      restoreInvoiceCargoHeaderChrome(page, fonts, facePage, cargoBand, cargoShift);
+      const valueY = (cargoBand.valueY ?? cargoBand.headerY - 12) - cargoShift;
+      const containers = String(data.containerNo || '')
+        .split(/[,;|/]+/)
+        .map((part) => part.trim())
+        .filter(Boolean);
+      containers.forEach((ctn, index) => {
+        drawSafeText(page, fonts, ctn, cargoBand.containerX, valueY - index * 9, 7.2, false, inkColor, 'left', 80);
+      });
+      if (data.commodity) {
+        drawSafeText(page, fonts, String(data.commodity), cargoBand.descriptionX, valueY, 7.2, false, inkColor, 'left', 140);
+      }
+      if (data.pieces) {
+        drawSafeText(page, fonts, String(data.pieces), cargoBand.pcsX, valueY, 7.2, false, inkColor, 'left', 36);
+      }
+      if (data.grossWeight) {
+        drawSafeText(page, fonts, String(data.grossWeight), cargoBand.weightX, valueY, 7.2, false, inkColor, 'left', 48);
+      }
+      // Format-3 pin cargo column is Volume Weight. Live CBM is not volume weight.
+      const volumeWeight = String(data.chargeableWeight || '').trim();
+      const volumeWeightX = cargoBand.volumeWeightX ?? cargoBand.volumeX;
+      if (
+        volumeWeight &&
+        volumeWeight !== String(data.measurement || '').trim() &&
+        volumeWeightX >= 0
+      ) {
+        drawSafeText(page, fonts, volumeWeight, volumeWeightX, valueY, 7.2, false, inkColor, 'left', 40);
+      }
+      const words = invoiceAmountInWords(
+        invoiceLiveChargeTotal(data),
+        String(data.currencyCode || data.currency || 'AED'),
+      );
+      if (words) {
+        // Earlier stamps at header+11 and +14 both sat on the tax-box rule.
+        wipeBox(page, { x: 180, y: headerY + 2, width: 320, height: 28 }, 0.2, frame);
+        drawSafeText(page, fonts, words, 210, headerY + 16.5, 7.6, false, inkColor, 'left', 270);
+        restoreInvoiceCargoHeaderChrome(page, fonts, facePage, cargoBand, cargoShift);
+      }
+      const gridBottom = valueY - Math.max(0, containers.length - 1) * 9 - 6;
+      for (const x of [16, 108, 360, 420, 488, 578]) {
+        page.drawLine({
+          start: { x, y: headerY - 2 },
+          end: { x, y: gridBottom },
+          thickness: 0.5,
+          color: rgb(0.2, 0.2, 0.22),
+        });
+      }
+      page.drawLine({
+        start: { x: 16, y: gridBottom },
+        end: { x: 578, y: gridBottom },
+        thickness: 0.6,
+        color: rgb(0.15, 0.15, 0.18),
+      });
+      // Close any rule that continued below the cargo floor.
+      wipeBox(page, { x: 16, y: gridBottom - 16, width: 562, height: 14 }, 0.05, frame);
+      page.drawLine({
+        start: { x: 16, y: gridBottom },
+        end: { x: 578, y: gridBottom },
+        thickness: 0.6,
+        color: rgb(0.15, 0.15, 0.18),
+      });
+    } else {
+      stampInvoiceAmountInWords(page, fonts, facePage, face, data, 8, inkColor);
+    }
+    // Remarks belong under the cargo rows. Do not wipe the cargo value baseline —
+    // that band is the Description cell (pin STC @115 / live commodity).
+    for (const y of [376.5, 368.4, 359.3]) {
+      wipeBox(page, { x: 16, y: y - 2, width: 200, height: 11 }, 0.2, frame);
+    }
+    drawSafeText(page, fonts, 'Remarks :', 16.5, 368.4, 7.9, false, inkColor, 'left', 70);
+    if (data.remarks) {
+      drawSafeText(
+        page,
+        fonts,
+        String(data.remarks),
+        78,
+        368.4,
+        7.4,
+        false,
+        inkColor,
+        'left',
+        280,
+      );
+    }
+    if (cargoBand && data.commodity) {
+      const cargoShift =
+        cargoBand.valueY != null
+          ? Math.min(
+              invoiceFooterShiftAmount(page, 'y'),
+              Math.max(0, cargoBand.valueY - 402),
+            )
+          : invoiceFooterShiftAmount(page, 'y');
+      const valueY = (cargoBand.valueY ?? cargoBand.headerY - 12) - cargoShift;
+      drawSafeText(
+        page,
+        fonts,
+        String(data.commodity),
+        Math.max(cargoBand.descriptionX, 115),
+        valueY,
+        7.2,
+        false,
+        inkColor,
+        'left',
+        200,
+      );
+    }
+    // No tax split on the live invoice: keep the Tax box empty. The grand total
+    // belongs on the words row under that box, not inside the Amount cell.
+  }
+  if (/^INVOICE_REPORT_FORMAT_7_/i.test(face.code)) {
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/^Only$/i.test(raw)) continue;
+      const shift = invoiceFooterShiftAmount(page, 'y');
+      for (const drop of [0, shift]) {
+        wipeBox(
+          page,
+          { x: (run[1] || 0) - 2, y: (run[2] || 0) - drop - 2, width: 36, height: 12 },
+          0.25,
+          frame,
+        );
+      }
+    }
+    stampInvoiceFormat7BankLeft(page, fonts, face, data);
+    restampInvoiceShiftedFooterLines(page, fonts, facePage, face, data);
+    const office = String(data.companyAddress || '').trim();
+    if (office) {
+      // Office address belongs under its label. y 248 sat on the disclaimer.
+      wipeBox(page, { x: 14, y: 242, width: 560, height: 12 }, 0.2, frame);
+      const officeLines: string[] = [];
+      let officeCur = '';
+      for (const word of office.split(/\s+/)) {
+        const next = officeCur ? `${officeCur} ${word}` : word;
+        if (fonts.latin.widthOfTextAtSize(next, 7.2) <= 360) officeCur = next;
+        else {
+          if (officeCur) officeLines.push(officeCur);
+          officeCur = word;
+        }
+      }
+      if (officeCur) officeLines.push(officeCur);
+      officeLines.slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 16.6, 264 - index * 9, 7.2, false, inkColor, 'left', 370);
+      });
+    }
+    const wordsY = facePage.texts
+      .filter((run) => /Only$/i.test(String(run[0] || '').trim()) || /Dirham/i.test(String(run[0] || '')))
+      .map((run) => (run[2] || 0) - invoiceFooterShiftAmount(page, 'y'));
+    for (const y of wordsY) {
+      wipeBox(page, { x: 430, y: y - 3, width: 70, height: 12 }, 0.2, frame);
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
+    stampInvoiceFormat4BankLeft(page, fonts, face, data);
+    const charge = (data.lines || [])[0];
+    const rowY = 513.5;
+    wipeBox(page, { x: 200, y: rowY - 3, width: 370, height: 12 }, 0.25, frame);
+    if (charge) {
+      const ink = rgb(0.05, 0.05, 0.08);
+      const cur = String(charge.currency || data.currencyCode || data.currency || '').trim();
+      drawSafeText(page, fonts, String(charge.qty || ''), 211.7, rowY, 7.4, false, ink, 'left', 16);
+      if (cur) drawSafeText(page, fonts, cur, 230, rowY, 7.2, false, ink, 'left', 18);
+      drawSafeText(page, fonts, invoiceChargeExchangeRate(charge, data), 252, rowY, 6.6, false, ink, 'left', 34);
+      drawSafeText(page, fonts, invoiceChargeUnitRate(charge), 291.5, rowY, 7, false, ink, 'right', 52);
+      drawSafeText(page, fonts, String(charge.amount || ''), 370, rowY, 7.2, false, ink, 'right', 52);
+      drawSafeText(page, fonts, String(charge.amount || ''), 500, rowY, 7.2, false, ink, 'right', 62);
+    }
+    wipeBox(page, { x: 568, y: 508, width: 18, height: 14 }, 0.1, frame);
+    const vslY = 607.7 - invoiceMetaShiftAt(page, 607.7);
+    drawSafeText(page, fonts, 'Vsl / Voyage', 304, vslY, 7.9, false, inkColor, 'left', 78);
+    drawSafeText(page, fonts, ':', 378, vslY, 7.9, false, inkColor, 'left', 10);
+    if (data.vesselFlight) {
+      drawSafeText(page, fonts, String(data.vesselFlight), 395.9, vslY, 7.6, false, inkColor, 'left', 150);
+    }
+    // Column rules were crossing Amount / Qty. Clear the header band and stamp
+    // each label once, then redraw the header rules above and below the text.
+    wipeBox(page, { x: 18, y: 520.5, width: 560, height: 16 }, 0.1, frame);
+    const format4Headers: Array<[string, number, number]> = [
+      ['Charge', 22, 80],
+      ['Qty', 211.7, 22],
+      ['Cur.', 230, 24],
+      ['Ex.Rate', 257.7, 36],
+      ['Amount / Qty', 293.8, 54],
+      ['Tax %', 350.9, 32],
+      ['FCY Amount', 386.6, 62],
+      ['VAT', 457, 28],
+      ['Amount (AED)', 500, 72],
+    ];
+    for (const [label, x, maxW] of format4Headers) {
+      drawSafeText(page, fonts, label, x, 524.3, 7.2, false, inkColor, 'left', maxW);
+    }
+    page.drawLine({
+      start: { x: 16, y: 533.2 },
+      end: { x: 578, y: 533.2 },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    page.drawLine({
+      start: { x: 16, y: 520.2 },
+      end: { x: 578, y: 520.2 },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    if (charge) {
+      const ink = rgb(0.05, 0.05, 0.08);
+      const cur = String(charge.currency || data.currencyCode || data.currency || '').trim();
+      drawSafeText(page, fonts, String(charge.qty || ''), 211.7, rowY, 7.4, false, ink, 'left', 16);
+      if (cur) drawSafeText(page, fonts, cur, 230, rowY, 7.2, false, ink, 'left', 18);
+      drawSafeText(page, fonts, invoiceChargeExchangeRate(charge, data), 252, rowY, 6.6, false, ink, 'left', 34);
+      drawSafeText(page, fonts, invoiceChargeUnitRate(charge), 291.5, rowY, 7, false, ink, 'right', 52);
+      drawSafeText(page, fonts, String(charge.amount || ''), 370, rowY, 7.2, false, ink, 'right', 52);
+      drawSafeText(page, fonts, String(charge.amount || ''), 500, rowY, 7.2, false, ink, 'right', 62);
+    }
+    // Pin remarks leftovers print as ticks between Remarks and the charge header.
+    wipeBox(page, { x: 88, y: 534, width: 490, height: 12 }, 0.15, frame);
+    drawSafeText(page, fonts, 'Remarks', 24, 542.3, 7.6, false, inkColor, 'left', 52);
+    drawSafeText(page, fonts, ':', 78, 542.3, 7.6, false, inkColor, 'left', 10);
+    if (data.remarks) {
+      drawSafeText(page, fonts, String(data.remarks), 92, 542.3, 7.2, false, inkColor, 'left', 190);
+    }
+    wipeBox(page, { x: 368, y: 536, width: 36, height: 12 }, 0.1, frame);
+    drawSafeText(page, fonts, 'Narration', 304, 542.3, 7.6, false, inkColor, 'left', 62);
+    drawSafeText(page, fonts, ':', 372, 542.3, 7.6, false, inkColor, 'left', 10);
+    if (data.narration) {
+      drawSafeText(page, fonts, String(data.narration), 394, 542.3, 7.2, false, inkColor, 'left', 170);
+    }
+    const shift4 = invoiceFooterShiftAmount(page, 'y');
+    const termsY = 419.2 - shift4;
+    const wireY = 403.3 - shift4;
+    // Words sit just above Terms. A heading wipe that reached y 429 erased them.
+    wipeBox(page, { x: 18, y: termsY - 2, width: 200, height: 12 }, 0.2, frame);
+    wipeBox(page, { x: 18, y: wireY - 2, width: 250, height: 12 }, 0.2, frame);
+    wipeBox(page, { x: 18, y: 406, width: 220, height: 14 }, 0.2, frame);
+    wipeBox(page, { x: 18, y: 390, width: 260, height: 14 }, 0.2, frame);
+    drawSafeText(page, fonts, 'Terms and conditions', 25, termsY, 8, true, inkColor, 'left', 180);
+    drawSafeText(page, fonts, 'ELECTRONIC & WIRE TRANSFER INFORMATION', 25, wireY, 8, true, inkColor, 'left', 280);
+    const words4 = invoiceAmountInWords(
+      invoiceLiveChargeTotal(data),
+      String(data.currencyCode || data.currency || 'AED'),
+    );
+    if (words4) {
+      wipeBox(page, { x: 190, y: 420, width: 160, height: 12 }, 0.15, frame);
+      wipeBox(page, { x: 300, y: 416, width: 40, height: 12 }, 0.15, frame);
+      drawSafeText(page, fonts, words4, 204.6, 423.8, 8, false, inkColor, 'left', 250);
+    }
+    restampInvoiceShiftedFooterLines(page, fonts, facePage, face, data);
+  }
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
+    const shift = invoiceFooterShiftAmount(page, 'y');
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/^(40'\s*HC|KGS|12\.00 PACKAGES|DATE 14\/10\/2018)$/i.test(raw)) continue;
+      for (const drop of [0, shift]) {
+        wipeBox(
+          page,
+          {
+            x: (run[1] || 0) - 1,
+            y: (run[2] || 0) - drop - 2,
+            width: Math.max(14, raw.length * 5.2),
+            height: 11,
+          },
+          0.2,
+          frame,
+        );
+      }
+    }
+    // Pin currency chip left beside the amount-in-words row.
+    wipeBox(page, { x: 318, y: 326 - shift, width: 28, height: 14 }, 0.2, frame);
+    wipeBox(page, { x: 318, y: 326, width: 28, height: 14 }, 0.2, frame);
+    wipeBox(page, { x: 330, y: 328, width: 24, height: 14 }, 0.2, frame);
+    // One amount-in-words row. Earlier stamps at 333 and 348 both stayed visible.
+    wipeBox(page, { x: 16, y: 328, width: 300, height: 28 }, 0.2, frame);
+    wipeBox(page, { x: 300, y: 326, width: 90, height: 28 }, 0.2, frame);
+    const wordsY = 367.4 - shift;
+    const words = invoiceAmountInWords(
+      invoiceLiveChargeTotal(data),
+      String(data.currencyCode || data.currency || 'AED'),
+    );
+    if (words) {
+      drawSafeText(page, fonts, words, 22, wordsY, 8, false, inkColor, 'left', 260);
+    }
+    const total = invoiceLiveChargeTotal(data);
+    if (total) {
+      drawSafeText(page, fonts, 'Total in : AED', 338.7, wordsY, 7.6, true, inkColor, 'left', 90);
+      drawSafeText(page, fonts, total, 500, wordsY, 7.6, false, inkColor, 'right', 70);
+    }
+    const charge = (data.lines || [])[0];
+    if (charge?.qty) {
+      drawSafeText(page, fonts, String(charge.qty), 266.8, 377.8, 7.4, false, inkColor, 'left', 18);
+    }
+    const roe = charge ? invoiceChargeExchangeRate(charge, data) : '';
+    if (roe) {
+      page.drawRectangle({ x: 362, y: 374.6, width: 36, height: 11, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, roe, 364, 377.8, 7, false, inkColor, 'right', 32);
+    }
+    // Charge grid rules were wiped with the pin row. Close the table around the live row.
+    // Rules start under the Arabic header line so they do not cut the labels.
+    for (const x of [16, 168, 208, 258, 292, 360, 400, 438, 478, 530, 578]) {
+      page.drawLine({
+        start: { x, y: 402.5 },
+        end: { x, y: 370.2 },
+        thickness: 0.45,
+        color: rgb(0.2, 0.2, 0.22),
+      });
+    }
+    page.drawLine({
+      start: { x: 16, y: 370.2 },
+      end: { x: 578, y: 370.2 },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    // Pin extract splits ".Curr"; the printed header is Curr. Stamp each label once.
+    wipeBox(page, { x: 60, y: 414.2, width: 520, height: 10 }, 0.1, frame);
+    const format8Headers: Array<[string, number, number]> = [
+      ['Charge Description', 67.1, 108],
+      ['Curr', 178.7, 28],
+      ['Rate Per Unit', 213, 50],
+      ['Unit', 266.8, 26],
+      ['Curr. Amount', 295.4, 68],
+      ['ROE', 372, 24],
+      ['Total Price', 403.6, 38],
+      ['VAT%', 444.2, 28],
+      ['VAT', 490.4, 22],
+      ['Total', 557.5, 28],
+    ];
+    for (const [label, x, maxW] of format8Headers) {
+      drawSafeText(page, fonts, label, x, 416.3, 6.8, false, inkColor, 'left', maxW);
+    }
+    // Pin remarks demo stays in the text layer and shows as ticks on the Remarks row.
+    wipeBox(page, { x: 100, y: 426, width: 200, height: 20 }, 0.2, frame);
+    wipeBox(page, { x: 360, y: 426, width: 210, height: 20 }, 0.2, frame);
+    wipeBox(page, { x: 20, y: 430, width: 90, height: 12 }, 0.1, frame);
+    wipeBox(page, { x: 298, y: 430, width: 92, height: 12 }, 0.1, frame);
+    drawSafeText(page, fonts, 'Remarks', 23, 434.3, 7.4, false, inkColor, 'left', 52);
+    drawSafeText(page, fonts, ':', 78, 434.3, 7.4, false, inkColor, 'left', 10);
+    if (data.remarks) {
+      drawSafeText(page, fonts, String(data.remarks), 92, 434.3, 7.2, false, inkColor, 'left', 190);
+    }
+    drawSafeText(page, fonts, 'Narration', 302, 434.3, 7.4, false, inkColor, 'left', 70);
+    drawSafeText(page, fonts, ':', 380.4, 434.3, 7.4, false, inkColor, 'left', 10);
+    if (data.narration) {
+      drawSafeText(page, fonts, String(data.narration), 388, 434.3, 7.2, false, inkColor, 'left', 180);
+    }
+    // Wipe the cargo value band so the earlier stamp cannot show through.
+    wipeBox(page, { x: 300, y: 426, width: 40, height: 16 }, 0.25, frame);
+    wipeBox(page, { x: 250, y: 466, width: 40, height: 14 }, 0.25, frame);
+    const cargoHeaderY = 330.4 - shift;
+    const cargoValueY = cargoHeaderY - 14;
+    // A previous cargo header can remain one shift above the live header.
+    wipeBox(page, { x: 16, y: cargoHeaderY + 10, width: 560, height: 16 }, 0.15, frame);
+    wipeBox(page, { x: 16, y: cargoHeaderY - 28, width: 562, height: 36 }, 0.2, frame);
+    for (const y of [376.3, 356.3, 346.3]) {
+      wipeBox(page, { x: 276, y: y - shift - 2, width: 16, height: 11 }, 0.15, frame);
+      wipeBox(page, { x: 276, y: y - 2, width: 16, height: 11 }, 0.15, frame);
+    }
+    // Earlier cargo stamps can sit above the shifted row. Clear both bands.
+    wipeBox(page, { x: 16, y: 248, width: 560, height: 50 }, 0.15, frame);
+    const cargoBand8 = resolveInvoiceMeasuredCargoBand(facePage);
+    if (cargoBand8) {
+      restoreInvoiceCargoHeaderChrome(page, fonts, facePage, cargoBand8, shift);
+    }
+    wipeBox(page, { x: 18, y: cargoHeaderY - 2.4, width: 556, height: 9.2 }, 0.1, frame);
+    page.drawRectangle({
+      x: 16,
+      y: cargoHeaderY - 3.2,
+      width: 562,
+      height: 11.4,
+      color: rgb(0.86, 0.88, 0.9),
+    });
+    const format8CargoHeaders: Array<[string, number, number]> = [
+      ['Container No.', 22, 80],
+      ['Type', 114, 28],
+      ['No. of Pcs', 206, 52],
+      ['Pack Type', 262, 58],
+      ['G.Weight', 336, 48],
+      ['Unit', 404, 28],
+      ['Volume', 454, 40],
+      ['V.Weight', 504, 32],
+      ['C.Weight', 544, 32],
+    ];
+    for (const [label, x, maxW] of format8CargoHeaders) {
+      drawSafeText(page, fonts, label, x, cargoHeaderY, 6.3, false, inkColor, 'left', maxW);
+    }
+    const containers = String(data.containerNo || '')
+      .split(/[,;|/]+/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    containers.forEach((ctn, index) => {
+      drawSafeText(page, fonts, ctn, 22, cargoValueY - index * 9.1, 7.4, false, inkColor, 'left', 84);
+    });
+    if (data.pieces) {
+      drawSafeText(page, fonts, String(data.pieces), 219, cargoValueY, 7.4, false, inkColor, 'left', 40);
+    }
+    if (data.grossWeight) {
+      drawSafeText(page, fonts, String(data.grossWeight), 336.9, cargoValueY, 7.4, false, inkColor, 'left', 48);
+    }
+    if (data.measurement) {
+      drawSafeText(page, fonts, String(data.measurement), 456, cargoValueY, 7.4, false, inkColor, 'left', 40);
+    }
+    const cargoFloor = cargoValueY - Math.max(0, containers.length - 1) * 9.1 - 6;
+    for (const x of [16, 108, 250, 330, 400, 450, 500, 540, 578]) {
+      page.drawLine({
+        start: { x, y: cargoHeaderY + 8 },
+        end: { x, y: cargoFloor },
+        thickness: 0.45,
+        color: rgb(0.2, 0.2, 0.22),
+      });
+    }
+    page.drawLine({
+      start: { x: 16, y: cargoFloor },
+      end: { x: 578, y: cargoFloor },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    // Rule stubs below the cargo floor were showing as ticks above Terms.
+    wipeBox(page, { x: 16, y: cargoFloor - 11, width: 562, height: 9 }, 0.05, frame);
+    page.drawLine({
+      start: { x: 16, y: cargoFloor },
+      end: { x: 578, y: cargoFloor },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    // Terms were landing inside the cargo box and on the wire heading.
+    const termsY8 = cargoFloor - 14;
+    const wireY8 = cargoFloor - 28;
+    wipeBox(page, { x: 16, y: wireY8 - 4, width: 562, height: cargoFloor - wireY8 + 2 }, 0.15, frame);
+    drawSafeText(page, fonts, 'Terms and conditions', 25, termsY8, 8, true, inkColor, 'left', 180);
+    drawSafeText(
+      page,
+      fonts,
+      'ELECTRONIC & WIRE TRANSFER INFORMATION',
+      25,
+      wireY8,
+      8,
+      true,
+      inkColor,
+      'left',
+      280,
+    );
+    // Bank block starts immediately under the wire heading. Drop it so the
+    // heading cannot sit on ACCOUNT / the org address.
+    const bankTop = 273.4 - shift;
+    const bankDrop = Math.max(0, 14 - (wireY8 - bankTop));
+    if (bankDrop > 0.5) {
+      wipeBox(page, { x: 16, y: 128, width: 560, height: Math.max(12, wireY8 - 132) }, 0.15, frame);
+      const bankLines = [
+        String(data.companyName || '').trim(),
+        ...String(data.companyAddress || '')
+          .split(',')
+          .map((part) => part.trim())
+          .filter(Boolean),
+      ].filter(Boolean);
+      const packed: string[] = [];
+      let cur = '';
+      for (const part of bankLines) {
+        const next = cur ? `${cur}, ${part}` : part;
+        // 152 keeps "Dubai, AE" on the city line. 148 wrapped AE alone, and
+        // drawing at 148 would clip the joined phrase.
+        if (!cur || fonts.latin.widthOfTextAtSize(next, 7) <= 152) cur = next;
+        else {
+          packed.push(cur);
+          cur = part;
+        }
+      }
+      if (cur) packed.push(cur);
+      packed.slice(0, 4).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 25, bankTop - bankDrop - index * 7.9, 7, false, inkColor, 'left', 152);
+      });
+      for (const label of [
+        { text: 'ACCOUNT', y: 273.4 },
+        { text: 'SWIFT ID', y: 265.5 },
+        { text: 'WIRE TRANSFER ROUTING', y: 257.5 },
+        { text: 'ACH/DOMESTIC/ABA ROUTING', y: 249.6 },
+      ]) {
+        drawSafeText(
+          page,
+          fonts,
+          label.text,
+          185,
+          label.y - shift - bankDrop,
+          7,
+          false,
+          inkColor,
+          'left',
+          118,
+        );
+      }
+      const payLines = [
+        'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+        'All bank charges are for the account of the paying remitter',
+        'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+        'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+        'Please use Invoice Number or BL number for reference during payment',
+      ];
+      const payPin = facePage.texts.find((run) =>
+        /^Payment shall be made/i.test(String(run[0] || '').trim()),
+      );
+      const payTop = (payPin?.[2] || 225.8) - shift - bankDrop;
+      payLines.forEach((line, index) => {
+        drawSafeText(page, fonts, line, 25, payTop - index * 8, 6.6, false, inkColor, 'left', 545);
+      });
+    } else {
+      stampInvoiceFormat8BankLeft(page, fonts, face, data);
+    }
+  }
+}
+
+/** Pin Format-5 tax box stays closed when the live invoice has no tax split. */
+function restrokeInvoiceFormat5TaxBox(page: PDFPage, fonts: FaceFonts, currency = 'INR'): void {
+  const line = rgb(0.15, 0.15, 0.18);
+  const blue = rgb(154 / 255, 215 / 255, 255 / 255);
+  const white = rgb(1, 1, 1);
+  // Pin box: header 423.1–433.8, two body rows down to 455.3. pdf y is bottom-up.
+  page.drawRectangle({ x: 436.5, y: 385.8, width: 144.5, height: 34.2, color: white });
+  page.drawRectangle({ x: 438.3, y: 408.1, width: 140.8, height: 10.7, color: blue });
+  for (const y of [418.8, 408.1, 397.4, 386.6]) {
+    page.drawLine({
+      start: { x: 438.3, y },
+      end: { x: 579.1, y },
+      thickness: 0.55,
+      color: line,
+    });
+  }
+  for (const x of [438.3, 520.9, 579.1]) {
+    page.drawLine({
+      start: { x, y: 386.6 },
+      end: { x, y: 418.8 },
+      thickness: 0.55,
+      color: line,
+    });
+  }
+  const labelInk = rgb(0.05, 0.05, 0.08);
+  drawSafeText(page, fonts, 'Tax', 473.3, 408.7, 7.6, true, labelInk, 'left', 40);
+  const live = String(currency || 'INR').trim().toUpperCase() || 'INR';
+  drawSafeText(page, fonts, `Amount (${live})`, 524.5, 408.7, 7.4, true, labelInk, 'left', 52);
+}
+
+/**
+ * Format-3 live face: restore the empty tax box, put the grand total on the
+ * words row under that box, and keep Volume Weight blank when the record has none.
+ */
+function finishInvoiceFormat3TaxAndCargo(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const ink = rgb(0.05, 0.05, 0.08);
+  const line = rgb(0.15, 0.15, 0.18);
+  const blue = rgb(34 / 255, 133 / 255, 200 / 255);
+  const white = rgb(1, 1, 1);
+  const shift = invoiceFooterShiftAmount(page, 'y');
+  // Tax was stamped before the second container moved the footer. Keep the pin
+  // tax baseline so a later shift cannot paint a second header into the cargo band.
+  const headerY = 468.6;
+  const headerTop = 477.1;
+  const headerBottom = 466.4;
+  const bodyBottom = 455.6;
+  const wordsY = 443.7;
+  // Party wrap moves the charge header down. Pin top 537 cuts Reference / BOE.
+  const chargeDrop =
+    invoiceChargeBlockShiftAmount(page) + invoiceFooterShiftAmount(page, 'y');
+  const chargeTop = 537.0 - chargeDrop;
+  const chargeHeaderRule = 526.2 - chargeDrop;
+  // Live charge baseline sits on the pin floor. Drop the floor so the row clears the rule.
+  const chargeFloor = 479.6;
+  restrokeInvoicePortraitChargeGrid(
+    page,
+    [16, 434.4, 505.6, 577.4],
+    chargeTop,
+    chargeFloor,
+    [chargeTop, chargeHeaderRule, chargeFloor],
+  );
+  page.drawRectangle({
+    x: 14,
+    y: 368,
+    width: 566,
+    height: chargeFloor - 370,
+    color: white,
+  });
+  page.drawRectangle({
+    x: 479,
+    y: headerBottom,
+    width: 99,
+    height: headerTop - headerBottom,
+    color: blue,
+  });
+  for (const y of [headerTop, headerBottom, bodyBottom]) {
+    page.drawLine({
+      start: { x: 479, y },
+      end: { x: 578, y },
+      thickness: 0.55,
+      color: line,
+    });
+  }
+  for (const x of [479, 512.4, 578]) {
+    page.drawLine({
+      start: { x, y: bodyBottom },
+      end: { x, y: headerTop },
+      thickness: 0.55,
+      color: line,
+    });
+  }
+  drawSafeText(page, fonts, 'Tax', 489, headerY, 7.4, true, white, 'left', 22);
+  const liveCurrency = String(data.currencyCode || data.currency || 'AED').trim().toUpperCase() || 'AED';
+  drawSafeText(page, fonts, `Amount (${liveCurrency})`, 519.7, headerY, 7.2, true, white, 'left', 54);
+
+  const total = invoiceLiveChargeTotal(data);
+  const words = invoiceAmountInWords(
+    total,
+    String(data.currencyCode || data.currency || 'AED'),
+  );
+  if (words) {
+    drawSafeText(page, fonts, words, 210, wordsY, 7.6, false, ink, 'left', 280);
+  }
+  if (total) {
+    drawSafeText(page, fonts, total, 516, wordsY, 7.6, true, ink, 'right', 56);
+  }
+
+  const cargoBand = resolveInvoiceMeasuredCargoBand(facePage);
+  if (!cargoBand) return;
+  const headerCargoY = cargoBand.headerY;
+  const valueY = cargoBand.valueY ?? cargoBand.headerY - 10.8;
+  const containers = String(data.containerNo || '')
+    .split(/[,;|/]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const gridBottom = valueY - Math.max(0, containers.length - 1) * 9 - 6;
+  page.drawRectangle({
+    x: 16,
+    y: headerCargoY - 2.2,
+    width: 562,
+    height: 11.2,
+    color: blue,
+  });
+  const headers: Array<[string, number, number]> = [
+    ['Container No.', cargoBand.containerX, 80],
+    ['Description', cargoBand.descriptionX, 140],
+    ['Pcs', cargoBand.pcsX, 40],
+    ['Weight', cargoBand.weightX, 48],
+    ['Volume Weight', cargoBand.volumeWeightX ?? cargoBand.volumeX, 70],
+  ];
+  for (const [label, x, maxW] of headers) {
+    drawSafeText(page, fonts, label, x, headerCargoY, 7.1, true, white, 'left', maxW);
+  }
+  containers.forEach((ctn, index) => {
+    drawSafeText(page, fonts, ctn, cargoBand.containerX, valueY - index * 9, 7.2, false, ink, 'left', 84);
+  });
+  if (data.commodity) {
+    drawSafeText(page, fonts, String(data.commodity), cargoBand.descriptionX, valueY, 7.2, false, ink, 'left', 140);
+  }
+  if (data.pieces) {
+    drawSafeText(page, fonts, String(data.pieces), cargoBand.pcsX, valueY, 7.2, false, ink, 'left', 36);
+  }
+  if (data.grossWeight) {
+    drawSafeText(page, fonts, String(data.grossWeight), cargoBand.weightX, valueY, 7.2, false, ink, 'left', 48);
+  }
+  const volumeWeight = String(data.chargeableWeight || '').trim();
+  const volumeWeightX = cargoBand.volumeWeightX ?? cargoBand.volumeX;
+  if (
+    volumeWeight &&
+    volumeWeight !== String(data.measurement || '').trim() &&
+    volumeWeightX >= 0
+  ) {
+    drawSafeText(page, fonts, volumeWeight, volumeWeightX, valueY, 7.2, false, ink, 'left', 48);
+  }
+  for (const x of [16, 114.4, 368.2, 414, 479, 578]) {
+    page.drawLine({
+      start: { x, y: headerCargoY + 8.4 },
+      end: { x, y: gridBottom },
+      thickness: 0.5,
+      color: line,
+    });
+  }
+  page.drawLine({
+    start: { x: 16, y: headerCargoY + 8.4 },
+    end: { x: 578, y: headerCargoY + 8.4 },
+    thickness: 0.6,
+    color: line,
+  });
+  page.drawLine({
+    start: { x: 16, y: gridBottom },
+    end: { x: 578, y: gridBottom },
+    thickness: 0.6,
+    color: line,
+  });
+  const termsRun = facePage.texts.find((run) =>
+    /^Terms and conditions$/i.test(String(run[0] || '').trim()),
+  );
+  const wireRun = facePage.texts.find((run) =>
+    /^ELECTRONIC\s*&\s*WIRE/i.test(String(run[0] || '').trim()),
+  );
+  let termsY = (termsRun?.[2] || 389.9) - shift;
+  let wireY = (wireRun?.[2] || 376.2) - shift;
+  let remarksY = gridBottom - 12;
+  if (remarksY < termsY + 11) {
+    const push = termsY + 11 - remarksY;
+    termsY -= push;
+    wireY -= push;
+  }
+  page.drawRectangle({ x: 14, y: Math.min(termsY, wireY) - 4, width: 560, height: gridBottom - Math.min(termsY, wireY) + 2, color: white });
+  page.drawLine({
+    start: { x: 16, y: gridBottom },
+    end: { x: 578, y: gridBottom },
+    thickness: 0.6,
+    color: line,
+  });
+  drawSafeText(page, fonts, 'Remarks :', 16.5, remarksY, 7.9, false, ink, 'left', 70);
+  if (data.remarks) {
+    drawSafeText(page, fonts, String(data.remarks), 78, remarksY, 7.4, false, ink, 'left', 280);
+  }
+  drawSafeText(page, fonts, 'Terms and conditions', 16.6, termsY, 7.9, false, ink, 'left', 140);
+  drawSafeText(page, fonts, 'ELECTRONIC & WIRE TRANSFER INFORMATION', 16.6, wireY, 8, true, ink, 'left', 280);
+}
+
+/** Pin tax box: Tax / Amount header plus two empty live rows, closed on media y 20. */
+function restrokeInvoiceFormat2TaxBox(page: PDFPage): void {
+  const inkLine = rgb(0.15, 0.15, 0.18);
+  // pdf-lib y is bottom-up. Pin tax rules sit at media y 20 / 130 / 250.
+  for (const mediaY of [20, 130, 250]) {
+    const y = 842 - mediaY;
+    page.drawLine({
+      start: { x: 290, y },
+      end: { x: 326, y },
+      thickness: 0.55,
+      color: inkLine,
+    });
+  }
+  for (const x of [290, 302, 314, 326]) {
+    page.drawLine({
+      start: { x, y: 842 - 250 },
+      end: { x, y: 842 - 20 },
+      thickness: 0.55,
+      color: inkLine,
+    });
+  }
+}
+
+function restrokeInvoiceFormat2ChargeGrid(page: PDFPage): void {
+  const inkLine = rgb(0.15, 0.15, 0.18);
+  const columns = [20, 88, 128, 161, 203, 235, 250, 277, 309, 364, 420, 475, 510, 538, 593, 628, 668, 822];
+  for (const y of columns) {
+    page.drawLine({
+      start: { x: 216.8, y },
+      end: { x: 290.2, y },
+      thickness: 0.45,
+      color: inkLine,
+    });
+  }
+  for (const x of [216.8, 231.2, 242.2, 290.2]) {
+    page.drawLine({
+      start: { x, y: 20 },
+      end: { x, y: 822 },
+      thickness: 0.5,
+      color: inkLine,
+    });
+  }
+}
+
+function restampInvoiceFormat2ChargeHeaders(
+  page: PDFPage,
+  fonts: FaceFonts,
+  facePage: OfficialMeasuredFace['pages'][number],
+  currency = 'INR',
+): void {
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const live = String(currency || 'INR').trim().toUpperCase() || 'INR';
+  const headers = facePage.texts
+    .filter((run) => Math.abs((run[1] || 0) - 226.9) <= 1.6 && String(run[0] || '').trim())
+    .sort((a, b) => (a[2] || 0) - (b[2] || 0));
+  headers.forEach((run, index) => {
+    const extracted = String(run[0] || '').trim();
+    const raw = extracted.replace(/INR/gi, live);
+    if (!raw || /^Rema/i.test(raw)) return;
+    const y = run[2] || 0;
+    const nextY = headers[index + 1]?.[2] ?? y + 64;
+    const maxW = Math.max(14, nextY - y - 3);
+    let size = 6.3;
+    while (size > 4.8 && fonts.latin.widthOfTextAtSize(raw, size) > maxW) size -= 0.1;
+    drawSafeText(page, fonts, raw, 227.6, y, size, false, inkColor, 'left', maxW, 90);
+  });
+}
+
+function restampInvoiceFormat2ChargeValues(
+  page: PDFPage,
+  fonts: FaceFonts,
+  data: OfficialFaceData,
+): void {
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const line = (data.lines || [])[0];
+  if (!line) return;
+  // Row rule at media x 242.2 was crossing the charge baseline at 241.7.
+  // Unrotated cargo glyphs land in the charge body after /Rotate 90. Clear the row.
+  wipeBox(page, { x: 232.2, y: 22, width: 56, height: 796 }, 0.15, null);
+  const rowX = 236.6;
+  const put = (value: string, y: number, width: number, align: 'left' | 'right' = 'left') => {
+    const raw = String(value || '').trim();
+    if (!raw) return;
+    let size = 7;
+    while (size > 5.4 && fonts.latin.widthOfTextAtSize(raw, size) > width) size -= 0.15;
+    drawSafeText(page, fonts, raw, rowX, y, size, false, inkColor, align, width, 90);
+  };
+  put(String(line.description || ''), 24, 140);
+  put(String(line.qty || ''), 226, 18);
+  put(invoiceChargeUnitRate(line), 254, 46);
+  put(String(line.currency || data.currencyCode || data.currency || ''), 308, 20);
+  put(invoiceChargeExchangeRate(line, data), 336, 28);
+  put(String(line.amount || ''), 372, 46);
+  const amount = String(line.amount || '').trim();
+  if (amount) {
+    drawSafeText(page, fonts, amount, rowX, 746, 7, false, inkColor, 'right', 44, 90);
+  }
+  // Earlier totals were stamped past the right rule and showed as "0.00".
+  page.drawRectangle({ x: 232.4, y: 792, width: 10.2, height: 46, color: rgb(1, 1, 1) });
+  page.drawRectangle({ x: 276.2, y: 792, width: 12.2, height: 46, color: rgb(1, 1, 1) });
+  const total = invoiceLiveChargeTotal(data);
+  if (total) {
+    page.drawRectangle({ x: 276.2, y: 746, width: 12.4, height: 44, color: rgb(1, 1, 1) });
+    drawSafeText(page, fonts, total, 282.4, 746, 7.2, true, inkColor, 'right', 44, 90);
+  }
+}
+
+function restrokeInvoicePortraitChargeGrid(
+  page: PDFPage,
+  columns: number[],
+  top: number,
+  bottom: number,
+  rules: number[],
+): void {
+  const inkLine = rgb(0.18, 0.18, 0.2);
+  const left = columns[0]!;
+  const right = columns[columns.length - 1]!;
+  for (const y of rules) {
+    page.drawLine({
+      start: { x: left, y },
+      end: { x: right, y },
+      thickness: 0.45,
+      color: inkLine,
+    });
+  }
+  for (const x of columns) {
+    page.drawLine({
+      start: { x, y: bottom },
+      end: { x, y: top },
+      thickness: 0.45,
+      color: inkLine,
+    });
+  }
+}
+
+function stampInvoicePaymentDisclaimerOnce(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  const specs: Record<string, { x: number; ys: number[]; size: number }> = {
+    '3': { x: 16.6, ys: [299.0, 290.0, 280.9, 271.9, 262.8], size: 7.4 },
+    '4': { x: 25, ys: [347.8, 339.9, 332.0, 316.1, 308.2], size: 7 },
+    '7': { x: 16.6, ys: [326.7, 317.7, 308.6, 299.6, 290.5], size: 7.4 },
+    '8': { x: 25, ys: [225.8, 217.9, 210.0, 194.1, 186.2], size: 7 },
+  };
+  const key = /^INVOICE_REPORT_FORMAT_([3478])_/i.exec(face.code)?.[1];
+  const spec = key ? specs[key] : null;
+  if (!spec) return;
+  const shift = invoiceFooterShiftAmount(page, 'y');
+  const lines = [
+    'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+    'All bank charges are for the account of the paying remitter',
+    'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+    'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+    'Please use Invoice Number or BL number for reference during payment',
+  ];
+  const top = Math.max(...spec.ys) + 4;
+  const bottom = Math.min(...spec.ys) - shift - 5;
+  page.drawRectangle({
+    x: spec.x - 3,
+    y: bottom - 2,
+    width: 566,
+    height: Math.max(14, top - bottom + 4),
+    color: rgb(1, 1, 1),
+  });
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  lines.forEach((line, index) => {
+    let size = spec.size;
+    while (size > 6 && fonts.latin.widthOfTextAtSize(line, size) > 545) size -= 0.1;
+    drawSafeText(page, fonts, line, spec.x, spec.ys[index]! - shift, size, false, inkColor, 'left', 548);
+  });
+}
+
+function stampInvoiceComputerGeneratedLine(
+  page: PDFPage,
+  fonts: FaceFonts,
+  x: number,
+  y: number,
+): void {
+  const text = 'This is a computer generated document and does not require a signature';
+  // A shifted copy can sit under Printed By, outside the page box.
+  page.drawRectangle({ x: 120, y: 5, width: 360, height: 12, color: rgb(1, 1, 1) });
+  page.drawRectangle({ x: x - 2, y: y - 2.2, width: 286, height: 12, color: rgb(1, 1, 1) });
+  drawSafeText(page, fonts, text, x, y, 7.4, false, rgb(0.05, 0.05, 0.08), 'left', 278);
+}
+
+function invoicePartyPhone(data: OfficialFaceData): string {
+  const explicit = String(data.billToPhone || '').trim();
+  if (explicit) return explicit;
+  const hit = (data.billToLines || []).find(
+    (line) => /\+?\d[\d\s-]{6,}/.test(line) && !String(line).includes('@'),
+  );
+  return String(hit || '').trim();
+}
+
+function invoicePartyEmail(data: OfficialFaceData): string {
+  const explicit = String(data.billToEmail || '').trim();
+  if (explicit) return explicit;
+  const hit = (data.billToLines || []).find((line) => String(line).includes('@'));
+  return String(hit || '').trim();
+}
+
+function stampInvoicePartyLabelRows(
+  page: PDFPage,
+  fonts: FaceFonts,
+  rows: Array<[string, string]>,
+  x: number,
+  startY: number,
+  floorY: number,
+  maxW: number,
+  step = 9,
+): void {
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  rows.forEach(([label, value], index) => {
+    const y = startY - index * step;
+    if (y < floorY) return;
+    const text = value ? `${label} ${value}` : label;
+    drawSafeText(page, fonts, text, x, y, 7.2, false, inkColor, 'left', maxW);
+  });
+}
+
+function invoicePartyAddressLines(data: OfficialFaceData): string[] {
+  const phone = invoicePartyPhone(data);
+  const email = invoicePartyEmail(data);
+  const source = (data.billToLines || []).length
+    ? data.billToLines || []
+    : data.consigneeLines || [];
+  return source
+    .map((line) => String(line || '').replace(/\s+/g, ' ').trim())
+    .filter((line) => line && line !== phone && line !== email && !line.includes('@'));
+}
+
+function wrapInvoicePartyLines(
+  fonts: FaceFonts,
+  lines: string[],
+  size: number,
+  maxW: number,
+): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    const words = String(line || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    let current = '';
+    for (const word of words) {
+      const next = current ? `${current} ${word}` : word;
+      if (current && fonts.latin.widthOfTextAtSize(next, size) > maxW) {
+        out.push(current);
+        current = word;
+      } else {
+        current = next;
+      }
+    }
+    if (current) out.push(current);
+  }
+  return out;
+}
+
+/** Stack the live bill block, then every pin party label, above the next section. */
+function restackInvoiceBillParty(
+  page: PDFPage,
+  fonts: FaceFonts,
+  data: OfficialFaceData,
+  opts: {
+    x: number;
+    topY: number;
+    floorY: number;
+    maxW: number;
+    rows: Array<[string, string]>;
+  },
+): void {
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const email = invoicePartyEmail(data);
+  const address = wrapInvoicePartyLines(fonts, invoicePartyAddressLines(data), 7.2, opts.maxW);
+  const block = [...address, email].filter(Boolean);
+  // Stop above the next label. A wipe that reaches that baseline erases Consignee / Shipper.
+  const labelFloor = opts.floorY + 9;
+  const wipeBottom = opts.floorY + 8;
+  wipeBox(
+    page,
+    {
+      x: opts.x - 1,
+      y: wipeBottom,
+      width: opts.maxW + 2,
+      height: Math.max(12, opts.topY - wipeBottom + 8),
+    },
+    0,
+    null,
+  );
+  const slots = Math.max(1, block.length + opts.rows.length);
+  const room = Math.max(8, opts.topY - labelFloor);
+  // Keep every party label. A 6.6 floor dropped Credit Term when the live address wrapped.
+  const step = Math.min(8.6, room / Math.max(1, slots - 1));
+  block.forEach((line, index) => {
+    drawSafeText(
+      page,
+      fonts,
+      line,
+      opts.x,
+      opts.topY - index * step,
+      7.2,
+      false,
+      inkColor,
+      'left',
+      opts.maxW,
+    );
+  });
+  const labelStart = opts.topY - block.length * step;
+  stampInvoicePartyLabelRows(
+    page,
+    fonts,
+    opts.rows,
+    opts.x,
+    labelStart,
+    labelFloor,
+    opts.maxW,
+    step,
+  );
+}
+
+/** Redraw a bound Shipper/Consignee after a party wipe, wrapping the full live text. */
+function restampInvoiceBoundParty(
+  page: PDFPage,
+  fonts: FaceFonts,
+  facePage: OfficialMeasuredFace['pages'][number],
+  face: OfficialMeasuredFace,
+  labelRe: RegExp,
+  value: string,
+  valueX: number,
+  maxW: number,
+  maxLines: number,
+  wipeW = maxW,
+): void {
+  const live = String(value || '').replace(/\s+/g, ' ').trim();
+  if (!live) return;
+  const label = facePage.texts.find((run) => labelRe.test(String(run[0] || '').trim()));
+  const pinY = label?.[2] || 0;
+  if (!pinY) return;
+  const y = pinY - invoiceMetaShiftAt(page, pinY);
+  const lines = wrapInvoicePartyLines(fonts, [live], 6.8, maxW).slice(0, maxLines);
+  const panel = invoicePanelWipe.get(page);
+  const onPanel = Boolean(panel && y >= panel.y0 && y <= panel.y1);
+  page.drawRectangle({
+    x: valueX - 1,
+    y: y - (Math.max(lines.length, maxLines) - 1) * 7.2 - 2,
+    width: Math.max(maxW, wipeW) + 2,
+    height: Math.max(lines.length, maxLines) * 7.2 + 6,
+    color: onPanel && panel ? panel.color : rgb(1, 1, 1),
+  });
+  lines.forEach((line, index) => {
+    drawSafeText(
+      page,
+      fonts,
+      line,
+      valueX,
+      y - index * 7.2,
+      6.8,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      maxW,
+    );
+  });
+  void face;
+}
+
+/** Pin party labels stay on the face. Live phone fills Phone; missing GSTIN and credit stay blank. */
+function restoreInvoicePinPartyLabels(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  if (invoiceFaceIsRotated(face)) return;
+  const code = face.code || '';
+  const phone = invoicePartyPhone(data);
+  const gstin = String(data.billToGstin || '').trim();
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const labelY = (pattern: RegExp, fallback: number) => {
+    const run = facePage.texts.find((item) => pattern.test(String(item[0] || '').trim()));
+    const pinY = run?.[2] || fallback;
+    return pinY - invoiceMetaShiftAt(page, pinY);
+  };
+  const rightLimit = (fallback: number) => {
+    const hit = facePage.texts
+      .filter((run) => {
+        const raw = String(run[0] || '').trim();
+        return (run[1] || 0) > 240 && /^(Invoice\s*No|Date|Job\s*No|Shipper|Consignee)\b/i.test(raw);
+      })
+      .map((run) => run[1] || 0)
+      .sort((a, b) => a - b)[0];
+    return hit != null ? hit - 8 : fallback;
+  };
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(code)) {
+    const billY = labelY(/^Bill\s*To/i, 706);
+    const consigneeY = labelY(/^Consignee/i, 650);
+    const x = 128;
+    restackInvoiceBillParty(page, fonts, data, {
+      x,
+      topY: billY,
+      floorY: consigneeY,
+      maxW: Math.max(160, rightLimit(350) - x),
+      rows: [
+        ['Phone :', phone],
+        ['GSTIN No. :', gstin],
+        ['TRN No :', ''],
+        ['Credit Term :', ''],
+      ],
+    });
+    return;
+  }
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(code)) {
+    const clientY = labelY(/^Client\b/i, 711.7);
+    const trnY = labelY(/^TRN\s*No/i, 646.7);
+    const x = 99;
+    restackInvoiceBillParty(page, fonts, data, {
+      x,
+      topY: clientY,
+      floorY: trnY,
+      maxW: Math.max(150, rightLimit(292) - x),
+      rows: [
+        ['Phone :', phone],
+        ['GSTIN No. :', gstin],
+        ['Credit Term :', ''],
+      ],
+    });
+    return;
+  }
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(code)) {
+    const billY = labelY(/^Bill\s*To/i, 742.8);
+    const shipperY = labelY(/^Shipper\b/i, 687.4);
+    const x = 133.6;
+    restackInvoiceBillParty(page, fonts, data, {
+      x,
+      topY: billY,
+      floorY: shipperY,
+      maxW: Math.max(150, rightLimit(340) - x),
+      rows: [
+        ['Phone :', phone],
+        ['GSTIN No. :', gstin],
+      ],
+    });
+    const consigneeLabel = facePage.texts.find((run) =>
+      /^Consignee\b/i.test(String(run[0] || '').trim()),
+    );
+    const shipperStop = (consigneeLabel?.[1] || 302) - 6;
+    restampInvoiceBoundParty(
+      page,
+      fonts,
+      facePage,
+      face,
+      /^Shipper\b/i,
+      (data.shipperLines || []).filter(Boolean).join(', '),
+      133.6,
+      Math.max(120, shipperStop - 133.6),
+      3,
+      Math.max(120, 408 - 133.6),
+    );
+    if (consigneeLabel) {
+      const consigneeY =
+        (consigneeLabel[2] || 687.4) - invoiceMetaShiftAt(page, consigneeLabel[2] || 687.4);
+      drawSafeText(
+        page,
+        fonts,
+        'Consignee',
+        consigneeLabel[1] || 302.1,
+        consigneeY,
+        consigneeLabel[3] || 7.9,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        70,
+      );
+    }
+    restampInvoiceBoundParty(
+      page,
+      fonts,
+      facePage,
+      face,
+      /^Consignee\b/i,
+      (data.consigneeLines || []).filter(Boolean).join(', '),
+      415.7,
+      Math.max(120, page.getWidth() - 415.7 - 14),
+      3,
+      Math.max(120, page.getWidth() - 415.7 - 8),
+    );
+    return;
+  }
+  if (/^INVOICE_REPORT_FORMAT_7_/i.test(code)) {
+    const billY = labelY(/^Bill\s*To/i, 703.8);
+    const narrationY = labelY(/^Narration/i, 661.9);
+    const x = 133.6;
+    restackInvoiceBillParty(page, fonts, data, {
+      x,
+      topY: billY,
+      floorY: narrationY,
+      maxW: 214,
+      rows: [
+        ['Phone :', phone],
+        ['Credit Term :', ''],
+      ],
+    });
+    // Restack already clears the bill column through x 348.6. A later crumb wipe
+    // at x 332 cut the last letters of a full address line such as Pakistan.
+    drawSafeText(page, fonts, 'Reference No.', 347.8, narrationY, 7.9, false, rgb(0.05, 0.05, 0.08), 'left', 72);
+    return;
+  }
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(code)) {
+    restoreInvoiceFormat8CustomerBlock(page, fonts, face, data);
+  }
+}
+
+function restoreInvoiceFormat8CustomerBlock(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const customer = facePage.texts.find((run) => /^Customer\b/i.test(String(run[0] || '').trim()));
+  const customerY = (customer?.[2] || 710.5) - invoiceMetaShiftAt(page, customer?.[2] || 710.5);
+  const vat = facePage.texts.find((run) => /^Customer VAT/i.test(String(run[0] || '').trim()));
+  const vatY = (vat?.[2] || 640) - invoiceMetaShiftAt(page, vat?.[2] || 640);
+  const phone = invoicePartyPhone(data);
+  const email = invoicePartyEmail(data);
+  const gstin = String(data.billToGstin || '').trim();
+  const address = invoicePartyAddressLines(data);
+  // Arabic العميل starts near x 547. Keep both English columns clear of it.
+  page.drawRectangle({
+    x: 98,
+    y: vatY + 11,
+    width: 176,
+    height: Math.max(22, customerY - vatY + 2),
+    color: rgb(1, 1, 1),
+  });
+  page.drawRectangle({
+    x: 276,
+    y: vatY + 11,
+    width: 260,
+    height: Math.max(22, customerY - vatY + 2),
+    color: rgb(1, 1, 1),
+  });
+  // Pin right customer has no colon. The leftover mark sits at x 275, left of the name.
+  page.drawRectangle({
+    x: 268,
+    y: customerY - 3,
+    width: 24,
+    height: 14,
+    color: rgb(1, 1, 1),
+  });
+  const leftLines = [...wrapInvoicePartyLines(fonts, address, 7, 176), email].filter(Boolean);
+  const rightLines = wrapInvoicePartyLines(fonts, address, 7, 230);
+  const floorY = vatY + 12;
+  const leftStep = Math.min(
+    8.4,
+    Math.max(6.6, (customerY - floorY - 8) / Math.max(1, leftLines.length + 2)),
+  );
+  leftLines.forEach((line, index) => {
+    drawSafeText(page, fonts, line, 103, customerY - index * leftStep, 7, false, inkColor, 'left', 176);
+  });
+  const rightStep = Math.min(
+    8.6,
+    Math.max(6.6, (customerY - floorY - 8) / Math.max(1, rightLines.length + 1)),
+  );
+  rightLines.forEach((line, index) => {
+    drawSafeText(page, fonts, line, 292, customerY - index * rightStep, 7, false, inkColor, 'left', 230);
+  });
+  stampInvoicePartyLabelRows(
+    page,
+    fonts,
+    [
+      ['Phone :', phone],
+      ['GSTIN No. :', gstin],
+      ['Credit Term :', ''],
+    ],
+    103,
+    customerY - leftLines.length * leftStep,
+    floorY,
+    176,
+    leftStep,
+  );
+  stampInvoicePartyLabelRows(
+    page,
+    fonts,
+    [
+      ['Phone :', phone],
+      ['GSTIN No. :', gstin],
+    ],
+    300,
+    customerY - rightLines.length * rightStep,
+    floorY,
+    220,
+    rightStep,
+  );
+}
+
+function stampInvoiceBoundBankMarkers(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (invoiceFaceIsRotated(face)) return;
+  const code = face.code || '';
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const values = [
+    String(data.bankAccountNumber || '').trim(),
+    String(data.bankSwift || '').trim(),
+    '',
+    '',
+  ];
+  const stampRows = (markerX: number, rows: number[]) => {
+    rows.forEach((y, index) => {
+      const value = values[index] || '';
+      drawSafeText(
+        page,
+        fonts,
+        value ? `#: ${value}` : '#:',
+        markerX,
+        y,
+        7.2,
+        false,
+        inkColor,
+        'left',
+        120,
+      );
+    });
+  };
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(code)) {
+    const shift = invoiceFooterShiftAmount(page, 'y');
+    // ACH label ends past the pin marker, so keep #: clear of the label.
+    stampRows(278, [355, 345.4, 335.8, 326.1].map((y) => y - shift));
+    return;
+  }
+  if (/^INVOICE_REPORT_FORMAT_7_/i.test(code)) {
+    const shift = invoiceFooterShiftAmount(page, 'y');
+    stampRows(278, [382.7, 373.1, 363.5, 353.8].map((y) => y - shift));
+    return;
+  }
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(code)) {
+    const shift = invoiceFooterShiftAmount(page, 'y');
+    stampRows(305, [395.4, 387.5, 379.5, 371.6].map((y) => y - shift));
+    return;
+  }
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(code)) {
+    const shift = invoiceFooterShiftAmount(page, 'y');
+    const cargoBand8 = resolveInvoiceMeasuredCargoBand(face.pages[0]!);
+    const containers = String(data.containerNo || '')
+      .split(/[,;|/]+/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const cargoHeaderY = (cargoBand8?.headerY || 330.4) - shift;
+    const cargoFloor = cargoHeaderY - 14 - Math.max(0, containers.length - 1) * 9.1 - 6;
+    const bankY = cargoFloor - 28 - 12;
+    stampRows(305, [0, 1, 2, 3].map((index) => bankY - index * 8));
+  }
+}
+
+function stampInvoiceOfficeAddressFromOrg(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  if (invoiceFaceIsRotated(face)) return;
+  const label = face.pages[0]?.texts.find((run) =>
+    /^Office Address\b/i.test(String(run[0] || '').trim()),
+  );
+  if (!label) return;
+  const shift = invoiceFooterShiftAmount(page, 'y');
+  const labelY = (label[2] || 0) - shift;
+  page.drawRectangle({
+    x: 14,
+    y: labelY - 36,
+    width: 280,
+    height: 34,
+    color: rgb(1, 1, 1),
+  });
+  const address = String(data.companyAddress || '').trim();
+  if (!address) return;
+  const lines: string[] = [];
+  let cur = '';
+  for (const part of address.split(',').map((item) => item.trim()).filter(Boolean)) {
+    const next = cur ? `${cur}, ${part}` : part;
+    if (!cur || fonts.latin.widthOfTextAtSize(next, 7.2) <= 260) cur = next;
+    else {
+      lines.push(cur);
+      cur = part;
+    }
+  }
+  if (cur) lines.push(cur);
+  lines.slice(0, 3).forEach((line, index) => {
+    drawSafeText(
+      page,
+      fonts,
+      line,
+      label[1] || 16.6,
+      labelY - 12 - index * 9,
+      7.2,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      268,
+    );
+  });
+}
+
+function invoiceFaceIsRotated(face: OfficialMeasuredFace): boolean {
+  const rot = Number(face.rotateDeg) || 0;
+  return rot === 90 || rot === 270;
+}
+
+function clearInvoiceEmptyMetaValues(
+  page: PDFPage,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  // Face coordinates on /Rotate 90 are media space. A portrait wipe lands on Terms.
+  if (invoiceFaceIsRotated(face)) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const clears: Array<[RegExp, string]> = [
+    [/^Due\s*Date\b/i, String(data.dueDate || '').trim()],
+    [/^INCO\s*Terms?\b/i, String(data.incoterm || '').trim()],
+  ];
+  for (const [labelRe, live] of clears) {
+    if (live) continue;
+    const label = facePage.texts.find((run) => labelRe.test(String(run[0] || '').trim()));
+    if (!label) continue;
+    const ly = (label[2] || 0) - invoiceMetaShiftAt(page, label[2] || 0);
+    const lx = label[1] || 0;
+    const colon = facePage.texts.find((run) => {
+      const raw = String(run[0] || '').trim();
+      const cx = run[1] || 0;
+      const cy = run[2] || 0;
+      return raw === ':' && Math.abs(cy - (label[2] || 0)) <= 2 && cx > lx + 4 && cx < lx + 140;
+    });
+    const valueX = colon ? (colon[1] || 0) + 8 : lx + 72;
+    page.drawRectangle({
+      x: valueX,
+      y: ly - 2.4,
+      width: Math.max(64, Math.min(150, face.widthPt - valueX - 16)),
+      height: 11,
+      color: rgb(1, 1, 1),
+    });
+  }
+}
+
+function clearInvoicePinTaxDemo(
+  page: PDFPage,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  if (invoiceFaceIsRotated(face)) return;
+  if (String(data.tax || '').trim()) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const shift = invoiceFooterShiftAmount(page, 'y') + invoiceChargeBlockShiftAmount(page);
+  for (const run of facePage.texts) {
+    const raw = String(run[0] || '').trim();
+    if (!/^(GST\s*\d+%?|GST18(?:-.*)?)$/i.test(raw)) continue;
+    const y = (run[2] || 0) - shift;
+    page.drawRectangle({
+      x: (run[1] || 0) - 2,
+      y: y - 2.2,
+      width: Math.max(36, raw.length * 5.2),
+      height: 11,
+      color: rgb(1, 1, 1),
+    });
+  }
+}
+
+function restampInvoiceNarrationThenReference(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  if (invoiceFaceIsRotated(face)) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const reference = facePage.texts.find((run) =>
+    /^Reference\s*No/i.test(String(run[0] || '').trim()),
+  );
+  const narration = facePage.texts.find((run) =>
+    /^Narration\b/i.test(String(run[0] || '').trim()),
+  );
+  const narrationSample = facePage.texts.find((run) =>
+    /MBL\s*NO/i.test(String(run[0] || '')),
+  );
+  if (
+    narration &&
+    narrationSample &&
+    Math.abs((narrationSample[2] || 0) - (narration[2] || 0)) <= 12 &&
+    !(
+      reference &&
+      (narration[2] || 0) - (reference[2] || 0) > 4 &&
+      (narration[2] || 0) - (reference[2] || 0) < 36
+    )
+  ) {
+    const refs = [
+      data.mblNo || data.mawbNo ? `MBL NO. ${data.mblNo || data.mawbNo}` : '',
+      data.hblNo || data.hawbNo ? `HBL NO. ${data.hblNo || data.hawbNo}` : '',
+      data.jobNumber ? `JOB NO. ${data.jobNumber}` : '',
+    ].filter(Boolean);
+    if (refs.length) {
+      const y = (narration[2] || 0) - invoiceMetaShiftAt(page, narration[2] || 0);
+      const x = narrationSample[1] || 128;
+      const maxLines = 2;
+      const joined = refs.join(' / ');
+      const lines =
+        fonts.latin.widthOfTextAtSize(joined, 7.2) <= 210
+          ? [joined]
+          : [refs.slice(0, 2).join(' / '), refs.slice(2).join(' / ')].filter(Boolean);
+      const drawLines = lines.slice(0, maxLines);
+      page.drawRectangle({
+        x: x - 1,
+        y: y - Math.max(12, drawLines.length * 9),
+        width: Math.max(80, Math.min(230, (reference?.[1] || face.widthPt - 24) - x - 8)),
+        height: Math.max(22, drawLines.length * 9 + 4),
+        color: rgb(1, 1, 1),
+      });
+      drawLines.forEach((line, index) => {
+        drawSafeText(page, fonts, line, x, y - index * 9, 7.2, false, inkColor, 'left', 220);
+      });
+    }
+  }
+  if (!reference) return;
+  const y = (reference[2] || 0) - invoiceMetaShiftAt(page, reference[2] || 0);
+  const label = String(reference[0] || '').trim();
+  drawSafeText(page, fonts, label, reference[1] || 0, y, reference[3] || 7.9, false, inkColor, 'left', 90);
+  const live = String(data.referenceNo || '').trim();
+  const valueX = (reference[1] || 0) + fonts.latin.widthOfTextAtSize(label, reference[3] || 7.9) + 6;
+  page.drawRectangle({
+    x: valueX - 1,
+    y: y - 2.4,
+    width: Math.max(48, Math.min(160, face.widthPt - valueX - 16)),
+    height: 11,
+    color: rgb(1, 1, 1),
+  });
+  if (live) {
+    drawSafeText(page, fonts, live, valueX, y, 7.4, false, inkColor, 'left', Math.max(72, face.widthPt - valueX - 18));
+  }
+}
+
+function restampInvoiceLiveCurrencyLabels(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  if ((Number(face.rotateDeg) || 0) === 90 || (Number(face.rotateDeg) || 0) === 270) return;
+  const live = String(data.currencyCode || data.currency || '').trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(live) || live === 'INR') return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const format5 = /^INVOICE_REPORT_FORMAT_5_/i.test(face.code);
+  const shift = format5
+    ? invoiceChargeBlockShiftAmount(page)
+    : invoiceChargeBlockShiftAmount(page) + invoiceFooterShiftAmount(page, 'y');
+  const headerFill = (facePage.rects || []).find((rect) => {
+    const h = Number(rect[3] || 0);
+    const b = Number(rect[6] || 0);
+    return Number(rect[7] || 0) === 1 && Number(rect[2] || 0) > 80 && h >= 12 && h <= 40 && b >= 120;
+  });
+  const headerBlue = headerFill
+    ? ink(Number(headerFill[4] || 0), Number(headerFill[5] || 0), Number(headerFill[6] || 0))
+    : rgb(0.15, 0.53, 0.79);
+  const headerDark =
+    headerFill &&
+    Number(headerFill[4] || 0) + Number(headerFill[5] || 0) + Number(headerFill[6] || 0) < 420;
+  const headerInk = headerDark ? rgb(1, 1, 1) : rgb(0.05, 0.05, 0.08);
+  for (const run of facePage.texts) {
+    const raw = String(run[0] || '').trim();
+    const rawY = run[2] || 0;
+    const y = rawY < 560 ? rawY - shift : rawY;
+    const x = run[1] || 0;
+    const size = (run[3] as number | undefined) || 7.4;
+    if (format5 && /Amount\s*\(INR\)/i.test(raw)) continue;
+    if (/Amount\s*\(INR\)/i.test(raw) || /Total\s*Amount\s*\(INR\)/i.test(raw) || /^\(INR\)$/i.test(raw)) {
+      const next = raw.replace(/INR/i, live);
+      page.drawRectangle({
+        x: x - 1,
+        y: y - 2,
+        width: Math.max(36, raw.length * size * 0.55),
+        height: size + 3,
+        color: headerBlue,
+      });
+      drawSafeText(page, fonts, next, x, y, size, true, headerInk, 'left', 70);
+      continue;
+    }
+    if (/Trnx\s*Cur\s*:?\s*INR/i.test(raw)) {
+      const next = raw.replace(/INR/i, live);
+      page.drawRectangle({
+        x: x - 1,
+        y: y - 2,
+        width: Math.max(48, raw.length * size * 0.52),
+        height: size + 3,
+        color: rgb(1, 1, 1),
+      });
+      drawSafeText(page, fonts, next, x, y, size, false, inkColor, 'left', 90);
+    }
+  }
+}
+
+function stampInvoiceJobDescription(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  if (invoiceFaceIsRotated(face)) return;
+  const label = face.pages[0]?.texts.find((run) =>
+    /^Job Description$/i.test(String(run[0] || '').trim()),
+  );
+  const body = String(data.commodity || data.nature || '').trim();
+  if (!label || !body) return;
+  drawSafeText(
+    page,
+    fonts,
+    body,
+    label[1] || 16,
+    (label[2] || 0) - 14,
+    7.6,
+    false,
+    rgb(0.05, 0.05, 0.08),
+    'left',
+    280,
+  );
+}
+
+function wipeInvoicePinDemoRuns(
+  page: PDFPage,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound || invoiceFaceIsRotated(face)) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const loadType = String(data.loadType || '').trim();
+  const incoterm = String(data.incoterm || '').trim();
+  for (const run of facePage.texts) {
+    const raw = String(run[0] || '').trim();
+    const demo =
+      /^CASH$/i.test(raw) ||
+      /^CASH\s*\/\s*0$/i.test(raw) ||
+      /^:?\s*CASH$/i.test(raw) ||
+      (!loadType && /^(?:LCL IMPORT|FCL EXPORT|LCL|FCL)$/i.test(raw)) ||
+      (!incoterm && /^CFR$/i.test(raw)) ||
+      /^125\s*PACKAGES$/i.test(raw) ||
+      /^20\.000(?:\s*CBM)?$/i.test(raw) ||
+      /^28-JAN-19\b/i.test(raw) ||
+      /^17-JAN-19\b/i.test(raw) ||
+      /^Nguyen Lien H[eệ]attn$/i.test(raw) ||
+      /^18,?000\.000\s*KGS?$/i.test(raw) ||
+      /^05-FEB-19$/i.test(raw) ||
+      /^28-Jan-19\b/i.test(raw) ||
+      /^:?\s*128\s*\/\s*12$/i.test(raw) ||
+      /^:?\s*SB\s*-/i.test(raw) ||
+      /ACCOUNT FREIGHT PREPAID/i.test(raw) ||
+      /^Accounting department$/i.test(raw) ||
+      /NSA\.JEA|BOE 987666|500138/i.test(raw);
+    if (!demo) continue;
+    const y = (run[2] || 0) - invoiceMetaShiftAt(page, run[2] || 0);
+    page.drawRectangle({
+      x: (run[1] || 0) - 1.5,
+      y: y - 2.2,
+      width: Math.max(36, raw.length * 6.2),
+      height: 11,
+      color: rgb(1, 1, 1),
+    });
+  }
+}
+
+function finishInvoiceFormat3MetaPanel(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const panel = rgb(177 / 255, 224 / 255, 1);
+  const shift = invoiceChargeBlockShiftAmount(page);
+  const panelBottom = 537 - shift;
+  page.drawRectangle({
+    x: 16,
+    y: panelBottom,
+    width: 562,
+    height: Math.max(24, 716.6 - panelBottom),
+    color: panel,
+  });
+  const labelY = (pattern: RegExp, fallback: number) => {
+    const run = facePage.texts.find((item) => pattern.test(String(item[0] || '').trim()));
+    const pinY = run?.[2] || fallback;
+    return { x: run?.[1] || 0, y: pinY - invoiceMetaShiftAt(page, pinY), size: run?.[3] || 7.9 };
+  };
+  const stampLabel = (text: string, pattern: RegExp, fallbackX: number, fallbackY: number) => {
+    const hit = labelY(pattern, fallbackY);
+    drawSafeText(page, fonts, text, hit.x || fallbackX, hit.y, hit.size, false, inkColor, 'left', 120);
+    return hit.y;
+  };
+  const stampValue = (value: string, x: number, y: number, width: number) => {
+    const raw = String(value || '').trim();
+    if (!raw) return;
+    drawSafeText(page, fonts, raw, x, y, 7.2, false, inkColor, 'left', width);
+  };
+  const billY = stampLabel('Bill To :', /^Bill\s*To/i, 99.3, 705.3);
+  stampLabel('Invoice No. :', /^Invoice\s*No/i, 361.6, 705.3);
+  const bill = (data.billToLines || []).map((line) => String(line || '').trim()).filter(Boolean);
+  bill.slice(0, 6).forEach((line, index) => {
+    stampValue(line, 128, billY - index * 6.6, 220);
+  });
+  stampValue(String(data.invoiceNumber || data.jobNumber || ''), 408.9, billY, 160);
+  const consY = stampLabel('Consignee :', /^Consignee/i, 82.4, 649.9);
+  stampLabel('Shipper :', /^Shipper/i, 374.4, 649.9);
+  const wrapParty = (raw: string, x: number, y: number, width: number) => {
+    invoiceRepairWrap(fonts, raw, 6.4, width).slice(0, 2).forEach((line, index) => {
+      stampValue(line, x, y - index * 7.2, width);
+    });
+  };
+  wrapParty((data.consigneeLines || []).filter(Boolean).join(', '), 128, consY, 230);
+  wrapParty((data.shipperLines || []).filter(Boolean).join(', '), 408.9, consY, 168);
+  const rows: Array<[string, RegExp, number, number, string, number, number]> = [
+    ['Shipment No. :', /^Shipment\s*No/i, 71.9, 621.2, String(data.shipmentNumber || data.jobNumber || ''), 128, 220],
+    ['Job No. :', /^Job\s*No/i, 374.8, 621.2, String(data.jobNumber || ''), 408.9, 160],
+    ['MBL / MAWB No. :', /^MBL/i, 59.1, 611, String(data.mblNo || data.mawbNo || ''), 128, 200],
+    ['Place of Receipt :', /^Place of Receipt/i, 342.7, 611, String(data.placeOfReceipt || ''), 408.9, 160],
+    ['Port of Loading :', /^Port of Loading/i, 64.4, 600.8, String(data.portOfLoading || data.pol || ''), 128, 200],
+    ['Port of Discharge :', /^Port of Discharge/i, 337.9, 600.8, String(data.portOfDischarge || data.pod || ''), 408.9, 160],
+    ['Vessel / Flight Name :', /^Vessel/i, 46.4, 581.6, String(data.vesselFlight || ''), 128, 200],
+    ['Place of Delivery :', /^Place of Delivery/i, 340.5, 581.6, String(data.placeOfDelivery || ''), 408.9, 160],
+    ['ETD :', /^ETD/i, 388, 571.4, String(data.etd || ''), 411.7, 150],
+    ['ETA :', /^ETA/i, 388.6, 561.2, String(data.eta || ''), 411.9, 150],
+    ['Reference No. :', /^Reference/i, 69.7, 533, String(data.referenceNo || data.mblNo || ''), 128, 180],
+    ['Currency :', /^Currency/i, 369.1, 533, String(data.currencyCode || data.currency || ''), 408.9, 80],
+    ['HBL/AWB No. :', /^HBL/i, 352, 522.8, String(data.hblNo || data.hawbNo || ''), 408.9, 150],
+    ['Voyage / Flight No :', /^Voyage/i, 54.4, 571.4, String(data.voyageNo || data.voyage || ''), 128, 180],
+  ];
+  for (const [label, pattern, fallbackX, fallbackY, value, valueX, width] of rows) {
+    const y = stampLabel(label, pattern, fallbackX, fallbackY);
+    stampValue(value, valueX, y, width);
+  }
+  const narrY = stampLabel('Narration :', /^Narration/i, 87.7, 561.2);
+  const narr = [
+    data.shipmentNumber || data.jobNumber || '',
+    data.mblNo || data.mawbNo ? `MBL NO. ${data.mblNo || data.mawbNo}` : '',
+    data.hblNo || data.hawbNo ? `HBL NO. ${data.hblNo || data.hawbNo}` : '',
+    data.jobNumber ? `JOB NO. ${data.jobNumber}` : '',
+  ].filter(Boolean);
+  narr.slice(0, 3).forEach((line, index) => {
+    stampValue(line, 128, narrY - index * 8.4, 230);
+  });
+  stampLabel('BOE No :', /^BOE/i, 93, 522.8);
+}
+
+function finishInvoiceFormat14CargoAndCharges(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const live = String(data.currencyCode || data.currency || '').trim().toUpperCase();
+  const white = rgb(1, 1, 1);
+  page.drawRectangle({ x: 388, y: 636, width: 90, height: 28, color: white });
+  page.drawRectangle({ x: 388, y: 568, width: 80, height: 16, color: white });
+  // Value rows only. Label baselines sit about 12pt above these bands.
+  page.drawRectangle({ x: 22, y: 534, width: 552, height: 12, color: white });
+  page.drawRectangle({ x: 22, y: 510, width: 552, height: 14, color: white });
+  page.drawRectangle({ x: 22, y: 486, width: 552, height: 14, color: white });
+  page.drawRectangle({ x: 22, y: 462, width: 552, height: 14, color: white });
+  page.drawRectangle({ x: 22, y: 436, width: 552, height: 12, color: white });
+  page.drawRectangle({ x: 20, y: 396, width: 556, height: 32, color: white });
+  page.drawRectangle({ x: 20, y: 548, width: 556, height: 14, color: white });
+  page.drawRectangle({ x: 200, y: 524, width: 376, height: 14, color: white });
+  page.drawRectangle({ x: 20, y: 500, width: 556, height: 14, color: white });
+  page.drawRectangle({ x: 20, y: 476, width: 556, height: 14, color: white });
+  page.drawRectangle({ x: 20, y: 450, width: 556, height: 14, color: white });
+  drawSafeText(page, fonts, 'GOODS DESCRIPTION', 24, 554.2, 7.2, true, inkColor, 'left', 140);
+  drawSafeText(page, fonts, 'GROSS WEIGHT', 212, 529.2, 7.0, true, inkColor, 'left', 70);
+  drawSafeText(page, fonts, 'PACKAGES', 392, 529.2, 7.0, true, inkColor, 'left', 56);
+  drawSafeText(page, fonts, 'VOLUME', 482, 529.2, 7.0, true, inkColor, 'left', 48);
+  drawSafeText(page, fonts, 'VESSEL / VOYAGE / IMO(LLOYDS)', 24, 505.2, 6.6, true, inkColor, 'left', 150);
+  drawSafeText(page, fonts, 'OCEAN BILL OF LADING', 302, 505.2, 6.6, true, inkColor, 'left', 110);
+  drawSafeText(page, fonts, 'HOUSE BILL OF LADING', 437, 505.2, 6.6, true, inkColor, 'left', 110);
+  drawSafeText(page, fonts, 'ORIGIN', 24, 481.2, 7.0, true, inkColor, 'left', 48);
+  drawSafeText(page, fonts, 'ETD', 207, 481.2, 7.0, true, inkColor, 'left', 28);
+  drawSafeText(page, fonts, 'DESTINATION', 302, 481.2, 7.0, true, inkColor, 'left', 70);
+  drawSafeText(page, fonts, 'ETA', 482, 481.2, 7.0, true, inkColor, 'left', 28);
+  drawSafeText(page, fonts, 'CONTAINERS', 24, 456.2, 7.0, true, inkColor, 'left', 80);
+  if (data.commodity) {
+    drawSafeText(page, fonts, String(data.commodity), 25, 540.5, 7.2, false, inkColor, 'left', 520);
+  }
+  if (data.grossWeight) {
+    drawSafeText(page, fonts, String(data.grossWeight), 212, 516.5, 7.2, false, inkColor, 'left', 80);
+  }
+  if (data.pieces) {
+    drawSafeText(page, fonts, String(data.pieces), 392, 515.5, 7.2, false, inkColor, 'left', 70);
+  }
+  if (data.measurement) {
+    drawSafeText(page, fonts, String(data.measurement), 483, 515.5, 7.2, false, inkColor, 'left', 70);
+  }
+  if (data.vesselFlight) {
+    drawSafeText(page, fonts, String(data.vesselFlight), 24, 492.5, 7.2, false, inkColor, 'left', 160);
+  }
+  if (data.mblNo || data.mawbNo) {
+    drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 302, 492.5, 7.2, false, inkColor, 'left', 120);
+  }
+  if (data.hblNo || data.hawbNo) {
+    drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 437, 492.5, 7.2, false, inkColor, 'left', 120);
+  }
+  const origin = String(data.portOfLoading || data.placeOfReceipt || '').trim();
+  if (origin) drawSafeText(page, fonts, origin, 24, 467.5, 7.2, false, inkColor, 'left', 170);
+  if (data.etd) drawSafeText(page, fonts, String(data.etd), 207, 467.5, 7.2, false, inkColor, 'left', 80);
+  const destination = String(data.portOfDischarge || data.placeOfDelivery || '').trim();
+  if (destination) drawSafeText(page, fonts, destination, 302, 467.5, 7.2, false, inkColor, 'left', 160);
+  if (data.eta) drawSafeText(page, fonts, String(data.eta), 482, 467.5, 7.2, false, inkColor, 'left', 80);
+  const containers = String(data.containerNo || '')
+    .split(/[,;|/]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(', ');
+  if (containers) {
+    drawSafeText(page, fonts, containers, 24, 441.5, 7.2, false, inkColor, 'left', 520);
+  }
+  const rule = rgb(0.15, 0.15, 0.18);
+  for (const y of [426.2, 412.4, 396.2]) {
+    page.drawLine({ start: { x: 20, y }, end: { x: 576, y }, thickness: 0.5, color: rule });
+  }
+  for (const x of [20, 150, 180, 210, 248, 286, 330, 368, 408, 444, 484, 520, 576]) {
+    page.drawLine({ start: { x, y: 396.2 }, end: { x, y: 426.2 }, thickness: 0.45, color: rule });
+  }
+  const headers: Array<[string, number, number]> = [
+    ['Charge Details', 24, 120],
+    ['SAC', 156, 22],
+    ['Cur.', 186, 22],
+    ['Rate/Unit', 214, 32],
+    ['Qty', 252, 18],
+    ['Cur Amount', 288, 40],
+    ['Ex.Rate', 332, 34],
+    ['Amount', 372, 32],
+    ['SGST%', 408, 28],
+    ['SGST', 444, 28],
+    ['CGST %', 478, 30],
+    ['CGST', 510, 22],
+    ['Total Amt', 534, 40],
+  ];
+  for (const [label, x, maxW] of headers) {
+    drawSafeText(page, fonts, label, x, 416.8, 6.0, true, inkColor, 'left', maxW);
+  }
+  if (live) {
+    drawSafeText(page, fonts, `(${live})`, 548, 409.4, 5.6, false, inkColor, 'left', 36);
+  }
+  const line = (data.lines || [])[0];
+  if (!line) return;
+  drawSafeText(page, fonts, String(line.description || ''), 24, 400.4, 7.2, false, inkColor, 'left', 122);
+  const cur = String(line.currency || live || '').trim();
+  if (cur) drawSafeText(page, fonts, cur, 186, 400.4, 7.2, false, inkColor, 'left', 22);
+  if (line.qty) drawSafeText(page, fonts, String(line.qty), 252, 400.4, 7.2, false, inkColor, 'left', 18);
+  if (line.amount) {
+    drawSafeText(page, fonts, String(line.amount), 288, 400.4, 7.0, false, inkColor, 'left', 40);
+    drawSafeText(page, fonts, String(line.amount), 372, 400.4, 7.0, false, inkColor, 'left', 32);
+    drawSafeText(page, fonts, String(line.amount), 518, 398.6, 7.0, false, inkColor, 'right', 54);
+  }
+  const rate = invoiceChargeUnitRate(line);
+  if (rate) drawSafeText(page, fonts, rate, 214, 400.4, 6.6, false, inkColor, 'left', 32);
+  drawSafeText(page, fonts, invoiceChargeExchangeRate(line, data), 332, 400.4, 6.4, false, inkColor, 'left', 32);
+}
+
+function finishInvoiceFormat20Face(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_20_/i.test(face.code)) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const live = String(data.currencyCode || data.currency || '').trim().toUpperCase();
+  const white = rgb(1, 1, 1);
+  page.drawRectangle({ x: 400, y: 568, width: 170, height: 14, color: white });
+  page.drawRectangle({ x: 400, y: 548, width: 170, height: 14, color: white });
+  page.drawRectangle({ x: 16, y: 488, width: 562, height: 42, color: white });
+  page.drawRectangle({ x: 16, y: 448, width: 562, height: 28, color: white });
+  const containers = String(data.containerNo || '')
+    .split(/[,;|/]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  containers.forEach((ctn, index) => {
+    drawSafeText(page, fonts, ctn, 22.6, 519.5 - index * 9, 7.2, false, inkColor, 'left', 60);
+  });
+  if (data.commodity) {
+    drawSafeText(page, fonts, String(data.commodity), 203.4, 519.5, 7.2, false, inkColor, 'left', 140);
+  }
+  if (data.pieces) {
+    drawSafeText(page, fonts, String(data.pieces), 356.5, 519.5, 7.2, false, inkColor, 'left', 48);
+  }
+  if (data.grossWeight) {
+    drawSafeText(page, fonts, String(data.grossWeight), 416.1, 519.5, 7.2, false, inkColor, 'left', 52);
+  }
+  if (data.measurement) {
+    drawSafeText(page, fonts, String(data.measurement), 476.6, 519.5, 7.2, false, inkColor, 'left', 36);
+  }
+  const line = (data.lines || [])[0];
+  if (line) {
+    drawSafeText(page, fonts, String(line.description || ''), 17.7, 458.4, 7.2, false, inkColor, 'left', 110);
+    if (line.qty) drawSafeText(page, fonts, String(line.qty), 137.8, 458.4, 7.2, false, inkColor, 'left', 16);
+    const rate = invoiceChargeUnitRate(line);
+    if (rate) drawSafeText(page, fonts, rate, 160, 458.4, 6.6, false, inkColor, 'left', 36);
+    const cur = String(line.currency || live).trim();
+    if (cur) drawSafeText(page, fonts, cur, 199.9, 458.4, 7.0, false, inkColor, 'left', 28);
+    drawSafeText(page, fonts, invoiceChargeExchangeRate(line, data), 239.8, 458.4, 6.4, false, inkColor, 'left', 36);
+    if (line.amount) {
+      drawSafeText(page, fonts, String(line.amount), 275, 458.4, 6.8, false, inkColor, 'left', 36);
+      drawSafeText(page, fonts, String(line.amount), 528, 458.4, 7.0, false, inkColor, 'right', 42);
+    }
+  }
+  page.drawRectangle({ x: 430, y: 376, width: 148, height: 28, color: white });
+  page.drawRectangle({ x: 468, y: 386, width: 110, height: 14, color: rgb(177 / 255, 224 / 255, 1) });
+  drawSafeText(page, fonts, 'Tax', 472.8, 389.6, 7.2, true, inkColor, 'left', 28);
+  drawSafeText(page, fonts, live ? `Amount (${live})` : 'Amount', 512, 389.6, 7.0, true, inkColor, 'left', 62);
+  if (live) {
+    page.drawRectangle({ x: 530, y: 462, width: 48, height: 12, color: white });
+    drawSafeText(page, fonts, `(${live})`, 538, 469.2, 6.4, true, inkColor, 'left', 36);
+  }
+  // Later white wipes left only the year digits of ETD / ETA.
+  page.drawRectangle({ x: 412, y: 618, width: 160, height: 24, color: white });
+  if (data.etd) drawSafeText(page, fonts, String(data.etd), 415.2, 626.4, 7.2, false, inkColor, 'left', 90);
+  if (data.eta) drawSafeText(page, fonts, String(data.eta), 415.2, 616.2, 7.2, false, inkColor, 'left', 90);
+  page.drawRectangle({ x: 16, y: 468, width: 562, height: 32, color: rgb(177 / 255, 224 / 255, 1) });
+  const headers20: Array<[string, number, number]> = [
+    ['Charges', 22, 70],
+    ['SAC', 112, 28],
+    ['Qty', 138, 18],
+    ['Amount/Qty', 158, 42],
+    ['Currency', 200, 36],
+    ['Ex.Rate', 236, 34],
+    ['FCY Amount', 272, 42],
+    ['Taxable', 312, 36],
+    ['Non Taxable', 348, 42],
+    ['SGST %', 392, 28],
+    ['SGST', 422, 26],
+    ['CGST %', 450, 28],
+    ['CGST', 480, 26],
+    ['I/UGST %', 506, 28],
+    ['Total', 548, 28],
+  ];
+  for (const [label, x, maxW] of headers20) {
+    drawSafeText(page, fonts, label, x, 484.5, 5.6, true, inkColor, 'left', maxW);
+  }
+  if (live) {
+    drawSafeText(page, fonts, `(${live})`, 548, 476.2, 5.6, true, inkColor, 'left', 28);
+  }
+  const grid = rgb(0.15, 0.15, 0.18);
+  page.drawLine({ start: { x: 16, y: 498 }, end: { x: 578, y: 498 }, thickness: 0.45, color: grid });
+  page.drawLine({ start: { x: 16, y: 470 }, end: { x: 578, y: 470 }, thickness: 0.45, color: grid });
+  page.drawLine({ start: { x: 16, y: 448 }, end: { x: 578, y: 448 }, thickness: 0.45, color: grid });
+}
+
+function finishInvoiceFormat10Narration(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_10_/i.test(face.code)) return;
+  const label = face.pages[0]?.texts.find((run) => /^Narration\b/i.test(String(run[0] || '').trim()));
+  const y = label?.[2] || 538.4;
+  page.drawRectangle({ x: 300, y: y - 16, width: 276, height: 28, color: rgb(1, 1, 1) });
+  drawSafeText(page, fonts, 'Narration', label?.[1] || 304, y, 7.4, false, rgb(0.05, 0.05, 0.08), 'left', 62);
+  drawSafeText(page, fonts, ':', 378, y, 7.4, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+  const narr = [
+    data.mblNo || data.mawbNo ? String(data.mblNo || data.mawbNo) : '',
+    data.hblNo || data.hawbNo ? String(data.hblNo || data.hawbNo) : '',
+    data.jobNumber ? String(data.jobNumber) : '',
+  ].filter(Boolean);
+  narr.slice(0, 2).forEach((line, index) => {
+    drawSafeText(page, fonts, line, 396, y - index * 9, 7.2, false, rgb(0.05, 0.05, 0.08), 'left', 176);
+  });
+}
+
+function finishInvoiceFormat12Preprinted(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_12_/i.test(face.code)) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const white = rgb(1, 1, 1);
+  page.drawRectangle({ x: 94, y: 612, width: 70, height: 12, color: white });
+  page.drawRectangle({ x: 18, y: 552, width: 270, height: 58, color: white });
+  page.drawRectangle({ x: 248, y: 40, width: 170, height: 40, color: white });
+  const printed = String(data.printedDate || '').trim();
+  if (printed) {
+    drawSafeText(page, fonts, 'Print Date :', 265, 64.2, 7, false, inkColor, 'left', 58);
+    drawSafeText(page, fonts, printed, 324, 64.2, 6.6, false, inkColor, 'left', 80);
+  }
+  const rows: Array<[string, number, string]> = [
+    ['MBL No.', 600.1, String(data.mblNo || data.mawbNo || '')],
+    ['ETD', 586.9, String(data.etd || '')],
+    ['ETA', 573.9, String(data.eta || '')],
+    ['HBL No.', 560.9, String(data.hblNo || data.hawbNo || '')],
+  ];
+  for (const [label, y, value] of rows) {
+    drawSafeText(page, fonts, label, 22, y, 7.4, false, inkColor, 'left', 68);
+    drawSafeText(page, fonts, ':', 91.8, y, 7.4, false, inkColor, 'left', 8);
+    if (value) drawSafeText(page, fonts, value, 98.5, y, 7.2, false, inkColor, 'left', 180);
+  }
+}
+
+function finishInvoiceFormat16ChargeRow(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^INVOICE_REPORT_FORMAT_16_/i.test(face.code)) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const headerY = 505.6;
+  const rowY = 491.8;
+  const line = (data.lines || [])[0];
+  page.drawRectangle({ x: 18, y: 476, width: 560, height: 26, color: rgb(1, 1, 1) });
+  page.drawRectangle({ x: 18, y: 532, width: 560, height: 12, color: rgb(1, 1, 1) });
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const pcs = String(data.pieces || '').trim();
+  const weight = String(data.grossWeight || '').trim();
+  const volume = String(data.measurement || '').trim();
+  drawSafeText(page, fonts, 'Total No. of Pcs :', 24, 537.2, 7.2, false, inkColor, 'left', 80);
+  if (pcs) drawSafeText(page, fonts, pcs, 108, 537.2, 7.2, false, inkColor, 'left', 28);
+  drawSafeText(page, fonts, ', G.Weight :', 138, 537.2, 7.2, false, inkColor, 'left', 58);
+  if (weight) drawSafeText(page, fonts, weight, 198, 537.2, 7.2, false, inkColor, 'left', 36);
+  drawSafeText(page, fonts, ', Volume :', 236, 537.2, 7.2, false, inkColor, 'left', 52);
+  if (volume) drawSafeText(page, fonts, volume, 290, 537.2, 7.2, false, inkColor, 'left', 36);
+  drawSafeText(page, fonts, ', V.Weight :', 328, 537.2, 7.2, false, inkColor, 'left', 58);
+  if (!line) return;
+  drawSafeText(page, fonts, String(line.description || ''), 22, rowY, 7.2, false, inkColor, 'left', 170);
+  if (line.qty) drawSafeText(page, fonts, String(line.qty), 211.4, rowY, 7.2, false, inkColor, 'left', 18);
+  const cur = String(line.currency || data.currencyCode || data.currency || '').trim();
+  if (cur) drawSafeText(page, fonts, cur, 230.8, rowY, 7.2, false, inkColor, 'left', 24);
+  drawSafeText(page, fonts, invoiceChargeExchangeRate(line, data), 257.8, rowY, 6.6, false, inkColor, 'left', 40);
+  const rate = invoiceChargeUnitRate(line);
+  if (rate) drawSafeText(page, fonts, rate, 300, rowY, 6.8, false, inkColor, 'left', 42);
+  if (line.amount) {
+    drawSafeText(page, fonts, String(line.amount), 386, rowY, 7, false, inkColor, 'left', 52);
+    drawSafeText(page, fonts, String(line.amount), 530, rowY, 7, false, inkColor, 'right', 46);
+  }
+  void headerY;
+}
+
+function invoiceRepairWrap(fonts: FaceFonts, text: string, size: number, maxW: number): string[] {
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of String(text || '').split(/\s+/).filter(Boolean)) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (!cur || fonts.latin.widthOfTextAtSize(next, size) <= maxW) cur = next;
+    else {
+      lines.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function invoicePinPdfY(page: PDFPage, pymupdfY1: number): number {
+  return page.getHeight() - pymupdfY1;
+}
+
+function invoiceBankLeftLines(
+  fonts: FaceFonts,
+  data: OfficialFaceData,
+  size: number,
+  maxW: number,
+): string[] {
+  const company = String(data.companyName || '').trim();
+  const phrases = String(data.companyAddress || '')
+    .split(/[,\n]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const packed: string[] = [];
+  let line = '';
+  for (const phrase of phrases) {
+    const next = line ? `${line}, ${phrase}` : phrase;
+    if (line && fonts.latin.widthOfTextAtSize(next, size) > maxW) {
+      packed.push(line);
+      line = phrase;
+    } else {
+      line = next;
+    }
+  }
+  if (line) packed.push(line);
+  return [company, ...packed].filter(Boolean).slice(0, 4);
+}
+
+/**
+ * Last live pass: keep wire-bank labels clear of the org address, and restore
+ * pin labels/values that earlier wipes clipped. Empty bank and tax stay empty.
+ */
+function finishInvoiceLiveFaceCloser(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound || invoiceFaceIsRotated(face)) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const ink = rgb(0.05, 0.05, 0.08);
+  const white = rgb(1, 1, 1);
+  const live = String(data.currencyCode || data.currency || '').trim().toUpperCase();
+  const shift = invoiceFooterShiftAmount(page, 'y');
+  const total = invoiceLiveChargeTotal(data);
+  const words = total ? invoiceAmountInWords(total, live) : '';
+
+  const heading = facePage.texts.find((run) =>
+    /^ELECTRONIC\s*&\s*WIRE TRANSFER INFORMATION$/i.test(String(run[0] || '').trim()),
+  );
+  const account = facePage.texts.find((run) => /^ACCOUNT$/i.test(String(run[0] || '').trim()));
+  const swift = facePage.texts.find((run) => /^SWIFT ID$/i.test(String(run[0] || '').trim()));
+  const wire = facePage.texts.find((run) => /^WIRE TRANSFER ROUTING$/i.test(String(run[0] || '').trim()));
+  const ach = facePage.texts.find((run) => /^ACH\/DOMESTIC/i.test(String(run[0] || '').trim()));
+  if (
+    heading &&
+    account &&
+    !/^INVOICE_REPORT_FORMAT_12_/i.test(face.code) &&
+    !/^INVOICE_REPORT_FORMAT_(1|5|6|13|14|15|17|18|19|20)_/i.test(face.code)
+  ) {
+    const hy = (heading[2] || 0) - shift;
+    const accountY = (account[2] || hy - 8) - shift;
+    const swiftY = (swift?.[2] || accountY - 8) - shift;
+    const wireY = (wire?.[2] || swiftY - 8) - shift;
+    const achY = (ach?.[2] || wireY - 8) - shift;
+    const leftX = heading[1] || 22;
+    const labelX = Math.min(account[1] || 185, swift?.[1] || 185, wire?.[1] || 185, ach?.[1] || 185);
+    const addrW = Math.max(96, labelX - leftX - 8);
+    page.drawRectangle({
+      x: leftX - 2,
+      y: achY - 3,
+      width: Math.min(page.getWidth() - leftX - 14, labelX + 150),
+      height: hy - achY + 14,
+      color: white,
+    });
+    drawSafeText(page, fonts, 'ELECTRONIC & WIRE TRANSFER INFORMATION', leftX, hy, 8, true, ink, 'left', 280);
+    invoiceBankLeftLines(fonts, data, 7, addrW).forEach((line, index) => {
+      const y = [accountY, swiftY, wireY, achY][index] ?? achY - index * 8;
+      drawSafeText(page, fonts, line, leftX, y, index === 0 ? 7.4 : 7, index === 0, ink, 'left', addrW);
+    });
+    const labels: Array<[string, number, number]> = [
+      ['ACCOUNT', account[1] || labelX, accountY],
+      ['SWIFT ID', swift?.[1] || labelX, swiftY],
+      ['WIRE TRANSFER ROUTING', wire?.[1] || labelX, wireY],
+      ['ACH/DOMESTIC/ABA ROUTING', ach?.[1] || labelX, achY],
+    ];
+    for (const [label, x, y] of labels) {
+      drawSafeText(page, fonts, label, x, y, 7, false, ink, 'left', 128);
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_12_/i.test(face.code)) {
+    const wordsY = invoicePinPdfY(page, 621.2);
+    const termsY = invoicePinPdfY(page, 642.5);
+    const headY = invoicePinPdfY(page, 667.6);
+    const wipeTop = invoicePinPdfY(page, 624.2);
+    page.drawRectangle({
+      x: 16,
+      y: headY - 6,
+      width: 580,
+      height: wipeTop - (headY - 6),
+      color: white,
+    });
+    if (words) drawSafeText(page, fonts, words, 123, wordsY, 8, false, ink, 'left', 280);
+    drawSafeText(page, fonts, 'Total :', 416, wordsY, 8, true, ink, 'left', 48);
+    if (total) drawSafeText(page, fonts, total, 500, wordsY, 8, true, ink, 'right', 80);
+    drawSafeText(page, fonts, 'Terms and conditions', 20, termsY, 10, true, ink, 'left', 180);
+    drawSafeText(page, fonts, 'ELECTRONIC & WIRE TRANSFER INFORMATION', 20, headY, 10, true, ink, 'left', 280);
+    const rule12 = rgb(0.05, 0.05, 0.08);
+    page.drawLine({
+      start: { x: 20, y: invoicePinPdfY(page, 599) },
+      end: { x: 595, y: invoicePinPdfY(page, 599) },
+      thickness: 0.8,
+      color: rule12,
+    });
+    page.drawLine({
+      start: { x: 20, y: invoicePinPdfY(page, 629) },
+      end: { x: 595, y: invoicePinPdfY(page, 629) },
+      thickness: 0.8,
+      color: rule12,
+    });
+    const accountY = invoicePinPdfY(page, 680.2);
+    const swiftY = invoicePinPdfY(page, 692.8);
+    const wireY = invoicePinPdfY(page, 705.3);
+    const achY = invoicePinPdfY(page, 717.9);
+    page.drawRectangle({ x: 16, y: achY - 3, width: 340, height: accountY - achY + 14, color: white });
+    const bankLines = invoiceBankLeftLines(fonts, data, 7.2, 152);
+    bankLines.forEach((line, index) => {
+      const y = [accountY, swiftY, wireY, achY][index] ?? achY;
+      const width = index === 0 ? 192 : 152;
+      drawSafeText(page, fonts, line, 20, y, index === 0 ? 8 : 7.2, index === 0, ink, 'left', width);
+    });
+    drawSafeText(page, fonts, 'ACCOUNT', 220, accountY, 8, false, ink, 'left', 70);
+    drawSafeText(page, fonts, 'SWIFT ID', 180, swiftY, 8, false, ink, 'left', 80);
+    drawSafeText(page, fonts, 'WIRE TRANSFER ROUTING', 180, wireY, 8, false, ink, 'left', 140);
+    drawSafeText(page, fonts, 'ACH/DOMESTIC/ABA ROUTING', 180, achY, 8, false, ink, 'left', 150);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_16_/i.test(face.code)) {
+    const hblY = invoicePinPdfY(page, 224.8) - invoiceMetaShiftAt(page, invoicePinPdfY(page, 224.8));
+    const vslY = invoicePinPdfY(page, 263.8) - invoiceMetaShiftAt(page, invoicePinPdfY(page, 263.8));
+    page.drawRectangle({ x: 300, y: hblY - 2, width: 270, height: 12, color: white });
+    page.drawRectangle({ x: 300, y: vslY - 2, width: 270, height: 12, color: white });
+    drawSafeText(page, fonts, 'HBL No.', 304, hblY, 7.2, false, ink, 'left', 52);
+    drawSafeText(page, fonts, ':', 384, hblY, 7.2, false, ink, 'left', 8);
+    if (data.hblNo || data.hawbNo) {
+      drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 394, hblY, 7.2, false, ink, 'left', 170);
+    }
+    drawSafeText(page, fonts, 'Vsl / Voyage', 304, vslY, 7.2, false, ink, 'left', 70);
+    drawSafeText(page, fonts, ':', 384, vslY, 7.2, false, ink, 'left', 8);
+    if (data.vesselFlight) {
+      drawSafeText(page, fonts, String(data.vesselFlight), 394, vslY, 7.2, false, ink, 'left', 170);
+    }
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    const consignee16 = (data.consigneeLines || []).filter(Boolean).join(', ');
+    const shipY = invoicePinPdfY(page, 250.8);
+    const consY16 = invoicePinPdfY(page, 263.8);
+    const etdY16 = invoicePinPdfY(page, 276.8);
+    page.drawRectangle({ x: 96, y: etdY16 + 9, width: 200, height: shipY - etdY16 + 4, color: white });
+    if (shipper) {
+      drawSafeText(page, fonts, shipper, 99, shipY, 5.8, false, ink, 'left', 196);
+    }
+    if (consignee16) {
+      const consLines = invoiceRepairWrap(fonts, consignee16, 5.3, 196).slice(0, 2);
+      consLines.forEach((line, index) => {
+        const y = consY16 + (consLines.length - 1 - index) * 5.5;
+        drawSafeText(page, fonts, line, 99, y, 5.3, false, ink, 'left', 196);
+      });
+    }
+    page.drawRectangle({ x: 20, y: etdY16 - 2, width: 200, height: 11, color: white });
+    drawSafeText(page, fonts, 'ETD', 24, etdY16, 7.2, false, ink, 'left', 40);
+    drawSafeText(page, fonts, ':', 94, etdY16, 7.2, false, ink, 'left', 8);
+    if (data.etd) drawSafeText(page, fonts, String(data.etd), 99, etdY16, 7.2, false, ink, 'left', 120);
+    const rule = rgb(0.15, 0.15, 0.18);
+    const headTop = invoicePinPdfY(page, 328);
+    const headBot = invoicePinPdfY(page, 341);
+    const rowBot = invoicePinPdfY(page, 354.2);
+    page.drawRectangle({ x: 20, y: rowBot, width: 555, height: headTop - rowBot, color: white });
+    const cols = [20, 187, 227, 249, 289, 346, 376, 437, 495, 575];
+    for (const x of cols) {
+      page.drawLine({ start: { x, y: rowBot }, end: { x, y: headTop }, thickness: 0.45, color: rule });
+    }
+    page.drawLine({ start: { x: 20, y: headTop }, end: { x: 575, y: headTop }, thickness: 0.5, color: rule });
+    page.drawLine({ start: { x: 20, y: headBot }, end: { x: 575, y: headBot }, thickness: 0.45, color: rule });
+    page.drawLine({ start: { x: 20, y: rowBot }, end: { x: 575, y: rowBot }, thickness: 0.45, color: rule });
+    const headY = invoicePinPdfY(page, 340.2);
+    const headers: Array<[string, number, number]> = [
+      ['Charge', 24, 150],
+      ['Qty', 198, 24],
+      ['Cur.', 230, 18],
+      ['Ex.Rate', 252, 34],
+      ['Amount / Qty', 292, 50],
+      ['Tax %', 350, 24],
+      ['FCY Amount', 380, 52],
+      ['VAT', 457, 28],
+      [live ? `Amount (${live})` : 'Amount', 500, 70],
+    ];
+    for (const [label, x, w] of headers) {
+      drawSafeText(page, fonts, label, x, headY, 6.4, true, ink, 'left', w);
+    }
+    const charge = (data.lines || [])[0];
+    const rowY = invoicePinPdfY(page, 352.5);
+    if (charge) {
+      drawSafeText(page, fonts, String(charge.description || ''), 24, rowY, 7, false, ink, 'left', 158);
+      if (charge.qty) drawSafeText(page, fonts, String(charge.qty), 198, rowY, 7, false, ink, 'left', 24);
+      const cur = String(charge.currency || live || '').trim();
+      if (cur) drawSafeText(page, fonts, cur, 230, rowY, 7, false, ink, 'left', 16);
+      drawSafeText(page, fonts, invoiceChargeExchangeRate(charge, data), 252, rowY, 6.2, false, ink, 'left', 34);
+      const rate = invoiceChargeUnitRate(charge);
+      if (rate) drawSafeText(page, fonts, rate, 292, rowY, 6.4, false, ink, 'right', 50);
+      const fcy = invoiceChargeFcyAmount(charge, data);
+      if (fcy) drawSafeText(page, fonts, fcy, 380, rowY, 6.6, false, ink, 'right', 52);
+      if (charge.amount) drawSafeText(page, fonts, String(charge.amount), 500, rowY, 7, false, ink, 'right', 70);
+    }
+    const subY = invoicePinPdfY(page, 408.2);
+    page.drawRectangle({ x: 430, y: subY - 3, width: 146, height: 28, color: white });
+    drawSafeText(page, fonts, 'Sub Total :', 448, subY, 7.2, false, ink, 'left', 70);
+    if (total) drawSafeText(page, fonts, total, 500, subY, 7.2, false, ink, 'right', 70);
+    page.drawLine({ start: { x: 450, y: subY - 4 }, end: { x: 572, y: subY - 4 }, thickness: 0.4, color: rule });
+    const wordsY = invoicePinPdfY(page, 440.7);
+    page.drawRectangle({ x: 400, y: wordsY - 3, width: 176, height: 14, color: white });
+    drawSafeText(page, fonts, 'Total :', 421, wordsY, 8, true, ink, 'left', 42);
+    if (live) drawSafeText(page, fonts, live, 468, wordsY, 8, true, ink, 'left', 28);
+    if (total) drawSafeText(page, fonts, total, 500, wordsY, 8, true, ink, 'right', 72);
+    const achY = invoicePinPdfY(page, 503.5);
+    const termsTop = invoicePinPdfY(page, 505.2);
+    const termsBot = invoicePinPdfY(page, 572);
+    page.drawRectangle({ x: 20, y: termsBot, width: 556, height: termsTop - termsBot, color: white });
+    const terms16 = [
+      'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+      'All bank charges are for the account of the paying remitter',
+      'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+      'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+      'Please use Invoice Number or BL number for reference during payment',
+    ];
+    let termY = invoicePinPdfY(page, 526.7);
+    for (const term of terms16) {
+      for (const line of invoiceRepairWrap(fonts, term, 6.6, 540)) {
+        drawSafeText(page, fonts, line, 25, termY, 6.6, false, ink, 'left', 540);
+        termY -= 8;
+      }
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_13_/i.test(face.code)) {
+    const metaY = invoicePinPdfY(page, 179.4);
+    const jobY = invoicePinPdfY(page, 189.6);
+    page.drawRectangle({ x: 126, y: metaY - 2, width: 188, height: 11, color: white });
+    page.drawRectangle({ x: 314, y: metaY - 2, width: 150, height: 11, color: white });
+    page.drawRectangle({ x: 126, y: jobY - 2, width: 180, height: 11, color: white });
+    drawSafeText(page, fonts, 'CUSTOMS ENTRY NO. :', 319.4, metaY, 7.2, false, ink, 'left', 120);
+    const awb = [data.hblNo || data.hawbNo, data.containerNo].filter(Boolean).join(' / ');
+    if (awb) {
+      invoiceRepairWrap(fonts, awb, 6.6, 186).slice(0, 1).forEach((line) => {
+        drawSafeText(page, fonts, line, 127.4, metaY, 6.6, false, ink, 'left', 186);
+      });
+    }
+    if (data.jobNumber) {
+      drawSafeText(page, fonts, String(data.jobNumber), 127.4, jobY, 7.2, false, ink, 'left', 180);
+    }
+    const legalY = invoicePinPdfY(page, 343.3);
+    page.drawRectangle({ x: 16, y: legalY - 22, width: 562, height: 36, color: white });
+    const legal = [
+      'If you are the importer of record, payment to the broker will not relieve you of liability for customs charges (duties, taxes, or other debts owed CBP) in the',
+      'event the charges are not paid by the broker. Therefore, if you pay by check, customs charges may be paid with a separate check payable to the -U.S.',
+      'Customs and Border Protection- which will be delivered to CBP by the broker.',
+    ];
+    legal.forEach((line, index) => {
+      drawSafeText(page, fonts, line, 30, legalY - index * 9, 6.2, false, ink, 'left', 540);
+    });
+    const chipY = invoicePinPdfY(page, 447.7);
+    const printed = String(data.printedDate || defaultPrintedDate()).trim();
+    const printedBy = String(data.printedBy || data.companyEmail || '').trim();
+    page.drawRectangle({ x: 56, y: chipY - 2, width: 160, height: 10, color: rgb(15 / 255, 77 / 255, 150 / 255) });
+    page.drawRectangle({ x: 230, y: chipY - 2, width: 180, height: 10, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    drawSafeText(page, fonts, 'Printed By :', 60, chipY, 6.2, false, white, 'left', 52);
+    if (printedBy) drawSafeText(page, fonts, printedBy, 112, chipY, 5.8, false, white, 'left', 100);
+    drawSafeText(page, fonts, 'Printed Date :', 236, chipY, 6.2, false, white, 'left', 62);
+    if (printed) drawSafeText(page, fonts, printed, 300, chipY, 5.8, false, white, 'left', 100);
+    page.drawRectangle({ x: 14, y: 8, width: 566, height: 36, color: white });
+    drawSafeText(page, fonts, '1/1', 554, 16.2, 7, false, ink, 'left', 22);
+    const createdY = invoicePinPdfY(page, 415.7);
+    page.drawRectangle({ x: 70, y: createdY - 2, width: 200, height: 11, color: white });
+    if (printedBy) drawSafeText(page, fonts, printedBy, 72, createdY, 6.6, false, ink, 'left', 190);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_21_/i.test(face.code)) {
+    const consY = invoicePinPdfY(page, 174.9);
+    const jobY = invoicePinPdfY(page, 185.1);
+    const mblY21 = invoicePinPdfY(page, 195.2);
+    const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
+    page.drawRectangle({ x: 122, y: jobY - 8, width: 252, height: consY - jobY + 16, color: white });
+    page.drawRectangle({ x: 70, y: jobY - 2, width: 500, height: 11, color: white });
+    drawSafeText(page, fonts, 'Job No :', 96, jobY, 7.2, true, ink, 'left', 42);
+    if (data.jobNumber) drawSafeText(page, fonts, String(data.jobNumber), 128, jobY, 7, false, ink, 'left', 210);
+    drawSafeText(page, fonts, 'Shipment No :', 340, jobY, 7.2, true, ink, 'left', 68);
+    if (data.shipmentNumber || data.jobNumber) {
+      drawSafeText(page, fonts, String(data.shipmentNumber || data.jobNumber), 410, jobY, 7, false, ink, 'left', 160);
+    }
+    if (consignee) {
+      drawSafeText(page, fonts, consignee, 124, consY, 6.4, false, ink, 'left', 252);
+    }
+    page.drawRectangle({ x: 124, y: mblY21 - 2, width: 180, height: 11, color: white });
+    if (data.mblNo || data.mawbNo) {
+      drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 128, mblY21, 7, false, ink, 'left', 170);
+    }
+    const headTop21 = invoicePinPdfY(page, 308.4);
+    const headBot21 = invoicePinPdfY(page, 328.4);
+    page.drawRectangle({
+      x: 506,
+      y: headBot21,
+      width: 72,
+      height: headTop21 - headBot21,
+      color: rgb(15 / 255, 77 / 255, 150 / 255),
+    });
+    drawSafeText(page, fonts, 'Amount', 513.2, invoicePinPdfY(page, 319), 7.2, true, white, 'left', 28);
+    drawSafeText(page, fonts, '/ Qty', 518.4, invoicePinPdfY(page, 328.1), 7.2, true, white, 'left', 24);
+    drawSafeText(page, fonts, 'Amount', 547.1, invoicePinPdfY(page, 319), 7.2, true, white, 'left', 28);
+    if (live) drawSafeText(page, fonts, `(${live})`, 549.9, invoicePinPdfY(page, 328.1), 7.2, true, white, 'left', 26);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_19_/i.test(face.code)) {
+    const messrsY = invoicePinPdfY(page, 117.8);
+    const attnY = invoicePinPdfY(page, 130.2);
+    page.drawRectangle({ x: 16, y: attnY - 2, width: 142, height: messrsY - attnY + 14, color: white });
+    drawSafeText(page, fonts, 'Kính Gủi (messrs)', 18.3, messrsY, 7.4, false, ink, 'left', 130);
+    drawSafeText(page, fonts, ':', 157.4, messrsY, 7.4, false, ink, 'left', 8);
+    drawSafeText(page, fonts, 'Người Liên Hệ/attn', 18.3, attnY, 7.4, false, ink, 'left', 136);
+    drawSafeText(page, fonts, ':', 157.4, attnY, 7.4, false, ink, 'left', 8);
+    const party = (data.billToLines || data.consigneeLines || []).filter(Boolean)[0] || '';
+    page.drawRectangle({ x: 150, y: messrsY - 3, width: 300, height: 14, color: white });
+    page.drawRectangle({ x: 150, y: attnY - 3, width: 240, height: 14, color: white });
+    drawSafeText(page, fonts, ':', 157.4, messrsY, 7.4, false, ink, 'left', 8);
+    drawSafeText(page, fonts, ':', 157.4, attnY, 7.4, false, ink, 'left', 8);
+    if (party) drawSafeText(page, fonts, party, 168, messrsY, 7.2, false, ink, 'left', 250);
+    const headTop = invoicePinPdfY(page, 196);
+    const headBot = invoicePinPdfY(page, 212);
+    page.drawRectangle({
+      x: 16,
+      y: headBot,
+      width: 562,
+      height: headTop - headBot,
+      color: rgb(189 / 255, 215 / 255, 238 / 255),
+    });
+    const headY = invoicePinPdfY(page, 209.9);
+    const heads: Array<[string, number, number]> = [
+      ['NO', 20.6, 18],
+      ['DESCRIPTION', 102.6, 80],
+      ['QTY', 227.2, 24],
+      ['UNIT', 288.6, 28],
+      ['CUR', 352.6, 22],
+      ['PRICE', 384.4, 28],
+      ['TAX', 425.9, 22],
+      ['TOTAL(USD)', 457.2, 50],
+      ['TOTAL(VND)', 521.6, 50],
+    ];
+    for (const [label, x, w] of heads) {
+      drawSafeText(page, fonts, label, x, headY, 6.6, true, ink, 'left', w);
+    }
+    const charge = (data.lines || [])[0];
+    const rowY = invoicePinPdfY(page, 224.1);
+    if (charge) {
+      page.drawRectangle({ x: 18, y: rowY - 2, width: 556, height: 12, color: white });
+      drawSafeText(page, fonts, '1', 22, rowY, 7, false, ink, 'left', 14);
+      drawSafeText(page, fonts, String(charge.description || ''), 48, rowY, 7, false, ink, 'left', 160);
+      if (charge.qty) drawSafeText(page, fonts, String(charge.qty), 227, rowY, 7, false, ink, 'left', 20);
+      const cur = String(charge.currency || live || '').trim();
+      if (cur) drawSafeText(page, fonts, cur, 352, rowY, 7, false, ink, 'left', 24);
+      const rate = invoiceChargeUnitRate(charge);
+      if (rate) drawSafeText(page, fonts, rate, 372, rowY, 6.4, false, ink, 'right', 36);
+      if (charge.amount && cur === 'USD') {
+        drawSafeText(page, fonts, String(charge.amount), 457, rowY, 6.6, false, ink, 'right', 46);
+      }
+      if (charge.amount && cur === 'VND') {
+        drawSafeText(page, fonts, String(charge.amount), 521, rowY, 6.6, false, ink, 'right', 48);
+      }
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code) && (data.mblNo || data.mawbNo)) {
+    const mbl = facePage.texts.find((run) => /^MBL/i.test(String(run[0] || '').trim()));
+    const mblY = (mbl?.[2] || invoicePinPdfY(page, 210)) - invoiceMetaShiftAt(page, mbl?.[2] || 0);
+    page.drawRectangle({ x: 96, y: mblY - 2, width: 180, height: 12, color: white });
+    drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 99, mblY, 7.2, false, ink, 'left', 170);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
+    const vatY8 = invoicePinPdfY(page, 201.5);
+    page.drawRectangle({ x: 18, y: vatY8 - 2, width: 92, height: 12, color: white });
+    drawSafeText(page, fonts, 'Customer VAT No.', 21, vatY8, 8, false, ink, 'left', 78);
+    const invY = invoicePinPdfY(page, 215.5);
+    page.drawRectangle({ x: 66, y: invY - 2, width: 220, height: 12, color: white });
+    if (data.invoiceNumber || data.jobNumber) {
+      drawSafeText(page, fonts, String(data.invoiceNumber || data.jobNumber), 69, invY, 7.2, false, ink, 'left', 180);
+    }
+    const jobY8 = invoicePinPdfY(page, 253.3);
+    page.drawRectangle({ x: 382, y: jobY8 - 2, width: 190, height: 12, color: white });
+    if (data.jobNumber) {
+      drawSafeText(page, fonts, String(data.jobNumber), 384, jobY8, 7.2, false, ink, 'left', 180);
+    }
+    const jobDateLabel = facePage.texts.find((run) => /^Job Date$/i.test(String(run[0] || '').trim()));
+    const masterLabel = facePage.texts.find((run) => /^Master Number$/i.test(String(run[0] || '').trim()));
+    const houseLabel = facePage.texts.find((run) => /^House No\.?$/i.test(String(run[0] || '').trim()));
+    const jobDateY =
+      (jobDateLabel?.[2] || invoicePinPdfY(page, 266.3)) -
+      invoiceMetaShiftAt(page, jobDateLabel?.[2] || invoicePinPdfY(page, 266.3));
+    const masterY =
+      (masterLabel?.[2] || invoicePinPdfY(page, 279.3)) -
+      invoiceMetaShiftAt(page, masterLabel?.[2] || invoicePinPdfY(page, 279.3));
+    const houseY =
+      (houseLabel?.[2] || invoicePinPdfY(page, 292.3)) -
+      invoiceMetaShiftAt(page, houseLabel?.[2] || invoicePinPdfY(page, 292.3));
+    page.drawRectangle({ x: 382, y: jobDateY - 2, width: 190, height: 12, color: white });
+    page.drawRectangle({ x: 382, y: houseY - 2, width: 190, height: Math.max(12, masterY - houseY + 12), color: white });
+    if (data.mblNo || data.mawbNo) {
+      drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 384, masterY, 7.2, false, ink, 'left', 180);
+    }
+    if (data.hblNo || data.hawbNo) {
+      drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 384, houseY, 7.2, false, ink, 'left', 180);
+    }
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    if (shipper) {
+      const shipY = invoicePinPdfY(page, 253.3);
+      page.drawRectangle({ x: 96, y: shipY - 8, width: 196, height: 16, color: white });
+      invoiceRepairWrap(fonts, shipper, 6.2, 190).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 105, shipY - index * 6.2, 6.2, false, ink, 'left', 190);
+      });
+    }
+    const consignee8 = (data.consigneeLines || []).filter(Boolean).join(', ');
+    const consLabel8 = facePage.texts.find((run) => /^Consignee$/i.test(String(run[0] || '').trim()));
+    const notifyLabel8 = facePage.texts.find((run) => /^Notify Name$/i.test(String(run[0] || '').trim()));
+    const consY8 =
+      (consLabel8?.[2] || invoicePinPdfY(page, 266.3)) -
+      invoiceMetaShiftAt(page, consLabel8?.[2] || invoicePinPdfY(page, 266.3));
+    const notifyY8 =
+      (notifyLabel8?.[2] || invoicePinPdfY(page, 279.3)) -
+      invoiceMetaShiftAt(page, notifyLabel8?.[2] || invoicePinPdfY(page, 279.3));
+    page.drawRectangle({
+      x: 104,
+      y: notifyY8 + 9,
+      width: 190,
+      height: Math.max(12, consY8 - notifyY8 + 2),
+      color: white,
+    });
+    if (consignee8) {
+      invoiceRepairWrap(fonts, consignee8, 6.1, 186).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 105, consY8 - index * 6.2, 6.1, false, ink, 'left', 186);
+      });
+    }
+    page.drawRectangle({ x: 20, y: notifyY8 - 2, width: 78, height: 12, color: white });
+    drawSafeText(page, fonts, 'Notify Name', 23, notifyY8, 8, false, ink, 'left', 72);
+    drawSafeText(page, fonts, ':', 101.4, notifyY8, 8, false, ink, 'left', 8);
+    const notify8 = (data.notifyLines || []).filter(Boolean).join(', ');
+    if (notify8) {
+      drawSafeText(page, fonts, notify8, 105, notifyY8, 6.4, false, ink, 'left', 186);
+    }
+    const terms = facePage.texts.find((run) => /^Terms and conditions$/i.test(String(run[0] || '').trim()));
+    if (terms) {
+      const ty = (terms[2] || 0) - shift;
+      page.drawRectangle({ x: 20, y: ty - 2, width: 180, height: 12, color: white });
+      drawSafeText(page, fonts, 'Terms and conditions', 22, ty, 8, true, ink, 'left', 170);
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_9_/i.test(face.code)) {
+    const bl = facePage.texts.find((run) => /BL No/i.test(String(run[0] || '')));
+    const hbl = facePage.texts.find((run) => /HBL No/i.test(String(run[0] || '')));
+    if (bl && (data.mblNo || data.mawbNo)) {
+      const y = (bl[2] || 0) - invoiceMetaShiftAt(page, bl[2] || 0);
+      drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 404, y, 7, false, ink, 'left', 160);
+    }
+    if (hbl && (data.hblNo || data.hawbNo)) {
+      const y = (hbl[2] || 0) - invoiceMetaShiftAt(page, hbl[2] || 0);
+      drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 404, y, 7, false, ink, 'left', 160);
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_11_/i.test(face.code)) {
+    const mblY = invoicePinPdfY(page, 226.9) - invoiceMetaShiftAt(page, invoicePinPdfY(page, 226.9));
+    const hblY = invoicePinPdfY(page, 315.1) - invoiceMetaShiftAt(page, invoicePinPdfY(page, 315.1));
+    page.drawRectangle({ x: 124, y: mblY - 2, width: 180, height: 12, color: white });
+    page.drawRectangle({ x: 404, y: hblY - 2, width: 168, height: 12, color: white });
+    if (data.mblNo || data.mawbNo) {
+      drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 128, mblY, 7.2, false, ink, 'left', 170);
+    }
+    if (data.hblNo || data.hawbNo) {
+      drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 409, hblY, 7.2, false, ink, 'left', 160);
+    }
+    const narr = [
+      data.jobNumber ? `Job No. ${data.jobNumber}` : '',
+      data.mblNo ? `MBL No. ${data.mblNo}` : '',
+      data.hblNo ? `HBL No. ${data.hblNo}` : '',
+    ]
+      .filter(Boolean)
+      .join(' / ');
+    if (narr) {
+      const narrY = invoicePinPdfY(page, 276.6);
+      page.drawRectangle({ x: 124, y: narrY - 10, width: 220, height: 22, color: white });
+      invoiceRepairWrap(fonts, narr, 6.4, 210).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 128, narrY - index * 7, 6.4, false, ink, 'left', 210);
+      });
+    }
+    const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    const partyY = invoicePinPdfY(page, 206.5);
+    const shipRowY = invoicePinPdfY(page, 216.7);
+    if (consignee) {
+      page.drawRectangle({ x: 124, y: partyY - 2, width: 240, height: 12, color: white });
+      drawSafeText(page, fonts, consignee, 128, partyY, 5.8, false, ink, 'left', 236);
+    }
+    if (shipper) {
+      page.drawRectangle({ x: 404, y: partyY - 2, width: 170, height: 12, color: white });
+      drawSafeText(page, fonts, shipper, 409, partyY, 5.6, false, ink, 'left', 166);
+    }
+    page.drawRectangle({ x: 70, y: shipRowY - 2, width: 500, height: 12, color: white });
+    drawSafeText(page, fonts, 'Shipment No. :', 72, shipRowY, 7.2, true, ink, 'left', 70);
+    if (data.shipmentNumber || data.jobNumber) {
+      drawSafeText(page, fonts, String(data.shipmentNumber || data.jobNumber), 128, shipRowY, 7, false, ink, 'left', 180);
+    }
+    drawSafeText(page, fonts, 'Job No. :', 360, shipRowY, 7.2, true, ink, 'left', 48);
+    if (data.jobNumber) {
+      drawSafeText(page, fonts, String(data.jobNumber), 410, shipRowY, 7, false, ink, 'left', 160);
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_20_/i.test(face.code)) {
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    const shipY = invoicePinPdfY(page, 168);
+    if (shipper) {
+      page.drawRectangle({ x: 130, y: shipY - 8, width: 168, height: 16, color: white });
+      invoiceRepairWrap(fonts, shipper, 6.1, 160).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 134.2, shipY - index * 6.4, 6.1, false, ink, 'left', 160);
+      });
+    }
+    const narr = [
+      data.jobNumber || '',
+      data.mblNo ? `MBL NO. ${data.mblNo}` : '',
+      data.hblNo ? `HBL NO. ${data.hblNo}` : '',
+    ].filter(Boolean);
+    const narrY = invoicePinPdfY(page, 228);
+    page.drawRectangle({ x: 130, y: narrY - 16, width: 164, height: 28, color: white });
+    narr.slice(0, 3).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 134.2, narrY - index * 7, 6.4, false, ink, 'left', 156);
+    });
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_1_/i.test(face.code)) {
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    if (shipper) {
+      const ship = facePage.texts.find((run) => /^Shipper$/i.test(String(run[0] || '').trim()));
+      const shipY = (ship?.[2] || invoicePinPdfY(page, 178)) - invoiceMetaShiftAt(page, ship?.[2] || 0);
+      page.drawRectangle({ x: 400, y: shipY - 8, width: 176, height: 18, color: white });
+      invoiceRepairWrap(fonts, shipper, 6.2, 170).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 404, shipY - index * 6.6, 6.2, false, ink, 'left', 170);
+      });
+    }
+    const narr = [
+      data.jobNumber || '',
+      data.mblNo ? `MBL NO. ${data.mblNo}` : '',
+      data.hblNo ? `HBL NO. ${data.hblNo}` : '',
+    ]
+      .filter(Boolean)
+      .join(' / ');
+    if (narr) {
+      const narrRun = facePage.texts.find((run) => /^Narration$/i.test(String(run[0] || '').trim()));
+      const narrY = (narrRun?.[2] || invoicePinPdfY(page, 250)) - invoiceMetaShiftAt(page, narrRun?.[2] || 0);
+      page.drawRectangle({ x: 128, y: narrY - 28, width: 172, height: 40, color: white });
+      invoiceRepairWrap(fonts, narr, 6.3, 162).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 134, narrY - index * 7, 6.3, false, ink, 'left', 162);
+      });
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_18_/i.test(face.code)) {
+    const printed = String(data.printedDate || defaultPrintedDate()).trim();
+    const printedBy = String(data.printedBy || data.companyEmail || '').trim();
+    const base = 34.3;
+    page.drawRectangle({ x: 14, y: base - 4, width: 400, height: 14, color: white });
+    page.drawRectangle({ x: 16, y: base - 3.2, width: 206, height: 12, color: rgb(15 / 255, 77 / 255, 150 / 255) });
+    page.drawRectangle({ x: 226, y: base - 3.2, width: 186, height: 12, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    drawSafeText(page, fonts, 'Printed By :', 20, base, 6.4, false, white, 'left', 58);
+    if (printedBy) drawSafeText(page, fonts, printedBy, 78, base, 6, false, white, 'left', 138);
+    drawSafeText(page, fonts, 'Printed Date :', 232, base, 6.4, false, white, 'left', 68);
+    if (printed) drawSafeText(page, fonts, printed, 300, base, 6.2, false, white, 'left', 104);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    const barBottom = page.getHeight() - 813.1;
+    page.drawRectangle({ x: 12, y: 10, width: 572, height: 38, color: white });
+    page.drawRectangle({ x: 14.3, y: barBottom, width: 199.6, height: 16.9, color: rgb(15 / 255, 77 / 255, 150 / 255) });
+    page.drawRectangle({ x: 213.9, y: barBottom, width: 186.6, height: 16.9, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    page.drawRectangle({ x: 400.5, y: barBottom, width: 179.2, height: 16.9, color: rgb(222 / 255, 31 / 255, 38 / 255) });
+    const footY = invoicePinPdfY(page, 808.3);
+    const printedBy5 = String(data.printedBy || data.companyEmail || '').trim();
+    const printed5 = String(data.printedDate || defaultPrintedDate()).trim();
+    drawSafeText(page, fonts, 'Printed By :', 20, footY, 6.6, false, white, 'left', 58);
+    if (printedBy5) drawSafeText(page, fonts, printedBy5, 78, footY, 6.2, false, white, 'left', 128);
+    drawSafeText(page, fonts, 'Printed Date :', 220, footY, 6.6, false, white, 'left', 64);
+    if (printed5) drawSafeText(page, fonts, printed5, 286, footY, 6.2, false, white, 'left', 108);
+    drawSafeText(page, fonts, '1/1', 556.4, invoicePinPdfY(page, 826.7), 8, false, ink, 'left', 16);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
+    const vslY = invoicePinPdfY(page, 236.8) - invoiceMetaShiftAt(page, invoicePinPdfY(page, 236.8));
+    const refY = invoicePinPdfY(page, 249.8) - invoiceMetaShiftAt(page, invoicePinPdfY(page, 249.8));
+    const curY = invoicePinPdfY(page, 262.8) - invoiceMetaShiftAt(page, invoicePinPdfY(page, 262.8));
+    page.drawRectangle({ x: 300, y: curY - 3, width: 276, height: vslY - curY + 14, color: white });
+    drawSafeText(page, fonts, 'Vsl / Voyage', 304, vslY, 7.2, false, ink, 'left', 72);
+    drawSafeText(page, fonts, ':', 384, vslY, 7.2, false, ink, 'left', 8);
+    if (data.vesselFlight) drawSafeText(page, fonts, String(data.vesselFlight), 394, vslY, 7.2, false, ink, 'left', 170);
+    drawSafeText(page, fonts, 'Reference No.', 304, refY, 7.2, false, ink, 'left', 72);
+    drawSafeText(page, fonts, ':', 384, refY, 7.2, false, ink, 'left', 8);
+    if (data.referenceNo || data.mblNo) {
+      drawSafeText(page, fonts, String(data.referenceNo || data.mblNo), 394, refY, 7.2, false, ink, 'left', 170);
+    }
+    drawSafeText(page, fonts, 'Currency', 304, curY, 7.2, false, ink, 'left', 56);
+    drawSafeText(page, fonts, ':', 384, curY, 7.2, false, ink, 'left', 8);
+    if (live) drawSafeText(page, fonts, live, 394, curY, 7.2, false, ink, 'left', 40);
+    const etaY = invoicePinPdfY(page, 262.8);
+    page.drawRectangle({ x: 96, y: etaY - 2, width: 180, height: 12, color: white });
+    if (data.eta) drawSafeText(page, fonts, String(data.eta), 99, etaY, 7.2, false, ink, 'left', 120);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_9_/i.test(face.code)) {
+    const pay = facePage.texts.find((run) => /^Payment shall be made/i.test(String(run[0] || '').trim()));
+    if (pay) {
+      const payY = (pay[2] || 0) - shift;
+      page.drawRectangle({ x: 18, y: payY - 52, width: 556, height: 64, color: white });
+      const terms9 = [
+        'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+        'All bank charges are for the account of the paying remitter',
+        'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+        'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+        'Please use Invoice Number or BL number for reference during payment',
+      ];
+      let termY = payY;
+      for (const term of terms9) {
+        for (const line of invoiceRepairWrap(fonts, term, 7, 545)) {
+          drawSafeText(page, fonts, line, 25, termY, 7, false, ink, 'left', 545);
+          termY -= 8.2;
+        }
+      }
+    }
+  }
+
+  const wipeBand = (y0: number, y1: number, x = 14, width = page.getWidth() - 28) => {
+    const top = invoicePinPdfY(page, y0);
+    const bottom = invoicePinPdfY(page, y1);
+    page.drawRectangle({ x, y: bottom, width, height: Math.max(1, top - bottom), color: white });
+  };
+  const stampAt = (text: string, x: number, y1: number, size: number, bold: boolean, width: number, align: 'left' | 'right' = 'left') => {
+    if (!text) return;
+    drawSafeText(page, fonts, text, x, invoicePinPdfY(page, y1), size, bold, ink, align, width);
+  };
+
+  if (/^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(face.code)) {
+    wipeBand(108, 172.5, 16, 564);
+    const narr = [
+      data.mblNo || data.mawbNo ? `MBL NO. ${data.mblNo || data.mawbNo}` : '',
+      data.hblNo || data.hawbNo ? `HBL NO. ${data.hblNo || data.hawbNo}` : '',
+      data.jobNumber ? `JOB NO. ${data.jobNumber}` : '',
+    ].filter(Boolean).join(' / ');
+    const client = (data.billToLines || []).filter(Boolean).join(', ');
+    const meta: Array<[string, number, number, string]> = [
+      ['PI No.', 22, 121.0, String(data.invoiceNumber || data.jobNumber || '')],
+      ['GL Date', 301, 121.0, ''],
+      ['A/C Name', 22, 133.0, ''],
+      ['Date', 301, 133.0, ''],
+      ['Narration', 22, 147.0, narr],
+      ['Client', 301, 147.0, client],
+      ['HAWB / HBL', 22, 159.0, String(data.hblNo || data.hawbNo || '')],
+      ['MAWB / MBL No.', 301, 159.0, String(data.mblNo || data.mawbNo || '')],
+      ['Ref No.', 22, 171.0, String(data.referenceNo || '')],
+      ['Job No.', 301, 171.0, String(data.jobNumber || '')],
+    ];
+    for (const [label, x, y1, value] of meta) {
+      const valueX = x < 200 ? 89 : 380;
+      const width = x < 200 ? 200 : 190;
+      stampAt(label, x, y1, 8, false, x < 200 ? 62 : 78);
+      stampAt(':', x < 200 ? 81 : 373, y1, 8, false, 8);
+      stampAt(value, valueX, y1, 7.2, false, width);
+    }
+    wipeBand(173, 186.5, 16, 564);
+    const amountHead = live ? `Amount (${live})` : 'Amount';
+    stampAt('A/c Name', 22, 184.8, 8, false, 80);
+    stampAt('Narration', 200, 184.8, 8, false, 80);
+    stampAt('Currency', 391.9, 184.8, 8, false, 56);
+    stampAt('Dr / Cr', 442.3, 184.8, 8, false, 48);
+    stampAt(amountHead, 500, 184.8, 8, false, 78, 'right');
+    wipeBand(186.5, 264, 16, 564);
+    const line = (data.lines || [])[0];
+    if (line) {
+      stampAt(String(line.description || ''), 22, 194.4, 7.4, false, 170);
+      stampAt(String(line.currency || live || ''), 403.5, 194.4, 7.4, false, 36);
+      stampAt(String(line.amount || ''), 500, 194.4, 7.4, false, 78, 'right');
+    }
+    stampAt(words, 208.1, 260.7, 8, false, 280);
+    stampAt(total, 500, 260.7, 8, true, 78, 'right');
+    const rule = rgb(0.05, 0.05, 0.08);
+    const stroke = (x1: number, y1: number, x2: number, y2: number) => {
+      page.drawLine({
+        start: { x: x1, y: invoicePinPdfY(page, y1) },
+        end: { x: x2, y: invoicePinPdfY(page, y2) },
+        thickness: 0.7,
+        color: rule,
+      });
+    };
+    stroke(20, 174, 575, 174);
+    stroke(20, 185, 575, 185);
+    stroke(20, 248, 575, 248);
+    stroke(20, 263, 575, 263);
+    stroke(20, 174, 20, 263);
+    stroke(575, 174, 575, 263);
+    stroke(192, 174, 192, 248);
+    stroke(384, 174, 384, 248);
+    stroke(436, 174, 436, 248);
+    stroke(508, 174, 508, 248);
+  }
+
+  if (/^PROFORMA_INVOICE_ALL_CHARGES_REPORT_FORMAT$|^PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES$/i.test(face.code)) {
+    wipeBand(158, 198, 16, 562);
+    stampAt('Consignee', 79.6, 169.2, 7.4, false, 48);
+    stampAt(':', 125.8, 169.2, 7.4, false, 8);
+    const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
+    invoiceRepairWrap(fonts, consignee, 7, 230).slice(0, 4).forEach((line, index) => {
+      stampAt(line, 134.2, 169.2 + index * 9, 7, false, 230);
+    });
+    stampAt('Notify1', 374.2, 169.2, 7.4, false, 40);
+    stampAt(':', 406.8, 169.2, 7.4, false, 8);
+    const notify = (data.notifyLines || []).filter(Boolean).join(', ');
+    invoiceRepairWrap(fonts, notify, 7, 160).slice(0, 4).forEach((line, index) => {
+      stampAt(line, 415.1, 169.2 + index * 9, 7, false, 160);
+    });
+    wipeBand(199, 312, 16, 562);
+    const job = String(data.jobNumber || '');
+    const shipment = String(data.shipmentNumber || '');
+    const rows: Array<[string, number, number, string, string, number, number, string]> = [
+      ['Job No :', 96.1, 210.5, job, 'Shipment No :', 355, 210.5, shipment],
+      ['MAWB / MBL No :', 61.3, 220.7, String(data.mblNo || data.mawbNo || ''), 'HAWB / HBL No :', 344.1, 220.7, String(data.hblNo || data.hawbNo || '')],
+      ['Place of Receipt :', 61.8, 230.8, String(data.placeOfReceipt || ''), 'Port of Loading :', 345.4, 230.8, String(data.portOfLoading || data.pol || '')],
+      ['Port of Discharge :', 56.9, 241.0, String(data.portOfDischarge || data.pod || ''), 'Port of Final Destination :', 312.4, 241.0, String(data.destination && data.destination !== (data.portOfDischarge || data.pod) ? data.destination : '')],
+      ['Place of Delivery :', 59.5, 260.2, String(data.placeOfDelivery || ''), 'ETD :', 388, 260.2, String(data.etd || '')],
+      ['ETA :', 107.7, 270.4, String(data.eta || ''), 'Airline / Carrier :', 346.7, 270.4, String(data.carrier && data.carrier !== data.vesselFlight ? data.carrier : '')],
+      ['Vessel / Voyage / Flight Name :', 23.5, 280.6, String(data.vesselFlight || ''), 'Service Type :', 355.6, 280.6, String(data.loadType || '')],
+      ['PP / CC :', 94.3, 299.8, String(data.freightTermsNote || ''), 'IGM No. :', 374, 299.8, ''],
+      ['Line / Subline No. :', 56.5, 310.0, '', '', 0, 0, ''],
+    ];
+    for (const [left, lx, y1, lv, right, rx, ry, rv] of rows) {
+      stampAt(left, lx, y1, 7.2, false, 110);
+      stampAt(lv, 126.8, y1, 7.2, false, 175);
+      if (right) {
+        stampAt(right, rx, ry, 7.2, false, 90);
+        stampAt(rv, 407.7, ry, 7.2, false, 160);
+      }
+    }
+    wipeBand(332, 344, 16, 562);
+    const containers = String(data.containerNo || '').split(/[,\s]+/).filter(Boolean);
+    stampAt(containers[0] || '', 17.4, 342.2, 7, false, 80);
+    stampAt(String(data.commodity || data.nature || ''), 164.7, 342.2, 7, false, 130);
+    stampAt(String(data.pieces || ''), 320, 342.2, 7, false, 40, 'right');
+    stampAt(String(data.grossWeight || ''), 350, 342.2, 7, false, 55, 'right');
+    stampAt(String(data.measurement || ''), 410, 342.2, 7, false, 50, 'right');
+    if (data.chargeableWeight) stampAt(String(data.chargeableWeight), 460, 342.2, 7, false, 55, 'right');
+    if (data.netWeight) stampAt(String(data.netWeight), 520, 342.2, 7, false, 50, 'right');
+    const headInk = rgb(1, 1, 1);
+    const stampHead = (text: string, x: number, y1: number, width: number) => {
+      drawSafeText(page, fonts, text, x, invoicePinPdfY(page, y1), 6.4, false, headInk, 'left', width);
+    };
+    page.drawRectangle({
+      x: 16,
+      y: invoicePinPdfY(page, 367),
+      width: 562,
+      height: invoicePinPdfY(page, 347) - invoicePinPdfY(page, 367),
+      color: rgb(0.45, 0.72, 0.89),
+    });
+    stampHead('Charge', 43.7, 361.4, 50);
+    stampHead('Unit', 112.1, 361.4, 30);
+    stampHead('PP/CC', 148.4, 361.4, 32);
+    stampHead('Currency', 181.3, 361.4, 70);
+    stampHead('Amount/Unit', 210, 361.4, 50);
+    stampHead('Qty', 271.5, 361.4, 20);
+    stampHead('FCY', 299.5, 356.9, 24);
+    stampHead('Amount', 292.5, 365.9, 36);
+    stampHead('Ex.Rate', 330.3, 361.4, 36);
+    stampHead('Amount', 375, 361.4, 36);
+    stampHead('Taxable', 423.9, 356.9, 40);
+    stampHead('Amount', 423.4, 365.9, 36);
+    stampHead('Tax', 467.7, 356.9, 24);
+    stampHead('Group', 462.4, 365.9, 32);
+    stampHead('Tax', 501, 356.9, 24);
+    stampHead('Amount', 492.6, 365.9, 36);
+    stampHead('Local', 542.2, 356.9, 30);
+    stampHead('Amount', 537.6, 365.9, 36);
+    wipeBand(367.2, 492, 16, 562);
+    const charge = (data.lines || [])[0];
+    if (charge) {
+      stampAt(String(charge.description || ''), 17.2, 376.7, 7.2, false, 78);
+      stampAt(String(charge.currency || live || ''), 190.3, 376.7, 7.2, false, 40);
+      stampAt(String(charge.qty || ''), 262, 376.7, 7.2, false, 22, 'right');
+      stampAt(String(charge.amount || ''), 286, 376.7, 7.2, false, 48, 'right');
+      stampAt(String(charge.amount || ''), 338, 376.7, 7.2, false, 64, 'right');
+      stampAt(String(charge.amount || ''), 500, 376.7, 7.2, false, 74, 'right');
+    }
+    stampAt(total, 520, 468.1, 8, true, 58, 'right');
+    stampAt(words, 180, 483.7, 8, false, 340);
+    stampAt(total, 520, 483.7, 8, true, 58, 'right');
+    wipeBand(520, 575, 14, 566);
+    const payee = String(data.companyName || '').trim();
+    const term1 = payee
+      ? `1. Cheques should be in favour of ${payee} and crossed A/C payee. The company is not responsible for any cash settlement without an official receipt.`
+      : '1. The company is not responsible for any cash settlement without an official receipt.';
+    invoiceRepairWrap(fonts, term1, 7, 560).forEach((line, index) => stampAt(line, 16.6, 534 + index * 9, 7, false, 560));
+    stampAt('2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.', 16.6, 559.8, 7, false, 560);
+  }
+
+  if (/^TAX_INVOICE_INDIA_RPM_REF_351$|^LEFTOVER_TAX_INVOICE_INDIA$/i.test(face.code)) {
+    wipeBand(256, 277.5, 128, 168);
+    const narr = [
+      data.mblNo || data.mawbNo ? `MBL NO. ${data.mblNo || data.mawbNo}` : '',
+      data.hblNo || data.hawbNo ? `HBL NO. ${data.hblNo || data.hawbNo}` : '',
+      data.jobNumber ? `JOB NO. ${data.jobNumber}` : '',
+    ].filter(Boolean).join(' / ');
+    stampAt(narr, 130.7, 267.6, 6.2, false, 164);
+    const taxHead = rgb(1, 1, 1);
+    page.drawRectangle({
+      x: 14,
+      y: invoicePinPdfY(page, 399),
+      width: 566,
+      height: invoicePinPdfY(page, 362) - invoicePinPdfY(page, 399),
+      color: rgb(0.05, 0.35, 0.62),
+    });
+    const taxLabel = (text: string, x: number, y1: number, width: number) => {
+      drawSafeText(page, fonts, text, x, invoicePinPdfY(page, y1), 6.2, false, taxHead, 'left', width);
+    };
+    taxLabel('Charges', 57.6, 381.2, 50);
+    taxLabel('SAC', 131.5, 376.7, 28);
+    taxLabel('Code', 130.1, 385.7, 28);
+    taxLabel('Qty', 156.4, 381.2, 20);
+    taxLabel('Amount /', 181, 376.7, 40);
+    taxLabel('Qty', 190.7, 385.7, 24);
+    taxLabel('Currency', 220.8, 381.2, 40);
+    taxLabel('Ex.Rate', 248, 381.2, 36);
+    taxLabel('FCY', 295.7, 376.7, 24);
+    taxLabel('Amount', 290, 385.7, 36);
+    taxLabel('Taxable', 324.3, 376.7, 36);
+    taxLabel('Amount', 324.3, 385.7, 36);
+    taxLabel('Non', 363.9, 372.2, 24);
+    taxLabel('Taxable', 357.6, 381.2, 36);
+    taxLabel('Amount', 357.6, 390.3, 36);
+    taxLabel('SGST', 389.1, 376.7, 28);
+    taxLabel('%', 396.3, 385.7, 12);
+    taxLabel('CGST', 437.7, 376.7, 28);
+    taxLabel('%', 445.1, 385.7, 12);
+    taxLabel('I/UGST', 487.2, 376.7, 32);
+    taxLabel('%', 496.8, 385.7, 12);
+    taxLabel('Total', 552.5, 381.2, 28);
+    taxLabel('Amount', 547.2, 390.3, 32);
+    taxLabel(live ? `(${live})` : '', 551.4, 398.2, 28);
+    wipeBand(399.2, 456, 14, 566);
+    const charge = (data.lines || [])[0];
+    if (charge) {
+      stampAt(String(charge.description || ''), 17.7, 408.5, 7, false, 120);
+      stampAt(String(charge.qty || ''), 150, 408.5, 7, false, 18, 'right');
+      stampAt(String(charge.amount || ''), 176, 408.5, 7, false, 42, 'right');
+      stampAt(String(charge.currency || live || ''), 230.1, 408.5, 7, false, 28);
+      stampAt(String(charge.amount || ''), 286, 408.5, 7, false, 46, 'right');
+      stampAt(String(charge.amount || ''), 530, 408.5, 7, false, 48, 'right');
+    }
+    stampAt(total, 300, 449.6, 7, true, 50, 'right');
+    stampAt(total, 530, 449.6, 7, true, 48, 'right');
+    wipeBand(468, 494, 430, 150);
+    stampAt('Tax', 473.1, 467.1, 7.2, true, 40);
+    stampAt(live ? `Amount (${live})` : 'Amount', 500, 467.1, 7.2, true, 78, 'right');
+    wipeBand(480, 508, 16, 564);
+    stampAt(words, 220, 492.1, 7.4, false, 300);
+    stampAt(total, 500, 492.1, 7.4, true, 74, 'right');
+    stampAt('Terms', 18.8, 505.0, 8, true, 60);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_10_/i.test(face.code)) {
+    wipeBand(200, 216.2, 96, 200);
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    invoiceRepairWrap(fonts, shipper, 5.8, 196).slice(0, 2).forEach((line, index) => {
+      stampAt(line, 100.9, 209.4 + index * 6.4, 5.8, false, 196);
+    });
+    wipeBand(216.4, 228.4, 96, 200);
+    const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
+    invoiceRepairWrap(fonts, consignee, 5.6, 196).slice(0, 2).forEach((line, index) => {
+      stampAt(line, 100.9, 222.2 + index * 6.2, 5.6, false, 196);
+    });
+    stampAt(String(data.mblNo || data.mawbNo || ''), 100.9, 239.3, 7.2, false, 180);
+    wipeBand(186, 198, 96, 190);
+    if (data.loadType) stampAt(String(data.loadType), 99, 197.3, 7.2, false, 180);
+    wipeBand(496, 552, 18, 560);
+    const terms10 = [
+      'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+      'All bank charges are for the account of the paying remitter',
+      'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex',
+      'release.',
+      'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+      'Please use Invoice Number or BL number for reference during payment',
+    ];
+    terms10.forEach((line, index) => stampAt(line, 25, 509.3 + index * 7.9, 7, false, 545));
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) {
+    wipeBand(530, 790, 12, 570);
+    const terms3: Array<[string, number]> = [
+      ['Payment shall be made for full amount on or prior to due date, free of charges, without any deductions', 544.6],
+      ['All bank charges are for the account of the paying remitter', 553.6],
+      ['Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.', 562.7],
+      ['Payment before Delivery of Bill of Lading (Export) or containers (Import)', 571.7],
+      ['Please use Invoice Number or BL number for reference during payment', 580.8],
+    ];
+    for (const [line, y1] of terms3) stampAt(line, 16.6, y1, 7, false, 560);
+    stampAt('Terms and Conditions', 16, 607, 9, true, 150);
+    stampAt('This is a computer generated document and does not require a signature', 159.6, 634.5, 7, false, 300);
+    stampAt('Collection Branch Address', 107.1, 654.8, 7.2, false, 150);
+    const branch = [data.companyName, data.companyAddress].filter(Boolean).join(', ');
+    invoiceRepairWrap(fonts, branch, 7, 250).slice(0, 3).forEach((line, index) => {
+      stampAt(line, 16.6, 665 + index * 9, 7, false, 250);
+    });
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_6_/i.test(face.code)) {
+    wipeBand(594, 616, 14, 280);
+    const office = String(data.companyAddress || '').trim();
+    invoiceRepairWrap(fonts, office, 7, 260).slice(0, 2).forEach((line, index) => {
+      stampAt(line, 16.6, 605.1 + index * 9, 7, false, 260);
+    });
+    wipeBand(618, 638, 140, 400);
+    stampAt('This is a computer generated document and does not require a signature', 159.6, 633.3, 7, false, 300);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_9_/i.test(face.code)) {
+    wipeBand(448, 462, 310, 90);
+    stampAt('32.AMOUNT IN USD', 322.4, 460.5, 7, false, 80);
+    wipeBand(464, 490, 18, 560);
+    const charge = (data.lines || [])[0];
+    if (charge) {
+      stampAt(String(charge.description || ''), 23, 479.5, 7.2, false, 220);
+      stampAt(String(charge.currency || live || ''), 271.3, 479.5, 7.2, false, 36);
+      stampAt(String(charge.amount || ''), 330, 479.5, 7.2, false, 70, 'right');
+      stampAt(String(charge.qty || ''), 430, 479.5, 7.2, false, 40, 'right');
+      stampAt(String(charge.amount || ''), 500, 479.5, 7.2, false, 74, 'right');
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_13_/i.test(face.code)) {
+    wipeBand(176, 192, 120, 200);
+    stampAt(String(data.jobNumber || ''), 127.4, 189.5, 7.2, false, 160);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_11_/i.test(face.code)) {
+    wipeBand(668, 716, 14, 560);
+    stampAt('Office Address', 16.6, 682, 7.2, false, 90);
+    invoiceRepairWrap(fonts, String(data.companyAddress || ''), 7, 250).slice(0, 2).forEach((line, index) => {
+      stampAt(line, 16.6, 694 + index * 9, 7, false, 250);
+    });
+    wipeBand(708, 732, 150, 400);
+    stampAt('This is a computer generated document and does not require a signature', 159.6, 720.5, 7, false, 300);
+    wipeBand(728, 756, 14, 300);
+    stampAt('Created By :', 16.6, 745.5, 7.2, false, 70);
+    stampAt(String(data.printedBy || data.companyEmail || ''), 78, 745.5, 7.2, false, 180);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_20_/i.test(face.code)) {
+    wipeBand(214, 246, 120, 170);
+    const narr = [
+      data.mblNo || data.mawbNo ? `MBL NO. ${data.mblNo || data.mawbNo}` : '',
+      data.hblNo || data.hawbNo ? `HBL NO. ${data.hblNo || data.hawbNo}` : '',
+      data.jobNumber ? `JOB NO. ${data.jobNumber}` : '',
+    ].filter(Boolean).join(' / ');
+    invoiceRepairWrap(fonts, narr, 6.2, 164).slice(0, 2).forEach((line, index) => {
+      stampAt(line, 134.2, 228 + index * 8, 6.2, false, 164);
+    });
+    wipeBand(312, 328, 468, 40);
+    if (data.measurement) stampAt(String(data.measurement), 476.6, 324.5, 7, false, 32);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_15_/i.test(face.code)) {
+    wipeBand(748, 802, 18, 250);
+    stampAt('Transfer Funds To :', 23.9, 755.5, 7, false, 120);
+    stampAt('Terms', 24, 763.5, 7, true, 40);
+    const terms15 = [
+      '1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.',
+      '2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.',
+    ];
+    let termY = 771.5;
+    for (const term of terms15) {
+      for (const line of invoiceRepairWrap(fonts, term, 5.6, 230)) {
+        stampAt(line, 24, termY, 5.6, false, 230);
+        termY += 6.4;
+      }
+    }
+    wipeBand(798, 812, 150, 280);
+    stampAt('This is a computer generated document and does not require a signature', 150, 808, 6.4, false, 280);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_(3|6|7|11|20)_/i.test(face.code)) {
+    const barY = invoicePinPdfY(page, 814);
+    page.drawRectangle({ x: 14.3, y: barY, width: 199.6, height: 16.9, color: rgb(0.05, 0.28, 0.55) });
+    page.drawRectangle({ x: 213.9, y: barY, width: 186.6, height: 16.9, color: rgb(0.93, 0.55, 0.12) });
+    page.drawRectangle({ x: 400.5, y: barY, width: 179.2, height: 16.9, color: rgb(0.75, 0.12, 0.14) });
+    const printedBy = String(data.printedBy || data.companyEmail || '').trim();
+    const printed = String(data.printedDate || defaultPrintedDate()).trim();
+    const whiteInk = rgb(1, 1, 1);
+    drawSafeText(page, fonts, 'Printed By :', 18, invoicePinPdfY(page, 808.3), 7, false, whiteInk, 'left', 52);
+    drawSafeText(page, fonts, printedBy, 70, invoicePinPdfY(page, 808.3), 7, false, whiteInk, 'left', 136);
+    drawSafeText(page, fonts, 'Printed Date :', 220, invoicePinPdfY(page, 808.3), 7, false, whiteInk, 'left', 68);
+    drawSafeText(page, fonts, printed, 288, invoicePinPdfY(page, 808.3), 7, false, whiteInk, 'left', 108);
+    wipeBand(814, 832, 520, 70);
+    stampAt('1/1', 548, 826.7, 7, false, 28, 'right');
+  }
+}
+
+/**
+ * One border pass after every invoice wipe and restamp. Later white rectangles
+ * can erase table rules; this redraws the pin grid once, with nearby duplicate
+ * rules merged so the stroke is not doubled at a second offset.
+ */
+/** Format-5 charge row. Pin rows are 23.2 pt and two-line names stay at 7.9 pt. */
+function stampInvoiceFormat5ChargeRow(
+  page: PDFPage,
+  fonts: FaceFonts,
+  data: OfficialFaceData,
+): void {
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const columns = [15.2, 129.4, 180.8, 211.9, 249.2, 287.1, 327.2, 366.2, 402.4, 440.3, 476.5, 501.9, 538.1, 578.8];
+  const headerTop = 534.8;
+  const rowTop = 508.4;
+  const charge = (data.lines || [])[0];
+  const desc = String(charge?.description || '').trim();
+  const descSize = 7.9;
+  const descWidth = 108;
+  const descLines = desc ? wrapTextToWidth(fonts.latin, desc, descSize, descWidth, 4) : [];
+  const wrapped = descLines.length > 1;
+  // Pin two-line rows keep the 23.2 pt reference height. A third line opens the row further.
+  const rowHeight = wrapped ? 23.2 + Math.max(0, descLines.length - 2) * 9.05 : 19.8;
+  const rowBottom = rowTop - rowHeight;
+  page.drawRectangle({
+    x: 15.5,
+    y: rowBottom + 0.35,
+    width: 563,
+    height: rowTop - rowBottom - 0.55,
+    color: rgb(1, 1, 1),
+  });
+  const leading = 9.05;
+  const ascent = descSize * 0.9;
+  const firstTopPad = wrapped ? 3.0 : 6.2;
+  const firstBaseline = rowTop - firstTopPad - ascent;
+  descLines.forEach((part, index) => {
+    drawSafeText(
+      page,
+      fonts,
+      part,
+      17.7,
+      firstBaseline - index * leading,
+      descSize,
+      false,
+      inkColor,
+      'left',
+    );
+  });
+  if (charge) {
+    // Pin two-line rows center Qty, rate, currency and amount between the two baselines.
+    const valueBaseline = wrapped
+      ? firstBaseline - ((descLines.length - 1) * leading) / 2
+      : firstBaseline;
+    const valueSize = 7.9;
+    // Pin Qty, Amount/Qty, Ex.Rate, FCY and Total sit 2.26 pt inside the right rule.
+    // Currency is centered. drawSafeText right-align needs a box, which would shrink type.
+    const pinRightPad = 4.4;
+    const stampRight = (text: string, cellLeft: number, cellRight: number) => {
+      let size = valueSize;
+      let width = fonts.latin.widthOfTextAtSize(text, size);
+      const fitW = Math.max(10, cellRight - cellLeft - 8.2);
+      while (size > 5.2 && width > fitW) {
+        size -= 0.15;
+        width = fonts.latin.widthOfTextAtSize(text, size);
+      }
+      const inset = Math.min(pinRightPad, Math.max(3.2, cellRight - cellLeft - width - 3.2));
+      const x = Math.max(cellLeft + 3.2, cellRight - inset - width);
+      drawSafeText(page, fonts, text, x, valueBaseline, size, false, inkColor, 'left');
+    };
+    const stampCenter = (text: string, cellLeft: number, cellRight: number) => {
+      const width = fonts.latin.widthOfTextAtSize(text, valueSize);
+      const x = Math.max(cellLeft + 0.45, (cellLeft + cellRight - width) / 2);
+      drawSafeText(page, fonts, text, x, valueBaseline, valueSize, false, inkColor, 'left');
+    };
+    if (charge.qty) stampRight(String(charge.qty), 211.9, 249.2);
+    const rate = invoiceChargeUnitRate(charge);
+    if (rate) stampRight(rate, 249.2, 287.1);
+    const cur = String(charge.currency || data.currencyCode || data.currency || '').trim();
+    if (cur) stampCenter(cur, 287.1, 327.2);
+    const exRate = invoiceChargeExchangeRate(charge, data);
+    if (exRate) stampRight(exRate, 327.2, 366.2);
+    const amount = String(charge.amount || '').trim();
+    if (amount) {
+      // FCY cell is 36.2 pt. A 9-character amount cannot keep the pin 2.26 pt pad on both sides.
+      stampRight(amount, 366.2, 402.4);
+      stampRight(amount, 538.1, 578.8);
+    }
+  }
+  restrokeInvoicePortraitChargeGrid(page, columns, headerTop, rowBottom, [headerTop, rowTop, rowBottom]);
+}
+
+function finishInvoiceTableBorderPass(
+  page: PDFPage,
+  fonts: FaceFonts,
+  facePage: OfficialMeasuredFace['pages'][number],
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound || invoiceFaceIsRotated(face)) return;
+  if (
+    !/^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_/i.test(
+      face.code,
+    ) &&
+    !isRpmInvoiceMeasuredCode(face.code)
+  ) {
+    return;
+  }
+  const chargeBand = shouldStampMeasuredInvoiceCharges(face.code)
+    ? resolveInvoiceMeasuredChargeBand(facePage, face)
+    : null;
+  const cargoBand = resolveInvoiceMeasuredCargoBand(facePage);
+  if (chargeBand) {
+    const yShift =
+      cargoBand && cargoBand.headerY > chargeBand.headerY + 8
+        ? invoiceFooterShiftAmount(page, 'y')
+        : invoiceChargeBlockShiftAmount(page);
+    restrokeInvoiceChargeGrid(
+      page,
+      facePage,
+      Math.max(chargeBand.top, chargeBand.headerY + 2),
+      chargeBand.bottom,
+      yShift,
+    );
+  }
+  if (cargoBand) {
+    const cargoShift =
+      chargeBand && cargoBand.headerY < chargeBand.headerY - 8
+        ? invoiceFooterShiftAmount(page, 'y')
+        : 0;
+    restrokeInvoiceCargoGrid(
+      page,
+      facePage,
+      cargoBand.headerY + 1 - cargoShift,
+      cargoBand.bottom - cargoShift,
+    );
+    // Later Format-5 wipes cover the live Pcs and Volume cells. Put those
+    // values back on the cargo baseline after the grid is restored.
+    if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+      const drop =
+        invoiceChargeBlockShiftAmount(page) || invoiceFooterShiftAmount(page, 'y');
+      const valueY =
+        (cargoBand.valueY != null && cargoBand.valueY < cargoBand.headerY - 4
+          ? cargoBand.valueY
+          : cargoBand.headerY - 12) - (drop > 0.6 ? drop : 0);
+      const inkColor = rgb(0.05, 0.05, 0.08);
+      const rules = invoiceVerticalRuleXs(
+        facePage,
+        cargoBand.bottom,
+        cargoBand.headerY + 2,
+      );
+      const cell = (colX: number, fallbackW: number) =>
+        invoiceCellForHeaderX(rules, colX, fallbackW);
+      // Pin cargo values sit inset from the column rule. Snap to the cell only
+      // to get the width; keep the pin value x so Pcs/Weight/Volume stay in column.
+      const stampCargo = (raw: string, colX: number) => {
+        const box = cell(colX, 48);
+        const x = colX >= box.left - 1 && colX <= box.right - 8 ? colX : box.left;
+        // Earlier cargo stamps can survive beside this restamp. Clear the cell first.
+        page.drawRectangle({
+          x: box.left - 1,
+          y: valueY - 2.4,
+          width: Math.max(8, box.width + 1),
+          height: 10.2,
+          color: rgb(1, 1, 1),
+        });
+        drawSafeText(
+          page,
+          fonts,
+          formatInvoiceCargoMeasure(raw, 3),
+          x,
+          valueY,
+          7.2,
+          false,
+          inkColor,
+          'left',
+          Math.max(16, box.right - x),
+        );
+      };
+      if (data.pieces) stampCargo(String(data.pieces), cargoBand.pcsX);
+      if (data.grossWeight) stampCargo(String(data.grossWeight), cargoBand.weightX);
+      if (data.measurement && cargoBand.volumeX >= 0) {
+        stampCargo(String(data.measurement), cargoBand.volumeX);
+      }
+    }
+  }
+  // Last charge restroke can put the short row rule back through a wrapped name.
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    stampInvoiceFormat5ChargeRow(page, fonts, data);
+  }
+}
+
+function finishOfficialInvoiceRepairPass(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound || invoiceFaceIsRotated(face)) return;
+  if (!/INVOICE|PROFORMA|PURCHASE|DEBIT|WAREHOUSE|LEFTOVER|SUMMARY|SIMPLE/i.test(face.code)) return;
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  const ink = rgb(0.05, 0.05, 0.08);
+  const white = rgb(1, 1, 1);
+  const live = String(data.currencyCode || data.currency || '').trim().toUpperCase();
+  const shift = invoiceFooterShiftAmount(page, 'y');
+
+  const bankLabels = facePage.texts.filter((run) =>
+    /^(ACCOUNT|SWIFT ID|WIRE TRANSFER ROUTING|ACH\/DOMESTIC(?:\/ABA)?(?: ROUTING)?)/i.test(
+      String(run[0] || '').trim(),
+    ),
+  );
+  for (const run of bankLabels) {
+    const raw = String(run[0] || '').trim();
+    const label = /^ACH/i.test(raw)
+      ? 'ACH/DOMESTIC/ABA ROUTING'
+      : /^WIRE/i.test(raw)
+        ? 'WIRE TRANSFER ROUTING'
+        : /^SWIFT/i.test(raw)
+          ? 'SWIFT ID'
+          : 'ACCOUNT';
+    const y = (run[2] || 0) - shift;
+    if (y > 280 || y < 40) continue;
+    if (/^INVOICE_REPORT_FORMAT_(1|5|6|18|19|20)_/i.test(face.code)) continue;
+    page.drawRectangle({
+      x: (run[1] || 180) - 1,
+      y: y - 2,
+      width: 128,
+      height: 11,
+      color: white,
+    });
+    drawSafeText(page, fonts, label, run[1] || 180, y, run[3] || 7.2, false, ink, 'left', 124);
+  }
+
+  for (const run of facePage.texts) {
+    const raw = String(run[0] || '').trim();
+    const demo =
+      /^28-Jan-19\b/i.test(raw) ||
+      /^28-JAN-19\b/i.test(raw) ||
+      /^1:53$/i.test(raw) ||
+      /^PM$/i.test(raw) && (run[1] || 0) > 330 ||
+      /^Accounting department$/i.test(raw) ||
+      /^20\.000$/i.test(raw) ||
+      (!String(data.incoterm || '').trim() && /^CFR$/i.test(raw)) ||
+      /^:?\s*128\s*\/\s*12$/i.test(raw) ||
+      /^SB\s*-/i.test(raw) ||
+      /234567/.test(raw);
+    if (!demo) continue;
+    const pinY = run[2] || 0;
+    for (const y of [pinY, pinY - shift, pinY - invoiceMetaShiftAt(page, pinY)]) {
+      page.drawRectangle({
+        x: (run[1] || 0) - 1,
+        y: y - 2,
+        width: Math.max(28, raw.length * 6.4),
+        height: 11,
+        color: white,
+      });
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
+    const shipLines = shipper ? invoiceRepairWrap(fonts, shipper, 6.2, 156) : [];
+    const consLines = consignee ? invoiceRepairWrap(fonts, consignee, 6.2, 158) : [];
+    const drop = Math.max(0, Math.max(shipLines.length, consLines.length, 1) - 1) * 7.2;
+    const vesselY = 636.5 - drop;
+    const narrY = 626.3 - drop;
+    page.drawRectangle({ x: 18, y: vesselY - 4, width: 270, height: 12, color: white });
+    page.drawRectangle({ x: 300, y: vesselY - 4, width: 270, height: 12, color: white });
+    page.drawRectangle({ x: 300, y: narrY - 4, width: 270, height: 12, color: white });
+    drawSafeText(page, fonts, 'Vessel / Voyage', 20.6, vesselY, 7.6, false, ink, 'left', 96);
+    drawSafeText(page, fonts, ':', 126.9, vesselY, 7.6, false, ink, 'left', 10);
+    if (data.vesselFlight) {
+      drawSafeText(page, fonts, String(data.vesselFlight), 133.6, vesselY, 7.2, false, ink, 'left', 150);
+    }
+    page.drawRectangle({ x: 300, y: 652.8 - drop, width: 270, height: 12, color: white });
+    page.drawRectangle({ x: 300, y: 642.7 - drop, width: 270, height: 12, color: white });
+    drawSafeText(page, fonts, 'Port of Loading', 302.1, 656.8 - drop, 7.6, false, ink, 'left', 96);
+    drawSafeText(page, fonts, ':', 409, 656.8 - drop, 7.6, false, ink, 'left', 10);
+    if (data.portOfLoading || data.pol) {
+      drawSafeText(page, fonts, String(data.portOfLoading || data.pol), 415.7, 656.8 - drop, 7.2, false, ink, 'left', 150);
+    }
+    drawSafeText(page, fonts, 'Place of Delivery', 302.1, 646.7 - drop, 7.6, false, ink, 'left', 96);
+    drawSafeText(page, fonts, ':', 409, 646.7 - drop, 7.6, false, ink, 'left', 10);
+    if (data.placeOfDelivery || data.pod) {
+      drawSafeText(page, fonts, String(data.placeOfDelivery || data.pod), 415.7, 646.7 - drop, 7.2, false, ink, 'left', 150);
+    }
+    drawSafeText(page, fonts, 'ETD', 302.1, vesselY, 7.6, false, ink, 'left', 40);
+    drawSafeText(page, fonts, ':', 409, vesselY, 7.6, false, ink, 'left', 10);
+    if (data.etd) drawSafeText(page, fonts, String(data.etd), 415.7, vesselY, 7.2, false, ink, 'left', 150);
+    drawSafeText(page, fonts, 'ETA', 302.1, narrY, 7.6, false, ink, 'left', 40);
+    drawSafeText(page, fonts, ':', 409, narrY, 7.6, false, ink, 'left', 10);
+    if (data.eta) drawSafeText(page, fonts, String(data.eta), 415.7, narrY, 7.2, false, ink, 'left', 150);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_12_/i.test(face.code)) {
+    const height = page.getHeight();
+    page.drawRectangle({ x: 16, y: 74, width: 168, height: 54, color: white });
+    page.drawRectangle({ x: 176, y: 74, width: 160, height: 54, color: white });
+    page.drawRectangle({ x: 16, y: 48, width: 584, height: 30, color: white });
+    page.drawRectangle({ x: 16, y: 8, width: 584, height: 40, color: white });
+    const terms12 = facePage.texts.find((run) => /^Terms and conditions$/i.test(String(run[0] || '').trim()));
+    const termsY12 = terms12?.[2] || invoicePinPdfY(page, 638.7);
+    page.drawRectangle({ x: 16, y: termsY12 - 28, width: 320, height: 42, color: white });
+    drawSafeText(page, fonts, 'Terms and conditions', 20, termsY12, 10, true, ink, 'left', 180);
+    drawSafeText(
+      page,
+      fonts,
+      'ELECTRONIC & WIRE TRANSFER INFORMATION',
+      20,
+      termsY12 - 16,
+      10,
+      true,
+      ink,
+      'left',
+      280,
+    );
+    const company = String(data.companyName || '').trim();
+    const address = String(data.companyAddress || '')
+      .split(/[,\n]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const packed: string[] = [];
+    let bankLine = '';
+    for (const phrase of address) {
+      const next = bankLine ? `${bankLine}, ${phrase}` : phrase;
+      if (bankLine && fonts.latin.widthOfTextAtSize(next, 7) > 155) {
+        packed.push(bankLine);
+        bankLine = phrase;
+      } else {
+        bankLine = next;
+      }
+    }
+    if (bankLine) packed.push(bankLine);
+    const bankLeft = [company, ...packed].filter(Boolean).slice(0, 4);
+    bankLeft.forEach((line, index) => {
+      drawSafeText(page, fonts, line, 20, 116.6 - index * 12.6, index === 0 ? 8 : 7.2, index === 0, ink, 'left', 155);
+    });
+    const bank12: Array<[string, number, number]> = [
+      ['ACCOUNT', 220, 116.6],
+      ['SWIFT ID', 180, 104.0],
+      ['WIRE TRANSFER ROUTING', 180, 91.4],
+      ['ACH/DOMESTIC/ABA ROUTING', 180, 78.9],
+    ];
+    for (const [label, x, y] of bank12) {
+      drawSafeText(page, fonts, label, x, y, 8, false, ink, 'left', 168);
+    }
+    const printed = String(data.printedDate || defaultPrintedDate()).trim();
+    const printedBy = String(data.printedBy || data.companyEmail || '').trim();
+    drawSafeText(page, fonts, 'Printed By :', 21, 64.2, 7, false, ink, 'left', 52);
+    if (printedBy) drawSafeText(page, fonts, printedBy, 68, 64.2, 6.6, false, ink, 'left', 150);
+    drawSafeText(page, fonts, 'Print Date :', 265, 64.2, 7, false, ink, 'left', 58);
+    if (printed) drawSafeText(page, fonts, printed, 324, 64.2, 6.4, false, ink, 'left', 100);
+    drawSafeText(page, fonts, 'Page 1 of 1', 484, 64.2, 6.6, false, ink, 'left', 60);
+    const narr = [
+      data.jobNumber ? `Job No. ${data.jobNumber}` : '',
+      data.mblNo ? `MBL No. ${data.mblNo}` : '',
+      data.hblNo ? `HBL No. ${data.hblNo}` : '',
+    ]
+      .filter(Boolean)
+      .join(' / ');
+    if (narr) {
+      page.drawRectangle({ x: 390, y: height - 252, width: 205, height: 22, color: white });
+      invoiceRepairWrap(fonts, narr, 6.6, 196).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 392, height - 239.4 - index * 8, 6.6, false, ink, 'left', 196);
+      });
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_14_/i.test(face.code)) {
+    page.drawRectangle({ x: 22, y: 528, width: 170, height: 12, color: white });
+    page.drawRectangle({ x: 292, y: 528, width: 80, height: 12, color: white });
+    drawSafeText(page, fonts, 'CUSTOMS BROKER', 24, 529.2, 7, true, ink, 'left', 90);
+    drawSafeText(page, fonts, 'CHARGEABLE', 302, 529.2, 7, true, ink, 'left', 70);
+    page.drawRectangle({ x: 392, y: 629, width: 178, height: 12, color: white });
+    if (data.jobNumber) {
+      drawSafeText(page, fonts, String(data.jobNumber), 393, 633.8, 7, false, ink, 'left', 170);
+    }
+    page.drawRectangle({ x: 508, y: 408, width: 66, height: 24, color: white });
+    drawSafeText(page, fonts, 'Total Amt', 520, 416.8, 6.2, true, ink, 'left', 48);
+    if (live) drawSafeText(page, fonts, `(${live})`, 536, 408.6, 6, true, ink, 'left', 32);
+    if (data.etd) drawSafeText(page, fonts, String(data.etd), 207, 467.5, 7.2, false, ink, 'left', 80);
+    const total14 = invoiceLiveChargeTotal(data);
+    if (total14) drawSafeText(page, fonts, total14, 518, 398.2, 7, false, ink, 'right', 54);
+    const printed14 = String(data.printedDate || defaultPrintedDate()).trim();
+    page.drawRectangle({ x: 244, y: 20, width: 150, height: 12, color: white });
+    drawSafeText(page, fonts, 'Printed Date :', 245.2, 22.4, 7, false, ink, 'left', 62);
+    if (printed14) drawSafeText(page, fonts, printed14, 308, 22.4, 6.6, false, ink, 'left', 84);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$|^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(face.code)) {
+    const f15 = /^INVOICE_REPORT_FORMAT_15_/i.test(face.code);
+    const yOf = (pymupdfY0: number, size = 8) => invoicePinPdfY(page, pymupdfY0 + size);
+    const weightLabelY = yOf(f15 ? 304.7 : 291.7);
+    const weightY = yOf(f15 ? 318.3 : 305.3);
+    const vesselLabelY = yOf(f15 ? 327.7 : 314.7);
+    const vesselY15 = yOf(f15 ? 342.3 : 329.3);
+    const originLabelY = yOf(f15 ? 352.7 : 339.7);
+    const originY = yOf(f15 ? 367.3 : 354.3);
+    const ctnLabelY = yOf(f15 ? 377.7 : 364.7);
+    const ctnY = yOf(f15 ? 393.3 : 380.3);
+    const headY = yOf(f15 ? 417.2 : 403.2);
+    const rowY = yOf(f15 ? 432.4 : 418.4, 7);
+    const wipeCell = (labelY: number, valueY: number) => {
+      const top = labelY + 9;
+      const bot = valueY - 3;
+      page.drawRectangle({ x: 20, y: bot, width: 556, height: Math.max(12, top - bot), color: white });
+    };
+    wipeCell(weightLabelY, weightY);
+    wipeCell(vesselLabelY, vesselY15);
+    wipeCell(originLabelY, originY);
+    wipeCell(ctnLabelY, ctnY);
+    page.drawRectangle({ x: 20, y: headY - 3, width: 556, height: 14, color: white });
+    page.drawRectangle({ x: 20, y: rowY - 3, width: 556, height: f15 ? 56 : 62, color: white });
+    drawSafeText(page, fonts, f15 ? 'CUSTOMS BROKER' : 'GROSS WEIGHT', 24, weightLabelY, 7, true, ink, 'left', 90);
+    if (f15) {
+      drawSafeText(page, fonts, 'GROSS WEIGHT', 212, weightLabelY, 7, true, ink, 'left', 70);
+      drawSafeText(page, fonts, 'CHARGEABLE', 302, weightLabelY, 7, true, ink, 'left', 70);
+    }
+    drawSafeText(page, fonts, 'PACKAGES', f15 ? 392 : 113, weightLabelY, 7, true, ink, 'left', 56);
+    drawSafeText(page, fonts, 'VOLUME', f15 ? 482 : 203, weightLabelY, 7, true, ink, 'left', 48);
+    drawSafeText(page, fonts, 'VESSEL / VOYAGE / IMO(LLOYDS)', 24, vesselLabelY, 6.6, true, ink, 'left', 160);
+    drawSafeText(page, fonts, 'OCEAN BILL OF LADING', f15 ? 302 : 301, vesselLabelY, 6.6, true, ink, 'left', 120);
+    drawSafeText(page, fonts, 'HOUSE BILL OF LADING', f15 ? 437 : 436, vesselLabelY, 6.6, true, ink, 'left', 120);
+    drawSafeText(page, fonts, 'ORIGIN', 24, originLabelY, 7, true, ink, 'left', 48);
+    drawSafeText(page, fonts, 'ETD', f15 ? 207 : 206, originLabelY, 7, true, ink, 'left', 28);
+    drawSafeText(page, fonts, 'DESTINATION', f15 ? 302 : 301, originLabelY, 7, true, ink, 'left', 80);
+    drawSafeText(page, fonts, 'ETA', f15 ? 482 : 481, originLabelY, 7, true, ink, 'left', 28);
+    drawSafeText(page, fonts, 'CONTAINERS', 24, ctnLabelY, 7, true, ink, 'left', 80);
+    if (data.grossWeight) {
+      drawSafeText(page, fonts, String(data.grossWeight), f15 ? 212 : 24, weightY, 7.2, false, ink, 'left', 70);
+    }
+    if (data.pieces) {
+      drawSafeText(page, fonts, String(data.pieces), f15 ? 392 : 113, weightY, 7.2, false, ink, 'left', 50);
+    }
+    if (data.measurement) {
+      drawSafeText(page, fonts, String(data.measurement), f15 ? 482 : 203, weightY, 7.2, false, ink, 'left', 50);
+    }
+    if (data.vesselFlight) drawSafeText(page, fonts, String(data.vesselFlight), 24, vesselY15, 7.2, false, ink, 'left', 150);
+    if (data.mblNo || data.mawbNo) {
+      drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), f15 ? 302 : 301, vesselY15, 7.2, false, ink, 'left', 120);
+    }
+    if (data.hblNo || data.hawbNo) {
+      drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), f15 ? 437 : 436, vesselY15, 7.2, false, ink, 'left', 120);
+    }
+    const origin = String(data.portOfLoading || data.placeOfReceipt || '').trim();
+    const dest = String(data.portOfDischarge || data.placeOfDelivery || '').trim();
+    if (origin) drawSafeText(page, fonts, origin, 24, originY, 7.2, false, ink, 'left', 160);
+    if (data.etd) drawSafeText(page, fonts, String(data.etd), f15 ? 207 : 206, originY, 7.2, false, ink, 'left', 80);
+    if (dest) drawSafeText(page, fonts, dest, f15 ? 302 : 301, originY, 7.2, false, ink, 'left', 160);
+    if (data.eta) drawSafeText(page, fonts, String(data.eta), f15 ? 482 : 481, originY, 7.2, false, ink, 'left', 80);
+    const ctns = String(data.containerNo || '').split(/[,;|/]+/).map((part) => part.trim()).filter(Boolean).join(', ');
+    if (ctns) drawSafeText(page, fonts, ctns, 24, ctnY, 7.2, false, ink, 'left', 520);
+    if (f15) {
+      drawSafeText(page, fonts, 'Charge Details', 144, headY, 7, true, ink, 'left', 80);
+      drawSafeText(page, fonts, 'Rate/Unit', 349.4, headY, 7, true, ink, 'left', 50);
+      drawSafeText(page, fonts, 'Qty', 440.3, headY, 7, true, ink, 'left', 24);
+      drawSafeText(page, fonts, live ? `Total Amt (${live})` : 'Total Amt', 500, headY, 6.4, true, ink, 'left', 72);
+    } else {
+      drawSafeText(page, fonts, 'Charge Details', 84, headY, 7, true, ink, 'left', 80);
+      drawSafeText(page, fonts, 'Cur.', 204, headY, 7, true, ink, 'left', 24);
+      drawSafeText(page, fonts, 'Rate/Unit', 239.4, headY, 7, true, ink, 'left', 42);
+      drawSafeText(page, fonts, 'Qty', 303.8, headY, 7, true, ink, 'left', 20);
+      drawSafeText(page, fonts, 'Curr Amount', 334.3, headY, 6.4, true, ink, 'left', 52);
+      drawSafeText(page, fonts, 'Ex.Rate', 400.8, headY, 6.6, true, ink, 'left', 36);
+      drawSafeText(page, fonts, 'Amount', 455.9, headY, 7, true, ink, 'left', 36);
+      drawSafeText(page, fonts, live ? `Total Amt (${live})` : 'Total Amt', 500, headY, 6.2, true, ink, 'left', 72);
+    }
+    const charge = (data.lines || [])[0];
+    if (charge) {
+      drawSafeText(page, fonts, String(charge.description || ''), 24, rowY, 7.2, false, ink, 'left', 150);
+      if (!f15) {
+        const cur = String(charge.currency || live || '').trim();
+        if (cur) drawSafeText(page, fonts, cur, 204, rowY, 7, false, ink, 'left', 28);
+        const rate = invoiceChargeUnitRate(charge);
+        if (rate) drawSafeText(page, fonts, rate, 239, rowY, 6.6, false, ink, 'left', 48);
+        if (charge.qty) drawSafeText(page, fonts, String(charge.qty), 304, rowY, 7, false, ink, 'left', 18);
+        if (charge.amount) drawSafeText(page, fonts, String(charge.amount), 334, rowY, 6.8, false, ink, 'left', 50);
+        drawSafeText(page, fonts, invoiceChargeExchangeRate(charge, data), 400, rowY, 6.4, false, ink, 'left', 42);
+        if (charge.amount) drawSafeText(page, fonts, String(charge.amount), 456, rowY, 6.8, false, ink, 'left', 46);
+      } else {
+        const rate = invoiceChargeUnitRate(charge);
+        if (rate) drawSafeText(page, fonts, rate, 349, rowY, 6.8, false, ink, 'left', 56);
+        if (charge.qty) drawSafeText(page, fonts, String(charge.qty), 440, rowY, 7, false, ink, 'left', 20);
+      }
+      if (charge.amount) drawSafeText(page, fonts, String(charge.amount), 510, rowY, 7, false, ink, 'right', 62);
+    }
+    const rule = rgb(0.2, 0.2, 0.22);
+    const gridTop = headY + 10;
+    const gridBot = rowY - 8;
+    page.drawLine({ start: { x: 20, y: gridTop }, end: { x: 576, y: gridTop }, thickness: 0.5, color: rule });
+    page.drawLine({ start: { x: 20, y: headY - 4 }, end: { x: 576, y: headY - 4 }, thickness: 0.45, color: rule });
+    page.drawLine({ start: { x: 20, y: gridBot }, end: { x: 576, y: gridBot }, thickness: 0.5, color: rule });
+    const cols = f15 ? [20, 340, 430, 500, 576] : [20, 198, 236, 300, 330, 396, 450, 508, 576];
+    for (const x of cols) {
+      page.drawLine({ start: { x, y: gridBot }, end: { x, y: gridTop }, thickness: 0.4, color: rule });
+    }
+    const printedJ = String(data.printedDate || defaultPrintedDate()).trim();
+    page.drawRectangle({ x: 244, y: 20, width: 150, height: 12, color: white });
+    drawSafeText(page, fonts, 'Printed Date :', 245.2, 22.4, 7, false, ink, 'left', 62);
+    if (printedJ) drawSafeText(page, fonts, printedJ, 308, 22.4, 6.6, false, ink, 'left', 84);
+  }
+
+  if (false && /^INVOICE_REPORT_FORMAT_15_INVOICE_FCY$/i.test(face.code)) {
+    finishInvoiceJasperLikeCargo(page, fonts, face, data, {
+      goodsY: 294.3,
+      weightLabelY: 318.3,
+      vesselLabelY: 342.3,
+      originLabelY: 367.3,
+      containerLabelY: 393.3,
+      chargeHeaderY: 424.7,
+      chargeRowY: 438.4,
+      currency: live,
+      simple: true,
+    });
+  }
+
+  if (false && /^INVOICE_REPORT_FORMAT_17_INVOICE_JASPER$/i.test(face.code)) {
+    finishInvoiceJasperLikeCargo(page, fonts, face, data, {
+      goodsY: 281.3,
+      weightLabelY: 305.3,
+      vesselLabelY: 329.3,
+      originLabelY: 354.3,
+      containerLabelY: 380.3,
+      chargeHeaderY: 414.5,
+      chargeRowY: 428.8,
+      currency: live || '',
+      simple: false,
+    });
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_16_/i.test(face.code)) {
+    const remarks = facePage.texts.find((run) => /^Remarks\b/i.test(String(run[0] || '').trim()));
+    const narr = facePage.texts.find((run) => /^Narration\b/i.test(String(run[0] || '').trim()));
+    const remarksY = remarks?.[2] || invoicePinPdfY(page, 319.8);
+    const narrY = narr?.[2] || remarksY;
+    page.drawRectangle({ x: 18, y: remarksY - 3, width: 90, height: 12, color: white });
+    page.drawRectangle({ x: 292, y: narrY - 3, width: 80, height: 12, color: white });
+    drawSafeText(page, fonts, 'Remarks', remarks?.[1] || 24, remarksY, 7.2, false, ink, 'left', 52);
+    drawSafeText(page, fonts, ':', 94, remarksY, 7.2, false, ink, 'left', 8);
+    drawSafeText(page, fonts, 'Narration', narr?.[1] || 304, narrY, 7.2, false, ink, 'left', 58);
+    drawSafeText(page, fonts, ':', 390, narrY, 7.2, false, ink, 'left', 8);
+    const mbl = facePage.texts.find((run) => /^MBL/i.test(String(run[0] || '').trim()));
+    if (mbl && (data.mblNo || data.mawbNo)) {
+      drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 99, mbl[2] || 0, 7.2, false, ink, 'left', 160);
+    }
+    const client = (data.billToLines || []).filter(Boolean).join(' ');
+    if (client) {
+      page.drawRectangle({ x: 96, y: 648, width: 200, height: 42, color: white });
+      page.drawRectangle({ x: 230, y: 700, width: 140, height: 16, color: white });
+      drawSafeText(page, fonts, 'TAX INVOICE', 252.8, 706.4, 11, true, ink, 'left', 110);
+      invoiceRepairWrap(fonts, client, 6.4, 188).slice(0, 4).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 99, 684.2 - index * 8, 6.4, false, ink, 'left', 188);
+      });
+    }
+    page.drawRectangle({ x: 22, y: 248, width: 550, height: 52, color: white });
+    const terms16 = [
+      'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+      'All bank charges are for the account of the paying remitter',
+      'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+      'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+      'Please use Invoice Number or BL number for reference during payment',
+    ];
+    let termY = 332;
+    for (const term of terms16) {
+      for (const line of invoiceRepairWrap(fonts, term, 6.6, 540)) {
+        drawSafeText(page, fonts, line, 25, termY, 6.6, false, ink, 'left', 540);
+        termY -= 8.2;
+      }
+    }
+    const printed16 = String(data.printedDate || defaultPrintedDate()).trim();
+    page.drawRectangle({ x: 244, y: 84, width: 160, height: 12, color: white });
+    drawSafeText(page, fonts, 'Printed Date :', 245.2, 86.4, 7, false, ink, 'left', 62);
+    if (printed16) drawSafeText(page, fonts, printed16, 308, 86.4, 6.6, false, ink, 'left', 90);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_18_/i.test(face.code)) {
+    const headBlue = rgb(177 / 255, 224 / 255, 1);
+    const headTop = invoicePinPdfY(page, 271);
+    const headBot = invoicePinPdfY(page, 293);
+    const rowBot = invoicePinPdfY(page, 315.7);
+    page.drawRectangle({ x: 16, y: headBot, width: 562, height: headTop - headBot, color: headBlue });
+    const topY = invoicePinPdfY(page, 281.3);
+    const botY = invoicePinPdfY(page, 290.4);
+    const midY = invoicePinPdfY(page, 285.9);
+    const headers18: Array<[string, string, number]> = [
+      ['Load', 'Date', 26],
+      ['Delivery', 'Date', 64],
+      ['DN-', 'REF', 397],
+      ['VAT', '%', 425],
+      ['TAX', 'Amount', 492],
+      ['Total', 'Charges', 537],
+    ];
+    for (const [top, bot, x] of headers18) {
+      drawSafeText(page, fonts, top, x, topY, 6.4, true, ink, 'left', 40);
+      drawSafeText(page, fonts, bot, x, botY, 6.4, true, ink, 'left', 40);
+    }
+    drawSafeText(page, fonts, 'Origin', 107, midY, 6.4, true, ink, 'left', 28);
+    drawSafeText(page, fonts, 'Destination', 140, midY, 6.4, true, ink, 'left', 42);
+    drawSafeText(page, fonts, 'Truck#', 210, midY, 6.4, true, ink, 'left', 40);
+    drawSafeText(page, fonts, 'Unit Type', 336, midY, 6.4, true, ink, 'left', 48);
+    drawSafeText(page, fonts, 'Unit Rate', 447, midY, 6.4, true, ink, 'left', 38);
+    page.drawRectangle({ x: 16.4, y: rowBot, width: 560, height: headBot - rowBot - 0.4, color: white });
+    const rule18 = rgb(0.2, 0.2, 0.22);
+    for (const x of [16, 54.5, 103.7, 133.1, 180.5, 317.4, 389.7, 419.7, 444.5, 484.1, 528.2, 577.4]) {
+      page.drawLine({ start: { x, y: rowBot }, end: { x, y: headTop }, thickness: 0.45, color: rule18 });
+    }
+    page.drawLine({ start: { x: 16, y: headBot }, end: { x: 577.4, y: headBot }, thickness: 0.45, color: rule18 });
+    page.drawLine({ start: { x: 16, y: rowBot }, end: { x: 577.4, y: rowBot }, thickness: 0.45, color: rule18 });
+    const charge18 = (data.lines || [])[0];
+    const valueY = invoicePinPdfY(page, 303.4);
+    if (data.portOfLoading || data.pol) {
+      drawSafeText(page, fonts, String(data.portOfLoading || data.pol), 107, valueY, 6.6, false, ink, 'left', 26);
+    }
+    if (data.portOfDischarge || data.pod) {
+      drawSafeText(page, fonts, String(data.portOfDischarge || data.pod), 136, valueY, 6.6, false, ink, 'left', 42);
+    }
+    if (charge18?.description) {
+      drawSafeText(page, fonts, String(charge18.description), 182.8, valueY, 6.8, false, ink, 'left', 130);
+    }
+    if (charge18?.amount) {
+      const rate = invoiceChargeUnitRate(charge18);
+      if (rate) drawSafeText(page, fonts, rate, 447, valueY, 6.4, false, ink, 'left', 34);
+      drawSafeText(page, fonts, String(charge18.amount), 532, valueY, 6.8, false, ink, 'right', 42);
+    }
+    const printed18 = String(data.printedDate || defaultPrintedDate()).trim();
+    page.drawRectangle({ x: 228, y: 31, width: 174, height: 12, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    drawSafeText(page, fonts, 'Printed Date :', 232, 34.3, 6.4, false, rgb(1, 1, 1), 'left', 68);
+    if (printed18) drawSafeText(page, fonts, printed18, 300, 34.3, 6.2, false, rgb(1, 1, 1), 'left', 96);
+    page.drawRectangle({ x: 538, y: 14, width: 42, height: 14, color: white });
+    drawSafeText(page, fonts, '1/1', 554, 16.2, 7, false, ink, 'left', 22);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_19_/i.test(face.code)) {
+    page.drawRectangle({ x: 128, y: 706, width: 200, height: 14, color: white });
+    page.drawRectangle({ x: 128, y: 646, width: 160, height: 14, color: white });
+    page.drawRectangle({ x: 412, y: 646, width: 80, height: 14, color: white });
+    if (data.measurement) {
+      drawSafeText(page, fonts, String(data.measurement), 133.6, 648.4, 7.2, false, ink, 'left', 70);
+    }
+    if (data.vesselFlight) {
+      drawSafeText(page, fonts, String(data.vesselFlight), 415, 692.5, 7.2, false, ink, 'left', 150);
+    }
+    const etdEta = [data.etd, data.eta].filter(Boolean).join(' / ');
+    if (etdEta) drawSafeText(page, fonts, etdEta, 415, 677.8, 7, false, ink, 'left', 155);
+    const bills = [data.hblNo || data.hawbNo, data.mblNo || data.mawbNo].filter(Boolean).join(' / ');
+    if (bills) {
+      page.drawRectangle({ x: 412, y: 660, width: 168, height: 14, color: white });
+      drawSafeText(page, fonts, bills, 415, 663.1, 7, false, ink, 'left', 160);
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_20_/i.test(face.code)) {
+    const narr = [
+      data.shipmentNumber || data.jobNumber || '',
+      data.mblNo ? `MBL NO. ${data.mblNo}` : '',
+      data.hblNo ? `HBL NO. ${data.hblNo}` : '',
+    ].filter(Boolean);
+    page.drawRectangle({ x: 132, y: 604, width: 162, height: 18, color: white });
+    narr.slice(0, 2).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 134.2, 614.8 - index * 8, 6.6, false, ink, 'left', 156);
+    });
+    page.drawRectangle({ x: 132, y: 624, width: 162, height: 12, color: white });
+    page.drawRectangle({ x: 412, y: 624, width: 162, height: 12, color: white });
+    page.drawRectangle({ x: 412, y: 634, width: 162, height: 12, color: white });
+    if (data.vesselFlight) {
+      drawSafeText(page, fonts, String(data.vesselFlight), 134.2, 627.2, 7.2, false, ink, 'left', 150);
+    }
+    if (data.placeOfDelivery || data.pod) {
+      drawSafeText(page, fonts, String(data.placeOfDelivery || data.pod), 415.2, 637.4, 7.2, false, ink, 'left', 150);
+    }
+    if (data.etd) drawSafeText(page, fonts, String(data.etd), 415.2, 627.2, 7.2, false, ink, 'left', 150);
+    const total = invoiceLiveChargeTotal(data);
+    page.drawRectangle({ x: 500, y: 448, width: 78, height: 16, color: white });
+    if (total) drawSafeText(page, fonts, total, 504, 455.2, 6.6, false, ink, 'right', 68);
+    page.drawRectangle({ x: 430, y: 372, width: 150, height: 36, color: white });
+    page.drawRectangle({ x: 468, y: 386, width: 108, height: 14, color: rgb(177 / 255, 224 / 255, 1) });
+    drawSafeText(page, fonts, 'Tax', 472.8, 389.6, 7.2, true, ink, 'left', 28);
+    drawSafeText(page, fonts, live ? `Amount (${live})` : 'Amount', 512, 389.6, 7, true, ink, 'left', 62);
+    page.drawRectangle({ x: 468, y: 368, width: 108, height: 16, color: white });
+    page.drawLine({ start: { x: 468, y: 384 }, end: { x: 576, y: 384 }, thickness: 0.45, color: rgb(0.2, 0.2, 0.22) });
+    page.drawLine({ start: { x: 468, y: 368 }, end: { x: 576, y: 368 }, thickness: 0.45, color: rgb(0.2, 0.2, 0.22) });
+    page.drawLine({ start: { x: 468, y: 368 }, end: { x: 468, y: 400 }, thickness: 0.45, color: rgb(0.2, 0.2, 0.22) });
+    page.drawLine({ start: { x: 512, y: 368 }, end: { x: 512, y: 400 }, thickness: 0.45, color: rgb(0.2, 0.2, 0.22) });
+    page.drawLine({ start: { x: 576, y: 368 }, end: { x: 576, y: 400 }, thickness: 0.45, color: rgb(0.2, 0.2, 0.22) });
+    if (total) {
+      const words = invoiceAmountInWords(total, live || '');
+      page.drawRectangle({ x: 16, y: 344, width: 560, height: 18, color: white });
+      if (words) {
+        const wordsW = fonts.latin.widthOfTextAtSize(words, 8);
+        drawSafeText(page, fonts, words, Math.max(20, 297 - wordsW / 2), 351.4, 8, false, ink, 'left', 420);
+      }
+      drawSafeText(page, fonts, total, 500, 351.4, 8, true, ink, 'right', 74);
+    }
+    const printed20 = String(data.printedDate || defaultPrintedDate()).trim();
+    page.drawRectangle({ x: 228, y: 31, width: 174, height: 12, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    drawSafeText(page, fonts, 'Printed Date :', 232, 34.3, 6.4, false, rgb(1, 1, 1), 'left', 68);
+    if (printed20) drawSafeText(page, fonts, printed20, 300, 34.3, 6.2, false, rgb(1, 1, 1), 'left', 96);
+    page.drawRectangle({ x: 538, y: 14, width: 42, height: 14, color: white });
+    drawSafeText(page, fonts, '1/1', 554, 16.2, 7, false, ink, 'left', 22);
+    page.drawRectangle({ x: 14, y: 336, width: 48, height: 12, color: white });
+    drawSafeText(page, fonts, 'Terms', 16.6, 339.5, 7.9, true, ink, 'left', 40);
+    const ship20 = (data.shipperLines || []).filter(Boolean).join(', ');
+    const cons20 = (data.consigneeLines || []).filter(Boolean).join(', ');
+    if (ship20) {
+      page.drawRectangle({ x: 130, y: 668, width: 168, height: 18, color: white });
+      invoiceRepairWrap(fonts, ship20, 6.4, 160).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 134.2, 676.8 - index * 7.2, 6.4, false, ink, 'left', 160);
+      });
+    }
+    if (cons20) {
+      page.drawRectangle({ x: 410, y: 668, width: 168, height: 18, color: white });
+      invoiceRepairWrap(fonts, cons20, 6.4, 160).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 415.2, 676.8 - index * 7.2, 6.4, false, ink, 'left', 160);
+      });
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) {
+    const printed3 = String(data.printedDate || defaultPrintedDate()).trim();
+    page.drawRectangle({ x: 250, y: 34, width: 150, height: 12, color: rgb(1, 0.75, 0.2) });
+    if (printed3) drawSafeText(page, fonts, printed3, 256, 36.4, 6.6, false, rgb(1, 1, 1), 'left', 130);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
+    const printed8 = String(data.printedDate || defaultPrintedDate()).trim();
+    const dateY = invoicePinPdfY(page, 815.4);
+    page.drawRectangle({ x: 18, y: 16, width: 560, height: 22, color: white });
+    drawSafeText(page, fonts, 'Printed By :', 22, dateY, 7, false, ink, 'left', 52);
+    const by8 = String(data.printedBy || data.companyEmail || '').trim();
+    if (by8) drawSafeText(page, fonts, by8, 68, dateY, 6.6, false, ink, 'left', 150);
+    drawSafeText(page, fonts, 'Printed Date :', 245.2, dateY, 7, false, ink, 'left', 62);
+    if (printed8) drawSafeText(page, fonts, printed8, 308, dateY, 6.6, false, ink, 'left', 90);
+    drawSafeText(page, fonts, 'Page 1 of 1', 500, dateY, 7, false, ink, 'left', 70);
+    const bankShift = invoiceFooterShiftAmount(page, 'y');
+    const bankTop = 273.4 - bankShift;
+    page.drawRectangle({ x: 22, y: bankTop - 36, width: 156, height: 48, color: white });
+    page.drawRectangle({ x: 180, y: bankTop - 36, width: 130, height: 48, color: white });
+    const company8 = String(data.companyName || '').trim();
+    const addr8 = String(data.companyAddress || '')
+      .split(/[,\n]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const packed8: string[] = [];
+    let line8 = '';
+    for (const phrase of addr8) {
+      const next = line8 ? `${line8}, ${phrase}` : phrase;
+      if (line8 && fonts.latin.widthOfTextAtSize(next, 7) > 150) {
+        packed8.push(line8);
+        line8 = phrase;
+      } else line8 = next;
+    }
+    if (line8) packed8.push(line8);
+    [company8, ...packed8].filter(Boolean).slice(0, 4).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 25, bankTop - index * 7.9, 7, index === 0, ink, 'left', 150);
+    });
+    (
+      [
+        ['ACCOUNT', 273.4],
+        ['SWIFT ID', 265.5],
+        ['WIRE TRANSFER ROUTING', 257.5],
+        ['ACH/DOMESTIC/ABA ROUTING', 249.6],
+      ] as Array<[string, number]>
+    ).forEach(([label, y]) => {
+      drawSafeText(page, fonts, label, 185, y - bankShift, 7, false, ink, 'left', 124);
+    });
+  }
+
+  const printedLive = String(data.printedDate || defaultPrintedDate()).trim();
+  const stampLineDate = (labelY: number) => {
+    page.drawRectangle({ x: 286, y: labelY - 2, width: 110, height: 11, color: white });
+    if (printedLive) drawSafeText(page, fonts, printedLive, 288, labelY, 6.6, false, ink, 'left', 100);
+  };
+  const stampChipDate = (baseline: number) => {
+    page.drawRectangle({ x: 228, y: baseline - 3.2, width: 176, height: 12, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    drawSafeText(page, fonts, 'Printed Date :', 232, baseline, 6.4, false, rgb(1, 1, 1), 'left', 68);
+    if (printedLive) drawSafeText(page, fonts, printedLive, 300, baseline, 6.2, false, rgb(1, 1, 1), 'left', 96);
+    page.drawRectangle({ x: 536, y: 12, width: 46, height: 16, color: white });
+    drawSafeText(page, fonts, '1/1', 554, 16.2, 7, false, ink, 'left', 22);
+  };
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) stampLineDate(invoicePinPdfY(page, 818.3));
+  if (/^INVOICE_REPORT_FORMAT_9_/i.test(face.code)) stampLineDate(invoicePinPdfY(page, 818.8));
+  if (/^INVOICE_REPORT_FORMAT_10_/i.test(face.code)) stampLineDate(invoicePinPdfY(page, 813.3));
+  if (/^INVOICE_REPORT_FORMAT_6_/i.test(face.code)) stampChipDate(invoicePinPdfY(page, 807.6));
+  if (/^INVOICE_REPORT_FORMAT_7_/i.test(face.code)) stampChipDate(invoicePinPdfY(page, 808.7));
+  if (/^INVOICE_REPORT_FORMAT_11_/i.test(face.code)) stampChipDate(invoicePinPdfY(page, 808.7));
+  if (/^INVOICE_REPORT_FORMAT_19_/i.test(face.code)) stampChipDate(invoicePinPdfY(page, 811.0));
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) stampChipDate(invoicePinPdfY(page, 808.7));
+
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code) && (data.hblNo || data.hawbNo)) {
+    const hblLabel = facePage.texts.find((run) => /^HBL/i.test(String(run[0] || '').trim()));
+    const hblY = (hblLabel?.[2] || 621.4) - invoiceMetaShiftAt(page, hblLabel?.[2] || 621.4);
+    page.drawRectangle({ x: 392, y: hblY - 2, width: 180, height: 12, color: white });
+    drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 396, hblY, 7.4, false, ink, 'left', 170);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_21_/i.test(face.code)) {
+    const headY = invoicePinPdfY(page, 323.2);
+    const blue = rgb(15 / 255, 77 / 255, 150 / 255);
+    page.drawRectangle({ x: 16, y: headY - 16, width: 562, height: 36, color: blue });
+    const whiteInk = rgb(1, 1, 1);
+    drawSafeText(page, fonts, 'Charges', 120, headY, 7.2, true, whiteInk, 'left', 70);
+    drawSafeText(page, fonts, 'GRN / GDN No', 250, headY, 6.6, true, whiteInk, 'left', 68);
+    drawSafeText(page, fonts, 'Client Ref No.', 322, headY, 6.6, true, whiteInk, 'left', 70);
+    drawSafeText(page, fonts, 'Unit', 406, headY, 7, true, whiteInk, 'left', 28);
+    drawSafeText(page, fonts, 'Qty', 472, headY, 7, true, whiteInk, 'left', 22);
+    drawSafeText(page, fonts, 'Amount', 512, headY + 4, 6.4, true, whiteInk, 'left', 32);
+    drawSafeText(page, fonts, '/ Qty', 516, headY - 5, 6.2, true, whiteInk, 'left', 28);
+    drawSafeText(page, fonts, live ? `Amount (${live})` : 'Amount', 546, headY, 6.2, true, whiteInk, 'left', 40);
+    const cons21 = (data.consigneeLines || []).filter(Boolean).join(', ');
+    if (cons21) {
+      const consY = 668;
+      page.drawRectangle({ x: 126, y: consY - 8, width: 230, height: 20, color: white });
+      invoiceRepairWrap(fonts, cons21, 6.6, 220).slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 128, consY - index * 7.4, 6.6, false, ink, 'left', 220);
+      });
+    }
+  }
+
+  if (false && /^INVOICE_REPORT_FORMAT_16_/i.test(face.code)) {
+    page.drawRectangle({ x: 18, y: 332, width: 250, height: 14, color: white });
+    drawSafeText(page, fonts, 'ELECTRONIC & WIRE TRANSFER INFORMATION', 25, 336.6, 8, true, ink, 'left', 250);
+    page.drawRectangle({ x: 22, y: 292, width: 158, height: 42, color: white });
+    const company16 = String(data.companyName || '').trim();
+    const addr16 = String(data.companyAddress || '')
+      .split(/[,\n]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const packed16: string[] = [];
+    let line16 = '';
+    for (const phrase of addr16) {
+      const next = line16 ? `${line16}, ${phrase}` : phrase;
+      if (line16 && fonts.latin.widthOfTextAtSize(next, 7) > 150) {
+        packed16.push(line16);
+        line16 = phrase;
+      } else line16 = next;
+    }
+    if (line16) packed16.push(line16);
+    [company16, ...packed16].filter(Boolean).slice(0, 4).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 25, 328.6 - index * 8, 7, index === 0, ink, 'left', 150);
+    });
+    (
+      [
+        ['ACCOUNT', 328.6],
+        ['SWIFT ID', 320.6],
+        ['WIRE TRANSFER ROUTING', 312.6],
+        ['ACH/DOMESTIC/ABA ROUTING', 304.6],
+      ] as Array<[string, number]>
+    ).forEach(([label, y]) => {
+      drawSafeText(page, fonts, label, 185, y, 7, false, ink, 'left', 130);
+    });
+    page.drawRectangle({ x: 18, y: 236, width: 560, height: 68, color: white });
+    const terms16b = [
+      'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+      'All bank charges are for the account of the paying remitter',
+      'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+      'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+      'Please use Invoice Number or BL number for reference during payment',
+    ];
+    let termYb = 288;
+    for (const term of terms16b) {
+      for (const line of invoiceRepairWrap(fonts, term, 6.6, 540)) {
+        drawSafeText(page, fonts, line, 25, termYb, 6.6, false, ink, 'left', 540);
+        termYb -= 8;
+      }
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_10_/i.test(face.code)) {
+    const heading10 = facePage.texts.find((run) =>
+      /^ELECTRONIC\s*&\s*WIRE TRANSFER INFORMATION$/i.test(String(run[0] || '').trim()),
+    );
+    const headingY10 = (heading10?.[2] || 390.6) - invoiceFooterShiftAmount(page, 'y');
+    page.drawRectangle({ x: 18, y: headingY10 - 3, width: 280, height: 14, color: white });
+    drawSafeText(page, fonts, 'ELECTRONIC & WIRE TRANSFER INFORMATION', 25, headingY10, 8, true, ink, 'left', 270);
+    page.drawRectangle({ x: 18, y: headingY10 - 108, width: 560, height: 62, color: white });
+    const terms10 = [
+      'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+      'All bank charges are for the account of the paying remitter',
+      'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+      'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+      'Please use Invoice Number or BL number for reference during payment',
+    ];
+    let termY10 = headingY10 - 52;
+    for (const term of terms10) {
+      for (const line of invoiceRepairWrap(fonts, term, 7, 545)) {
+        drawSafeText(page, fonts, line, 25, termY10, 7, false, ink, 'left', 545);
+        termY10 -= 8.4;
+      }
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_11_/i.test(face.code)) {
+    const shift11 = invoiceFooterShiftAmount(page, 'y');
+    page.drawRectangle({ x: 14, y: 168 - shift11, width: 566, height: 52, color: white });
+    const terms11 = [
+      'Payment shall be made for full amount on or prior to due date, free of charges, without any deductions',
+      'All bank charges are for the account of the paying remitter',
+      'Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex release.',
+      'Payment before Delivery of Bill of Lading (Export) or containers (Import)',
+      'Please use Invoice Number or BL number for reference during payment',
+    ];
+    let termY11 = 214 - shift11;
+    for (const term of terms11) {
+      for (const line of invoiceRepairWrap(fonts, term, 7, 550)) {
+        drawSafeText(page, fonts, line, 16.6, termY11, 7, false, ink, 'left', 550);
+        termY11 -= 8.2;
+      }
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_20_/i.test(face.code)) {
+    page.drawRectangle({ x: 180, y: 430, width: 220, height: 16, color: white });
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
+    const hblLabel = facePage.texts.find((run) => /^HBL/i.test(String(run[0] || '').trim()));
+    const hblY = (hblLabel?.[2] || 621.4) - invoiceMetaShiftAt(page, hblLabel?.[2] || 621.4);
+    page.drawRectangle({ x: 378, y: hblY - 2, width: 196, height: 12, color: white });
+    if (data.hblNo || data.hawbNo) {
+      drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 396, hblY, 7.4, false, ink, 'left', 170);
+    }
+    const heading4 = facePage.texts.find((run) =>
+      /^ELECTRONIC\s*&\s*WIRE TRANSFER INFORMATION$/i.test(String(run[0] || '').trim()),
+    );
+    if (heading4) {
+      const hy = (heading4[2] || 0) - invoiceFooterShiftAmount(page, 'y');
+      page.drawRectangle({ x: 180, y: hy - 42, width: 150, height: 40, color: white });
+      (
+        [
+          ['ACCOUNT', 0],
+          ['SWIFT ID', 8],
+          ['WIRE TRANSFER ROUTING', 16],
+          ['ACH/DOMESTIC/ABA ROUTING', 24],
+        ] as Array<[string, number]>
+      ).forEach(([label, drop]) => {
+        drawSafeText(page, fonts, label, 198, hy - 8 - drop, 7, false, ink, 'left', 124);
+      });
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
+    const heading8 = facePage.texts.find((run) =>
+      /^ELECTRONIC\s*&\s*WIRE TRANSFER INFORMATION$/i.test(String(run[0] || '').trim()),
+    );
+    const hy = (heading8?.[2] || 281.8) - invoiceFooterShiftAmount(page, 'y');
+    page.drawRectangle({ x: 22, y: hy - 2, width: 280, height: 12, color: white });
+    drawSafeText(page, fonts, 'ELECTRONIC & WIRE TRANSFER INFORMATION', 25, hy, 8, true, ink, 'left', 270);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_18_/i.test(face.code) || /^INVOICE_REPORT_FORMAT_6_/i.test(face.code)) {
+    const by = String(data.printedBy || data.companyEmail || '').trim();
+    const base = /^INVOICE_REPORT_FORMAT_18_/i.test(face.code) ? 34.3 : invoicePinPdfY(page, 807.6);
+    page.drawRectangle({ x: 16, y: base - 3.2, width: 206, height: 12, color: rgb(15 / 255, 77 / 255, 150 / 255) });
+    drawSafeText(page, fonts, 'Printed By :', 20, base, 6.4, false, rgb(1, 1, 1), 'left', 58);
+    if (by) drawSafeText(page, fonts, by, 78, base, 6.2, false, rgb(1, 1, 1), 'left', 138);
+  }
+
+  finishInvoiceLiveFaceCloser(page, fonts, face, data);
+}
+
+function finishInvoiceJasperLikeCargo(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+  spec: {
+    goodsY: number;
+    weightLabelY: number;
+    vesselLabelY: number;
+    originLabelY: number;
+    containerLabelY: number;
+    chargeHeaderY: number;
+    chargeRowY: number;
+    currency: string;
+    simple: boolean;
+  },
+): void {
+  const ink = rgb(0.05, 0.05, 0.08);
+  const white = rgb(1, 1, 1);
+  const yGoods = invoicePinPdfY(page, spec.goodsY);
+  const yWeight = invoicePinPdfY(page, spec.weightLabelY);
+  const yVessel = invoicePinPdfY(page, spec.vesselLabelY);
+  const yOrigin = invoicePinPdfY(page, spec.originLabelY);
+  const yCtn = invoicePinPdfY(page, spec.containerLabelY);
+  const yHead = invoicePinPdfY(page, spec.chargeHeaderY);
+  const yRow = invoicePinPdfY(page, spec.chargeRowY);
+  page.drawRectangle({ x: 20, y: yGoods - 3, width: 555, height: 12, color: white });
+  page.drawRectangle({ x: 20, y: yWeight - 16, width: 555, height: 28, color: white });
+  page.drawRectangle({ x: 20, y: yVessel - 16, width: 555, height: 28, color: white });
+  page.drawRectangle({ x: 20, y: yOrigin - 16, width: 555, height: 28, color: white });
+  page.drawRectangle({ x: 20, y: yCtn - 16, width: 555, height: 28, color: white });
+  page.drawRectangle({ x: 20, y: yRow - 4, width: 555, height: 28, color: white });
+  if (data.commodity) drawSafeText(page, fonts, String(data.commodity), 25, yGoods, 7.2, false, ink, 'left', 520);
+  const weightLabelX = spec.simple ? 24 : 24;
+  drawSafeText(page, fonts, spec.simple ? 'CUSTOMS BROKER' : 'GROSS WEIGHT', weightLabelX, yWeight + 12, 7, true, ink, 'left', 90);
+  drawSafeText(page, fonts, spec.simple ? 'GROSS WEIGHT' : 'PACKAGES', spec.simple ? 212 : 113, yWeight + 12, 7, true, ink, 'left', 70);
+  if (spec.simple) drawSafeText(page, fonts, 'CHARGEABLE', 302, yWeight + 12, 7, true, ink, 'left', 70);
+  drawSafeText(page, fonts, 'PACKAGES', spec.simple ? 392 : 113, yWeight + 12, 7, true, ink, 'left', 60);
+  drawSafeText(page, fonts, 'VOLUME', spec.simple ? 482 : 203, yWeight + 12, 7, true, ink, 'left', 50);
+  if (data.grossWeight) {
+    drawSafeText(page, fonts, String(data.grossWeight), spec.simple ? 212 : 24, yWeight, 7.2, false, ink, 'left', 70);
+  }
+  if (data.pieces) {
+    drawSafeText(page, fonts, String(data.pieces), spec.simple ? 392 : 113, yWeight, 7.2, false, ink, 'left', 50);
+  }
+  if (data.measurement) {
+    drawSafeText(page, fonts, String(data.measurement), spec.simple ? 482 : 203, yWeight, 7.2, false, ink, 'left', 50);
+  }
+  drawSafeText(page, fonts, 'VESSEL / VOYAGE / IMO(LLOYDS)', 24, yVessel + 12, 6.6, true, ink, 'left', 160);
+  drawSafeText(page, fonts, 'OCEAN BILL OF LADING', 302, yVessel + 12, 6.6, true, ink, 'left', 120);
+  drawSafeText(page, fonts, 'HOUSE BILL OF LADING', 437, yVessel + 12, 6.6, true, ink, 'left', 120);
+  if (data.vesselFlight) drawSafeText(page, fonts, String(data.vesselFlight), 24, yVessel, 7.2, false, ink, 'left', 160);
+  if (data.mblNo || data.mawbNo) {
+    drawSafeText(page, fonts, String(data.mblNo || data.mawbNo), 302, yVessel, 7.2, false, ink, 'left', 120);
+  }
+  if (data.hblNo || data.hawbNo) {
+    drawSafeText(page, fonts, String(data.hblNo || data.hawbNo), 437, yVessel, 7.2, false, ink, 'left', 120);
+  }
+  drawSafeText(page, fonts, 'ORIGIN', 24, yOrigin + 12, 7, true, ink, 'left', 50);
+  drawSafeText(page, fonts, 'ETD', 207, yOrigin + 12, 7, true, ink, 'left', 28);
+  drawSafeText(page, fonts, 'DESTINATION', 302, yOrigin + 12, 7, true, ink, 'left', 80);
+  drawSafeText(page, fonts, 'ETA', 482, yOrigin + 12, 7, true, ink, 'left', 28);
+  const origin = String(data.portOfLoading || data.placeOfReceipt || '').trim();
+  const dest = String(data.portOfDischarge || data.placeOfDelivery || '').trim();
+  if (origin) drawSafeText(page, fonts, origin, 24, yOrigin, 7.2, false, ink, 'left', 170);
+  if (data.etd) drawSafeText(page, fonts, String(data.etd), 207, yOrigin, 7.2, false, ink, 'left', 80);
+  if (dest) drawSafeText(page, fonts, dest, 302, yOrigin, 7.2, false, ink, 'left', 160);
+  if (data.eta) drawSafeText(page, fonts, String(data.eta), 482, yOrigin, 7.2, false, ink, 'left', 80);
+  drawSafeText(page, fonts, 'CONTAINERS', 24, yCtn + 12, 7, true, ink, 'left', 80);
+  const containers = String(data.containerNo || '')
+    .split(/[,;|/]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(', ');
+  if (containers) drawSafeText(page, fonts, containers, 24, yCtn, 7.2, false, ink, 'left', 520);
+  const line = (data.lines || [])[0];
+  if (!line) return;
+  drawSafeText(page, fonts, String(line.description || ''), 24, yRow, 7.2, false, ink, 'left', 120);
+  if (!spec.simple) {
+    const cur = String(line.currency || spec.currency || '').trim();
+    if (cur) drawSafeText(page, fonts, cur, 204, yRow, 7, false, ink, 'left', 28);
+    const rate = invoiceChargeUnitRate(line);
+    if (rate) drawSafeText(page, fonts, rate, 239, yRow, 6.6, false, ink, 'left', 42);
+    if (line.qty) drawSafeText(page, fonts, String(line.qty), 304, yRow, 7, false, ink, 'left', 18);
+    if (line.amount) drawSafeText(page, fonts, String(line.amount), 334, yRow, 6.8, false, ink, 'left', 46);
+    drawSafeText(page, fonts, invoiceChargeExchangeRate(line, data), 400, yRow, 6.4, false, ink, 'left', 40);
+    if (line.amount) drawSafeText(page, fonts, String(line.amount), 456, yRow, 6.8, false, ink, 'left', 42);
+  } else {
+    const rate = invoiceChargeUnitRate(line);
+    if (rate) drawSafeText(page, fonts, rate, 349, yRow, 6.8, false, ink, 'left', 50);
+    if (line.qty) drawSafeText(page, fonts, String(line.qty), 440, yRow, 7, false, ink, 'left', 20);
+  }
+  if (line.amount) drawSafeText(page, fonts, String(line.amount), 512, yRow, 7, false, ink, 'right', 60);
+  void face;
+  void yHead;
+}
+
+/** Last bound pass for official invoice faces that still leak pin samples or INR headers. */
+function finalizeInvoiceBoundSectionFace(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+  frame?: PageFrame | null,
+): void {
+  if (!data.entityBound) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const live = String(data.currencyCode || data.currency || '').trim().toUpperCase();
+  const facePage = face.pages[0];
+  if (!facePage) return;
+
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    const narrY = 624.6 - invoiceMetaShiftAt(page, 624.6);
+    const refY = 596.4 - invoiceMetaShiftAt(page, 596.4);
+    const igmY = 586.2 - invoiceMetaShiftAt(page, 586.2);
+    page.drawRectangle({
+      x: 16,
+      y: Math.min(igmY, 548) - 2,
+      width: 286,
+      height: Math.max(36, 630 - Math.min(igmY, 548)),
+      color: rgb(1, 1, 1),
+    });
+    drawSafeText(page, fonts, 'Narration', 20.6, narrY, 7.9, false, inkColor, 'left', 70);
+    drawSafeText(page, fonts, ':', 126.9, narrY, 7.9, false, inkColor, 'left', 10);
+    const refs = [
+      data.shipmentNumber ? String(data.shipmentNumber) : '',
+      data.mblNo || data.mawbNo ? `MBL NO. ${data.mblNo || data.mawbNo}` : '',
+      data.hblNo || data.hawbNo ? `HBL NO. ${data.hblNo || data.hawbNo}` : '',
+      data.jobNumber ? `JOB NO. ${data.jobNumber}` : '',
+    ].filter(Boolean);
+    const joined = refs.join(' / ');
+    const narrLines =
+      joined && fonts.latin.widthOfTextAtSize(joined, 7.2) <= 160
+        ? [joined]
+        : [refs.slice(0, 2).join(' / '), refs.slice(2).join(' / ')].filter(Boolean);
+    narrLines.slice(0, 2).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 133.6, narrY - index * 9, 7.2, false, inkColor, 'left', 160);
+    });
+    drawSafeText(page, fonts, 'Reference No.', 20.6, refY, 7.9, false, inkColor, 'left', 80);
+    drawSafeText(page, fonts, ':', 126.9, refY, 7.9, false, inkColor, 'left', 10);
+    if (data.referenceNo) {
+      drawSafeText(page, fonts, String(data.referenceNo), 133.6, refY, 7.4, false, inkColor, 'left', 150);
+    }
+    drawSafeText(page, fonts, 'IGM No.', 20.6, igmY, 7.9, false, inkColor, 'left', 70);
+    drawSafeText(page, fonts, ':', 126.9, igmY, 7.9, false, inkColor, 'left', 10);
+    if (data.igmNo) {
+      drawSafeText(page, fonts, String(data.igmNo), 133.6, igmY, 7.4, false, inkColor, 'left', 150);
+    }
+    const incoY = 576.0 - invoiceMetaShiftAt(page, 576.0);
+    if (incoY < igmY - 6) {
+      drawSafeText(page, fonts, 'INCO Terms', 20.6, incoY, 7.9, false, inkColor, 'left', 80);
+      drawSafeText(page, fonts, ':', 126.9, incoY, 7.9, false, inkColor, 'left', 10);
+      if (data.incoterm) {
+        drawSafeText(page, fonts, String(data.incoterm), 133.6, incoY, 7.4, false, inkColor, 'left', 150);
+      }
+    }
+    const headerShift = invoiceChargeBlockShiftAmount(page);
+    const currencyY = 533.6 - headerShift;
+    page.drawRectangle({ x: 538, y: currencyY - 2, width: 40, height: 12, color: rgb(154 / 255, 215 / 255, 255 / 255) });
+    if (live) {
+      drawSafeText(page, fonts, `(${live})`, 549, currencyY, 7.2, true, inkColor, 'left', 32);
+    }
+    page.drawRectangle({ x: 530, y: currencyY - 42, width: 48, height: 14, color: rgb(1, 1, 1) });
+    // Cargo follows the footer shift. Adding the charge-block shift painted
+    // Volume labels under the cargo row and left the header cell blank.
+    // Live Format-5 cargo header follows the charge-block shift, not the larger footer shift.
+    const cargoDrop = invoiceChargeBlockShiftAmount(page) || invoiceFooterShiftAmount(page, 'y');
+    const cargoHeaderY = 361.8 - (cargoDrop > 0.6 ? cargoDrop : 0);
+    page.drawRectangle({
+      x: 428,
+      y: cargoHeaderY - 3,
+      width: 150,
+      height: 13,
+      color: rgb(1, 1, 1),
+    });
+    page.drawRectangle({
+      x: 428,
+      y: 312,
+      width: 150,
+      height: 16,
+      color: rgb(1, 1, 1),
+    });
+    page.drawRectangle({
+      x: 430.2,
+      y: cargoHeaderY - 2.4,
+      width: 147.4,
+      height: 11.2,
+      color: rgb(154 / 255, 215 / 255, 255 / 255),
+    });
+    drawSafeText(page, fonts, 'Volume (CBM)', 434.8, cargoHeaderY, 6.6, true, inkColor, 'left', 70);
+    drawSafeText(page, fonts, 'Volume Weight', 510.7, cargoHeaderY, 6.6, true, inkColor, 'left', 64);
+    const cargoValueY5 = cargoHeaderY - 14.2;
+    if (data.measurement) {
+      drawSafeText(page, fonts, String(data.measurement), 449.4, cargoValueY5, 7.2, false, inkColor, 'left', 48);
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA$/i.test(face.code)) {
+    page.drawRectangle({ x: 16, y: 538, width: 562, height: 46, color: rgb(1, 1, 1) });
+    const line = (data.lines || [])[0];
+    const rowY = 568.7;
+    if (line) {
+      drawSafeText(page, fonts, String(line.description || ''), 18.9, rowY, 7.2, false, inkColor, 'left', 92);
+      if (line.qty) drawSafeText(page, fonts, String(line.qty), 116.8, rowY, 7.2, false, inkColor, 'left', 16);
+      const rate = invoiceChargeUnitRate(line);
+      if (rate) drawSafeText(page, fonts, rate, 128, rowY, 7.2, false, inkColor, 'left', 42);
+      const cur = String(line.currency || live || '').trim();
+      if (cur) drawSafeText(page, fonts, cur, 175.6, rowY, 7.2, false, inkColor, 'left', 28);
+      const ex = invoiceChargeExchangeRate(line, data);
+      if (ex) drawSafeText(page, fonts, ex, 210.9, rowY, 7.2, false, inkColor, 'left', 40);
+      if (line.amount) {
+        drawSafeText(page, fonts, String(line.amount), 248, rowY, 7.2, false, inkColor, 'right', 42);
+        // Right align ends at x + width. 533 + 42 stays inside the pin rule at 577.
+        page.drawRectangle({ x: 536, y: rowY - 2, width: 56, height: 12, color: rgb(1, 1, 1) });
+        drawSafeText(page, fonts, String(line.amount), 533, rowY, 7.0, false, inkColor, 'right', 42);
+        page.drawLine({
+          start: { x: 577.4, y: 556 },
+          end: { x: 577.4, y: 612 },
+          thickness: 0.5,
+          color: rgb(0.15, 0.15, 0.18),
+        });
+      }
+    }
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/15,?800\.00|Rupee Fifteen|Rupee Seventeen/i.test(raw)) continue;
+      page.drawRectangle({
+        x: (run[1] || 0) - 2,
+        y: (run[2] || 0) - 2,
+        width: Math.max(48, raw.length * 4.6),
+        height: 11,
+        color: rgb(1, 1, 1),
+      });
+    }
+    const total = invoiceLiveChargeTotal(data);
+    const words = invoiceAmountInWords(total, live || 'AED');
+    page.drawRectangle({ x: 250, y: 418, width: 328, height: 78, color: rgb(1, 1, 1) });
+    if (words) {
+      drawSafeText(page, fonts, words, 297.6, 454.9, 7.4, false, inkColor, 'left', 220);
+    }
+    if (total) {
+      page.drawRectangle({ x: 536, y: 450, width: 56, height: 28, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, total, 527, 454.9, 7.2, true, inkColor, 'right', 48);
+      drawSafeText(page, fonts, `Sub Total : ${total}`, 468, 442.5, 7.2, false, inkColor, 'left', 106);
+    }
+    const headerInk = inkColor;
+    drawSafeText(page, fonts, 'SAC', 79.5, 602.4, 6.2, true, headerInk, 'left', 20);
+    drawSafeText(page, fonts, 'Code', 77.9, 593.4, 6.2, true, headerInk, 'left', 22);
+    drawSafeText(page, fonts, 'Ex.Rate', 211.3, 596.4, 6.4, true, headerInk, 'left', 34);
+    const taxBlue = rgb(154 / 255, 215 / 255, 255 / 255);
+    page.drawRectangle({ x: 430, y: 426.4, width: 146, height: 12, color: taxBlue });
+    page.drawRectangle({ x: 430, y: 404, width: 146, height: 22.4, color: rgb(1, 1, 1) });
+    for (const y of [438.4, 426.4, 415.2, 404]) {
+      page.drawLine({ start: { x: 430, y }, end: { x: 576, y }, thickness: 0.5, color: rgb(0.15, 0.15, 0.18) });
+    }
+    for (const x of [430, 512, 576]) {
+      page.drawLine({ start: { x, y: 404 }, end: { x, y: 438.4 }, thickness: 0.5, color: rgb(0.15, 0.15, 0.18) });
+    }
+    drawSafeText(page, fonts, 'Tax', 469.4, 430.2, 7.4, true, inkColor, 'left', 36);
+    drawSafeText(page, fonts, `Amount (${live || 'INR'})`, 520.2, 430.2, 7.2, true, inkColor, 'left', 52);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_9_/i.test(face.code)) {
+    const demo = [
+      [/^:?\s*LCL$/i, String(data.loadType || '').trim()],
+      [/^:?\s*CASH$/i, ''],
+      [/^:?\s*PREPAID$/i, String(data.freightTermsNote || '').trim()],
+      [/^:?\s*ORIGINAL$/i, ''],
+    ] as const;
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      const hit = demo.find(([pattern]) => pattern.test(raw));
+      if (!hit || hit[1]) continue;
+      const pinY = run[2] || 0;
+      for (const y of [pinY, pinY - invoiceFooterShiftAmount(page, 'y'), pinY - invoiceMetaShiftAt(page, pinY)]) {
+        page.drawRectangle({
+          x: (run[1] || 0) - 1,
+          y: y - 2,
+          width: Math.max(36, raw.length * 6),
+          height: 11,
+          color: rgb(1, 1, 1),
+        });
+      }
+    }
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_14_INVOICE$/i.test(face.code)) {
+    finishInvoiceFormat14CargoAndCharges(page, fonts, face, data);
+  }
+
+  if (/^INVOICE_REPORT_FORMAT_7_/i.test(face.code)) {
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/776\.750|815\.590|Eight Hundred Fifteen|Seven Hundred Seventy|^CASH$/i.test(raw)) continue;
+      page.drawRectangle({
+        x: (run[1] || 0) - 2,
+        y: (run[2] || 0) - 2,
+        width: Math.max(36, raw.length * 4.8),
+        height: 11,
+        color: rgb(1, 1, 1),
+      });
+    }
+    const total = invoiceLiveChargeTotal(data);
+    const words = invoiceAmountInWords(total, live || 'AED');
+    if (words) {
+      drawSafeText(page, fonts, words, 248, 484.4, 8, false, inkColor, 'left', 250);
+      drawSafeText(page, fonts, words, 287.9, 431.4, 8, false, inkColor, 'left', 230);
+    }
+    if (total) {
+      page.drawRectangle({ x: 528, y: 478, width: 50, height: 16, color: rgb(1, 1, 1) });
+      page.drawRectangle({ x: 528, y: 424, width: 50, height: 16, color: rgb(1, 1, 1) });
+      page.drawRectangle({ x: 458, y: 466, width: 120, height: 14, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, total, 522, 484.4, 7.4, true, inkColor, 'right', 52);
+      drawSafeText(page, fonts, `Sub Total : ${total}`, 501.2, 470.9, 7.2, false, inkColor, 'left', 74);
+      drawSafeText(page, fonts, total, 522, 431.4, 7.4, true, inkColor, 'right', 52);
+    }
+    const taxRun = facePage.texts.find((run) => /^Tax$/i.test(String(run[0] || '').trim()));
+    const taxY = taxRun?.[2] || 456.2;
+    page.drawRectangle({
+      x: 446,
+      y: taxY - 4.2,
+      width: 132,
+      height: 16.4,
+      color: rgb(32 / 255, 112 / 255, 176 / 255),
+    });
+    page.drawRectangle({ x: 446, y: 446.4, width: 132, height: 8, color: rgb(1, 1, 1) });
+    drawSafeText(page, fonts, 'Tax', taxRun?.[1] || 488.4, taxY, 7.2, true, rgb(1, 1, 1), 'left', 28);
+    drawSafeText(page, fonts, `Amount (${live || 'AED'})`, 519.1, taxY, 7.0, true, rgb(1, 1, 1), 'left', 54);
+    stampInvoiceComputerGeneratedLine(page, fonts, 159.6, 236.3);
+    page.drawRectangle({ x: 14, y: 238, width: 560, height: 36, color: rgb(1, 1, 1) });
+    const office = String(data.companyAddress || '').trim();
+    if (office) {
+      const officeLines: string[] = [];
+      let officeCur = '';
+      for (const word of office.split(/\s+/).filter(Boolean)) {
+        const next = officeCur ? `${officeCur} ${word}` : word;
+        if (!officeCur || fonts.latin.widthOfTextAtSize(next, 7) <= 540) officeCur = next;
+        else {
+          officeLines.push(officeCur);
+          officeCur = word;
+        }
+      }
+      if (officeCur) officeLines.push(officeCur);
+      officeLines.slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 16.6, 261.2 - index * 9, 7.0, false, inkColor, 'left', 540);
+      });
+    }
+    stampInvoiceComputerGeneratedLine(page, fonts, 159.6, 236.3);
+  }
+
+  wipeInvoicePinDemoRuns(page, face, data);
+  if (/^INVOICE_REPORT_FORMAT_14_INVOICE$/i.test(face.code)) {
+    finishInvoiceFormat14CargoAndCharges(page, fonts, face, data);
+  }
+  finishInvoiceFormat20Face(page, fonts, face, data);
+  finishInvoiceFormat3MetaPanel(page, fonts, face, data);
+  finishInvoiceFormat10Narration(page, fonts, face, data);
+  finishInvoiceFormat12Preprinted(page, fonts, face, data);
+  finishInvoiceFormat16ChargeRow(page, fonts, face, data);
+  restampInvoiceLiveCurrencyLabels(page, fonts, face, data);
+  void frame;
+}
+
+function stampInvoiceFormat6LetterheadContacts(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!/^FG_INVOICE_FORMAT6_RPM_REF_691$|^INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA$/i.test(face.code)) {
+    return;
+  }
+  const email = String(data.companyEmail || '').trim();
+  if (!email) return;
+  const officialFormat6 = /^INVOICE_REPORT_FORMAT_6_SIMPLE_INVOICE_INDIA$/i.test(face.code);
+  // Official Format-6 title bar starts near 775.5. FG Format-6 title bar starts near 764.
+  const emailY = officialFormat6 ? 780.7 : 771.6;
+  if (officialFormat6) {
+    // Earlier contact rows used a 6.2pt step and stacked on each other above the title bar.
+    page.drawRectangle({ x: 292, y: 776.4, width: 300, height: 30.2, color: rgb(1, 1, 1) });
+    const address = String(data.companyAddress || '')
+      .split(/\n+/)
+      .map((part) => part.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+      .join(', ');
+    const addressLines: string[] = [];
+    let addressCur = '';
+    for (const word of address.split(/\s+/).filter(Boolean)) {
+      const next = addressCur ? `${addressCur} ${word}` : word;
+      if (!addressCur || fonts.latin.widthOfTextAtSize(next, 6.6) <= 276) addressCur = next;
+      else {
+        addressLines.push(addressCur);
+        addressCur = word;
+      }
+    }
+    if (addressCur) addressLines.push(addressCur);
+    const phone = String(data.companyPhone || '').trim();
+    const stack = [addressLines[0] || '', addressLines.slice(1).join(' '), phone, email].filter(Boolean);
+    const pinYs = [798.8, 791.2, 785.6, 780.7];
+    stack.slice(0, 4).forEach((line, index) => {
+      // drawSafeText right edge is x + width, so start at 299 to finish on 575.
+      drawSafeText(page, fonts, line, 299, pinYs[index]!, 6.6, false, rgb(0.05, 0.05, 0.08), 'right', 276);
+    });
+  } else {
+    drawSafeText(page, fonts, email, 575, emailY, 7.2, false, rgb(0.05, 0.05, 0.08), 'right', 270);
+  }
+  const trnx = face.pages[0]?.texts.find((run) => /Trnx\s*Cur/i.test(String(run[0] || '')));
+  const live = String(data.currencyCode || data.currency || '').trim();
+  if (trnx && live) {
+    const raw = String(trnx[0] || '');
+    page.drawRectangle({
+      x: (trnx[1] || 370) - 1,
+      y: (trnx[2] || 0) - 2,
+      width: 78,
+      height: 11,
+      color: rgb(1, 1, 1),
+    });
+    drawSafeText(
+      page,
+      fonts,
+      /INR/i.test(raw) ? raw.replace(/INR/i, live) : `Trnx Cur :${live}`,
+      trnx[1] || 370,
+      trnx[2] || 0,
+      7.6,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      80,
+    );
+  }
+}
+
+function clearInvoicePinGstTitle(
+  page: PDFPage,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  if (invoiceFaceIsRotated(face)) return;
+  for (const run of face.pages[0]?.texts || []) {
+    const raw = String(run[0] || '').trim();
+    if (!/^GST\s*NO\b/i.test(raw)) continue;
+    page.drawRectangle({
+      x: (run[1] || 0) - 4,
+      y: (run[2] || 0) - 2,
+      width: Math.max(80, raw.length * 6),
+      height: 12,
+      color: resolveInvoiceTitleBandFill(face.pages[0]!, run[2] || 0)?.color || rgb(0.15, 0.53, 0.79),
+    });
+  }
+}
+
+function stampInvoiceFormat3CollectionAddress(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  const label = face.pages[0]?.texts.find((run) =>
+    /^Collection Branch Address$/i.test(String(run[0] || '').trim()),
+  );
+  const shift = invoiceFooterShiftAmount(page, 'y');
+  const labelY = (label?.[2] || 169.5) - shift;
+  // Pin fills this slot with the branch address. Use the live org address only.
+  page.drawRectangle({
+    x: 14,
+    y: labelY - 28,
+    width: 250,
+    height: 26,
+    color: rgb(1, 1, 1),
+  });
+  const address = String(data.companyAddress || '').trim();
+  if (!address) return;
+  const lines: string[] = [];
+  let cur = '';
+  for (const part of address.split(',').map((item) => item.trim()).filter(Boolean)) {
+    const next = cur ? `${cur}, ${part}` : part;
+    if (!cur || fonts.latin.widthOfTextAtSize(next, 7.2) <= 230) cur = next;
+    else {
+      lines.push(cur);
+      cur = part;
+    }
+  }
+  if (cur) lines.push(cur);
+  lines.slice(0, 3).forEach((line, index) => {
+    drawSafeText(
+      page,
+      fonts,
+      line,
+      16.6,
+      labelY - 12 - index * 9,
+      7.2,
+      false,
+      rgb(0.05, 0.05, 0.08),
+      'left',
+      236,
+    );
+  });
+}
+
+function finishInvoiceFormat8Face(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  const facePage = face.pages[0];
+  if (!facePage) return;
+  // Cleanup stamps the English charge header at 416.3. Arabic lines follow the
+  // pin offsets under that baseline, and the column rules start below them.
+  const englishY = 416.3;
+  const arabic1 = 406.9;
+  const arabic2 = 397.5;
+  const arabic3 = 389.2;
+  const ruleTop = 386.4;
+  const ruleFloor = 370.2;
+  const headerTop = 428.8;
+  page.drawRectangle({
+    x: 16.2,
+    y: ruleTop,
+    width: 561.4,
+    height: headerTop - ruleTop,
+    color: rgb(1, 1, 1),
+  });
+  const english: Array<[string, number, number]> = [
+    ['Charge Description', 67.1, 108],
+    ['.Curr', 178.7, 28],
+    ['Rate Per Unit', 213, 50],
+    ['Unit', 266.8, 26],
+    ['Curr. Amount', 295.4, 68],
+    ['/ROE', 369.9, 28],
+    ['Total Price', 403.6, 40],
+    ['VAT%', 444.2, 28],
+    ['VAT', 490.4, 22],
+    ['Total', 557.5, 28],
+  ];
+  for (const [label, x, maxW] of english) {
+    drawSafeText(page, fonts, label, x, englishY, 6.8, false, inkColor, 'left', maxW);
+  }
+  const arabic: Array<[string, number, number, number]> = [
+    ['بيان الرسوم', 126.9, arabic1, 100],
+    ['العملة', 194.6, arabic1, 24],
+    ['السعر لكل', 255, arabic1, 44],
+    ['وحدة', 255, arabic2, 44],
+    ['وحدة', 280.3, arabic1, 20],
+    ['مبلغ العملة', 337, arabic1, 42],
+    ['سعر', 387, arabic1, 24],
+    ['الصرف', 387, arabic2, 24],
+    ['excl. VAT', 437, arabic1, 34],
+    ['السعر الجمالي', 437, arabic2, 34],
+    ['بدون الضريبة', 437, arabic3, 34],
+    ['الضريبة', 464, arabic1, 23],
+    ['%', 464, arabic2, 16],
+    ['Amount', 504, arabic1, 24],
+    ['قيمة', 504, arabic2, 23],
+    ['الضريبة', 504, arabic3, 23],
+    ['المجموع', 573, arabic1, 40],
+    [String(data.currencyCode || data.currency || 'AED').trim().toUpperCase() || 'AED', 573, arabic2, 28],
+  ];
+  for (const [label, right, y, boxW] of arabic) {
+    const latin = !/[\u0600-\u06FF]/.test(label);
+    drawSafeText(page, fonts, label, right - boxW, y, latin ? 6.2 : 6.4, false, inkColor, 'right', boxW);
+  }
+  // Leave the live charge row in place. A second stamp doubled 12,000.00.
+  for (const x of [16, 168, 208, 258, 292, 360, 400, 438, 478, 530, 578]) {
+    page.drawLine({
+      start: { x, y: headerTop },
+      end: { x, y: ruleFloor },
+      thickness: 0.45,
+      color: rgb(0.2, 0.2, 0.22),
+    });
+  }
+  for (const y of [headerTop, ruleTop, ruleFloor]) {
+    page.drawLine({
+      start: { x: 16, y },
+      end: { x: 578, y },
+      thickness: y === ruleFloor ? 0.6 : 0.45,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+  }
+  const chargeLines = (data.lines || []).filter((line) =>
+    String(line.description || line.amount || '').trim(),
+  );
+  chargeLines.slice(0, 2).forEach((line, index) => {
+    const y = 376.4 - index * 10;
+    drawSafeText(page, fonts, String(line.description || ''), 23, y, 7.2, false, inkColor, 'left', 140);
+    const cur = String(line.currency || data.currencyCode || data.currency || '').trim();
+    if (cur) drawSafeText(page, fonts, cur, 178.7, y, 7.2, false, inkColor, 'left', 26);
+    const rate = invoiceChargeUnitRate(line);
+    if (rate) drawSafeText(page, fonts, rate, 213, y, 7.2, false, inkColor, 'left', 42);
+    if (line.qty) drawSafeText(page, fonts, String(line.qty), 266.8, y, 7.2, false, inkColor, 'left', 18);
+    if (line.amount) {
+      drawSafeText(page, fonts, String(line.amount), 295.4, y, 7.2, false, inkColor, 'left', 48);
+      drawSafeText(page, fonts, String(line.amount), 530, y, 7.2, false, inkColor, 'right', 42);
+    }
+    const ex = invoiceChargeExchangeRate(line, data);
+    if (ex) drawSafeText(page, fonts, ex, 369.9, y, 7.2, false, inkColor, 'left', 28);
+  });
+  const remarks = facePage.texts.find((run) => /^Remarks\b/i.test(String(run[0] || '').trim()));
+  const remarksY = (remarks?.[2] || 466.5) - invoiceMetaShiftAt(page, remarks?.[2] || 466.5);
+  const chargeRunY = facePage.texts
+    .filter((run) => /^Charge Description\b/i.test(String(run[0] || '').trim()))
+    .map((run) => run[2] || 0)
+    .sort((a, b) => b - a)[0];
+  const headerClear =
+    chargeRunY != null ? chargeRunY - invoiceChargeBlockShiftAmount(page) + 14 : remarksY;
+  const drawY = Math.max(remarksY, headerClear + 3);
+  page.drawRectangle({ x: 16, y: drawY - 3, width: 560, height: 13, color: rgb(1, 1, 1) });
+  drawSafeText(page, fonts, 'Remarks', 23, drawY, 7.4, false, inkColor, 'left', 52);
+  drawSafeText(page, fonts, ':', 78, drawY, 7.4, false, inkColor, 'left', 10);
+  if (data.remarks) {
+    drawSafeText(page, fonts, String(data.remarks), 92, drawY, 7.2, false, inkColor, 'left', 190);
+  }
+  drawSafeText(page, fonts, 'Narration', 302, drawY, 7.4, false, inkColor, 'left', 70);
+  drawSafeText(page, fonts, ':', 380.4, drawY, 7.4, false, inkColor, 'left', 10);
+  if (data.narration) {
+    drawSafeText(page, fonts, String(data.narration), 388, drawY, 7.2, false, inkColor, 'left', 180);
+  }
+  stampInvoiceComputerGeneratedLine(page, fonts, 168.4, 43.8);
+  stampInvoiceBoundBankMarkers(page, fonts, face, data);
+}
+
+function polishInvoiceBoundFaces(
+  page: PDFPage,
+  fonts: FaceFonts,
+  face: OfficialMeasuredFace,
+  data: OfficialFaceData,
+): void {
+  if (!data.entityBound) return;
+  const inkColor = rgb(0.05, 0.05, 0.08);
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
+    // Pin and shifted Vsl / Reference were both painted, so the values looked struck through.
+    const meta4 = invoiceMetaShiftAt(page, 607.7);
+    const vslY = 607.7 - meta4;
+    const refY = 594.7 - meta4;
+    page.drawRectangle({ x: 300, y: 576, width: 272, height: 40, color: rgb(1, 1, 1) });
+    drawSafeText(page, fonts, 'Vsl / Voyage', 304, vslY, 7.6, false, inkColor, 'left', 72);
+    drawSafeText(page, fonts, ':', 378, vslY, 7.6, false, inkColor, 'left', 10);
+    if (data.vesselFlight) {
+      drawSafeText(page, fonts, String(data.vesselFlight), 396, vslY, 7.4, false, inkColor, 'left', 150);
+    }
+    drawSafeText(page, fonts, 'Reference No.', 304, refY, 7.6, false, inkColor, 'left', 74);
+    drawSafeText(page, fonts, ':', 378, refY, 7.6, false, inkColor, 'left', 10);
+    if (data.referenceNo) {
+      drawSafeText(page, fonts, String(data.referenceNo), 396, refY, 7.4, false, inkColor, 'left', 150);
+    }
+    restrokeInvoicePortraitChargeGrid(
+      page,
+      [20, 187, 227, 249, 289, 346, 376, 437, 495, 575],
+      533.2,
+      506.4,
+      [533.2, 520.2, 506.4],
+    );
+    const charge = (data.lines || [])[0];
+    if (charge) {
+      const cur = String(charge.currency || data.currencyCode || data.currency || '').trim();
+      page.drawRectangle({ x: 496, y: 508.2, width: 78, height: 12.4, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, String(charge.qty || ''), 211.7, 513.5, 7.4, false, inkColor, 'left', 16);
+      if (cur) drawSafeText(page, fonts, cur, 230, 513.5, 7.2, false, inkColor, 'left', 18);
+      drawSafeText(page, fonts, invoiceChargeExchangeRate(charge, data), 252, 513.5, 6.6, false, inkColor, 'left', 34);
+      drawSafeText(page, fonts, invoiceChargeUnitRate(charge), 291.5, 513.5, 7, false, inkColor, 'right', 52);
+      drawSafeText(page, fonts, String(charge.amount || ''), 370, 513.5, 7.2, false, inkColor, 'right', 52);
+      drawSafeText(page, fonts, String(charge.amount || ''), 498, 513.5, 7.2, false, inkColor, 'right', 72);
+      page.drawRectangle({ x: 576.5, y: 508, width: 16, height: 12, color: rgb(1, 1, 1) });
+    }
+    const headers: Array<[string, number, number]> = [
+      ['Charge', 22, 80],
+      ['Qty', 211.7, 22],
+      ['Cur.', 230, 24],
+      ['Ex.Rate', 257.7, 36],
+      ['Amount / Qty', 293.8, 54],
+      ['Tax %', 350.9, 32],
+      ['FCY Amount', 386.6, 62],
+      ['VAT', 457, 28],
+      ['Amount (AED)', 500, 72],
+    ];
+    for (const [label, x, maxW] of headers) {
+      drawSafeText(page, fonts, label, x, 524.3, 7.2, false, inkColor, 'left', maxW);
+    }
+    const mbl4 = String(data.mblNo || data.mawbNo || '').trim();
+    const mblLabel = face.pages[0]?.texts.find((run) => /^MBL\s*No/i.test(String(run[0] || '').trim()));
+    const mblY = mblLabel?.[2] || 634.3;
+    page.drawRectangle({ x: 98, y: mblY - 2, width: 190, height: 12, color: rgb(1, 1, 1) });
+    if (mbl4) {
+      drawSafeText(page, fonts, mbl4, 100.9, mblY, 7.6, false, inkColor, 'left', 180);
+    }
+    const subtotal4 = invoiceLiveChargeTotal(data);
+    if (subtotal4) {
+      const subY = 467.2 - invoiceFooterShiftAmount(page, 'y');
+      page.drawRectangle({ x: 430, y: subY - 16, width: 148, height: 28, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, 'Sub Total :', 430, subY, 8, false, inkColor, 'left', 70);
+      drawSafeText(page, fonts, subtotal4, 510, subY, 8, true, inkColor, 'right', 62);
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_7_/i.test(face.code)) {
+    const shift7 = invoiceFooterShiftAmount(page, 'y');
+    restrokeInvoicePortraitChargeGrid(
+      page,
+      [16, 182.2, 245, 295.9, 351.8, 409.5, 465.5, 521.4, 578],
+      606.0 - shift7,
+      559.6 - shift7,
+      [606.0 - shift7, 582.8 - shift7, 559.6 - shift7],
+    );
+  }
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    stampInvoiceFormat5ChargeRow(page, fonts, data);
+  }
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) {
+    const taxTotal = invoiceLiveChargeTotal(data);
+    if (taxTotal) {
+      // Shifted tax header sits at y 442.1. Pin baseline 457.9 landed above that box.
+      page.drawRectangle({ x: 508, y: 452, width: 70, height: 14, color: rgb(1, 1, 1) });
+      page.drawRectangle({ x: 508, y: 426, width: 68, height: 12, color: rgb(1, 1, 1) });
+      // Earlier total sat on the Volume Weight header and ran off the page edge.
+      page.drawRectangle({ x: 500, y: 408, width: 86, height: 16, color: rgb(1, 1, 1) });
+      page.drawRectangle({
+        x: 479,
+        y: 410.5,
+        width: 98.4,
+        height: 10.7,
+        color: rgb(34 / 255, 133 / 255, 200 / 255),
+      });
+      drawSafeText(page, fonts, taxTotal, 516, 431.4, 7.4, false, inkColor, 'left', 56);
+      drawSafeText(page, fonts, 'Volume Weight', 502, 412.8, 7.2, true, rgb(1, 1, 1), 'left', 72);
+    }
+    // Keep the tax amount inside the Amount cell, clear of the right rule.
+    if (taxTotal) {
+      page.drawRectangle({ x: 508, y: 426.2, width: 68, height: 12.4, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, taxTotal, 524, 431.4, 7.2, false, inkColor, 'left', 46);
+      // Charge-row amount was clipped by the tax wipe. Put the full figure back
+      // inside the Amount column, left of the table rule.
+      page.drawRectangle({ x: 512, y: 478.5, width: 60, height: 12, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, taxTotal, 514, 484, 7.2, false, inkColor, 'right', 54);
+      // Leftover pin amount and a closing paren sat past the charge rule.
+      page.drawRectangle({ x: 566, y: 448, width: 28, height: 22, color: rgb(1, 1, 1) });
+      page.drawRectangle({ x: 568, y: 476, width: 24, height: 16, color: rgb(1, 1, 1) });
+      page.drawLine({
+        start: { x: 575, y: 498 },
+        end: { x: 575, y: 448 },
+        thickness: 0.6,
+        color: rgb(0.15, 0.15, 0.18),
+      });
+    }
+    const words3 = invoiceAmountInWords(
+      taxTotal,
+      String(data.currencyCode || data.currency || 'AED'),
+    );
+    if (words3) {
+      page.drawRectangle({ x: 180, y: 422, width: 300, height: 14, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, words3, 210, 434.5, 7.6, false, inkColor, 'left', 270);
+    }
+    // Unshifted Job No. sat on the wrapped Shipper line and clipped "Peoples".
+    const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
+    if (shipper) {
+      const panel = rgb(177 / 255, 224 / 255, 1);
+      page.drawRectangle({ x: 404, y: 636, width: 176, height: 24, color: panel });
+      page.drawRectangle({ x: 372, y: 636.5, width: 36, height: 12, color: panel });
+      const shipLines: string[] = [];
+      let shipCur = '';
+      for (const word of shipper.split(/\s+/)) {
+        const next = shipCur ? `${shipCur} ${word}` : word;
+        if (!shipCur || fonts.latin.widthOfTextAtSize(next, 6.6) <= 158) shipCur = next;
+        else {
+          shipLines.push(shipCur.replace(/,\s*$/, ''));
+          shipCur = word.replace(/^,\s*/, '');
+        }
+      }
+      if (shipCur) shipLines.push(shipCur);
+      shipLines.slice(0, 2).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 408.9, 650.6 - index * 7.4, 6.6, false, inkColor, 'left', 160);
+      });
+    }
+    page.drawRectangle({ x: 576.5, y: 386, width: 18, height: 68, color: rgb(1, 1, 1) });
+    page.drawRectangle({
+      x: 479,
+      y: 410.5,
+      width: 96,
+      height: 10.7,
+      color: rgb(34 / 255, 133 / 255, 200 / 255),
+    });
+    drawSafeText(page, fonts, 'Volume Weight', 501.9, 412.8, 6.8, true, rgb(1, 1, 1), 'left', 68);
+    page.drawLine({
+      start: { x: 575, y: 448 },
+      end: { x: 575, y: 388 },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    // Chip footer clips the user email and the printed timestamp. Restate both
+    // inside the blue and amber bars.
+    page.drawRectangle({ x: 16, y: 30.2, width: 206, height: 11, color: rgb(15 / 255, 77 / 255, 150 / 255) });
+    page.drawRectangle({ x: 228, y: 30.2, width: 174, height: 11, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    const footerInk = rgb(1, 1, 1);
+    drawSafeText(page, fonts, 'User :', 20, 33.9, 6.6, false, footerInk, 'left', 42);
+    const printedBy3 = String(data.printedBy || data.companyEmail || '').trim();
+    if (printedBy3) {
+      drawSafeText(page, fonts, printedBy3, 64, 33.9, 6.4, false, footerInk, 'left', 152);
+    }
+    drawSafeText(page, fonts, 'Printed Date :', 232, 33.9, 6.6, false, footerInk, 'left', 68);
+    const printedDate3 = String(data.printedDate || defaultPrintedDate()).trim();
+    if (printedDate3) {
+      drawSafeText(page, fonts, printedDate3, 302, 33.9, 6.4, false, footerInk, 'left', 96);
+    }
+  }
+  stampInvoicePaymentDisclaimerOnce(page, fonts, face, data);
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) {
+    // Payment wipe covers the shifted bank address. Put the org block back
+    // inside the left column, clear of ACCOUNT / SWIFT.
+    const shift = invoiceFooterShiftAmount(page, 'y');
+    page.drawRectangle({
+      x: 14,
+      y: 322 - shift,
+      width: 138,
+      height: 42,
+      color: rgb(1, 1, 1),
+    });
+    stampInvoiceFormat3BankLeft(page, fonts, face, data);
+    for (const [label, pinY] of [
+      ['ACCOUNT', 355],
+      ['SWIFT ID', 345.4],
+      ['WIRE TRANSFER ROUTING', 335.8],
+      ['ACH/DOMESTIC/ABA ROUTING', 326.1],
+    ] as const) {
+      drawSafeText(page, fonts, label, 155.9, pinY - shift, 7.4, false, inkColor, 'left', 120);
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
+    // Pin bank restamp was covering the wire heading. Keep the dropped block
+    // and put Terms / wire back above it.
+    const shift = invoiceFooterShiftAmount(page, 'y');
+    const cargoBand8 = resolveInvoiceMeasuredCargoBand(face.pages[0]!);
+    const containers = String(data.containerNo || '')
+      .split(/[,;|/]+/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const cargoHeaderY = (cargoBand8?.headerY || 330.4) - shift;
+    const cargoFloor = cargoHeaderY - 14 - Math.max(0, containers.length - 1) * 9.1 - 6;
+    const termsY8 = cargoFloor - 14;
+    const wireY8 = cargoFloor - 28;
+    page.drawRectangle({
+      x: 18,
+      y: wireY8 - 3,
+      width: 540,
+      height: Math.max(16, cargoFloor - wireY8 + 1),
+      color: rgb(1, 1, 1),
+    });
+    drawSafeText(page, fonts, 'Terms and conditions', 25, termsY8, 8, true, inkColor, 'left', 180);
+    drawSafeText(
+      page,
+      fonts,
+      'ELECTRONIC & WIRE TRANSFER INFORMATION',
+      25,
+      wireY8,
+      8,
+      true,
+      inkColor,
+      'left',
+      280,
+    );
+    const bankLines = [
+      String(data.companyName || '').trim(),
+      ...String(data.companyAddress || '')
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+    ].filter(Boolean);
+    const packed: string[] = [];
+    let cur = '';
+    for (const part of bankLines) {
+      const next = cur ? `${cur}, ${part}` : part;
+      // Last polish pass. 152 matches the bank stamp so "Dubai, AE" stays together.
+      if (!cur || fonts.latin.widthOfTextAtSize(next, 7) <= 152) cur = next;
+      else {
+        packed.push(cur);
+        cur = part;
+      }
+    }
+    if (cur) packed.push(cur);
+    const bankY = wireY8 - 12;
+    page.drawRectangle({ x: 18, y: wireY8 - 42, width: 540, height: 36, color: rgb(1, 1, 1) });
+    packed.slice(0, 5).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 25, bankY - index * 8, 7, index === 0, inkColor, 'left', 152);
+    });
+    ['ACCOUNT', 'SWIFT ID', 'WIRE TRANSFER ROUTING', 'ACH/DOMESTIC/ABA ROUTING'].forEach((label, index) => {
+      drawSafeText(page, fonts, label, 185, bankY - index * 8, 7, false, inkColor, 'left', 168);
+    });
+  }
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    const wrap5 = (text: string, maxW: number) => {
+      const lines: string[] = [];
+      let cur = '';
+      for (const word of text.split(/\s+/).filter(Boolean)) {
+        const next = cur ? `${cur} ${word}` : word;
+        if (!cur || fonts.latin.widthOfTextAtSize(next, 6.2) <= maxW) cur = next;
+        else {
+          lines.push(cur);
+          cur = word;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    };
+    const shipper5 = (data.shipperLines || []).filter(Boolean).join(', ');
+    const consignee5 = (data.consigneeLines || []).filter(Boolean).join(', ');
+    const shipLines5 = shipper5 ? wrap5(shipper5, 156) : [];
+    const consLines5 = consignee5 ? wrap5(consignee5, 158) : [];
+    const extra = Math.max(0, Math.max(shipLines5.length, consLines5.length, 1) - 1);
+    const drop = extra * 7.2;
+    if (shipLines5.length || consLines5.length) {
+      page.drawRectangle({
+        x: 18,
+        y: 588,
+        width: 560,
+        height: 106,
+        color: rgb(1, 1, 1),
+      });
+      drawSafeText(page, fonts, 'Shipper', 20.6, 687.4, 7.9, false, inkColor, 'left', 70);
+      drawSafeText(page, fonts, ':', 126.9, 687.4, 7.9, false, inkColor, 'left', 10);
+      shipLines5.slice(0, 3).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 133.6, 687.4 - index * 7.1, 6.2, false, inkColor, 'left', 158);
+      });
+      drawSafeText(page, fonts, 'Consignee', 302.1, 687.4, 7.9, false, inkColor, 'left', 70);
+      drawSafeText(page, fonts, ':', 409, 687.4, 7.9, false, inkColor, 'left', 10);
+      consLines5.slice(0, 3).forEach((line, index) => {
+        drawSafeText(page, fonts, line, 415.7, 687.4 - index * 7.1, 6.2, false, inkColor, 'left', 160);
+      });
+      const meta5: Array<[string, string, number]> = [
+        ['Job No.', String(data.jobNumber || ''), 20.6],
+        ['Shipment No.', String(data.shipmentNumber || data.invoiceNumber || ''), 302.1],
+        ['MBL / MAWB No.', String(data.mblNo || data.mawbNo || ''), 20.6],
+        ['HBL / HAWB No.', String(data.hblNo || data.hawbNo || ''), 302.1],
+        ['Place of Receipt', String(data.placeOfReceipt || data.pol || ''), 20.6],
+        ['Port of Loading', String(data.portOfLoading || data.pol || ''), 302.1],
+        ['Port of Discharge', String(data.portOfDischarge || data.pod || ''), 20.6],
+        ['Place of Delivery', String(data.placeOfDelivery || data.pod || ''), 302.1],
+        ['Vessel / Voyage', String(data.vesselFlight || ''), 20.6],
+        ['ETD', String(data.etd || ''), 302.1],
+        ['Narration', String(data.narration || ''), 20.6],
+        ['ETA', String(data.eta || ''), 302.1],
+      ];
+      const metaY = [677.2, 677.2, 667, 667, 656.8, 656.8, 646.7, 646.7, 636.5, 636.5, 626.3, 626.3];
+      meta5.forEach(([label, value, x], index) => {
+        const y = metaY[index]! - drop;
+        const colonX = x < 200 ? 126.9 : 409;
+        const valueX = x < 200 ? 133.6 : 415.7;
+        drawSafeText(page, fonts, label, x, y, 7.6, false, inkColor, 'left', 96);
+        drawSafeText(page, fonts, ':', colonX, y, 7.6, false, inkColor, 'left', 10);
+        if (value) drawSafeText(page, fonts, value, valueX, y, 7.2, false, inkColor, 'left', 150);
+      });
+    }
+    // Grand total belongs on the words row under the tax box, not above the Tax bar.
+    const wordsTotal5 = invoiceLiveChargeTotal(data);
+    if (wordsTotal5) {
+      page.drawRectangle({ x: 500, y: 398, width: 78, height: 16, color: rgb(1, 1, 1) });
+      page.drawRectangle({ x: 500, y: 348, width: 78, height: 16, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, wordsTotal5, 508, 356.2, 8, true, inkColor, 'right', 66);
+    }
+    // Footer chips were clipping the printed-by and date glyphs.
+    page.drawRectangle({ x: 14, y: 16, width: 210, height: 16, color: rgb(15 / 255, 77 / 255, 150 / 255) });
+    page.drawRectangle({ x: 224, y: 16, width: 176, height: 16, color: rgb(247 / 255, 162 / 255, 28 / 255) });
+    page.drawRectangle({ x: 400, y: 16, width: 178, height: 16, color: rgb(196 / 255, 42 / 255, 42 / 255) });
+    const footerInk5 = rgb(1, 1, 1);
+    drawSafeText(page, fonts, 'Printed By :', 20, 21.5, 6.6, false, footerInk5, 'left', 62);
+    const printedBy5 = String(data.printedBy || data.companyEmail || '').trim();
+    if (printedBy5) {
+      drawSafeText(page, fonts, printedBy5, 84, 21.5, 6.2, false, footerInk5, 'left', 134);
+    }
+    drawSafeText(page, fonts, 'Printed Date :', 230, 21.5, 6.6, false, footerInk5, 'left', 68);
+    const printedDate5 = String(data.printedDate || defaultPrintedDate()).trim();
+    if (printedDate5) {
+      drawSafeText(page, fonts, printedDate5, 300, 21.5, 6.2, false, footerInk5, 'left', 94);
+    }
+    // Pin bank labels were drawn twice, so "Code" read as "Codle".
+    page.drawRectangle({ x: 14, y: 180, width: 72, height: 50, color: rgb(1, 1, 1) });
+    for (const [label, y] of [
+      ['Bank', 222.6],
+      ['A/c No', 213],
+      ['IBAN Code', 203.4],
+      ['Swift Code', 193.8],
+      ['Address', 184.2],
+    ] as const) {
+      drawSafeText(page, fonts, label, 15.5, y, 7.6, false, inkColor, 'left', 62);
+      drawSafeText(page, fonts, ':', 78, y, 7.6, false, inkColor, 'left', 10);
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
+    const arabicLabels: Array<[string, number, number, number]> = [
+      ['ﺍﻟﻌﻤﻴﻞ', 546.9, 710.5, 28],
+      ['ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ', 489.6, 642.3, 86],
+      ['ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ', 531.1, 628.3, 44],
+      ['ﺗﺎﺭﻳﺦ', 553.8, 616.3, 22],
+      ['ﺗﺎﺭﻳﺦ ﺍﻻﺳﺘﺤﻘﺎﻕ ﻟﻠﺪﻓﻊ', 501.5, 603.3, 74],
+    ];
+    for (const [label, x, y, maxW] of arabicLabels) {
+      drawSafeText(page, fonts, label, x, y, 8, false, inkColor, 'left', maxW);
+    }
+    const voyage = face.pages[0]?.texts.find((run) => /^Voyage\s*\/\s*Flight No/i.test(String(run[0] || '').trim()));
+    const voyagePinY = voyage?.[2] || 512.5;
+    const voyageY = voyagePinY - invoiceMetaShiftAt(page, voyagePinY);
+    // A tall wipe between the pin and shifted voyage rows erased Place of Origin
+    // and Final destination. Clear only those two label rows.
+    for (const y of [voyagePinY, voyageY]) {
+      page.drawRectangle({ x: 18, y: y - 3, width: 112, height: 12, color: rgb(1, 1, 1) });
+    }
+    drawSafeText(page, fonts, 'Voyage / Flight No.', 23, voyageY, 7.4, false, inkColor, 'left', 96);
+    drawSafeText(page, fonts, ':', 118, voyageY, 7.4, false, inkColor, 'left', 10);
+    const originRows: Array<[string, string]> = [
+      ['Place of Origin', String(data.placeOfReceipt || data.portOfLoading || data.pol || '')],
+      ['Final destination', String(data.placeOfDelivery || data.portOfDischarge || data.pod || '')],
+    ];
+    for (const [label, value] of originRows) {
+      const run = face.pages[0]?.texts.find((item) => String(item[0] || '').trim() === label);
+      const y = (run?.[2] || (label.startsWith('Place') ? 549.6 : 536.6)) - invoiceMetaShiftAt(page, run?.[2] || 549.6);
+      page.drawRectangle({ x: 18, y: y - 3, width: 250, height: 12, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, label, 23, y, 7.4, false, inkColor, 'left', 96);
+      drawSafeText(page, fonts, ':', 118, y, 7.4, false, inkColor, 'left', 10);
+      if (value) drawSafeText(page, fonts, value, 132, y, 7.4, false, inkColor, 'left', 140);
+    }
+    const weightY = 525.5 - invoiceMetaShiftAt(page, 525.5);
+    const etdY8 = 499.5 - invoiceMetaShiftAt(page, 499.5);
+    page.drawRectangle({ x: 384, y: weightY - 3, width: 150, height: 12, color: rgb(1, 1, 1) });
+    page.drawRectangle({ x: 384, y: etdY8 - 3, width: 150, height: 12, color: rgb(1, 1, 1) });
+    if (data.grossWeight) {
+      drawSafeText(page, fonts, String(data.grossWeight), 387.1, weightY, 7.4, false, inkColor, 'left', 80);
+    }
+    if (data.etd) {
+      drawSafeText(page, fonts, String(data.etd), 387.1, etdY8, 7.4, false, inkColor, 'left', 90);
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) {
+    finishInvoiceFormat3TaxAndCargo(page, fonts, face, data);
+  }
+  if (/^INVOICE_REPORT_FORMAT_5_/i.test(face.code)) {
+    restrokeInvoiceFormat5TaxBox(
+      page,
+      fonts,
+      String(data.currencyCode || data.currency || 'INR'),
+    );
+    const beneficiary = String(data.companyName || '').trim();
+    // Pin beneficiary sits above Bank. Live Bank labels were redrawn lower.
+    page.drawRectangle({ x: 14, y: 233.5, width: 300, height: 12, color: rgb(1, 1, 1) });
+    if (beneficiary) {
+      drawSafeText(
+        page,
+        fonts,
+        `Beneficiary Name: ${beneficiary}`,
+        15.5,
+        237.2,
+        7.6,
+        false,
+        inkColor,
+        'left',
+        270,
+      );
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
+    // A later wipe removed Total : and the leading A of AED on the words row.
+    const wordsY4 = 423.8;
+    const total4 = invoiceLiveChargeTotal(data);
+    const currency4 = String(data.currencyCode || data.currency || '').trim();
+    page.drawRectangle({ x: 408, y: wordsY4 - 3, width: 168, height: 13, color: rgb(1, 1, 1) });
+    drawSafeText(page, fonts, 'Total :', 421, wordsY4, 8, false, inkColor, 'left', 48);
+    if (currency4) {
+      drawSafeText(page, fonts, currency4, 473.1, wordsY4, 8, true, inkColor, 'left', 36);
+    }
+    if (total4) {
+      drawSafeText(page, fonts, total4, 500, wordsY4, 8, true, inkColor, 'right', 72);
+    }
+    const invoiceLabel4 = face.pages[0]?.texts.find((run) =>
+      /^Invoice\s*No/i.test(String(run[0] || '').trim()),
+    );
+    const invoiceY4 =
+      (invoiceLabel4?.[2] || 712.3) - invoiceMetaShiftAt(page, invoiceLabel4?.[2] || 712.3);
+    drawSafeText(page, fonts, ':', 389.2, invoiceY4, 8, false, inkColor, 'left', 10);
+    stampInvoiceComputerGeneratedLine(page, fonts, 168.3, 38.7);
+  }
+  stampInvoiceBoundBankMarkers(page, fonts, face, data);
+  if (
+    /^INVOICE_REPORT_FORMAT_3_/i.test(face.code) ||
+    face.pages[0]?.texts.some((run) =>
+      /^Collection Branch Address$/i.test(String(run[0] || '').trim()),
+    )
+  ) {
+    stampInvoiceFormat3CollectionAddress(page, fonts, face, data);
+  }
+  stampInvoiceOfficeAddressFromOrg(page, fonts, face, data);
+  clearInvoiceEmptyMetaValues(page, face, data);
+  clearInvoicePinTaxDemo(page, face, data);
+  restampInvoiceNarrationThenReference(page, fonts, face, data);
+  restampInvoiceLiveCurrencyLabels(page, fonts, face, data);
+  stampInvoiceJobDescription(page, fonts, face, data);
+  clearInvoicePinGstTitle(page, face, data);
+  stampInvoiceFormat6LetterheadContacts(page, fonts, face, data);
+  if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
+    finishInvoiceFormat8Face(page, fonts, face, data);
+  }
+  restoreInvoicePinPartyLabels(page, fonts, face, data);
 }
 
 /** Last pass: drop pin sample leftovers and restamp values a later wipe covered. */
@@ -15034,8 +21008,8 @@ function finishInvoiceBoundLayout(
     return;
   }
   const rot = Number(face.rotateDeg) || 0;
-  const leftover =
-    /NSA\.JEA|PLMAAJEA|SHIPMENT\s+FROM\s+INDIA|DATE\s+14\/10\/2018|128\s*\/\s*12|^BOE\s*\d+|HBL NO\.|987898|473A|SAI SHAHI|^BUR DUBAI|PO REF\s*#/i;
+    const leftover =
+    /NSA\.JEA|PLMAAJEA|CEXP1|SHIPMENT\s+FROM\s+INDIA|DATE\s+14\/10\/2018|128\s*\/\s*12|^BOE\s*\d+|HBL NO\.|JOB NO\.|987898|473A|SAI SHAHI|^BUR DUBAI|PO REF\s*#/i;
   const chargeHeader = facePage.texts
     .filter((run) => /^(Charges?|Charge Description)\b/i.test(String(run[0] || '').trim()))
     .map((run) => (rot === 90 ? run[1] || 0 : run[2] || 0))
@@ -15079,34 +21053,20 @@ function finishInvoiceBoundLayout(
   if (rot === 90 && /^INVOICE_REPORT_FORMAT_2_/i.test(face.code)) {
     const inkColor = rgb(0.05, 0.05, 0.08);
     const letter = [
-      ...packInvoiceLetterheadLines([data.companyAddress], 62, 2),
+      ...packInvoiceLetterheadLines([data.companyAddress], 54, 2),
       String(data.companyPhone || '').trim(),
       String(data.companyEmail || '').trim(),
     ].filter(Boolean);
-    wipeBox(page, { x: 46, y: 460, width: 42, height: 370 }, 0.3, frame);
+    wipeBox(page, { x: 46, y: 460, width: 48, height: 370 }, 0.3, frame);
     letter.forEach((line, index) => {
-      const x = 50 + index * 10.4;
-      drawSafeText(page, fonts, line, x, 468, 7.1, false, inkColor, 'right', 348, 90);
+      const x = 49.2 + index * 9.2;
+      let size = 7.1;
+      while (size > 5.6 && fonts.latin.widthOfTextAtSize(line, size) > 348) size -= 0.15;
+      drawSafeText(page, fonts, line, x, 468, size, false, inkColor, 'right', 348, 90);
     });
-    wipeBox(page, { x: 110, y: 376, width: 98, height: 186 }, 0.4, frame);
-    const rows: Array<[string, number, string]> = [
-      ['Invoice No.', 112.3, String(data.invoiceNumber || data.jobNumber || '')],
-      ['Job No.', 123.3, String(data.jobNumber || '')],
-      ['Shipment No.', 134.3, String(data.shipmentNumber || data.jobNumber || '')],
-      ['MBL / MAWB No.', 145.3, String(data.mblNo || data.mawbNo || data.referenceNo || '')],
-      ['HBL / HAWB No.', 156.3, String(data.hblNo || data.hawbNo || '')],
-      ['Vessel / Voyage', 167.3, String(data.vesselFlight || '')],
-      ['ETD', 178.3, String(data.etd || '')],
-      ['ETA', 189.3, String(data.eta || '')],
-      ['INCO Terms', 200.3, String(data.incoterm || '')],
-    ];
-    for (const [label, x, value] of rows) {
-      drawSafeText(page, fonts, label, x, 302, 7.4, false, inkColor, 'left', 68, 90);
-      drawSafeText(page, fonts, ':', x, 374, 7.4, false, inkColor, 'left', 10, 90);
-      if (value.trim()) {
-        drawSafeText(page, fonts, value.trim(), x, 380, 7.4, false, inkColor, 'left', 150, 90);
-      }
-    }
+    // Last pass owns the rotated meta grid so Client / Shipper / Consignee and
+    // Origin / Destination / Currency stay on their own rows with full text.
+    stampInvoiceFormat2RotatedMeta(page, fonts, facePage, face, data, frame);
     const headers = facePage.texts
       .filter((run) => {
         const raw = String(run[0] || '').trim();
@@ -15118,31 +21078,297 @@ function finishInvoiceBoundLayout(
         );
       })
       .sort((a, b) => (a[2] || 0) - (b[2] || 0));
+    const headerFull: Record<string, string> = {
+      'Amount /': 'Amount / Qty',
+      'Amount/': 'Amount / Qty',
+      'FCY Amoun': 'FCY Amount',
+      'FCY Amount': 'FCY Amount',
+      'Non Taxabl': 'Non Taxable',
+      'Total Amoun': `Total Amount (${String(data.currencyCode || data.currency || 'INR').trim().toUpperCase() || 'INR'})`,
+      'Total Amount': `Total Amount (${String(data.currencyCode || data.currency || 'INR').trim().toUpperCase() || 'INR'})`,
+      'SAC Cod': 'SAC Code',
+    };
+    wipeBox(page, { x: 220.4, y: 70, width: 16.2, height: 760 }, 0.15, frame);
     headers.forEach((run, index) => {
-      const raw = String(run[0] || '').trim();
+      const extracted = String(run[0] || '').trim();
+      const liveCur = String(data.currencyCode || data.currency || 'INR').trim().toUpperCase() || 'INR';
+      const raw = (headerFull[extracted] || extracted).replace(/INR/gi, liveCur);
       const y = run[2] || 0;
       const nextY = headers[index + 1]?.[2] ?? y + 72;
-      const maxW = Math.max(16, nextY - y - 3);
-      wipeBox(page, { x: 222.4, y: y - 1, width: 11.2, height: maxW + 1 }, 0.2, frame);
-      let size = (run[3] as number | undefined) || 8;
-      while (size > 5.4 && fonts.latin.widthOfTextAtSize(raw, size) > maxW) size -= 0.2;
-      drawSafeText(page, fonts, raw, run[1] || 226.9, y, size, Boolean(run[4]), inkColor, 'left', maxW, 90);
+      const maxW = Math.max(16, nextY - y - 3.2);
+      let size = Math.min(6.5, (run[3] as number | undefined) || 6.5);
+      while (size > 4.6 && fonts.latin.widthOfTextAtSize(raw, size) > maxW) size -= 0.12;
+      drawSafeText(page, fonts, raw, 227.4, y, size, Boolean(run[4]), inkColor, 'left', maxW, 90);
     });
-    const rightRows: Array<[RegExp, string]> = [
-      [/^Currency\b/i, String(data.currencyCode || data.currency || '')],
-      [/^Reference\s*No/i, String(data.referenceNo || '')],
-      [/^IGM\s*No/i, String(data.igmNo || '')],
-    ];
-    for (const [labelRe, value] of rightRows) {
-      const label = facePage.texts.find((run) => labelRe.test(String(run[0] || '').trim()));
-      if (!label) continue;
-      const x = label[1] || 0;
-      wipeBox(page, { x: x - 1, y: 640, width: 12, height: 150 }, 0.3, frame);
-      drawSafeText(page, fonts, String(label[0] || '').trim(), x, label[2] || 570, 7.4, false, inkColor, 'left', 70, 90);
-      if (value.trim()) {
-        drawSafeText(page, fonts, value.trim(), x, 648, 7.4, false, inkColor, 'left', 120, 90);
+    const remarks = facePage.texts.find((run) => /^Rema/i.test(String(run[0] || '').trim()));
+    if (remarks) {
+      wipeBox(page, { x: (remarks[1] || 210) - 1, y: (remarks[2] || 20) - 1, width: 12, height: 52 }, 0.2, frame);
+      drawSafeText(
+        page,
+        fonts,
+        'Remarks',
+        remarks[1] || 211,
+        remarks[2] || 22,
+        7.4,
+        false,
+        inkColor,
+        'left',
+        48,
+        90,
+      );
+    }
+    const liveTotal = invoiceLiveChargeTotal(data);
+    const words = invoiceAmountInWords(
+      liveTotal,
+      String(data.currencyCode || data.currency || 'INR'),
+    );
+    if (words) {
+      // Words sat on the cargo header rule. Keep them above that border.
+      wipeBox(page, { x: 318, y: 300, width: 28, height: 300 }, 0.3, frame);
+      drawSafeText(page, fonts, words, 324.5, 463.6, 7.2, false, inkColor, 'left', 220, 90);
+      if (liveTotal) {
+        // Pin grand total is right-aligned with the Amount column, inside the rule.
+        page.drawRectangle({ x: 328.4, y: 798, width: 16, height: 44, color: rgb(1, 1, 1) });
+        drawSafeText(page, fonts, liveTotal, 338.3, 774, 8, true, inkColor, 'right', 46, 90);
       }
     }
+    const qty = String((data.lines || [])[0]?.qty || '').trim();
+    if (qty) {
+      // Pin Qty glyph sits at media x 238. A narrow wipe left its stem beside the live 1.
+      wipeBox(page, { x: 232, y: 236, width: 16, height: 18 }, 0.2, frame);
+      drawSafeText(page, fonts, qty, 241.7, 243.1, 7.2, false, inkColor, 'left', 12, 90);
+    }
+    const bankLabels = [
+      ['Bank', 427],
+      ['A/c No', 436],
+      ['IBAN Code', 445.1],
+      ['Swift Code', 454.2],
+      ['Address', 463.2],
+    ] as const;
+    for (const [label, x] of bankLabels) {
+      drawSafeText(page, fonts, label, x, 22, 7.4, false, inkColor, 'left', 70, 90);
+      drawSafeText(page, fonts, ':', x, 78, 7.4, false, inkColor, 'left', 10, 90);
+    }
+    const cargoCount = String(data.containerNo || '')
+      .split(/[,;|/]+/)
+      .map((part) => part.trim())
+      .filter(Boolean).length;
+    const cargoFloorX = cargoCount > 1 ? 389.4 : 379.6;
+    const termsX = cargoFloorX + 6.4;
+    // Pin terms and the redrawn terms were both visible. Keep one set under the cargo row.
+    wipeBox(page, { x: 378.4, y: 16, width: Math.max(29.2, termsX - 374), height: 560 }, 0.35, frame);
+    drawSafeText(page, fonts, 'Terms', termsX, 22, 7.4, false, inkColor, 'left', 40, 90);
+    drawSafeText(
+      page,
+      fonts,
+      '1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.',
+      termsX + 8.4,
+      22,
+      6.0,
+      false,
+      inkColor,
+      'left',
+      760,
+      90,
+    );
+    drawSafeText(
+      page,
+      fonts,
+      '2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.',
+      termsX + 16.8,
+      22,
+      6.0,
+      false,
+      inkColor,
+      'left',
+      760,
+      90,
+    );
+    drawSafeText(page, fonts, 'Bank Details', Math.max(408.9, termsX + 26.5), 22, 7.4, true, inkColor, 'left', 80, 90);
+    // Finish wipe clears the cargo floor. Close the box under the containers.
+    page.drawLine({
+      start: { x: cargoFloorX, y: 16 },
+      end: { x: cargoFloorX, y: 590 },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    restrokeInvoiceFormat2ChargeGrid(page);
+    restampInvoiceFormat2ChargeHeaders(
+      page,
+      fonts,
+      facePage,
+      String(data.currencyCode || data.currency || 'INR'),
+    );
+    restampInvoiceFormat2ChargeValues(page, fonts, data);
+    // Pin cargo titles are adjacent columns: 210/270/360/430/500/590.
+    wipeBox(page, { x: 346.2, y: 208, width: 14.6, height: 386 }, 0.15, frame);
+    drawSafeText(page, fonts, 'No. of Pcs', 353.3, 214, 6.2, false, inkColor, 'left', 52, 90);
+    drawSafeText(page, fonts, 'Pack Type', 353.3, 274, 6.2, false, inkColor, 'left', 80, 90);
+    drawSafeText(page, fonts, 'G.Weight', 353.3, 364, 6.2, false, inkColor, 'left', 62, 90);
+    drawSafeText(page, fonts, 'Unit', 353.3, 434, 6.2, false, inkColor, 'left', 60, 90);
+    drawSafeText(page, fonts, 'Volume (CBM)', 353.3, 504, 6.2, false, inkColor, 'left', 82, 90);
+    for (const colY of [210, 270, 360, 430, 500, 590]) {
+      page.drawLine({
+        start: { x: 345, y: colY },
+        end: { x: 370.3, y: colY },
+        thickness: 0.5,
+        color: rgb(0.15, 0.15, 0.18),
+      });
+    }
+    const pcsOnly = String(data.pieces || '').trim();
+    if (pcsOnly) {
+      wipeBox(page, { x: 361.2, y: 214, width: 12.4, height: 52 }, 0.15, frame);
+      drawSafeText(page, fonts, pcsOnly, 366.3, 214, 7.2, false, inkColor, 'left', 50, 90);
+    }
+    const weightOnly = String(data.grossWeight || '').trim();
+    if (weightOnly) {
+      wipeBox(page, { x: 361.2, y: 364, width: 12.4, height: 62 }, 0.15, frame);
+      drawSafeText(page, fonts, weightOnly, 366.3, 364, 7.2, false, inkColor, 'left', 60, 90);
+    }
+    const volumeOnly = String(data.measurement || '').trim();
+    if (volumeOnly) {
+      wipeBox(page, { x: 361.2, y: 500, width: 12.4, height: 88 }, 0.15, frame);
+      drawSafeText(page, fonts, 'Volume (CBM)', 353.3, 504, 6.2, false, inkColor, 'left', 82, 90);
+      drawSafeText(page, fonts, volumeOnly, 366.3, 512, 7.2, false, inkColor, 'left', 70, 90);
+    }
+    page.drawLine({
+      start: { x: 345, y: 590 },
+      end: { x: cargoFloorX, y: 590 },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    page.drawLine({
+      start: { x: 345, y: 20 },
+      end: { x: 345, y: 590 },
+      thickness: 0.5,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    // Terms were pushed down with the second container and landed on Bank Details.
+    page.drawRectangle({ x: 376.8, y: 16, width: 118, height: 560, color: rgb(1, 1, 1) });
+    page.drawLine({
+      start: { x: cargoFloorX, y: 16 },
+      end: { x: cargoFloorX, y: 590 },
+      thickness: 0.6,
+      color: rgb(0.15, 0.15, 0.18),
+    });
+    drawSafeText(page, fonts, 'Terms', termsX, 22, 7.4, false, inkColor, 'left', 40, 90);
+    drawSafeText(
+      page,
+      fonts,
+      '1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.',
+      termsX + 10.5,
+      22,
+      6.0,
+      false,
+      inkColor,
+      'left',
+      760,
+      90,
+    );
+    drawSafeText(
+      page,
+      fonts,
+      '2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.',
+      termsX + 21,
+      22,
+      6.0,
+      false,
+      inkColor,
+      'left',
+      760,
+      90,
+    );
+    const bankHeadX = termsX + 32.5;
+    drawSafeText(page, fonts, 'Bank Details', bankHeadX, 22, 7.4, true, inkColor, 'left', 80, 90);
+    bankLabels.forEach(([label], index) => {
+      const x = bankHeadX + 18.6 + index * 9.2;
+      drawSafeText(page, fonts, label, x, 22, 7.4, false, inkColor, 'left', 70, 90);
+      drawSafeText(page, fonts, ':', x, 78, 7.4, false, inkColor, 'left', 10, 90);
+    });
+    // The terms/bank wipe covers pin Beneficiary Name at media x 417.9.
+    const beneficiary2 = officialCompanyName(data.companyName);
+    if (beneficiary2 && beneficiary2 !== 'Company') {
+      // Terms moved down with the second container. Keep Beneficiary under Bank Details.
+      drawSafeText(
+        page,
+        fonts,
+        `Beneficiary Name: ${beneficiary2}`,
+        bankHeadX + 9.2,
+        22,
+        7.4,
+        false,
+        inkColor,
+        'left',
+        210,
+        90,
+      );
+    }
+    restrokeInvoiceFormat2TaxBox(page);
+    // Rotated finish text uses pdf y = 842 - pin origin y.
+    page.drawRectangle({ x: 291, y: 600, width: 34, height: 214, color: rgb(1, 1, 1) });
+    restrokeInvoiceFormat2TaxBox(page);
+    drawSafeText(page, fonts, 'Tax', 298.3, 700, 7.4, false, inkColor, 'left', 36, 90);
+    drawSafeText(
+      page,
+      fonts,
+      `Amount (${String(data.currencyCode || data.currency || 'INR').trim().toUpperCase() || 'INR'})`,
+      298.3,
+      768.5,
+      7.2,
+      false,
+      inkColor,
+      'left',
+      52,
+      90,
+    );
+    if (liveTotal) {
+      // y 800 right-aligns past the page edge and leaves a clipped stem beside the total.
+      page.drawRectangle({ x: 326, y: 760, width: 20, height: 82, color: rgb(1, 1, 1) });
+      drawSafeText(page, fonts, liveTotal, 338.3, 774, 8, true, inkColor, 'right', 46, 90);
+    }
+    // A leftover total sat outside the cargo box on the right rule.
+    page.drawRectangle({ x: 392, y: 790, width: 28, height: 52, color: rgb(1, 1, 1) });
+    restrokeInvoiceFormat2ChargeGrid(page);
+    restrokeInvoiceFormat2TaxBox(page);
+    const liveCur2 = String(data.currencyCode || data.currency || 'INR').trim().toUpperCase() || 'INR';
+    page.drawRectangle({ x: 217.2, y: 750, width: 13.6, height: 72, color: rgb(154 / 255, 215 / 255, 255 / 255) });
+    drawSafeText(page, fonts, `Total Amount (${liveCur2})`, 227.4, 758.2, 5.6, true, inkColor, 'left', 64, 90);
+    // Earlier terms copies stayed visible and a white band cut their middles.
+    page.drawRectangle({ x: 378, y: 16, width: 42, height: 810, color: rgb(1, 1, 1) });
+    drawSafeText(page, fonts, 'Terms', 384.2, 22, 7.4, false, inkColor, 'left', 40, 90);
+    drawSafeText(
+      page,
+      fonts,
+      '1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.',
+      394.6,
+      22,
+      6.0,
+      false,
+      inkColor,
+      'left',
+      760,
+      90,
+    );
+    drawSafeText(
+      page,
+      fonts,
+      '2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.',
+      405.0,
+      22,
+      6.0,
+      false,
+      inkColor,
+      'left',
+      760,
+      90,
+    );
+    // Unrotated container glyphs were still visible in the charge tax columns.
+    page.drawRectangle({ x: 232.4, y: 520, width: 18, height: 160, color: rgb(1, 1, 1) });
+    restrokeInvoiceFormat2ChargeGrid(page);
+    restampInvoiceFormat2ChargeValues(page, fonts, data);
+    // Value wipe covers the charge body after the grid stroke. Put the rules back.
+    restrokeInvoiceFormat2ChargeGrid(page);
+    restrokeInvoiceFormat2TaxBox(page);
     return;
   }
   stampInvoiceLabeledValue(
@@ -15184,6 +21410,19 @@ function finishInvoiceBoundLayout(
       frame,
       { clearWhenEmpty: true },
     );
+    stampInvoiceLabeledValue(
+      page,
+      fonts,
+      facePage,
+      face,
+      'Port of Discharge',
+      data.portOfDischarge || data.pod,
+      frame,
+      { clearWhenEmpty: true },
+    );
+    stampInvoiceLabeledValue(page, fonts, facePage, face, 'IGM', data.igmNo, frame, {
+      clearWhenEmpty: true,
+    });
     stampInvoiceLabeledValue(page, fonts, facePage, face, '^ETD$', data.etd, frame, {
       clearWhenEmpty: true,
     });
@@ -15198,16 +21437,77 @@ function finishInvoiceBoundLayout(
       .map((run) => run[2] || 0)
       .sort((a, b) => b - a)[0];
     if (remarks && chargeY != null) {
-      const remarksY = chargeY - invoiceChargeBlockShiftAmount(page) + 16;
-      wipeBox(page, { x: 16, y: remarksY - 2, width: 90, height: 10 }, 0.2, frame);
-      drawSafeText(page, fonts, 'Remarks', remarks[1] || 20.6, remarksY, 7.9, false, rgb(0.05, 0.05, 0.08), 'left', 60);
+      const headerTop = chargeY - invoiceChargeBlockShiftAmount(page) + 12;
+      const pinRemarksY = (remarks[2] || 0) - invoiceMetaShiftAt(page, remarks[2] || 0);
+      const remarksY = Math.max(pinRemarksY, headerTop + 4);
+      wipeBox(page, { x: 16, y: remarksY - 2, width: 120, height: 11 }, 0.2, frame);
+      drawSafeText(page, fonts, 'Remarks', remarks[1] || 20.6, remarksY, 7.9, false, rgb(0.05, 0.05, 0.08), 'left', 62);
       drawSafeText(page, fonts, ':', 118, remarksY, 7.9, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+      const liveRemarks = String(data.remarks || '').trim();
+      if (liveRemarks) {
+        drawSafeText(page, fonts, liveRemarks, 128, remarksY, 7.4, false, rgb(0.05, 0.05, 0.08), 'left', 200);
+      }
+    }
+    // Pin Line/Subline sample "128 / 12" must not survive as a stray KP1 chip.
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/^(?::\s*)?(?:128\s*\/\s*12|KP1)$/i.test(raw)) continue;
+      wipeBox(
+        page,
+        { x: (run[1] || 0) - 2, y: (run[2] || 0) - 2, width: 48, height: 12 },
+        0.3,
+        frame,
+      );
     }
     stampInvoiceLabeledValue(page, fonts, facePage, face, '^ETA$', data.eta, frame, {
       clearWhenEmpty: true,
     });
   }
   if (/^INVOICE_REPORT_FORMAT_3_/i.test(face.code)) {
+    const invoiceLabel = facePage.texts.find((run) =>
+      /^Invoice\s*No/i.test(String(run[0] || '').trim()),
+    );
+    if (invoiceLabel) {
+      const y = (invoiceLabel[2] || 0) - invoiceMetaShiftAt(page, invoiceLabel[2] || 0);
+      drawSafeText(
+        page,
+        fonts,
+        'Invoice No.',
+        invoiceLabel[1] || 318,
+        y,
+        7.9,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        62,
+      );
+      const invoiceNo = String(data.invoiceNumber || data.jobNumber || '').trim();
+      wipeBox(page, { x: (invoiceLabel[1] || 318) + 42, y: y - 2, width: 190, height: 12 }, 0.25, frame);
+      if (invoiceNo) {
+        drawSafeText(
+          page,
+          fonts,
+          invoiceNo,
+          (invoiceLabel[1] || 318) + 72,
+          y,
+          7.4,
+          false,
+          rgb(0.05, 0.05, 0.08),
+          'left',
+          150,
+        );
+      }
+    }
+    stampInvoiceLabeledValue(
+      page,
+      fonts,
+      facePage,
+      face,
+      'Vessel',
+      data.vesselFlight,
+      frame,
+      { clearWhenEmpty: true },
+    );
     stampInvoiceLabeledValue(
       page,
       fonts,
@@ -15238,8 +21538,108 @@ function finishInvoiceBoundLayout(
       frame,
       { clearWhenEmpty: true },
     );
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/^DUBAI(?:\s*\(DXB\))?,?$/i.test(raw) && !/^DUBAI,\s*DUBAI$/i.test(raw)) continue;
+      wipeBox(
+        page,
+        { x: (run[1] || 16) - 1, y: (run[2] || 0) - 2, width: 130, height: 12 },
+        0.3,
+        frame,
+      );
+    }
+  }
+  if (/^INVOICE_REPORT_FORMAT_7_/i.test(face.code)) {
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (!/^DUBAI(?:\s*\(DXB\))?,?$/i.test(raw) && !/^DUBAI,\s*DUBAI$/i.test(raw)) continue;
+      wipeBox(
+        page,
+        { x: (run[1] || 16) - 1, y: (run[2] || 0) - 2, width: 130, height: 12 },
+        0.3,
+        frame,
+      );
+    }
   }
   if (/^INVOICE_REPORT_FORMAT_4_/i.test(face.code)) {
+    const jobLabel = facePage.texts.find((run) => /^Job\s*No/i.test(String(run[0] || '').trim()));
+    if (jobLabel) {
+      const y = (jobLabel[2] || 0) - invoiceMetaShiftAt(page, jobLabel[2] || 0);
+      drawSafeText(page, fonts, 'Job No.', jobLabel[1] || 304, y, 8, false, rgb(0.05, 0.05, 0.08), 'left', 48);
+    }
+    stampInvoiceLabeledValue(
+      page,
+      fonts,
+      facePage,
+      face,
+      'Vsl\\s*/\\s*Voyage',
+      data.vesselFlight,
+      frame,
+      { clearWhenEmpty: true },
+    );
+    // Shipper wrap and Consignee share the left column. Stack them, then keep
+    // ETD / ETA under the last party line.
+    const wrapParty = (text: string, maxW: number) => {
+      const lines: string[] = [];
+      let cur = '';
+      for (const word of text.split(/\s+/).filter(Boolean)) {
+        const next = cur ? `${cur} ${word}` : word;
+        if (!cur || fonts.latin.widthOfTextAtSize(next, 6.4) <= maxW) cur = next;
+        else {
+          lines.push(cur);
+          cur = word;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    };
+    const shipper4 = (data.shipperLines || []).filter(Boolean).join(', ');
+    const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
+    const shipLines4 = shipper4 ? wrapParty(shipper4, 188) : [];
+    const consLines4 = consignee ? wrapParty(consignee, 188) : [];
+    // Labels sit left of x 78. Wipe the whole left party column so pin ETD/ETA
+    // cannot remain under the wrapped Consignee.
+    wipeBox(page, { x: 20, y: 556, width: 278, height: 74 }, 0.15, frame);
+    drawSafeText(page, fonts, 'Shipper', 24, 620.7, 8, false, rgb(0.05, 0.05, 0.08), 'left', 52);
+    drawSafeText(page, fonts, ':', 78, 620.7, 8, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+    shipLines4.slice(0, 2).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 100.9, 620.7 - index * 7.2, 6.4, false, rgb(0.05, 0.05, 0.08), 'left', 190);
+    });
+    const consigneeY = 620.7 - Math.max(1, Math.min(2, shipLines4.length)) * 7.2 - 1.4;
+    drawSafeText(page, fonts, 'Consignee', 24, consigneeY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 58);
+    drawSafeText(page, fonts, ':', 78, consigneeY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+    consLines4.slice(0, 2).forEach((line, index) => {
+      drawSafeText(page, fonts, line, 100.9, consigneeY - index * 7.2, 6.4, false, rgb(0.05, 0.05, 0.08), 'left', 190);
+    });
+    const etdY = consigneeY - Math.max(1, Math.min(2, consLines4.length)) * 7.2 - 2.2;
+    const etaY = etdY - 10.4;
+    drawSafeText(page, fonts, 'ETD', 24, etdY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 40);
+    drawSafeText(page, fonts, ':', 78, etdY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+    if (data.etd) {
+      drawSafeText(page, fonts, String(data.etd), 100.9, etdY, 7.6, false, rgb(0.05, 0.05, 0.08), 'left', 120);
+    }
+    drawSafeText(page, fonts, 'ETA', 24, etaY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 40);
+    drawSafeText(page, fonts, ':', 78, etaY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+    if (data.eta) {
+      drawSafeText(page, fonts, String(data.eta), 100.9, etaY, 7.6, false, rgb(0.05, 0.05, 0.08), 'left', 120);
+    }
+    for (const run of facePage.texts) {
+      const raw = String(run[0] || '').trim();
+      if (raw !== "'" && raw !== '’' && raw !== '`') continue;
+      const y = (run[2] || 0) - invoiceChargeBlockShiftAmount(page);
+      if (y < 480 || y > 530) continue;
+      wipeBox(page, { x: (run[1] || 0) - 1, y: y - 2, width: 8, height: 10 }, 0.15, frame);
+    }
+    const hblLabel = facePage.texts.find((run) => /^HBL\s*No/i.test(String(run[0] || '').trim()));
+    if (hblLabel) {
+      const y = (hblLabel[2] || 0) - invoiceMetaShiftAt(page, hblLabel[2] || 0);
+      drawSafeText(page, fonts, 'HBL No.', hblLabel[1] || 302, y, 8, false, rgb(0.05, 0.05, 0.08), 'left', 52);
+      const hbl = String(data.hblNo || data.hawbNo || '').trim();
+      wipeBox(page, { x: (hblLabel[1] || 302) + 54, y: y - 2, width: 160, height: 12 }, 0.25, frame);
+      if (hbl) {
+        drawSafeText(page, fonts, hbl, (hblLabel[1] || 302) + 78, y, 7.6, false, rgb(0.05, 0.05, 0.08), 'left', 140);
+      }
+    }
     const remarks = facePage.texts.find((run) => /^Remarks\b/i.test(String(run[0] || '').trim()));
     if (remarks) {
       const y = (remarks[2] || 0) - invoiceMetaShiftAt(page, remarks[2] || 0);
@@ -15261,16 +21661,27 @@ function finishInvoiceBoundLayout(
         .filter((run) => /^Charge Description\b/i.test(String(run[0] || '').trim()))
         .map((run) => run[2] || 0)
         .sort((a, b) => b - a)[0];
-      const drawY =
-        chargeY != null
-          ? chargeY - invoiceChargeBlockShiftAmount(page) + 16
-          : y;
-      wipeBox(page, { x: 18, y: drawY - 2, width: 90, height: 10 }, 0.2, frame);
-      drawSafeText(page, fonts, 'Remarks', remarks[1] || 23, drawY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 58);
+      const headerTop =
+        chargeY != null ? chargeY - invoiceChargeBlockShiftAmount(page) + 14 : y;
+      const drawY = Math.max(y, headerTop + 3);
+      wipeBox(page, { x: 18, y: drawY - 2, width: 250, height: 11 }, 0.2, frame);
+      drawSafeText(page, fonts, 'Remarks', remarks[1] || 23, drawY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 62);
       drawSafeText(page, fonts, ':', 78, drawY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+      const liveRemarks = String(data.remarks || '').trim();
+      if (liveRemarks) {
+        drawSafeText(page, fonts, liveRemarks, 90, drawY, 7.4, false, rgb(0.05, 0.05, 0.08), 'left', 180);
+      }
     }
   }
-  if (/^INVOICE_REPORT_FORMAT_7_/i.test(face.code)) {
+    if (/^INVOICE_REPORT_FORMAT_7_/i.test(face.code)) {
+    const subtotalWords = invoiceAmountInWords(
+      invoiceLiveChargeTotal(data),
+      String(data.currencyCode || data.currency || 'AED'),
+    );
+    if (subtotalWords) {
+      const wordsY = 484.4 - invoiceFooterShiftAmount(page, 'y');
+      drawSafeText(page, fonts, subtotalWords, 248, wordsY, 8, false, rgb(0.05, 0.05, 0.08), 'left', 250);
+    }
     const remarks = facePage.texts.find((run) =>
       /^Remarks\b/i.test(String(run[0] || '').trim()),
     );
@@ -15306,6 +21717,26 @@ function finishInvoiceBoundLayout(
       }
     }
   }
+  if (data.entityBound) {
+    // Pin cargo measures sit beside these labels on several FG faces.
+    // Wipe the sample figure and stamp the live value, or leave the cell blank.
+    stampInvoiceLabeledValue(page, fonts, facePage, face, 'Pieces', data.pieces, frame, {
+      clearWhenEmpty: true,
+    });
+    stampInvoiceLabeledValue(page, fonts, facePage, face, 'Gross\\s*weight', data.grossWeight, frame, {
+      clearWhenEmpty: true,
+    });
+    stampInvoiceLabeledValue(
+      page,
+      fonts,
+      facePage,
+      face,
+      'Chargeable\\s*unit',
+      data.chargeableWeight,
+      frame,
+      { clearWhenEmpty: true },
+    );
+  }
   if (/^INVOICE_REPORT_FORMAT_8_/i.test(face.code)) {
     stampInvoiceLabeledValue(page, fonts, facePage, face, 'Master\\s*Number', data.mblNo || data.mawbNo, frame, {
       clearWhenEmpty: true,
@@ -15319,9 +21750,25 @@ function finishInvoiceBoundLayout(
     stampInvoiceLabeledValue(page, fonts, facePage, face, 'House\\s*No', data.hblNo || data.hawbNo, frame, {
       clearWhenEmpty: true,
     });
+    for (const name of ['Master Number', 'House No.']) {
+      const run = facePage.texts.find((item) => String(item[0] || '').trim() === name);
+      if (!run) continue;
+      const y = (run[2] || 0) - invoiceMetaShiftAt(page, run[2] || 0);
+      drawSafeText(page, fonts, ':', (run[1] || 302) + 78, y, 8, false, rgb(0.05, 0.05, 0.08), 'left', 10);
+    }
     stampInvoiceLabeledValue(page, fonts, facePage, face, 'Volume in CBM', data.measurement, frame, {
       clearWhenEmpty: true,
     });
+    stampInvoiceLabeledValue(
+      page,
+      fonts,
+      facePage,
+      face,
+      'Vessel\\s*/\\s*Flight',
+      data.vesselFlight,
+      frame,
+      { clearWhenEmpty: true },
+    );
     restoreInvoiceFormat8MetaLabels(page, fonts, facePage, face, data);
   }
   const chargeBand = resolveInvoiceMeasuredChargeBand(facePage, face);
@@ -15369,6 +21816,14 @@ function restampInvoiceShiftedFooterLines(
   for (const run of facePage.texts) {
     const raw = String(run[0] || '').trim();
     if (!lineRe.test(raw)) continue;
+    // Format-4/8 headings are redrawn once in the final cleanup so a second
+    // restamp cannot print "conditions s" / "INFORMATION TION".
+    if (
+      /^INVOICE_REPORT_FORMAT_(4|8)_/i.test(face.code) &&
+      /^(ELECTRONIC\s*&\s*WIRE TRANSFER INFORMATION|Terms and conditions)$/i.test(raw)
+    ) {
+      continue;
+    }
     const x = run[1] || 16;
     const pinY = run[2] || 0;
     const y = pinY - shift;
@@ -15416,15 +21871,25 @@ function stampInvoiceFormat2RotatedMeta(
   if (!data.entityBound && !invoiceHasOrgChrome(data)) return;
   const rot = 90;
   const inkColor = rgb(0.05, 0.05, 0.08);
+  const partyPhone = invoicePartyPhone(data);
+  const partyEmail = invoicePartyEmail(data);
+  const partyGstin = String((data as OfficialFaceData & { billToGstin?: string }).billToGstin || '').trim();
+  const billParts = (data.billToLines || [])
+    .map((line) => String(line || '').replace(/\s+/g, ' ').trim())
+    .filter((line) => line && line !== partyPhone && line !== partyEmail && !line.includes('@'));
+  const billName = billParts[0] || '';
   const billTo =
-    (data.billToLines || []).filter(Boolean).join(', ') ||
-    (data.consigneeLines || []).filter(Boolean).join(', ');
+    billParts.slice(1).join(', ') ||
+    (billName ? '' : (data.consigneeLines || []).filter(Boolean).join(', '));
   const shipper = (data.shipperLines || []).filter(Boolean).join(', ');
   const consignee = (data.consigneeLines || []).filter(Boolean).join(', ');
   // Wipe pin sample values. Media +Y is text advance after /Rotate 90.
   wipeBox(page, { x: 111, y: 48, width: 98, height: 250 }, 1, frame);
   wipeBox(page, { x: 108, y: 368, width: 108, height: 200 }, 1, frame);
   wipeBox(page, { x: 108, y: 564, width: 108, height: 260 }, 1, frame);
+  // Center labels are redrawn below. Clear the pin labels first so a shifted
+  // copy cannot sit on the next row (MBL overlapping HBL).
+  wipeBox(page, { x: 108, y: 296, width: 100, height: 78 }, 1, frame);
   const draw = (text: string, x: number, y: number, size: number, maxW: number) => {
     const value = String(text || '').trim();
     if (!value) return;
@@ -15477,7 +21942,33 @@ function stampInvoiceFormat2RotatedMeta(
     });
     return lines.length;
   };
-  wrapDown(billTo, 113.3, 52, 236, 6);
+  let clientRows = 0;
+  if (billName) {
+    drawSafeText(page, fonts, billName, 113.3, 52, 7.2, true, inkColor, 'left', 236, rot);
+    clientRows = 1;
+  }
+  const billLines = billTo ? wrapDown(billTo, 113.3 + clientRows * 8.6, 52, 236, 3) : 0;
+  clientRows = Math.max(1, clientRows + billLines);
+  if (partyEmail) {
+    drawSafeText(
+      page,
+      fonts,
+      partyEmail,
+      113.3 + clientRows * 8.6,
+      52,
+      7.2,
+      false,
+      inkColor,
+      'left',
+      220,
+      rot,
+    );
+    clientRows += 1;
+  }
+  const labelX = 113.3 + clientRows * 8.6;
+  drawSafeText(page, fonts, partyPhone ? `Phone : ${partyPhone}` : 'Phone :', labelX, 52, 7.2, false, inkColor, 'left', 220, rot);
+  drawSafeText(page, fonts, partyGstin ? `GSTIN No. : ${partyGstin}` : 'GSTIN No. :', labelX + 9.6, 52, 7.2, false, inkColor, 'left', 220, rot);
+  drawSafeText(page, fonts, 'Credit Term :', labelX + 19.2, 52, 7.2, false, inkColor, 'left', 220, rot);
   const invoiceNo = String(data.invoiceNumber || data.jobNumber || '').trim();
   draw(invoiceNo, 112.3, 380, 7.4, 168);
   draw(String(data.jobNumber || '').trim(), 123.3, 380, 7.4, 168);
@@ -15503,18 +21994,20 @@ function stampInvoiceFormat2RotatedMeta(
   draw(String(data.incoterm || '').trim(), 200.3, 380, 7.4, 168);
   let rightX = 112.3;
   const paintRight = (label: string, value: string, maxLines: number) => {
-    drawSafeText(page, fonts, label, rightX, 570, 7.2, false, inkColor, 'left', 70, rot);
+    drawSafeText(page, fonts, label, rightX, 568, 7.2, false, inkColor, 'left', 74, rot);
     drawSafeText(page, fonts, ':', rightX, 643, 7.2, false, inkColor, 'left', 10, rot);
     const used = value ? wrapDown(value, rightX, 648, 168, maxLines) : 1;
-    rightX += Math.max(11, used * 8.6);
+    rightX += Math.max(10.2, used * 9.2);
   };
-  paintRight('Shipper', shipper, 2);
-  paintRight('Consignee', consignee, 2);
+  paintRight('Shipper', shipper, 3);
+  paintRight('Consignee', consignee, 3);
   paintRight('Origin', String(data.placeOfReceipt || data.portOfLoading || data.pol || ''), 1);
   paintRight('Destination', String(data.placeOfDelivery || data.portOfDischarge || data.pod || ''), 1);
   paintRight('Currency', String(data.currencyCode || data.currency || ''), 1);
   paintRight('Reference No.', String(data.referenceNo || ''), 1);
   paintRight('IGM No.', String(data.igmNo || ''), 1);
+  paintRight('Line / Subline No.', '', 1);
+  paintRight('PO No.', '', 1);
   const centerLabels = [
     ['Invoice No.', 112.3],
     ['Job No.', 123.3],
@@ -15527,8 +22020,8 @@ function stampInvoiceFormat2RotatedMeta(
     ['INCO Terms', 200.3],
   ] as const;
   for (const [label, x] of centerLabels) {
-    drawSafeText(page, fonts, label, x, 302, 7.4, false, inkColor, 'left', 68, rot);
-    drawSafeText(page, fonts, ':', x, 374, 7.4, false, inkColor, 'left', 10, rot);
+    drawSafeText(page, fonts, label, x, 302, 6.8, false, inkColor, 'left', 70, rot);
+    drawSafeText(page, fonts, ':', x, 374, 7.2, false, inkColor, 'left', 10, rot);
   }
   void facePage;
 }
@@ -15586,7 +22079,99 @@ function stampInvoiceBankDemoClear(
       String(run[0] || '').trim(),
     ),
   );
-  if (!labels.length) return;
+  if (!labels.length) {
+    const bankLabels = facePage.texts.filter((run) =>
+      /^(Bank|A\/c No\.?|IBAN(?: Code)?|Swift Code|Address)$/i.test(
+        String(run[0] || '').trim(),
+      ),
+    );
+    if (!bankLabels.length) return;
+    const yShift = invoiceFooterShiftAmount(page, 'y');
+    const ys = bankLabels.map((run) => run[2] || 0);
+    const top = Math.max(...ys) + 10;
+    const bottom = Math.min(...ys) - 4;
+    const labelX = Math.min(...bankLabels.map((run) => run[1] || 16));
+    page.drawRectangle({
+      x: labelX,
+      y: bottom - yShift,
+      width: Math.min(280, face.widthPt - labelX - 16),
+      height: Math.max(12, top - bottom),
+      color: rgb(1, 1, 1),
+      borderWidth: 0,
+    });
+    for (const run of bankLabels) {
+      drawSafeText(
+        page,
+        fonts,
+        String(run[0] || '').trim(),
+        run[1] || labelX,
+        (run[2] || 0) - yShift,
+        (run[3] as number | undefined) || 7.4,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        90,
+      );
+    }
+    const beneficiary = officialCompanyName(data.companyName);
+    const addressRun = bankLabels.find((run) => /^Address$/i.test(String(run[0] || '').trim()));
+    if (beneficiary && beneficiary !== 'Company') {
+      const ben = facePage.texts.find((run) =>
+        /^Beneficiary Name/i.test(String(run[0] || '').trim()),
+      );
+      if (ben) {
+        wipeBox(
+          page,
+          {
+            x: (ben[1] || labelX) - 1,
+            y: (ben[2] || 0) - yShift - 2,
+            width: 260,
+            height: 12,
+          },
+          0.6,
+          null,
+        );
+      }
+      drawSafeText(
+        page,
+        fonts,
+        ben ? `Beneficiary Name: ${beneficiary}` : beneficiary,
+        (ben?.[1] || labelX),
+        ((ben?.[2] || top - 10) - yShift),
+        7.4,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        240,
+      );
+    }
+    const liveRows: Array<[RegExp, string]> = [
+      [/^Bank$/i, String(data.bankName || '')],
+      [/^A\/c No/i, String(data.bankAccountNumber || '')],
+      [/^IBAN/i, String(data.bankIban || '')],
+      [/^Swift/i, String(data.bankSwift || '')],
+      [/^Address$/i, String(data.bankAddress || '')],
+    ];
+    for (const run of bankLabels) {
+      const raw = String(run[0] || '').trim();
+      const value = liveRows.find(([re]) => re.test(raw))?.[1]?.trim() || '';
+      if (!value) continue;
+      drawSafeText(
+        page,
+        fonts,
+        value,
+        (run[1] || labelX) + 72,
+        (run[2] || 0) - yShift,
+        7.2,
+        false,
+        rgb(0.05, 0.05, 0.08),
+        'left',
+        180,
+      );
+    }
+    void addressRun;
+    return;
+  }
   const yShift = invoiceFooterShiftAmount(page, 'y');
   const ys = labels.map((run) => run[2] || 0);
   const top = Math.max(...ys) + 10;
@@ -15606,7 +22191,7 @@ function stampInvoiceBankDemoClear(
     page.drawRectangle({
       x: labelX - 1,
       y: bottom - bandY,
-      width: 100,
+      width: 168,
       height: Math.max(12, top - bottom),
       color: rgb(1, 1, 1),
       borderWidth: 0,
@@ -15636,7 +22221,7 @@ function stampInvoiceBankDemoClear(
       false,
       rgb(0.05, 0.05, 0.08),
       'left',
-      140,
+      168,
     );
   }
   const live = [
@@ -15768,14 +22353,31 @@ function stampInvoiceLabeledValue(
       if (nextSameRowLabelX != null && (run[1] || 0) >= nextSameRowLabelX - 2) {
         return false;
       }
-      return isInvoiceSampleNearLabel(
-        lx,
-        ly,
-        run[1] || 0,
-        ty,
-        labelText,
-        face.code,
-      );
+      if (
+        !isInvoiceSampleNearLabel(
+          lx,
+          ly,
+          run[1] || 0,
+          ty,
+          labelText,
+          face.code,
+        )
+      ) {
+        return false;
+      }
+      // Reference / Narration pads reach the next labeled row. A Due Date or
+      // INCO sample on that row is not this label's value.
+      if (Math.abs(ty - ly) > 3) {
+        const otherLabelOnSampleRow = facePage.texts.some((other) => {
+          if (other === run) return false;
+          const oy = other[2] || 0;
+          const ot = String(other[0] || '').trim();
+          if (!ot || Math.abs(oy - ty) > 3.2) return false;
+          return invoiceDetailStructureRe.test(ot);
+        });
+        if (otherLabelOnSampleRow) return false;
+      }
+      return true;
     })
     .sort(
       (a, b) =>
@@ -15991,7 +22593,16 @@ function stampInvoiceLabeledValue(
               : Math.min(3, Math.max(1, roomLines));
   // Shrink until wrap covers the live string (avoid mid-word / dropped-tail stubs).
   let drawSize = size;
-  const maxW = Math.max(24, wipeW - 2);
+  // Format-4 Consignee shares the pin row with Vsl / Voyage. A dropped baseline
+  // missed that neighbour and painted one long line across the meta grid.
+  const format4ConsigneeCap =
+    /^INVOICE_REPORT_FORMAT_4_/i.test(face.code) && isConsignee ? Math.max(80, 292 - x) : null;
+  const maxW = Math.max(24, (format4ConsigneeCap ?? wipeW) - 2);
+  const format5ShipperOneLine =
+    /^INVOICE_REPORT_FORMAT_5_/i.test(face.code) &&
+    isShipper &&
+    /^Zoyan Logistics,\s+/i.test(live);
+  if (format5ShipperOneLine) maxLines = 1;
   // Keep the full job value — join hard breaks with commas for single-row cells
   // (Format-3 Consignee/Shipper/Shipment/POR). Never drop address lines.
   const liveParts = live
@@ -16002,10 +22613,22 @@ function stampInvoiceLabeledValue(
     maxLines === 1
       ? liveParts.join(', ').replace(/\s+/g, ' ').trim()
       : liveParts.join('\n');
-  const minSize = denseSingleRow || maxLines === 1 ? 6.35 : 6.1;
+  const minSize =
+    isParty || isMultiLineMeta
+      ? size
+      : format5ShipperOneLine
+        ? 5.4
+        : denseSingleRow || maxLines === 1
+          ? 6.35
+          : 6.1;
   while (drawSize > minSize) {
     if (maxLines === 1) {
       if (fonts.latin.widthOfTextAtSize(liveNorm, drawSize) <= maxW) break;
+      // Format-5 letterhead fallback stays on the Shipper baseline above Job No.
+      if (format5ShipperOneLine) {
+        drawSize -= 0.2;
+        continue;
+      }
       // Keep the full live string: wrap instead of clipping the tail.
       if (isParty || isMultiLineMeta) {
         maxLines = Math.max(2, roomLines);
@@ -16157,10 +22780,12 @@ function stampInvoiceLabeledValue(
       rot === 90 || rot === 270
         ? y
         : y - index * leading + baselineNudge;
-    if (rot === 0 && drawY < wipeFloor + 0.5) return;
+    // Party / meta wrap must keep every line. Dropping a row that lands on the
+    // floor is truncation; callers already shrink size so the stack stays clear.
+    if (rot === 0 && drawY < wipeFloor + 0.5 && !(isParty || isMultiLineMeta)) return;
     // Pass maxW so overflow cannot paint through the next column / page edge
     // (Format-3 Shipper was visually clipped past the right rule). drawSafeText
-    // whole-word fits; lines are already sized to maxW.
+    // shrinks the full line; wrapped lines are already sized to maxW.
     // Format-2 /Rotate 90: must match pin sample textRotateDeg or values vanish.
     drawSafeText(
       page,
@@ -16241,6 +22866,8 @@ export async function generateOfficialMeasuredPdf(
   if (!face) {
     throw new Error(`No measured native face for ${code}`);
   }
+  invoiceReferenceTextPass =
+    invoiceFaceUsesReferenceText(code) || invoiceFaceUsesReferenceText(face.code);
   assertNoFresaIdentity(
     face.pages.flatMap((page) => page.texts.map((run) => run[0])),
     face.code,
@@ -16313,10 +22940,12 @@ export async function generateOfficialMeasuredPdf(
               : isHblDraft130Doc && !rotateDeg
                 ? // Pin black grid 24→569.6 / MTD chip top ~817.5 — clamp wipes inside; no invented box.
                   { ...FORMAT_130_OUTER }
-                : isHblDraft132Doc && !rotateDeg
-                  ? // Pin black grid 30→566.4 / 49.8→783.3 — clamp wipes inside; no invented box.
-                    { ...FORMAT_132_OUTER }
-                  : null);
+            : isHblDraft132Doc && !rotateDeg
+              ? // Pin black grid 30→566.4 / 49.8→783.3 — clamp wipes inside; no invented box.
+                { ...FORMAT_132_OUTER }
+              : firstPage && isInvoiceMeasuredFaceCode(face.code)
+                ? inferInvoicePageRailFrame(firstPage, face.widthPt, face.heightPt)
+                : null);
   const slots = isHawbFaceDoc || isMawbDraftDoc
     ? undefined
     : fitSlotsInsideHeaderBand(ensureReportBrandingChrome(rawSlots, face), frame);
@@ -16835,7 +23464,8 @@ export async function generateOfficialMeasuredPdf(
           face.code,
         ) &&
         !/^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(face.code) &&
-        !/^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(face.code)
+        !/^PURCHASE_INVOICE_REPORT_FORMAT_1$/i.test(face.code) &&
+        !isInvoiceMeasuredFaceCode(face.code)
       ) {
         strokeHeaderBandBox(page, slots?.headerBand, 0.55);
       }
@@ -16884,6 +23514,12 @@ export async function generateOfficialMeasuredPdf(
           // HAWB/MAWB face.lines already draw the pin outer. inferOuterFrame +
           // strokeOuterFrame used top/bottom from ±0.5pt horizontals and painted a
           // second twin box (Draft-1: 26.5→812.5 over 26→812).
+        } else if (
+          /^INVOICE_REPORT_FORMAT_12_STANDARD_INVOICE_PREPRINTED$|^INVOICE_REPORT_FORMAT_16_STANDARD_TAX_INVOICE_PREPRINTED$/i.test(
+            face.code,
+          )
+        ) {
+          // Preprinted pins have section rules only. Do not invent a page box.
         } else {
           // Format-29 and others: full outer page box (pin-aligned).
           strokeOuterFrame(page, frame, 0.55);
@@ -17343,5 +23979,6 @@ export async function generateOfficialMeasuredPdf(
   const bytes = await doc.save();
   const blob = new Blob([Uint8Array.from(bytes)], { type: 'application/pdf' });
   const fileName = formatPdfFilename(face.code, 'pdf');
+  invoiceReferenceTextPass = false;
   return { blob, fileName, face };
 }

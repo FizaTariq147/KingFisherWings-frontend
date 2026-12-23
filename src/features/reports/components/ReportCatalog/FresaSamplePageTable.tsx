@@ -21,6 +21,7 @@ import {
 } from '../../utils/reportConformanceStatus';
 import { groupColumnIntoBands } from '../../utils/fresaCatalogBand';
 import { isDashboardHouseFormatHighlight } from '../../utils/dashboardHouseHblHighlight';
+import { isFresaInvoiceSectionCode } from '../../constants/fresaInvoiceSection';
 
 /** Pin dedicated formats to the top of their band (KF house BL, Shipping Instructions, Sea Waybill). */
 function cataloguePinRank(code: string): number {
@@ -55,7 +56,10 @@ function groupByFresaColumn(
     my_reports: [],
   };
   for (const t of items) {
-    map[fresaColumnForFamily(t.family)].push(t);
+    const column = isFresaInvoiceSectionCode(t.code)
+      ? 'accounts'
+      : fresaColumnForFamily(t.family);
+    map[column].push(t);
   }
   return map;
 }
@@ -158,9 +162,9 @@ export function FresaSamplePageTable({
                       </span>
                     </div>
                     <ul className="divide-y divide-[var(--color-neutral-100)]">
-                      {band.items.map((t) => {
+                      {band.items.map((t, bandIndex) => {
                         serial += 1;
-                        const sno = serial;
+                        const sno = band.id === 'invoice' ? bandIndex + 1 : serial;
                         return (
                           <li key={`${t.id}-${t.code}`}>
                             <FormatLink

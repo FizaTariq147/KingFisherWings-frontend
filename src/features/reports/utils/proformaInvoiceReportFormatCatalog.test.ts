@@ -26,7 +26,7 @@ describe('proformaInvoiceReportFormatCatalog', () => {
     );
   });
 
-  it('exposes only Format-1 in catalogue (2–17 are duplicate faces / S.No 95–110)', () => {
+  it('exposes Format-1 and Format-2 from the official Invoice Formats section', () => {
     expect(
       shouldExposeProformaInvoiceReportFormatInCatalogue(
         'PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES',
@@ -36,7 +36,7 @@ describe('proformaInvoiceReportFormatCatalog', () => {
       shouldExposeProformaInvoiceReportFormatInCatalogue(
         'PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES',
       ),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       shouldExposeProformaInvoiceReportFormatInCatalogue('PROFORMA_INVOICE_REPORT_FORMAT_16'),
     ).toBe(false);
@@ -54,6 +54,7 @@ describe('proformaInvoiceReportFormatCatalog', () => {
     );
     expect(listed.map((r) => r.code)).toEqual([
       'PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES',
+      'PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES',
     ]);
 
     const dashboard = listAllRegisteredFormatCatalogEntries().filter((r) =>
@@ -61,6 +62,7 @@ describe('proformaInvoiceReportFormatCatalog', () => {
     );
     expect(dashboard.map((r) => r.code)).toEqual([
       'PROFORMA_INVOICE_REPORT_FORMAT_1_PROFORMA_INVOICE_ALL_CHARGES',
+      'PROFORMA_INVOICE_REPORT_FORMAT_2_PROFORMA_INVOICE_ALL_CHARGES',
     ]);
   });
 });

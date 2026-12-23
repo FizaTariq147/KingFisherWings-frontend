@@ -1,0 +1,3 @@
+http://localhost:5173/reports/dashboard?context=invoice&family=commercial count=116
+http://localhost:5173/reports/dashboard?context=invoice&family=commercial&invoice_id=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee count=116
+http://localhost:5173/reports/catalog?context=invoice&family=commercial count=115

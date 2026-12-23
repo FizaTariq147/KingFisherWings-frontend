@@ -21,7 +21,7 @@ describe('INVOICE_REPORT_FORMAT_5 Tax Invoice India', () => {
     expect(slots?.logo).toBeTruthy();
     expect(slots?.company).toBeTruthy();
     expect(slots?.company?.color?.toLowerCase()).toBe('#0f4d96');
-    expect(slots?.addressLines?.length).toBe(3);
+    expect(slots?.addressLines?.length).toBe(5);
     expect(slots?.addressLines?.[0]?.width).toBeGreaterThanOrEqual(200);
     expect(slots?.footer?.poweredByWipe).toBeTruthy();
     for (const wipe of slots?.companyWipes || []) {
@@ -107,7 +107,7 @@ describe('INVOICE_REPORT_FORMAT_5 Tax Invoice India', () => {
           /QuickParcel|Dubai|Airport|WEB|zoyan|971/i.test(i.str),
       );
       for (const run of contacts) {
-        expect(run.y, run.str).toBeGreaterThanOrEqual(783);
+        expect(run.y, run.str).toBeGreaterThanOrEqual(776);
       }
 
       await doc.destroy();

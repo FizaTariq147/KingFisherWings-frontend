@@ -1,0 +1,96 @@
+{
+ "AP_AGING_SUMMARY_REPORT_FORMAT": {
+  "kind": "apAging"
+ },
+ "AP_OUTSTANDING_STATEMENT_REPORT_FORMAT": {
+  "kind": "apOpen"
+ },
+ "AR_AGING_SUMMARY_REPORT_FORMAT": {
+  "kind": "arAging"
+ },
+ "GL_LISTING_SORT_BY_CUSTOMER_CODE_VOUCHER_REPORT_FORMAT": {
+  "kind": "glListing"
+ },
+ "GL_REPORT_CURRENCY_WISE_VOUCHER_REPORT_FORMAT": {
+  "kind": "glCurrency"
+ },
+ "GL_REPORT_VOUCHER_REPORT_FORMAT": {
+  "kind": "glReport"
+ },
+ "JOURNAL_VOUCHER_REPORT_FORMAT_1": {
+  "kind": "journal"
+ },
+ "JOURNAL_VOUCHER_REPORT_FORMAT_2": {
+  "kind": "journal"
+ },
+ "OUTSTANDING_LETTER_REPORT_FORMAT_1_OUTSTANDING_LETTER": {
+  "kind": "arOpen"
+ },
+ "OUTSTANDING_LETTER_REPORT_FORMAT_2_OUTSTANDING_LETTER_JASPER": {
+  "kind": "arOpen",
+  "paren": true
+ },
+ "OUTSTANDING_LETTER_REPORT_FORMAT_3_OUTSTANDING_LETTER_WITH_AGING": {
+  "kind": "arOpen"
+ },
+ "OUTSTANDING_LETTER_REPORT_FORMAT_4_OUTSTANDING_LETTER_WITH_BL_DETAILS": {
+  "kind": "arOpen"
+ },
+ "OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES": {
+  "kind": "arOpen"
+ },
+ "PAYMENT_VOUCHER_REPORT_FORMAT_1": {
+  "kind": "payment",
+  "rowsFrom": "allocations"
+ },
+ "PAYMENT_VOUCHER_REPORT_FORMAT_2": {
+  "kind": "payment",
+  "rowsFrom": "allocations"
+ },
+ "PAYMENT_VOUCHER_REPORT_FORMAT_3": {
+  "kind": "payment",
+  "rowsFrom": "party"
+ },
+ "PAYMENT_VOUCHER_REPORT_FORMAT_4_VIETNAM": {
+  "kind": "payment",
+  "rowsFrom": "party"
+ },
+ "PROFIT_AND_LOSS_REPORT_FORMAT_1_LANDSCAPE": {
+  "kind": "profitLossSides"
+ },
+ "PROFIT_AND_LOSS_REPORT_FORMAT_2_JASPER": {
+  "kind": "profitLoss"
+ },
+ "PROFIT_AND_LOSS_REPORT_FORMAT_3_SUMMARY_PERIODWISE": {
+  "kind": "profitLossMonths"
+ },
+ "RECEIPT_VOUCHER_REPORT_FORMAT_1": {
+  "kind": "receipt",
+  "rowsFrom": "party"
+ },
+ "RECEIPT_VOUCHER_REPORT_FORMAT_2": {
+  "kind": "receipt",
+  "rowsFrom": "party"
+ },
+ "STATEMENT_OF_ACCOUNTS_REPORT_FORMAT": {
+  "kind": "statement"
+ },
+ "TRIAL_BALANCE_REPORT_FORMAT_1_TRIAL_BALANCE_SUMMARY": {
+  "kind": "trialBalance"
+ },
+ "TRIAL_BALANCE_REPORT_FORMAT_2_TRIAL_BALANCE_SUMMARY": {
+  "kind": "trialBalanceMonth"
+ },
+ "TRIAL_BALANCE_REPORT_FORMAT_3_TRIAL_BALANCE_SUMMARY_BRANCHWISE": {
+  "kind": "trialBalanceBranch"
+ },
+ "TRIAL_BALANCE_REPORT_FORMAT_4_TRIAL_BALANCE_SUMMARY_EXTENDED": {
+  "kind": "trialBalance"
+ },
+ "TRIAL_BALANCE_REPORT_FORMAT_5_TRIAL_BALANCE_SUMMARY_EXTENDED": {
+  "kind": "trialBalanceMonth"
+ },
+ "TRIAL_BALANCE_REPORT_FORMAT_6_TRIAL_BALANCE_SUMMARY_EXTENDED_BRANCHWISE": {
+  "kind": "trialBalanceBranch"
+ }
+}

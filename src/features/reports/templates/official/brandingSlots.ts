@@ -457,7 +457,7 @@ export function normalizeInvoiceFormat6BrandingSlots(
     return slots;
   }
   const right = 575;
-  const width = 222;
+  const width = 280;
   const company: ReportBrandingBox = {
     x: right - width,
     y: 811.7,
@@ -467,8 +467,8 @@ export function normalizeInvoiceFormat6BrandingSlots(
     color: '#0F4D96',
     align: 'right',
   };
-  // Pin contact baselines (≈9pt leading), WEB on the last row above title @759.
-  const pinYs = [800.4, 791.4, 782.3];
+  // Official Format-6 title bar starts at ~775.5. Pin WEB sits at 780.7.
+  const pinYs = [798.8, 791.2, 785.6, 780.7];
   const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
     x: right - width,
     y: round(y),
@@ -501,7 +501,8 @@ export function normalizeInvoiceFormat5BrandingSlots(
     return slots;
   }
   const right = 581;
-  const width = 230;
+  // Wider than the pin city stack so a live hub address stays on one row.
+  const width = 340;
   const company: ReportBrandingBox = {
     x: right - width,
     y: 812.9,
@@ -511,14 +512,14 @@ export function normalizeInvoiceFormat5BrandingSlots(
     color: '#0F4D96',
     align: 'right',
   };
-  // Pin contact baselines (≈9pt leading), WEB on the last row above INVOICE bar.
-  const pinYs = [801.6, 792.5, 783.5];
+  // 9pt leading, last row at 784 so the email baseline clears the INVOICE bar (~777).
+  const pinYs = [806.0, 798.0, 790.0, 784.0, 778.0];
   const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
     x: right - width,
     y: round(y),
     width,
-    height: 7.9,
-    size: 7.9,
+    height: 8,
+    size: 7,
     color: '#000000',
     align: 'right' as const,
   }));
@@ -795,6 +796,16 @@ export function isFgRpmMeasuredInvoiceCode(code: string): boolean {
   );
 }
 
+/** RPM invoice faces that are not FG twins still bind live invoice values. */
+export function isRpmInvoiceMeasuredCode(code: string): boolean {
+  return (
+    isFgRpmMeasuredInvoiceCode(code) ||
+    /^(SIMPLE_INVOICE_|STANDARD_INVOICE|TAX_INVOICE_|WAREHOUSE_INVOICE_|SUMMARY_INVOICE_)/i.test(
+      code,
+    )
+  );
+}
+
 /**
  * INVOICE_REPORT_FORMAT_14 / 15 / 17 (Invoice / Invoice FCY / Invoice Jasper):
  * twin pins — letterhead is IMAGE-only (logo top-left + blue company stack
@@ -895,7 +906,7 @@ export function normalizeFgInvoiceFormat6BrandingSlots(
 ): ReportBrandingSlots {
   if (!FG_INVOICE_FORMAT6_CLASS.test(slots.code || '')) return slots;
   const right = 575;
-  const width = 222;
+  const width = 280;
   const company: ReportBrandingBox = {
     x: right - width,
     y: 811.7,
@@ -905,7 +916,7 @@ export function normalizeFgInvoiceFormat6BrandingSlots(
     color: '#0F4D96',
     align: 'right',
   };
-  const pinYs = [800.4, 791.4, 782.3];
+  const pinYs = [800.4, 791.4, 782.3, 773.2];
   const addressLines: ReportBrandingBox[] = pinYs.map((y) => ({
     x: right - width,
     y: round(y),
@@ -954,7 +965,7 @@ export function normalizeFgRpmInvoiceEmptyLetterheadSlots(
   slots: ReportBrandingSlots,
 ): ReportBrandingSlots {
   const code = slots.code || '';
-  if (!isFgRpmMeasuredInvoiceCode(code)) return slots;
+  if (!isRpmInvoiceMeasuredCode(code)) return slots;
   if (
     FG_INVOICE_FORMAT14_WITH_FOR_SIG.test(code) ||
     FG_INVOICE_FORMAT14_LETTERHEAD_ONLY.test(code) ||
@@ -973,15 +984,16 @@ export function normalizeFgRpmInvoiceEmptyLetterheadSlots(
   const logo = slots.logo;
   const company = slots.company;
   if (!logo || !company) return slots;
-  if ((slots.addressLines || []).length > 0) return slots;
-  if ((company.width || 0) < 180) return slots;
+  const narrowCompany = (company.width || 0) < 160;
+  if (!narrowCompany && (slots.addressLines || []).length > 0) return slots;
+  if (!narrowCompany && (company.width || 0) < 180) return slots;
   if ((company.y || 0) < 760 || (company.y || 0) > 840) return slots;
 
-  const width = Math.max(220, company.width || 220);
-  const right = Math.max(
-    (company.x || 353) + (company.width || 220),
-    (company.x || 353) + width,
+  const right = Math.min(
+    578,
+    Math.max((company.x || 353) + (company.width || 220), 573),
   );
+  const width = Math.min(Math.max(280, company.width || 280), Math.max(180, right - 120));
   const companyY = company.y || 804;
   const rebuiltCompany: ReportBrandingBox = {
     ...company,

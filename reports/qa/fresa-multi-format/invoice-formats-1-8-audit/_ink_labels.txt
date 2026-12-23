@@ -1,0 +1,137 @@
+======================================================================
+FORMAT 12
+  'Invoice No.' pin_ink=0.165 gen_at_pin=0.087 gen_hits=1 first=Invoice No.
+  'Credit Term' pin_ink=0.172 gen_at_pin=0.091 gen_hits=1 first=Credit Term
+  'MBL No.' pin_ink=0.187 gen_at_pin=0.055 gen_hits=3 first=MBL No.
+  'Container No' pin_ink=0.175 gen_at_pin=0.134 gen_hits=2 first=Container No
+  'Charge' pin_ink=0.189 gen_at_pin=0.078 gen_hits=3 first=Charge
+  'Terms and conditions' pin_ink=0.249 gen_at_pin=0.000 gen_hits=5 first=Terms and conditions
+  'ACCOUNT' pin_ink=0.188 gen_at_pin=0.000 gen_hits=4 first=ACCOUNT
+  'ACH/DOMESTIC' pin_ink=0.205 gen_at_pin=0.039 gen_hits=3 first=ACH/DOMESTIC/ABA ROUTING
+  'Printed By' pin_ink=0.145 gen_at_pin=0.210 gen_hits=4 first=Printed By :
+  'Page 1 of 1' pin_ink=0.085 gen_at_pin=0.058 gen_hits=4 first=Page 1 of 1
+  'CASH' pin_ink=0.136 gen_at_pin=0.000 gen_hits=1 first=CASH
+  '28-Jan-19' pin_ink=0.100 gen_at_pin=0.063 gen_hits=2 first=28-Jan-19 1:53 PM
+======================================================================
+FORMAT 14
+  'INVOICE DATE' pin_ink=0.182 gen_at_pin=0.106 gen_hits=1 first=INVOICE DATE
+  'JOB NUMBER' pin_ink=0.210 gen_at_pin=0.106 gen_hits=1 first=JOB NUMBER
+  'CUSTOMS BROKER' pin_ink=0.200 gen_at_pin=0.126 gen_hits=2 first=CUSTOMS BROKER
+  'GROSS WEIGHT' pin_ink=0.190 gen_at_pin=0.121 gen_hits=3 first=GROSS WEIGHT
+  'CHARGEABLE' pin_ink=0.201 gen_at_pin=0.126 gen_hits=3 first=CHARGEABLE
+  'PACKAGES' pin_ink=0.196 gen_at_pin=0.116 gen_hits=4 first=PACKAGES
+  'VOLUME' pin_ink=0.198 gen_at_pin=0.114 gen_hits=3 first=VOLUME
+  'Charge Details' pin_ink=0.171 gen_at_pin=0.012 gen_hits=3 first=Charge Details
+  'Total Amt' pin_ink=0.166 gen_at_pin=0.018 gen_hits=4 first=Total Amt
+  'CASH' pin_ink=0.162 gen_at_pin=0.000 gen_hits=6 first=CASH
+  '(INR)' pin_ink=0.234 gen_at_pin=0.161 gen_hits=0 first=-
+  '(AED)' pin_missing gen_hits=5 first=(AED)
+======================================================================
+FORMAT 15
+  'CUSTOMS BROKER' pin_ink=0.200 gen_at_pin=0.105 gen_hits=1 first=CUSTOMS BROKER
+  'GROSS WEIGHT' pin_ink=0.190 gen_at_pin=0.102 gen_hits=1 first=GROSS WEIGHT
+  'CHARGEABLE' pin_ink=0.201 gen_at_pin=0.109 gen_hits=2 first=CHARGEABLE
+  'PACKAGES' pin_ink=0.196 gen_at_pin=0.097 gen_hits=2 first=PACKAGES
+  'VOLUME' pin_ink=0.198 gen_at_pin=0.103 gen_hits=1 first=VOLUME
+  'VESSEL / VOYAGE' pin_ink=0.172 gen_at_pin=0.091 gen_hits=1 first=VESSEL / VOYAGE / IMO(LLOYDS)
+  'OCEAN BILL OF LADING' pin_ink=0.186 gen_at_pin=0.000 gen_hits=1 first=OCEAN BILL OF LADING
+  'ORIGIN' pin_ink=0.208 gen_at_pin=0.085 gen_hits=1 first=ORIGIN
+  'CONTAINERS' pin_ink=0.200 gen_at_pin=0.106 gen_hits=1 first=CONTAINERS
+  'Charge Details' pin_ink=0.171 gen_at_pin=0.000 gen_hits=1 first=Charge Details
+  'Rate/Unit' pin_ink=0.175 gen_at_pin=0.064 gen_hits=1 first=Rate/Unit
+  'Qty' pin_ink=0.175 gen_at_pin=0.025 gen_hits=3 first=Qty
+  'Total Amt (USD)' pin_ink=0.170 gen_at_pin=0.037 gen_hits=1 first=Total Amt (USD)
+  'CASH' pin_ink=0.138 gen_at_pin=0.000 gen_hits=6 first=TERMS CASH
+  '18,000' pin_ink=0.115 gen_at_pin=0.021 gen_hits=1 first=18,000.000KGS
+  '125 PACKAGES' pin_missing gen_hits=1 first=125 PACKAGES
+======================================================================
+FORMAT 16
+  'TAX INVOICE' pin_ink=0.202 gen_at_pin=0.116 gen_hits=1 first=TAX INVOICE
+  'Client' pin_ink=0.175 gen_at_pin=0.092 gen_hits=1 first=Client
+  'Remarks' pin_ink=0.181 gen_at_pin=0.070 gen_hits=2 first=Remarks
+  'Narration' pin_ink=0.178 gen_at_pin=0.073 gen_hits=2 first=Narration
+  'Charge' pin_ink=0.186 gen_at_pin=0.099 gen_hits=15 first=Charge
+  'ACCOUNT' pin_ink=0.116 gen_at_pin=0.076 gen_hits=6 first=ACCOUNT
+  'CASH' pin_ink=0.096 gen_at_pin=0.000 gen_hits=0 first=-
+  'LCL IMPORT' pin_ink=0.108 gen_at_pin=0.000 gen_hits=1 first=LCL IMPORT
+======================================================================
+FORMAT 17
+  'GROSS WEIGHT' pin_ink=0.190 gen_at_pin=0.102 gen_hits=1 first=GROSS WEIGHT
+  'PACKAGES' pin_ink=0.196 gen_at_pin=0.097 gen_hits=2 first=PACKAGES
+  'VOLUME' pin_ink=0.198 gen_at_pin=0.103 gen_hits=1 first=VOLUME
+  'VESSEL / VOYAGE' pin_ink=0.172 gen_at_pin=0.091 gen_hits=1 first=VESSEL / VOYAGE / IMO(LLOYDS)
+  'ORIGIN' pin_ink=0.208 gen_at_pin=0.085 gen_hits=1 first=ORIGIN
+  'CONTAINERS' pin_ink=0.200 gen_at_pin=0.106 gen_hits=1 first=CONTAINERS
+  'Charge Details' pin_ink=0.171 gen_at_pin=0.000 gen_hits=1 first=Charge Details
+  'Cur.' pin_ink=0.143 gen_at_pin=0.069 gen_hits=3 first=Cur.
+  'Rate/Unit' pin_ink=0.175 gen_at_pin=0.060 gen_hits=1 first=Rate/Unit
+  'Total Amt (INR)' pin_ink=0.167 gen_at_pin=0.039 gen_hits=1 first=Total Amt (INR)
+  'TERMS OF SHIPMENT' pin_ink=0.198 gen_at_pin=0.105 gen_hits=1 first=TERMS OF SHIPMENT CFR
+======================================================================
+FORMAT 18
+  'BILL TO' pin_ink=0.173 gen_at_pin=0.100 gen_hits=1 first=BILL TO:-
+  'Invoice Number' pin_ink=0.132 gen_at_pin=0.107 gen_hits=1 first=Invoice Number
+  'DETAILS OF CHARGES' pin_ink=0.221 gen_at_pin=0.117 gen_hits=1 first=DETAILS OF CHARGES/ SHIPMENTS
+  'Load' pin_ink=0.198 gen_at_pin=0.000 gen_hits=1 first=Load
+  'Delivery' pin_ink=0.192 gen_at_pin=0.000 gen_hits=1 first=Delivery
+  'Origin' pin_ink=0.192 gen_at_pin=0.000 gen_hits=1 first=Origin
+  'Destination' pin_ink=0.192 gen_at_pin=0.000 gen_hits=1 first=Destination
+  'Truck' pin_ink=0.190 gen_at_pin=0.000 gen_hits=1 first=Truck#
+  'Unit Type' pin_ink=0.185 gen_at_pin=0.000 gen_hits=1 first=Unit Type
+  'VAT' pin_ink=0.235 gen_at_pin=0.125 gen_hits=4 first=VAT/ TAX INVOICE
+  'TAX' pin_ink=0.235 gen_at_pin=0.125 gen_hits=4 first=VAT/ TAX INVOICE
+  'Total' pin_ink=0.202 gen_at_pin=0.114 gen_hits=3 first=Total
+  'Ocean Freight' pin_missing gen_hits=1 first=Ocean Freight
+  'Ocean Fr' pin_missing gen_hits=1 first=Ocean Freight
+======================================================================
+FORMAT 20
+  'Bill To' pin_ink=0.200 gen_at_pin=0.114 gen_hits=1 first=Bill To
+  'Vessel / Voyage' pin_ink=0.190 gen_at_pin=0.100 gen_hits=1 first=Vessel / Voyage
+  'Place of Delivery' pin_ink=0.194 gen_at_pin=0.100 gen_hits=1 first=Place of Delivery
+  'ETD' pin_ink=0.230 gen_at_pin=0.127 gen_hits=1 first=ETD
+  'Narration' pin_ink=0.196 gen_at_pin=0.095 gen_hits=1 first=Narration
+  'Container No.' pin_ink=0.182 gen_at_pin=0.093 gen_hits=2 first=Container No.
+  'Charges' pin_ink=0.150 gen_at_pin=0.003 gen_hits=3 first=Charges
+  'Tax' pin_ink=0.083 gen_at_pin=0.053 gen_hits=10 first=Tax
+  'Dirhams' pin_missing gen_hits=2 first=Dirhams Twelve Thousand Only
+  'Twelve' pin_missing gen_hits=2 first=Dirhams Twelve Thousand Only
+======================================================================
+FORMAT 3
+  'Bill To' pin_ink=0.185 gen_at_pin=0.080 gen_hits=3 first=Bill To :
+  'Consignee' pin_ink=0.194 gen_at_pin=0.110 gen_hits=3 first=Consignee :
+  'Shipper' pin_ink=0.204 gen_at_pin=0.105 gen_hits=3 first=Shipper :
+  'Charges' pin_ink=0.000 gen_at_pin=0.000 gen_hits=21 first=Charges
+  'Currency' pin_ink=0.173 gen_at_pin=0.052 gen_hits=8 first=Currency :
+  'Amount' pin_ink=0.000 gen_at_pin=0.000 gen_hits=17 first=Amount (AED)
+  'Container No.' pin_missing gen_hits=1 first=Container No.
+  'Description' pin_ink=0.000 gen_at_pin=0.000 gen_hits=6 first=Description
+  'Volume Weight' pin_ink=0.000 gen_at_pin=0.000 gen_hits=8 first=Volume Weight
+  'ACCOUNT' pin_ink=0.149 gen_at_pin=0.000 gen_hits=12 first=ACCOUNT
+  'ACH/DOMESTIC' pin_ink=0.166 gen_at_pin=0.067 gen_hits=3 first=ACH/DOMESTIC/ABA ROUTING
+======================================================================
+FORMAT 1
+  'Bill To' pin_ink=0.200 gen_at_pin=0.112 gen_hits=1 first=Bill To
+  'Container No.' pin_ink=0.194 gen_at_pin=0.112 gen_hits=1 first=Container No.
+  'Charges' pin_ink=0.198 gen_at_pin=0.121 gen_hits=1 first=Charges
+  'Tax' pin_ink=0.062 gen_at_pin=0.000 gen_hits=4 first=Tax
+======================================================================
+FORMAT 5
+  'Bill To' pin_ink=0.197 gen_at_pin=0.101 gen_hits=1 first=Bill To
+  'Vessel / Voyage' pin_ink=0.200 gen_at_pin=0.093 gen_hits=4 first=Vessel / Voyage
+  'Port of Loading' pin_ink=0.195 gen_at_pin=0.079 gen_hits=4 first=Port of Loading
+  'Place of Delivery' pin_ink=0.207 gen_at_pin=0.075 gen_hits=4 first=Place of Delivery
+  'Charges' pin_ink=0.203 gen_at_pin=0.005 gen_hits=6 first=Charges
+  'Tax' pin_ink=0.096 gen_at_pin=0.000 gen_hits=23 first=Tax
+======================================================================
+FORMAT 8
+  'Customer' pin_ink=0.224 gen_at_pin=0.118 gen_hits=4 first=Customer
+  'Consignee' pin_ink=0.258 gen_at_pin=0.000 gen_hits=2 first=Consignee
+  'Charge Description' pin_ink=0.234 gen_at_pin=0.048 gen_hits=6 first=Charge Description
+  'ACCOUNT' pin_ink=0.116 gen_at_pin=0.019 gen_hits=18 first=ACCOUNT
+  'ACH/DOMESTIC' pin_ink=0.116 gen_at_pin=0.048 gen_hits=9 first=ACH/DOMESTIC/ABA ROUTING
+======================================================================
+FORMAT 21
+  'Client' pin_ink=0.174 gen_at_pin=0.087 gen_hits=2 first=Client :
+  'Container No.' pin_missing gen_hits=0 first=-
+  'Charges' pin_ink=0.000 gen_at_pin=0.053 gen_hits=13 first=Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+  'ACCOUNT' pin_ink=0.141 gen_at_pin=0.131 gen_hits=7 first=ACCOUNT

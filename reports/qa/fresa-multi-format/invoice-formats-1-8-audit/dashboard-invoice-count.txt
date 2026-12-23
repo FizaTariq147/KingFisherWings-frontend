@@ -1,0 +1,1770 @@
+FreightNest
+
+GOLD
+
+Freight operations workspace
+
+WORKSPACE
+
+Dashboard
+Customer Services
+Parties
+Vendor Services
+Quotations
+Management
+
+OPERATIONS
+
+Air Export
+Air Import
+Sea Export
+Sea Import
+Consolidation
+Road Freight
+Courier
+Door to Door
+Customs Clearance
+Service Job
+NVOCC
+Documentation
+Transport
+Assigned jobs
+Ops reports
+All Shipments
+Barcode scan
+
+BUSINESS
+
+Finance
+Accounts
+HR
+Warehouse
+Reports
+Sales
+Settings
+
+TENANT ADMIN
+
+Masters
+Organization
+Users
+Reopen requests
+Quote Requests
+Billing Plans
+S
+
+Sara Alami
+
+TENANT_ADMIN
+
+Logout
+⌘K
+99+
+S
+Sara Alami
+← Back
+Report formats
+
+The same four columns as the sample catalogue: SEA FREIGHT, AIR FREIGHT, ACCOUNTS, MY REPORTS. 831 of 831 formats. Choose a name to open that format.
+
+Generated files use Kingfisher data. They are not signed off as copies of the sample PDFs. Open the format catalogue.
+
+Search
+SEA FREIGHT(211)
+HBL(119)
+1.
+HBL Kingfisher Wings
+2.
+HBL Kingfisher Wings Draft 1.1
+3.
+HBL Shipping Instructions
+4.
+HBL Sea Waybill
+5.
+FG Proof Of Delivery / HBL PLMAAJEA00081
+6.
+HBL Draft 29
+7.
+HBL Draft Jasper
+8.
+HBL Draft Jasper 1
+9.
+HBL Draft Jasper 10
+10.
+HBL Draft Jasper 13
+11.
+HBL Draft Jasper 14
+12.
+HBL Draft Jasper 16
+13.
+HBL Draft Jasper 20
+14.
+HBL Draft Jasper 23
+15.
+HBL Draft Jasper 25
+16.
+HBL Draft Jasper 26
+17.
+HBL Draft Jasper 27
+18.
+HBL Draft Jasper 36
+19.
+HBL Draft Jasper 40
+20.
+HBL Draft Jasper 41
+21.
+HBL Draft Jasper 42
+22.
+HBL Draft Jasper 43 SGSIN
+23.
+HBL Draft Jasper 44
+24.
+HBL Draft Jasper 45
+25.
+HBL Draft Jasper 46
+26.
+HBL Draft Jasper 47
+27.
+HBL Draft Jasper 48
+28.
+HBL Draft Jasper 49
+29.
+HBL Draft Jasper 50
+30.
+HBL Draft Jasper 51
+31.
+HBL Draft Jasper 52
+32.
+HBL Draft Jasper 53
+33.
+HBL Draft Jasper 54
+34.
+HBL Draft Jasper 55
+35.
+HBL Draft Jasper 56
+36.
+HBL Draft Jasper 59
+37.
+HBL Draft Jasper 60
+38.
+HBL Draft Jasper 61
+39.
+HBL Draft Jasper 63
+40.
+HBL Draft Jasper 64
+41.
+HBL Draft Jasper 65
+42.
+HBL Draft Jasper 66
+43.
+HBL Draft Jasper 67
+44.
+HBL Draft Jasper 68
+45.
+HBL Draft Jasper 69
+46.
+HBL Draft Jasper 70
+47.
+HBL Draft Jasper 72
+48.
+HBL Draft Jasper 73
+49.
+HBL Draft Jasper 75
+50.
+HBL Draft Jasper 77
+51.
+HBL Draft Jasper 83
+52.
+HBL Draft Jasper 84
+53.
+HBL Draft Jasper 85
+54.
+HBL Draft Jasper 86
+55.
+HBL Draft Jasper 87
+56.
+HBL Draft Jasper 88
+57.
+HBL Draft Jasper 89
+58.
+HBL Draft Jasper 90
+59.
+HBL Draft Jasper 92
+60.
+HBL Draft Jasper 95
+61.
+HBL Draft Jasper 96
+62.
+HBL Draft Jasper 97
+63.
+HBL Draft Jasper 99
+64.
+HBL Draft Jasper 100
+65.
+HBL Draft Jasper 101
+66.
+HBL Draft Jasper 102
+67.
+HBL Draft Jasper 107
+68.
+HBL Draft Jasper 109
+69.
+HBL Draft Jasper 114
+70.
+HBL Draft Jasper 116
+71.
+HBL Draft Jasper 117
+72.
+HBL Draft Jasper 118
+73.
+HBL Draft Jasper 120
+74.
+HBL Draft Jasper 122
+75.
+HBL Draft Jasper 127
+76.
+HBL Draft Jasper 128
+77.
+HBL Draft Jasper 129
+78.
+HBL Draft Jasper 130
+79.
+HBL Draft Jasper 132
+80.
+HBL Draft Jasper 134
+81.
+HBL Draft Jasper 135
+82.
+HBL Draft Jasper 136
+83.
+HBL Draft Jasper 137
+84.
+HBL Draft Jasper 138
+85.
+HBL Draft Jasper 139
+86.
+HBL Draft Jasper 140
+87.
+HBL Draft Jasper 141
+88.
+HBL Draft Jasper 142
+89.
+HBL Draft Jasper 143
+90.
+HBL Draft Jasper 144
+91.
+HBL Draft Jasper 145
+92.
+HBL Draft Jasper 146
+93.
+HBL Draft Jasper 147
+94.
+HBL Draft Jasper 148
+95.
+HBL Draft Jasper 149
+96.
+HBL Draft Jasper 151
+97.
+HBL Draft Jasper 171
+98.
+HBL Draft Jasper 172
+99.
+HBL Draft Report Format 2
+100.
+HBL Draft Report Format 4
+101.
+HBL Draft Report Format 5
+102.
+HBL Draft Report Format 6
+103.
+HBL Draft Report Format 7
+104.
+HBL Draft Report Format 8
+105.
+HBL Draft Report Format 9
+106.
+HBL Draft Report Format 10
+107.
+HBL Draft Report Format 11
+108.
+HBL Draft Report Format 12
+109.
+HBL Draft Report Format 13
+110.
+HBL Draft Report Format 14
+111.
+HBL Draft Report Format 15
+112.
+HBL Draft Report Format 16
+113.
+HBL Draft Report Format 17
+114.
+HBL Draft Report Format 18
+115.
+HBL Draft Report Format 19
+116.
+HBL Draft Report Format 20
+117.
+HBL Draft Report Format Jasper
+118.
+HBL Original 33
+119.
+HBL Original Jasper 87
+ARRIVAL NOTICE(28)
+120.
+Arrival Notice Report Format-1 Cargo Arrival Notice Jasper
+121.
+Arrival Notice Report Format-2 Cargo Arrival Notice Jasper
+122.
+Arrival Notice Report Format-3 Arrival Notice USA
+123.
+Arrival Notice Report Format-4 Arrival Notice USA
+124.
+Arrival Notice Report Format-5 Cargo Arrival Notice SEA
+125.
+Arrival Notice Report Format-6 Cargo Arrival Notice SEA
+126.
+Arrival Notice Report Format-7 Cargo Arrival Notice SEA
+127.
+Arrival Notice Report Format-8 Cargo Arrival Notice SEA Without Charges
+128.
+Arrival Notice Report Format-9 Cargo Arrival Notice SEA Without Charges
+129.
+Arrival Notice Report Format-10 SEA Arrival Notice FCL Vietnam
+130.
+Cargo Arrival Notice –Sea Without Charges
+131.
+CARGO ARRIVAL NOTICE AIR RPM REF 49
+132.
+Cargo Arrival Notice Report Format-1
+133.
+CARGO ARRIVAL NOTICE SEA FORMAT 3 RPM REF 1376
+134.
+Cargo Arrival Notice SEA Format-1
+135.
+Cargo Arrival Notice SEA Format-2
+136.
+Cargo Arrival Notice SEA Format-3
+137.
+Cargo Arrival Notice SEA Without Charges Format-1
+138.
+CARGO ARRIVAL NOTICE SEA WITHOUT CHARGES FORMAT1 RPM REF 447
+139.
+FG Arrival Notice
+140.
+FG Arrival Notice Format-2
+141.
+FG Arrival Notice Format-3
+142.
+FG Arrival Notice Without Charges
+143.
+FG Cargo Arrival Notice
+144.
+FG Cargo Arrival Notice Format-1
+145.
+FG Cargo Arrival Notice SEA
+146.
+FG CARGO ARRIVAL NOTICE SEA RPM REF 1172
+147.
+SEA Arrival Notice LCL Vietnam
+DELIVERY ORDER(20)
+148.
+Delivery Order FCL Vietnam
+149.
+Delivery Order LCL Vietnam Without Stamp
+150.
+Delivery Order Report Format-1
+151.
+Delivery Order Report Format-17
+152.
+Delivery Order Report Format-18
+153.
+FG Delivery Order Abu Dhabi
+154.
+FG Delivery Order Air Format-1
+155.
+FG Delivery Order Air Format-2
+156.
+FG Delivery Order Air USA
+157.
+FG Delivery Order For Trucker
+158.
+FG Delivery Order Format-8
+159.
+FG Delivery Order Format-16
+160.
+FG Delivery Order SEA Format-1
+161.
+FG Delivery Order SEA Format-3
+162.
+FG Delivery Order SEA Format-5
+163.
+FG Delivery Order SEA Format-6
+164.
+FG Delivery Order SEA Format-7
+165.
+FG E-Delivery Order
+166.
+FG E-Delivery Order SEA Format-1
+167.
+FG Export Delivery Order
+SEA DOCUMENTS (EXTRA)(41)
+168.
+Arrival Confirmation Format-1
+169.
+Arrival Confirmation Report Format
+170.
+Arrival Information
+171.
+Cargo Manifest Report Format
+172.
+Carting Confirmation Report Format
+173.
+Consol IGM Filling Letter Jasper Report Format
+174.
+Container Movement Facilitation Cell Note Report Format
+175.
+Container VGM Form Report Format
+176.
+Delivery Confirmation OSA Report Format
+177.
+Delivery Confirmation Report Format
+178.
+Exchange Letter To Carrier Agent Report Format
+179.
+FCR Document Report Format
+180.
+FG Arrival Information
+181.
+FG ARRIVALNOTICE WITHOUT CHG RPM REF 633
+182.
+FG Consignment Delivery Note
+183.
+FG Consignment Delivery Note Format-1
+184.
+FG Delivery NOC Letter
+185.
+FG Delivery Note
+186.
+FG Delivery Note Format UK
+187.
+FG Delivery Note Format-1
+188.
+FG Notice Of Delivery
+189.
+Freight Manifest For Groupage Imports LCL Report Format
+190.
+Freight Manifest LCL Exports Report Format
+191.
+Import Cargo Manifest Report Format
+192.
+Import Security Filling Jasper AMS Report Format
+193.
+Import Tally Sheet Report Format
+194.
+ISF Filing Document Report Format
+195.
+Letter OF Guarantee Report Format
+196.
+Pickup Confirmation Report Format
+197.
+Prealert USA Jasper Report Format
+198.
+Proof Of Delivery Report Format
+199.
+Rider Sheet For Export Manifest Report Format
+200.
+Sailing Confirmation Report Format
+201.
+Shipment Freight Manifest Report Format
+202.
+Shipment Status Confirmation Report Format
+203.
+Shipping Instruction Report Format
+204.
+Stuffing Report Format
+205.
+Stuffing Report Jasper Report Format
+206.
+Surrendered Letter Report Format
+207.
+Terminal Departure Report (TDR) Report Format
+208.
+Truck Cargo Pickup Request Report Format
+ACCOUNTS FORMATS(2)
+209.
+Cargo Receipt Note For Export CFS Report Format
+210.
+Shipment Profit And Loss Report Format
+OPERATIONS LISTS(1)
+211.
+Job Houses Record List Report Format
+AIR FREIGHT(108)
+HAWB(6)
+1.
+AWB Kingfisher Wings
+2.
+HAWB Draft Report Format
+3.
+HAWB Draft Report Format-1
+4.
+HAWB Draft Report Format-2
+5.
+HAWB Original Pre Printed Report Format-1
+6.
+HAWB Original Pre Printed Report Format-2
+QUOTATIONS(19)
+7.
+Quotation (flow layout)
+8.
+Air Quotation Report Format
+9.
+Air Quotation With Airline Report Format
+10.
+FCL Quotation Report Format
+11.
+Quotation Report Format-1
+12.
+Quotation Report Format-2
+13.
+Quotation Report Format-3
+14.
+Quotation Report Format-4
+15.
+Quotation Report Format-5
+16.
+Quotation Report Format-6
+17.
+Quotation Report Format-7
+18.
+Quotation Report Format-8
+19.
+Quotation Report Format-9
+20.
+Quotation Report Format-10
+21.
+Quotation Report Format-11
+22.
+Quotation Report Format-12
+23.
+Quotation Report Format-13
+24.
+Quotation Report Format-14
+25.
+Quotation Report Format-15
+WMS – ASN(61)
+26.
+Advance Shipping Note
+27.
+Advance Shipping Note Format-1
+28.
+Advance Shipping Note Location Summary
+29.
+Advance Shipping Note Location Wise
+30.
+Advance Shipping Note Location Wise-2
+31.
+Advance Shipping Note Report Format-2
+32.
+Advance Shipping Note Report Format-3
+33.
+Advance Shipping Note Report Format-4
+34.
+Advance Shipping Note Report Format-5
+35.
+Advance Shipping Note Report Format-6
+36.
+Advance Shipping Note Report Format-7
+37.
+Advance Shipping Note Report Format-8
+38.
+Advance Shipping Note Report Format-9
+39.
+Advance Shipping Note Report Format-10
+40.
+Advance Shipping Note Report Format-11
+41.
+Advance Shipping Note Report Format-12
+42.
+Advance Shipping Note Report Format-13
+43.
+Advance Shipping Note Report Format-14
+44.
+Advance Shipping Note Report Format-15
+45.
+Advance Shipping Note Report Format-16
+46.
+Advance Shipping Note Report Format-17
+47.
+Advance Shipping Note Report Format-18
+48.
+Advance Shipping Note Report Format-19
+49.
+Advance Shipping Note Report Format-20
+50.
+Advance Shipping Note Report Format-21
+51.
+Advance Shipping Note Summary
+52.
+WMS GDO Report Format-1
+53.
+WMS GDO Report Format-2
+54.
+WMS GDO Report Format-3
+55.
+WMS GDO Report Format-4
+56.
+WMS GDO Report Format-5
+57.
+WMS GDO Report Format-6
+58.
+WMS GDO Report Format-7
+59.
+WMS GDO Report Format-8
+60.
+WMS GDO Report Format-9
+61.
+WMS GDO Report Format-10
+62.
+WMS GRN Report Format-1
+63.
+WMS GRN Report Format-2
+64.
+WMS GRN Report Format-3
+65.
+WMS GRN Report Format-4
+66.
+WMS GRN Report Format-5
+67.
+WMS GRN Report Format-6
+68.
+WMS GRN Report Format-7
+69.
+WMS GRN Report Format-8
+70.
+WMS GRN Report Format-9
+71.
+WMS GRN Report Format-10
+72.
+WMS Stock Report Format-1
+73.
+WMS Stock Report Format-2
+74.
+WMS Stock Report Format-3
+75.
+WMS Stock Report Format-4
+76.
+WMS Stock Report Format-5
+77.
+WMS Stock Report Format-6
+78.
+WMS Stock Report Format-7
+79.
+WMS Stock Report Format-8
+80.
+WMS Stock Report Format-9
+81.
+WMS Stock Report Format-10
+82.
+WMS Stock Report Format-11
+83.
+WMS Stock Report Format-12
+84.
+WMS Stock Report Format-13
+85.
+WMS Stock Report Format-14
+86.
+WMS Stock Report Format-15
+OTHER REPORTS(8)
+87.
+Air Freight ATD Confirmation Report Format
+88.
+Barcode AWB Report Format
+89.
+Booking Confirmation Air Report Format
+90.
+Cargo Manifest Air House Report Format
+91.
+Cargo Manifest Air Jasper Report format
+92.
+Cargo Manifest Air LC Jasper Report Format
+93.
+MAWB Draft Report Format
+94.
+MAWB Original Preprinted KC Report Format
+ACCOUNTS FORMATS(2)
+95.
+Air Shipment Profit And Loss Report Format
+96.
+Air Shipment Profit And Loss Report Format-1
+ARRIVAL NOTICE(2)
+97.
+Cargo Arrival Notice Air Report Format
+98.
+Cargo Arrival Notice Air Without Charges Report Format
+DELIVERY ORDER(9)
+99.
+Delivery Order AIR Jasper Report Format
+100.
+Delivery Order Report Format-3
+101.
+Delivery Order Report Format-8 (FG SEA)
+102.
+Delivery Order Report Format-9
+103.
+Delivery Order Report Format-10
+104.
+Delivery Order Report Format-13
+105.
+Delivery Order Report Format-14
+106.
+Delivery Order Report Format-15
+107.
+Delivery Order Report Format-16 (House)
+OPERATIONS LISTS(1)
+108.
+Job House Record List Report Format
+ACCOUNTS(363)
+INVOICE FORMATS(116)
+1.
+Invoice Report Format-1 Tax Invoice India
+2.
+Invoice Report Format-2 Tax Invoice India
+3.
+Invoice Report Format-3 Summary Invoice
+4.
+Invoice Report Format-4 Standard Tax Invoice
+5.
+Invoice Report Format-5 Tax Invoice India
+6.
+Invoice Report Format-6 Simple Invoice (India)
+7.
+Invoice Report Format-7 Simple Invoice
+8.
+Invoice Report Format-8 Standard Invoice Arabic
+9.
+Invoice Report Format-9 Standard Invoice USA
+10.
+Invoice Report Format-10 Standard Invoice
+11.
+Invoice Report Format-11 Standard Invoice Land
+12.
+Invoice Report Format-12 Standard Invoice Preprinted
+13.
+Invoice Report Format-13 Standard Invoice USA
+14.
+Invoice Report Format-14 Invoice
+15.
+Invoice Report Format-15 Invoice FCY
+16.
+Invoice Report Format-16 Standard Tax Invoice Preprinted
+17.
+Invoice Report Format-17 Invoice Jasper
+18.
+Invoice Report Format-18 Land Freight Transportation Invoice
+19.
+Invoice Report Format-19 Debit Note Vietnam
+20.
+Invoice Report Format-20 Tax Invoice India
+21.
+Invoice Report Format-21 Warehouse Invoice
+22.
+Purchase Invoice Report Format-1
+23.
+Purchase Invoice Report Format-2
+24.
+Outstanding Letter Report Format-5 Outstanding Letter With Invoices
+25.
+Proforma Invoice Report Format-1 Proforma Invoice All Charges
+26.
+Proforma Invoice Report Format-2 Proforma Invoice All Charges
+27.
+Invoice Format12 – Jasper
+28.
+Invoice Format14 – Jasper
+29.
+Invoice Format8 with QR/IRN – Jasper
+30.
+Invoice Format9 with QR/IRN – Jasper
+31.
+Invoice Singapore – Jasper
+32.
+Invoice format1 – Jasper
+33.
+Invoice format15 – Jasper Preprinted
+34.
+Invoice format15 – Jasper Standard
+35.
+Invoice format2 FCY- Jasper
+36.
+Invoice format3 – Jasper
+37.
+Invoice format3 FCY with QR/IRN – Jasper
+38.
+Invoice format4 FCY- Jasper
+39.
+Invoice format5 – Jasper
+40.
+Invoice format6
+41.
+Invoice format7 – Jasper India
+42.
+Invoice format7 – Jasper USA
+43.
+Land Freight/ Transportation Invoice
+44.
+Land Freight/ Transportation Invoice Format 1
+45.
+Overseas Debit Note (Export Invoice) – Jasper Format2
+46.
+Proforma Invoice format 1
+47.
+Saudi TAX Invoice – Arabic Jasper
+48.
+Simple Invoice
+49.
+Simple Invoice – India
+50.
+Simple Invoice – India Jasper
+51.
+Simple Invoice – India with O/S
+52.
+Simple Invoice – Jasper
+53.
+Simple Invoice – US Jasper
+54.
+Simple Invoice with O/S
+55.
+Simple Invoice(VAT)
+56.
+Standard Invoice
+57.
+Standard Invoice – Jasper
+58.
+Standard Invoice – Jasper Format4
+59.
+Standard Invoice – Jasper Tanzania
+60.
+Standard Invoice – Jasper format10
+61.
+Standard Invoice – Jasper format12 Letterhead
+62.
+Standard Invoice – Jasper format13
+63.
+Standard Invoice – Jasper format14 QR code
+64.
+Standard Invoice – Jasper format15
+65.
+Standard Invoice – Jasper format16
+66.
+Standard Invoice – Jasper format17 (With Holding Tax)
+67.
+Standard Invoice – Jasper format18
+68.
+Standard Invoice – Jasper format19
+69.
+Standard Invoice – Jasper format20 – UAE Local Currency
+70.
+Standard Invoice – Jasper format21 (With Holding Tax)
+71.
+Standard Invoice – Jasper format22
+72.
+Standard Invoice – Jasper format3
+73.
+Standard Invoice – Jasper format5
+74.
+Standard Invoice – Jasper format6
+75.
+Standard Invoice – Jasper format9
+76.
+Standard Invoice -Land
+77.
+Standard Invoice 3 Decimal
+78.
+Standard Invoice Arabic – Jasper
+79.
+Standard Invoice Arabic – Jasper Format1
+80.
+Standard Invoice Arabic – Jasper Format1 With Letter head
+81.
+Standard Invoice Arabic Oman – Jasper
+82.
+Standard Invoice Arabic with QR code – Jasper Format2
+83.
+Standard Invoice Arabic with QR code – Jasper Format3
+84.
+Standard Invoice Arabic with QR code – Jasper Format4
+85.
+Standard Invoice Arabic with QR code – Jasper Format5
+86.
+Standard Invoice Arabic with QR code – Jasper Format7
+87.
+Standard Invoice Courier – Jasper
+88.
+Standard Invoice FCY
+89.
+Standard Invoice FCY Format2
+90.
+Standard Invoice FCY with QR/IRN – Jasper
+91.
+Standard Invoice Kampala
+92.
+Standard Invoice USA
+93.
+Standard Invoice cum Arrival Notice – Jasper format16
+94.
+Standard Invoice-Malaysia
+95.
+Standard Invoice-USA Format 2
+96.
+Standard Tax Invoice – Jasper
+97.
+Summary Invoice
+98.
+TAX Invoice – India
+99.
+TAX Invoice – India (Reimbursement Bill)
+100.
+TAX Invoice – India Jasper
+101.
+TAX Invoice – India Jasper Format1
+102.
+TAX Invoice – India format1
+103.
+TAX Invoice – India format2
+104.
+TAX Invoice – India format2 Jasper
+105.
+TAX Invoice – India format6 Jasper
+106.
+TAX Invoice – India format7 Jasper
+107.
+TAX Invoice – India format8 Jasper
+108.
+TAX Invoice with QR – India format3 Jasper
+109.
+TAX Invoice with QR/IRN – India format4 Jasper
+110.
+TAX Invoice with QR/IRN – India format5 Jasper
+111.
+Tax Invoice Malaysia – Jasper
+112.
+Tax Invoice Singapore – Jasper
+113.
+Vietnam Invoice
+114.
+Warehouse Invoice
+115.
+Warehouse Invoice – India Format
+116.
+Proforma Invoice All Charges Report Format
+ACCOUNTS FORMATS(91)
+117.
+AP Aging Summary Report Format
+118.
+AP Outstanding Statement Report Format
+119.
+AR Aging Summary Report Format
+120.
+Bank Cash Book Summary List Report Format
+121.
+GL Listing Sort By Customer Code Voucher Report Format
+122.
+GL Report Currency Wise Voucher Report Format
+123.
+GL Report Voucher Report Format
+124.
+Journal Voucher Report Format-1
+125.
+Journal Voucher Report Format-2
+126.
+Journal Voucher Report Format-3
+127.
+Journal Voucher Report Format-4
+128.
+Journal Voucher Report Format-5
+129.
+Journal Voucher Report Format-6
+130.
+Journal Voucher Report Format-7
+131.
+Journal Voucher Report Format-8
+132.
+Journal Voucher Report Format-9
+133.
+Journal Voucher Report Format-10
+134.
+Journal Voucher Report Format-11
+135.
+Journal Voucher Report Format-12
+136.
+Outstanding Letter Report Format-1 Outstanding Letter
+137.
+Outstanding Letter Report Format-2 Outstanding Letter Jasper
+138.
+Outstanding Letter Report Format-3 Outstanding Letter With Aging
+139.
+Outstanding Letter Report Format-4 Outstanding Letter With BL Details
+140.
+Outstanding Letter Report Format-6
+141.
+Outstanding Letter Report Format-7
+142.
+Outstanding Letter Report Format-8
+143.
+Outstanding Letter Report Format-9
+144.
+Outstanding Letter Report Format-10
+145.
+Outstanding Letter Report Format-11
+146.
+Outstanding Letter Report Format-12
+147.
+Outstanding Letter Report Format-13
+148.
+Outstanding Letter Report Format-14
+149.
+Outstanding Letter Report Format-15
+150.
+Outstanding Letter Report Format-16
+151.
+Outstanding Letter Report Format-17
+152.
+Outstanding Letter Report Format-18
+153.
+Outstanding Letter Report Format-19
+154.
+Outstanding Letter Report Format-20
+155.
+Payment Voucher Report Format-1
+156.
+Payment Voucher Report Format-2
+157.
+Payment Voucher Report Format-3
+158.
+Payment Voucher Report Format-4
+159.
+Payment Voucher Report Format-4 Vietnam
+160.
+Payment Voucher Report Format-5
+161.
+Payment Voucher Report Format-6
+162.
+Payment Voucher Report Format-7
+163.
+Payment Voucher Report Format-8
+164.
+Payment Voucher Report Format-9
+165.
+Payment Voucher Report Format-10
+166.
+Profit and Loss Report Format-1 Landscape
+167.
+Profit and Loss Report Format-2 Jasper
+168.
+Profit and Loss Report Format-3 Summary Periodwise
+169.
+Profit and Loss Report Format-4
+170.
+Profit and Loss Report Format-5
+171.
+Profit and Loss Report Format-6
+172.
+Profit and Loss Report Format-7
+173.
+Profit and Loss Report Format-8
+174.
+Profit and Loss Report Format-9
+175.
+Profit and Loss Report Format-10
+176.
+Profit and Loss Report Format-11
+177.
+Profit and Loss Report Format-12
+178.
+Profit and Loss Report Format-13
+179.
+Profit and Loss Report Format-14
+180.
+Profit and Loss Report Format-15
+181.
+Receipt Voucher Report Format-1
+182.
+Receipt Voucher Report Format-2
+183.
+Statement Of Accounts Report Format
+184.
+Statement Of Accounts Report Format-2
+185.
+Statement Of Accounts Report Format-3
+186.
+Statement Of Accounts Report Format-4
+187.
+Statement Of Accounts Report Format-5
+188.
+Statement Of Accounts Report Format-6
+189.
+Statement Of Accounts Report Format-7
+190.
+Statement Of Accounts Report Format-8
+191.
+Statement Of Accounts Report Format-9
+192.
+Trial Balance Report Format-1 Trial Balance Summary
+193.
+Trial Balance Report Format-2 Trial Balance Summary
+194.
+Trial Balance Report Format-3 Trial Balance Summary BranchWise
+195.
+Trial Balance Report Format-4 Trial Balance Summary Extended
+196.
+Trial Balance Report Format-5 Trial Balance Summary Extended
+197.
+Trial Balance Report Format-6 Trial Balance Summary Extended BranchWise
+198.
+Trial Balance Report Format-7
+199.
+Trial Balance Report Format-8
+200.
+Trial Balance Report Format-9
+201.
+Trial Balance Report Format-10
+202.
+Trial Balance Report Format-11
+203.
+Trial Balance Report Format-12
+204.
+Trial Balance Report Format-13
+205.
+Trial Balance Report Format-14
+206.
+Trial Balance Report Format-15
+207.
+Trial Balance Report Format-16
+COMMERCIAL EXTRAS(10)
+208.
+Credit Note Report Format-1
+209.
+Credit Note Report Format-2
+210.
+Credit Note Report Format-3
+211.
+Credit Note Report Format-4
+212.
+Credit Note Report Format-5
+213.
+Credit Note Report Format-6
+214.
+Credit Note Report Format-7
+215.
+Credit Note Report Format-8
+216.
+Credit Note Report Format-9
+217.
+Credit Note Report Format-10
+ADDITIONAL FORMATS(146)
+218.
+Tax Invoice (flow layout)
+219.
+Invoice Report Format-22 Standard Tax Invoice Format-22
+220.
+Invoice Report Format-23 Purchase Invoice
+221.
+Invoice Report Format-24 Simple Invoice With OS
+222.
+Invoice Report Format-25 Simple Invoice India With OS
+223.
+Invoice Report Format-26 FG Simple Invoice
+224.
+Invoice Report Format-27 Standard Invoice Tanzania
+225.
+Invoice Report Format Singapore
+226.
+Invoice Report Format Land Freight Transportation
+227.
+Invoice Report Format Overseas Debit Note Format-2
+228.
+Invoice Report Format-34 Standard Invoice Arabic
+229.
+Invoice Report Format-35 Standard Invoice Arabic Format-1
+230.
+Invoice Report Format-36 Standard Invoice Arabic Format-1 Alt
+231.
+Invoice Report Format-37 Standard Invoice Arabic Oman
+232.
+Invoice Report Format-38 Standard Invoice Arabic Format-2
+233.
+Invoice Report Format-39 Standard Invoice Arabic Format-3
+234.
+Invoice Report Format-40 Standard Invoice Arabic Format-4
+235.
+Invoice Report Format-41 Standard Invoice Arabic Format-5
+236.
+Invoice Report Format-42 Standard Invoice Arabic Format-7
+237.
+Invoice Report Format-43 Standard Courier Invoice
+238.
+Invoice Report Format-44 Standard Invoice FCY
+239.
+Invoice Report Format-45 Standard Invoice FCY Format-2
+240.
+Invoice Report Format-46 FG Standard Invoice FCY
+241.
+Invoice Report Format-47 Standard Invoice Kampala
+242.
+Invoice Report Format-48 Standard Invoice USA
+243.
+Invoice Report Format-49 Standard Tax Invoice Format-16 Cum AN
+244.
+Invoice Report Format-50 Standard Invoice Malaysia
+245.
+Invoice Report Format-51 Standard Invoice USA Format-2
+246.
+Invoice Report Format-52 Standard Tax Invoice
+247.
+Invoice Report Format-53 Summary Invoice
+248.
+Invoice Report Format-54 Tax Invoice India
+249.
+Invoice Report Format-55 Tax Invoice India Reimbursement Bill
+250.
+Invoice Report Format-56 FG Tax Invoice India
+251.
+Invoice Report Format-57 FG Tax Invoice India Format-1
+252.
+Invoice Report Format-58 Tax Invoice India Format-1
+253.
+Invoice Report Format-59 Tax Invoice India Format-2
+254.
+Invoice Report Format-60 FG Tax Invoice India Format-2
+255.
+Invoice Report Format-61 FG Tax Invoice India Format-6
+256.
+Invoice Report Format-62 FG Tax Invoice India Format-7
+257.
+Invoice Report Format-63 FG Tax Invoice India Format-8
+258.
+Invoice Report Format-64 FG Tax Invoice India Format-3
+259.
+Invoice Report Format-65 FG Tax Invoice India Format-4
+260.
+Invoice Report Format-66 FG Tax Invoice India Format-5
+261.
+Invoice Report Format-67 FG Tax Invoice Malaysia
+262.
+Invoice Report Format-68 FG Tax Invoice Singapore
+263.
+Invoice Report Format-69 Warehouse Invoice
+264.
+Invoice Report Format-70 Warehouse Invoice India Format
+265.
+Invoice Report Format-71 Proforma Invoice All Charges
+266.
+Invoice Report Format-72 Standard Tax Invoice Format-13
+267.
+Invoice Report Format-73 Standard Tax Invoice Format-14
+268.
+Invoice Report Format-74 Standard Tax Invoice Format-15
+269.
+Invoice Report Format-75 Standard Tax Invoice Format-16
+270.
+Invoice Report Format-76 Standard Tax Invoice Format-17
+271.
+Invoice Report Format-77 Standard Tax Invoice Format-18
+272.
+Invoice Report Format-78 Standard Tax Invoice Format-19
+273.
+Invoice Report Format-79 Standard Tax Invoice Format-20
+274.
+Invoice Report Format-80 Standard Tax Invoice Format-21
+275.
+Invoice Report Format-81 Standard Tax Invoice Format-22
+276.
+Invoice Report Format-82 Standard Tax Invoice Format-5
+277.
+Invoice Report Format-83 Standard Tax Invoice Format-6
+278.
+Invoice Report Format-84 Standard Tax Invoice Format-9
+279.
+Invoice Report Format-85 Standard Invoice Format-2
+280.
+AR Job Not Invoice Report Format
+281.
+Debit Note Report Format-1
+282.
+FG INVOICE FORMAT1 RPM REF 443
+283.
+FG INVOICE FORMAT2 FCY RPM REF 490
+284.
+FG INVOICE FORMAT3 FCY RPM REF 1012
+285.
+FG INVOICE FORMAT3 RPM REF 478
+286.
+FG INVOICE FORMAT4 FCY RPM REF 1433
+287.
+FG INVOICE FORMAT5 RPM REF 672
+288.
+FG INVOICE FORMAT6 RPM REF 691
+289.
+FG INVOICE FORMAT7 INR RPM REF 897
+290.
+FG INVOICE FORMAT7 RPM REF 894
+291.
+FG INVOICE FORMAT8 RPM REF 1011
+292.
+FG INVOICE FORMAT9 RPM REF 1055
+293.
+FG INVOICE FORMAT12 RPM REF 1199
+294.
+FG INVOICE FORMAT14 RPM REF 1325
+295.
+FG INVOICE FORMAT15 RPM REF 1384
+296.
+FG INVOICE FORMAT15 STANDARD RPM REF 1394
+297.
+FG INVOICE SINGAPORE RPM REF 1069
+298.
+FG KSA INVOICE ARABIC RPM REF 1161
+299.
+FG OVERSEAS DEBIT NOTE FORMAT2 RPM REF 1343
+300.
+FG SIMPLE INVOICE INDIA RPM REF 862
+301.
+FG SIMPLE INVOICE RPM REF 861
+302.
+FG SIMPLE INVOICE USA RPM REF 1274
+303.
+FG STANDARD COURIER INVOICE RPM REF 773
+304.
+FG STANDARD INVOICE ARABIC FORMAT1 RPM REF 939
+305.
+FG STANDARD INVOICE ARABIC FORMAT1 RPM REF 941
+306.
+FG STANDARD INVOICE ARABIC FORMAT2 RPM REF 1171
+307.
+FG STANDARD INVOICE ARABIC FORMAT3 RPM REF 1183
+308.
+FG STANDARD INVOICE ARABIC FORMAT4 RPM REF 1215
+309.
+FG STANDARD INVOICE ARABIC FORMAT5 RPM REF 1385
+310.
+FG STANDARD INVOICE ARABIC FORMAT7 RPM REF 1400
+311.
+FG STANDARD INVOICE ARABIC OMAN RPM REF 747
+312.
+FG STANDARD INVOICE ARABIC RPM REF 464
+313.
+FG STANDARD INVOICE FCY RPM REF 1029
+314.
+FG STANDARD INVOICE FORMAT2 RPM REF 778
+315.
+FG STANDARD INVOICE FORMAT4 RPM REF 1419
+316.
+FG STANDARD INVOICE RPM REF 217
+317.
+FG STANDARD INVOICE TANZANIA RPM REF 1431
+318.
+FG STANDARD TAX INVOICE FORMAT3 RPM REF 687
+319.
+FG STANDARD TAX INVOICE FORMAT5 RPM REF 699
+320.
+FG STANDARD TAX INVOICE FORMAT6 RPM REF 751
+321.
+FG STANDARD TAX INVOICE FORMAT9 RPM REF 799
+322.
+FG STANDARD TAX INVOICE FORMAT10 RPM REF 801
+323.
+FG STANDARD TAX INVOICE FORMAT12 LETTERHEAD RPM REF 869
+324.
+FG STANDARD TAX INVOICE FORMAT13 RPM REF 882
+325.
+FG STANDARD TAX INVOICE FORMAT14 RPM REF 921
+326.
+FG STANDARD TAX INVOICE FORMAT15 RPM REF 997
+327.
+FG STANDARD TAX INVOICE FORMAT16 CUM AN RPM REF 1186
+328.
+FG STANDARD TAX INVOICE FORMAT16 RPM REF 1170
+329.
+FG STANDARD TAX INVOICE FORMAT17 RPM REF 1309
+330.
+FG STANDARD TAX INVOICE FORMAT18 RPM REF 1319
+331.
+FG STANDARD TAX INVOICE FORMAT19 RPM REF 1344
+332.
+FG STANDARD TAX INVOICE FORMAT20 RPM REF 1345
+333.
+FG STANDARD TAX INVOICE FORMAT21 RPM REF 1407
+334.
+FG STANDARD TAX INVOICE FORMAT22 RPM REF 1425
+335.
+FG STANDARD TAX INVOICE RPM REF 385
+336.
+FG TAX INVOICE INDIA FORMAT1 RPM REF 796
+337.
+FG TAX INVOICE INDIA FORMAT2 RPM REF 911
+338.
+FG TAX INVOICE INDIA FORMAT3 RPM REF 977
+339.
+FG TAX INVOICE INDIA FORMAT4 RPM REF 1007
+340.
+FG TAX INVOICE INDIA FORMAT5 RPM REF 1009
+341.
+FG TAX INVOICE INDIA FORMAT6 RPM REF 1059
+342.
+FG TAX INVOICE INDIA FORMAT7 RPM REF 1067
+343.
+FG TAX INVOICE INDIA FORMAT8 RPM REF 1159
+344.
+FG TAX INVOICE INDIA RPM REF 237
+345.
+FG TAX INVOICE MALAYSIA RPM REF 736
+346.
+FG TAX INVOICE SINGAPORE RPM REF 737
+347.
+HBL Draft- Jasper
+348.
+HBL Draft- Jasper format 1
+349.
+LAND FREIGHT TRANSPORTATION INVOICEFORMAT1 RPM REF 1485
+350.
+PROFORMA INVOICE FORMAT 1 RPM REF 815
+351.
+SIMPLE INVOICE INDIA RPM REF 575
+352.
+SIMPLE INVOICE INDIA WITH OS RPM REF 767
+353.
+SIMPLE INVOICE WITH OS RPM REF 76
+354.
+SIMPLE INVOICEVAT RPM REF 673
+355.
+STANDARD INVOICE FCY FORMAT2 RPM REF 850
+356.
+STANDARD INVOICELAND RPM REF 419
+357.
+STANDARD INVOICEMALAYSIA RPM REF 611
+358.
+STANDARD INVOICEUSA FORMAT 2 RPM REF 698
+359.
+TAX INVOICE INDIA FORMAT1 RPM REF 458
+360.
+TAX INVOICE INDIA FORMAT2 RPM REF 449
+361.
+TAX INVOICE INDIA REIMBURSEMENT BILL RPM REF 713
+362.
+TAX INVOICE INDIA RPM REF 351
+363.
+WAREHOUSE INVOICE INDIA FORMAT RPM REF 1109
+MY REPORTS(149)
+OPERATIONS LISTS(102)
+1.
+Activity Completed Jobs List Report Format
+2.
+Agent Nomination Shipments List Report Format
+3.
+Bill Of Lading Is Not Issued List Report Format
+4.
+Cancelled Job List Report Format
+5.
+Cash Collection Report List Report Format
+6.
+Cheque Collection Report List Report Format
+7.
+Client Lost Report For Last N Days List Report Format
+8.
+Closed Job List Report Format
+9.
+Collect Shipment With No Collect Charges List Report Format
+10.
+Container List Based On Cargo Unpack Date List Report Format
+11.
+Container Summary Based On Carrier List Report Format
+12.
+Daily Status Report Format 1 (DSR) List Report Format
+13.
+Daily Status Report Format-1
+14.
+Daily Status Report Format-2
+15.
+Daily Status Report Format-3
+16.
+Daily Status Report Format-4
+17.
+Daily Status Report Format-5
+18.
+Daily Status Report Format-6
+19.
+Daily Status Report Format-7
+20.
+Daily Status Report Format-8
+21.
+Daily Status Report Format-9
+22.
+Daily Status Report Format-10
+23.
+Daily Status Report Format-11
+24.
+Daily Status Report Format-12
+25.
+Daily Status Report Format-13
+26.
+Daily Status Report Format-14
+27.
+Daily Status Report Format-15
+28.
+Daily Status Report Format-16
+29.
+Daily Status Report Format-17
+30.
+Daily Status Report Format-18
+31.
+Daily Status Report Format-19
+32.
+Daily Status Report Format-20
+33.
+Daily Status Report Format-21
+34.
+Daily Status Report Format-22
+35.
+Export Cargo Ready But Not Stuffed List Report Format
+36.
+Export Shipments Departed But Not Confirmed On Board List Report Format
+37.
+Job ATA Is Updated And Cargo Unpack Date Is Not Entered List Report Format
+38.
+Job Ata Not Updated List Report Format
+39.
+Job Not Closed list Report Format
+40.
+Job Status List Report Format-1
+41.
+Job Status List Report Format-2
+42.
+Job Status List Report Format-3
+43.
+Job Status List Report Format-4
+44.
+Job Status List Report Format-5
+45.
+Job Status List Report Format-6
+46.
+Job Status List Report Format-7
+47.
+Job Status List Report Format-8
+48.
+Job Status List Report Format-9
+49.
+Job Status List Report Format-10
+50.
+Job Status List Report Format-11
+51.
+Job Status List Report Format-12
+52.
+Job Status List Report Format-13
+53.
+Job Status List Report Format-14
+54.
+Job Status List Report Format-15
+55.
+Job Status List Report Format-16
+56.
+Job Status List Report Format-17
+57.
+Job Status List Report Format-18
+58.
+Job Status List Report Format-19
+59.
+Job Status List Report Format-20
+60.
+Manifest Not Sent To Agent Report Format
+61.
+MRN Number Not Entered Job List Dubai Report Format
+62.
+Payment Request List Report Format
+63.
+Pending Jobs Atd Updated But Container Loading Date Not Updated List Report Format
+64.
+Pending Shipment For Cargo Delivery Do Issued List Report Format
+65.
+pending Shipments For Cargo Delivery List Report Format
+66.
+Pending Shipments For Draft BL List Report Format
+67.
+Pending Shipments List Report Format-1
+68.
+Pending Shipments List Report Format-2
+69.
+Pending Shipments List Report Format-3
+70.
+Pending Shipments List Report Format-4
+71.
+Pending Shipments List Report Format-5
+72.
+Pending Shipments List Report Format-6
+73.
+Pending Shipments List Report Format-7
+74.
+Pending Shipments List Report Format-8
+75.
+Pending Shipments List Report Format-9
+76.
+Pending Shipments List Report Format-10
+77.
+Pending Shipments List Report Format-11
+78.
+Pending Shipments List Report Format-12
+79.
+Pending Shipments List Report Format-13
+80.
+Pending Shipments List Report Format-14
+81.
+Pending Shipments List Report Format-15
+82.
+Pending Shipments List Report Format-16
+83.
+Pending Shipments List Report Format-17
+84.
+Pending Shipments List Report Format-18
+85.
+Pending Shipments List Report Format-19
+86.
+Pending Shipments List Report Format-20
+87.
+Pending Shipments List Report Format-21
+88.
+Pending Shipments List Report Format-22
+89.
+Pending Shipments List Report Format-23
+90.
+Pending Shipments List Report Format-24
+91.
+Pending Shipments List Report Format-25
+92.
+Prepaid Shipment With No Prepaid Charges List Report Format
+93.
+Salesperson Nomination Report List Report Format
+94.
+Shipment Is Not Linked With Job List Report Format
+95.
+Shipment Status Report List Report Format
+96.
+Shipment With No Job CS List Report Format
+97.
+Shipments List IMCO List Report Format
+98.
+Shipments With No cost Charges List Report Format
+99.
+Shipments With No Job Number Mapped List Report Format
+100.
+Shipments With No Salesperson Entered List Report Format
+101.
+Transshipment List Report Format
+102.
+Uncollected Cargo For Agent Routed List Report Format
+ADDITIONAL FORMATS(40)
+103.
+BOOKING CONFIRMATION REPORT FORMAT 1 BOOKING CONFIRMATION
+104.
+BOOKING CONFIRMATION REPORT FORMAT 2 BOOKING CONFIRMATION
+105.
+Booking Confirmation Report Format-1
+106.
+Booking Confirmation Report Format-2
+107.
+Booking Confirmation Report Format-3
+108.
+Booking Confirmation Report Format-4
+109.
+Booking Confirmation Report Format-5
+110.
+Booking Confirmation Report Format-6
+111.
+Booking Confirmation Report Format-7
+112.
+Booking Confirmation Report Format-8
+113.
+Booking Confirmation Report Format-9
+114.
+Booking Confirmation Report Format-10
+115.
+CONTAINER LOAD PLAN REPORT 20FORMAT
+116.
+Container Load Plan Report Format
+117.
+Container Outturn Report Format
+118.
+Container Unload Plan Report Format
+119.
+Created Invoice List Report Format
+120.
+FREIGHT MANIFEST FOR GROUPAGE IMPORTS LCL REPORT 20FORMAT
+121.
+Job Card Report Format
+122.
+Job List Summary Report Format
+123.
+Loading Confirmation Report Format
+124.
+Pre Alert Air Report Format
+125.
+Pre Alert Report Format-1
+126.
+Pre Alert Report Format-2
+127.
+Pre Alert Report Format-3
+128.
+Pre Alert Report Format-4
+129.
+Pre Alert Report Format-5
+130.
+Pre Alert Report Format-6
+131.
+Pre Alert Report Format-7
+132.
+Pre Alert Report Format-8
+133.
+Pre Alert Report Format-9
+134.
+Pre Alert Report Format-10
+135.
+Pre Alert Report Format-11
+136.
+Pre Alert Report Format-12
+137.
+Pre Alert To Client Report Format
+138.
+Shipments With No Invoices List
+139.
+Shipments With No Invoices list Report Format
+140.
+Shipments With No Purchase Invoices List
+141.
+Shipments With No Purchase Invoices List Report Format
+142.
+TERMINAL DEPARTURE REPORT TDR REPORT FORMAT REF
+ARRIVAL NOTICE(3)
+143.
+Cargo Arrival Notice Sent Shipments List Report Format
+144.
+Job ATA Updated Arrival Notice Not Sent List Report Format
+145.
+Pending Shipments For Cargo Arrival Notice List Report Format
+QUOTATIONS(1)
+146.
+Created Quotations List Report Format
+DELIVERY ORDER(2)
+147.
+Do Issued Shipment List Report Format
+148.
+Pending Shipments For Delivery Order List Report Format
+HBL(1)
+149.
+Shipments With No HBL Number Entered List Report Format
+
+Recently generated
+
+Report run history is not available yet. Generate still works from each card; jobs are polled only for the active download. Saved GL layouts: My Reports.
+
+User : sara.alami@demo-trade.example
+12/22/2026, 4:31:50 PM · Asia/Karachi
+Powered by KingFisher Tech Gold

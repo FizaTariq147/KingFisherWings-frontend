@@ -1,0 +1,14 @@
+import fitz
+
+doc = fitz.open(
+    "reports/qa/fresa-multi-format/invoice-formats-1-8-audit/section-now/FIX-LEFTOVER_TAX_INVOICE_INDIA.pdf"
+)
+page = doc[0]
+for block in page.get_text("dict")["blocks"]:
+    if block.get("type") != 0:
+        continue
+    for line in block.get("lines", []):
+        text = "".join(span["text"] for span in line.get("spans", [])).strip()
+        x0, y0, x1, y1 = line["bbox"]
+        if 200 <= y0 <= 290 and text:
+            print(f"{y0:6.1f} {x0:6.1f} {text[:90]}")

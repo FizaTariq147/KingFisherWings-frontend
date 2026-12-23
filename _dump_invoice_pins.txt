@@ -1,0 +1,173 @@
+
+==== INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA rot=90 595x842 keys=rects,lines,texts
+Amount (INR)                                                                   x=298.3 y=768.5 s=8
+Total Amount (INR)                                                             x=226.9 y=758.2 s=8
+CGST                                                                           x=226.9 y=650.3 s=8
+Tax                                                                            x=298.3 y=645.1 s=8
+CGST %                                                                         x=226.9 y=609.2 s=8
+GST18-CGST9%                                                                   x=310.3 y=594.0 s=8
+GST18-SGST9%                                                                   x=322.3 y=594.0 s=8
+SGST                                                                           x=226.9 y=576.5 s=8
+Currency                                                                       x=156.3 y=570.0 s=8
+Reference No.                                                                  x=167.3 y=570.0 s=8
+SGST %                                                                         x=226.9 y=535.4 s=8
+Non Taxable                                                                    x=226.9 y=484.7 s=8
+Taxable                                                                        x=226.9 y=437.0 s=8
+Total :                                                                        x=282.3 y=384.0 s=8
+TAX INVOICE                                                                    x=97.7 y=376.3 s=8
+FCY Amount                                                                     x=226.9 y=373.3 s=8
+Ex.Rate                                                                        x=226.9 y=336.7 s=8
+Amount / Qty                                                                   x=226.9 y=254.5 s=8
+Qty                                                                            x=226.9 y=225.7 s=8
+Charges                                                                        x=226.9 y=83.0 s=8
+Remarks                                                                        x=212.3 y=27.0 s=8
+FREIGHT CHARGE                                                                 x=238.3 y=22.0 s=8
+TERMINAL HANDLING CHARGES 20"GP                                                x=249.3 y=22.0 s=8
+Container No.                                                                  x=353.3 y=22.0 s=8
+1. Payment to be made by cash. The company is not responsible for any cash set x=390.7 y=22.0 s=8
+Address                                                                        x=463.2 y=22.0 s=8
+
+==== INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE rot=0 594x841.9 keys=rects,lines,texts
+TAX INVOICE - INV1800564                                                       x=221.2 y=732.0 s=11.9
+VATNO98766655555                                                               x=164.0 y=669.9 s=7.9
+Port of Discharge :                                                            x=337.9 y=620.1 s=7.9
+Narration :                                                                    x=87.7 y=580.5 s=7.9
+Reference No. :                                                                x=69.7 y=552.3 s=7.9
+Currency :                                                                     x=369.1 y=552.3 s=7.9
+Charges                                                                        x=210.5 y=528.5 s=7.9
+Currency                                                                       x=454.2 y=528.5 s=7.9
+Amount (AED)                                                                   x=516.3 y=528.5 s=7.9
+THC CHARGES                                                                    x=17.2 y=517.8 s=7.9
+DOCUMENTATION CHARGES                                                          x=17.2 y=507.0 s=7.9
+DELIVERY ORDER CHARGES                                                         x=17.2 y=496.3 s=7.9
+HANDLING CHARGES                                                               x=17.2 y=485.6 s=7.9
+Tax                                                                            x=489.0 y=468.6 s=7.9
+Amount (AED)                                                                   x=519.7 y=468.6 s=7.9
+VAT-05                                                                         x=482.3 y=457.9 s=7.9
+Container No                                                                   x=42.2 y=430.2 s=7.9
+Remarks :                                                                      x=88.9 y=403.0 s=7.9
+Payment shall be made for full amount on or prior to due date, free of charges x=16.6 y=299.0 s=7.9
+All bank charges are for the account of the paying remitter                    x=16.6 y=290.0 s=7.9
+Telex Released issued in USA: Please note that a local service charge of $50 a x=16.6 y=280.9 s=7.9
+Payment before Delivery of Bill of Lading (Export) or containers (Import)      x=16.6 y=271.9 s=7.9
+Please use Invoice Number or BL number for reference during payment            x=16.6 y=262.8 s=7.9
+Collection Branch Address                                                      x=107.1 y=188.8 s=7.9
+
+==== INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE rot=0 595x842 keys=rects,lines,texts
+TAX INVOICE                                                                    x=252.8 y=725.3 s=14
+VATNO98766655555                                                               x=99.0 y=647.7 s=7
+Reference No.                                                                  x=304.0 y=594.7 s=8
+Currency                                                                       x=304.0 y=581.7 s=8
+Total No. of Pcs :                                                             x=24.0 y=567.2 s=8
+Remarks                                                                        x=24.0 y=555.7 s=8
+Narration                                                                      x=304.0 y=555.7 s=8
+Charge                                                                         x=22.0 y=535.2 s=8
+Qty                                                                            x=211.7 y=535.2 s=8
+Cur.                                                                           x=230.0 y=535.2 s=8
+Ex.Rate                                                                        x=257.7 y=535.2 s=8
+Amount / Qty                                                                   x=293.8 y=535.2 s=8
+Tax %                                                                          x=350.9 y=535.2 s=8
+FCY Amount                                                                     x=386.6 y=535.2 s=8
+VAT                                                                            x=457.0 y=535.2 s=8
+Amount (AED)                                                                   x=518.3 y=535.2 s=8
+DELIVERY ORDER CHARGES                                                         x=22.0 y=522.6 s=7
+THC CHARGES                                                                    x=22.0 y=509.6 s=7
+DOCUMENTATION CHARGES                                                          x=22.0 y=496.6 s=7
+HANDLING CHARGES                                                               x=22.0 y=483.6 s=7
+Sub Total :                                                                    x=457.7 y=467.2 s=8
+VAT-05 : 36.01                                                                 x=524.2 y=452.6 s=7
+Total :                                                                        x=421.0 y=434.7 s=8
+Payment shall be made for full amount on or prior to due date, free of charges x=25.0 y=347.8 s=7
+All bank charges are for the account of the paying remitter                    x=25.0 y=339.9 s=7
+Telex Released issued in USA: Please note that a local service charge of $50 a x=25.0 y=332.0 s=7
+Payment before Delivery of Bill of Lading (Export) or containers (Import)      x=25.0 y=316.1 s=7
+Please use Invoice Number or BL number for reference during payment            x=25.0 y=308.2 s=7
+
+==== INVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA rot=0 594x841.9 keys=rects,lines,texts
+TAX_INVOICE_MAAINV1900717                                                      x=270.6 y=819.9 s=8
+Port of Discharge                                                              x=20.6 y=646.7 s=7.9
+Narration                                                                      x=20.6 y=626.3 s=7.9
+Reference No.                                                                  x=20.6 y=598.1 s=7.9
+Currency                                                                       x=302.1 y=598.1 s=7.9
+Remarks                                                                        x=20.6 y=565.8 s=7.9
+Total                                                                          x=549.3 y=551.7 s=7.9
+Amount                                                                         x=253.2 y=547.2 s=7.9
+Taxable                                                                        x=406.9 y=547.2 s=7.9
+Tax                                                                            x=513.5 y=547.2 s=7.9
+Charges                                                                        x=56.5 y=542.7 s=7.9
+Qty                                                                            x=224.0 y=542.7 s=7.9
+Currency                                                                       x=289.8 y=542.7 s=7.9
+Ex.Rate                                                                        x=332.2 y=542.7 s=7.9
+Taxable                                                                        x=444.0 y=542.7 s=7.9
+Tax%                                                                           x=479.2 y=542.7 s=7.9
+Amount                                                                         x=543.5 y=542.7 s=7.9
+/ Qty                                                                          x=259.4 y=538.1 s=7.9
+Amount                                                                         x=369.4 y=538.1 s=7.9
+Amount                                                                         x=406.4 y=538.1 s=7.9
+Amount                                                                         x=505.1 y=538.1 s=7.9
+Amount                                                                         x=443.4 y=533.6 s=7.9
+FREIGHT CHARGE                                                                 x=17.7 y=515.0 s=7.9
+CONTAINER                                                                      x=131.9 y=510.4 s=7.9
+CHARGES 20"GP                                                                  x=17.7 y=487.3 s=7.9
+CONTAINER                                                                      x=131.9 y=487.3 s=7.9
+CONTAINER                                                                      x=131.9 y=464.1 s=7.9
+Tax                                                                            x=473.3 y=410.4 s=7.9
+Amount (INR)                                                                   x=524.5 y=410.4 s=7.9
+GST18-SGST9%                                                                   x=439.5 y=399.6 s=7.9
+GST18-CGST9%                                                                   x=439.5 y=388.9 s=7.9
+Container No.                                                                  x=26.3 y=363.5 s=7.9
+1. Payment to be made by cash. The company is not responsible for any cash set x=15.5 y=321.6 s=7.9
+Address                                                                        x=15.5 y=222.7 s=7.9
+
+==== INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE rot=0 594x841.9 keys=rects,lines,texts
+TAX INVOICE - INV1800562                                                       x=221.2 y=732.0 s=11.9
+Narration                                                                      x=84.3 y=661.9 s=7.9
+Reference No.                                                                  x=347.8 y=661.9 s=7.9
+Currency                                                                       x=84.7 y=629.2 s=7.9
+Remarks: SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018                x=16.6 y=613.9 s=7.9
+Amount                                                                         x=536.1 y=595.8 s=7.9
+Charges                                                                        x=84.5 y=591.3 s=7.9
+Qty                                                                            x=264.6 y=591.3 s=7.9
+Amount / Qty                                                                   x=301.0 y=591.3 s=7.9
+Currency                                                                       x=364.9 y=591.3 s=7.9
+Ex.Rate                                                                        x=423.7 y=591.3 s=7.9
+FCY Amount                                                                     x=471.1 y=591.3 s=7.9
+DELIVERY ORDER CHARGES                                                         x=18.9 y=568.1 s=7.9
+THC CHARGES                                                                    x=18.9 y=549.4 s=7.9
+DOCUMENTATION CHARGES                                                          x=18.9 y=530.8 s=7.9
+HANDLING CHARGES                                                               x=18.9 y=507.6 s=7.9
+Sub Total : 776.750                                                            x=501.2 y=470.9 s=8.5
+Tax                                                                            x=488.4 y=457.3 s=7.9
+Amount (AED)                                                                   x=519.1 y=457.3 s=7.9
+VAT-05                                                                         x=481.7 y=444.9 s=7.9
+Payment shall be made for full amount on or prior to due date, free of charges x=16.6 y=326.7 s=7.9
+All bank charges are for the account of the paying remitter                    x=16.6 y=317.7 s=7.9
+Telex Released issued in USA: Please note that a local service charge of $50 a x=16.6 y=308.6 s=7.9
+Payment before Delivery of Bill of Lading (Export) or containers (Import)      x=16.6 y=299.6 s=7.9
+Please use Invoice Number or BL number for reference during payment            x=16.6 y=290.5 s=7.9
+Office Address :                                                               x=16.6 y=274.7 s=7.9
+
+==== INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC rot=0 595x842 keys=rects,lines,texts
+TAX INVOICE                                                                    x=114.2 y=724.9 s=14
+Customer VAT No.                                                               x=21.0 y=642.3 s=8
+Remarks                                                                        x=23.0 y=471.3 s=8
+Narration                                                                      x=302.0 y=471.3 s=8
+Charge Description                                                             x=67.1 y=450.5 s=7
+Curr. Amount                                                                   x=295.4 y=450.5 s=7
+Total Price                                                                    x=403.6 y=450.5 s=7
+VAT%                                                                           x=444.2 y=450.5 s=7
+VAT                                                                            x=490.4 y=450.5 s=7
+Total                                                                          x=557.5 y=450.5 s=7
+excl. VAT                                                                      x=407.1 y=441.1 s=7
+Amount                                                                         x=479.9 y=441.1 s=7
+DELIVERY ORDER CHARGES                                                         x=23.0 y=410.5 s=7
+THC CHARGES                                                                    x=23.0 y=400.5 s=7
+DOCUMENTATION CHARGES                                                          x=23.0 y=390.5 s=7
+HANDLING CHARGES                                                               x=23.0 y=380.5 s=7
+Total in : AED                                                                 x=338.7 y=367.5 s=8
+Container No.                                                                  x=22.0 y=330.5 s=8
+Payment shall be made for full amount on or prior to due date, free of charges x=25.0 y=225.8 s=7
+All bank charges are for the account of the paying remitter                    x=25.0 y=217.9 s=7
+Telex Released issued in USA: Please note that a local service charge of $50 a x=25.0 y=210.0 s=7
+Payment before Delivery of Bill of Lading (Export) or containers (Import)      x=25.0 y=194.1 s=7
+Please use Invoice Number or BL number for reference during payment            x=25.0 y=186.2 s=7
