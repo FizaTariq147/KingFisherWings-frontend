@@ -26,6 +26,12 @@ import {
   type InvoiceFormatPdfData,
 } from './generateInvoiceFormatLayoutPdf';
 import {
+  generateCreditNoteReportFormatPdf,
+  isCreditNoteReportFormatCode,
+} from './generateCreditNoteReportFormatPdf';
+import { generateVietnamInvoicePdf } from './generateVietnamInvoicePdf';
+import { accountsFaceFor, generateAccountsFacePdf } from '../accounts/generateAccountsFacePdf';
+import {
   renderTemplateV2Pdf,
   supportsTemplateV2,
 } from '../engines/preview/renderTemplateV2Pdf';
@@ -713,6 +719,39 @@ export async function generateCatalogLayoutPdf(
       purpose: options.purpose,
     });
   const allowSample = allowsFresaSamplePdf(workflow);
+
+  // Accounts formats validated against their own Fresa reference. Any other code
+  // (Air, Sea, unvalidated Accounts formats) continues to its existing renderer.
+  const accountsFace = accountsFaceFor(code);
+  if (accountsFace) {
+    const blob = await generateAccountsFacePdf(accountsFace, {
+      ...data,
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    return { blob, preview: enrichmentPreviewMeta(code) };
+  }
+
+  // Vietnam Invoice has no official Fresa sample. Draw a live pdf-lib face
+  // instead of the browser-only layout capture, and do not alias Format-19.
+  if (/^LEFTOVER_VIETNAM_INVOICE$/i.test(code)) {
+    const blob = await generateVietnamInvoicePdf({
+      ...data,
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    return { blob, preview: enrichmentPreviewMeta(code) };
+  }
+
+  // Credit Note Report Format-1…10: no Fresa sample exists. Uses the Credit Note page's layout.
+  if (isCreditNoteReportFormatCode(code)) {
+    const blob = await generateCreditNoteReportFormatPdf(data, {
+      logoUrl: options.logoUrl || data.logoUrl,
+    });
+    const n = Number(code.match(/(\d+)$/)?.[1]);
+    return {
+      blob,
+      preview: { ...enrichmentPreviewMeta(code), formatNumber: n, name: `Credit Note Report Format-${n}` },
+    };
+  }
 
   // Debit Note Report Format-1…10: no Fresa pin — classic KingFisher debit-note
   // face (dynamic logo + company header/footer, no html2canvas collapse).
@@ -3303,7 +3342,7 @@ export async function generateCatalogLayoutPdf(
       /^(HBL_|FG_HBL_|HAWB_|MAWB_|LEFTOVER_HBL)/i.test(code) ||
       /\bHBL\b|\bHAWB\b|\bMAWB\b/i.test(code);
     const isInvoiceFamily =
-      /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_|^FG_INVOICE_|^FG_STANDARD_|^FG_SIMPLE_|^FG_TAX_|^FG_KSA_|^FG_OVERSEAS_|^LAND_FREIGHT_/i.test(
+      /^INVOICE_REPORT_FORMAT_|^PURCHASE_INVOICE_REPORT_FORMAT_|^PROFORMA_INVOICE_|^LEFTOVER_INVOICE_|^LEFTOVER_PROFORMA_INVOICE_|^LEFTOVER_SIMPLE_INVOICE|^LEFTOVER_STANDARD_|^LEFTOVER_TAX_INVOICE|^LEFTOVER_WAREHOUSE_|^LEFTOVER_LAND_FREIGHT_|^LEFTOVER_OVERSEAS_DEBIT_|^LEFTOVER_SAUDI_TAX_|^FG_INVOICE_|^FG_STANDARD_|^FG_SIMPLE_|^FG_TAX_|^FG_KSA_|^FG_OVERSEAS_|^LAND_FREIGHT_|^SIMPLE_INVOICE_|^STANDARD_INVOICE|^TAX_INVOICE_|^WAREHOUSE_INVOICE_|^SUMMARY_INVOICE_/i.test(
         code,
       );
     // Prefer explicit consignee/party lines. Drop route·commodity pseudo-addresses
@@ -3314,9 +3353,11 @@ export async function generateCatalogLayoutPdf(
       (/\s·\s/.test(rawBillAddress) &&
         /port|pol|pod|vessel|flight|cbm|kgs?/i.test(rawBillAddress));
     const billToLines = (
-      data.consigneeLines?.length
-        ? data.consigneeLines
-        : [data.billToName, billAddressLooksLikeRoute ? '' : rawBillAddress]
+      data.billToLines?.length
+        ? data.billToLines
+        : data.consigneeLines?.length
+          ? data.consigneeLines
+          : [data.billToName, billAddressLooksLikeRoute ? '' : rawBillAddress]
     )
       .map((part) => String(part || '').trim())
       .filter(Boolean);
@@ -3379,6 +3420,9 @@ export async function generateCatalogLayoutPdf(
                   consigneeLines,
                   notifyLines: data.notifyLines,
                   billToLines: billToLines.length ? billToLines : undefined,
+                  billToPhone: data.billToPhone,
+                  billToEmail: data.billToEmail,
+                  billToGstin: data.billToGstin,
                   jobNumber: data.jobNumber,
                   referenceNo: data.referenceNo,
                   bookingNo: data.bookingNo,
@@ -3390,7 +3434,7 @@ export async function generateCatalogLayoutPdf(
                   mblNo: data.mblNo || data.mawbNo,
                   pieces: data.pieces,
                   grossWeight: data.grossWeight,
-                  chargeableWeight: data.measurement,
+                  chargeableWeight: isInvoiceFamily ? undefined : data.measurement,
                   nature,
                   packagesLine: data.pieces
                     ? `TOTAL : (${data.pieces}) PACKAGES ONLY`
@@ -3746,7 +3790,7 @@ export function isSeaFreightCatalogCode(code: string): boolean {
 export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   // Invoice Formats: client PDF + job/invoice hydrate (measured pins / aliases).
   if (
-    /^(INVOICE_REPORT_FORMAT_|PURCHASE_INVOICE_|PROFORMA_INVOICE_|LEFTOVER_INVOICE_|LEFTOVER_PROFORMA_INVOICE_|FG_INVOICE_|FG_STANDARD_|FG_SIMPLE_|FG_TAX_|FG_KSA_|FG_OVERSEAS_|LAND_FREIGHT_)/i.test(
+    /^(INVOICE_REPORT_FORMAT_|PURCHASE_INVOICE_|PROFORMA_INVOICE_|LEFTOVER_INVOICE_|LEFTOVER_PROFORMA_INVOICE_|LEFTOVER_SIMPLE_INVOICE|LEFTOVER_STANDARD_|LEFTOVER_TAX_INVOICE|LEFTOVER_WAREHOUSE_|LEFTOVER_LAND_FREIGHT_|LEFTOVER_OVERSEAS_DEBIT_|LEFTOVER_SAUDI_TAX_|LEFTOVER_VIETNAM_INVOICE|FG_INVOICE_|FG_STANDARD_|FG_SIMPLE_|FG_TAX_|FG_KSA_|FG_OVERSEAS_|LAND_FREIGHT_|SIMPLE_INVOICE_|STANDARD_INVOICE|TAX_INVOICE_|WAREHOUSE_INVOICE_|SUMMARY_INVOICE_|OUTSTANDING_LETTER_REPORT_FORMAT_5)/i.test(
       code,
     )
   ) {
@@ -3860,6 +3904,7 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   if (isCargoArrivalNoticeSeaFormat9Code(code)) return true;
   if (isCargoArrivalNoticeSeaFormat10Code(code)) return true;
   if (isSeaArrivalNoticeLclVietnamCode(code)) return true;
+  if (isCreditNoteReportFormatCode(code)) return true;
   if (isDebitNoteReportFormatCode(code)) return true;
   if (isJobHousesRecordListCode(code)) return true;
   if (isCargoReceiptNoteForExportCfsCode(code)) return true;

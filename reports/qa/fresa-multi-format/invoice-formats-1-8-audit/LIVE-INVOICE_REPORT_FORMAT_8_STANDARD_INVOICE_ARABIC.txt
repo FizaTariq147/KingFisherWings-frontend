@@ -1,67 +1,138 @@
-                                                                                                                                                                       Zoyan Logistics
-                                                                                                                                                          QuickParcel hub - Dubai Airport Free Zone
-                                                                                                                                                                           Recipient - Khalifa City A
-                                                                                                                                                                                          Abu Dhabi
-                                                                                                                                                                                                Dubai
+                                                                                                                                                                        Zoyan Logistics
+                                                                                                                                         QuickParcel hub - Dubai Airport Free Zone, Recipient -
+                                                                                                                                                               Khalifa City A, Abu Dhabi, Dubai, AE
+                                                                                                                                                                                    +971541266616
+                                                                                                                                                                   oliviacontentmarketing@gmail.com
 
 
 
-                               TAX INVOICE                                                                                                    ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬
-Customer                 : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan, Faisalabad, AE, +97134878928                                                   ‫ﺍﻟﻌﻤﻴﻞ‬
-
-
-
-
-Customer VAT No.                                                                                                                                                         ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬
-Invoice No.     JOB/FE/11/26/00029                                                             JOB/FE/11/26/00029                                                                     ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬
-                                                                                               27-NOV-18 (CREATED)                                                                             ‫ﺗﺎﺭﻳﺦ‬
-Paymet Due Date                                                                                27-NOV-18                                                                    ‫ﺗﺎﺭﻳﺦ ﺍﻻﺳﺘﺤﻘﺎﻕ ﻟﻠﺪﻓﻊ‬
-Shipper                   : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan                          : JOB/FE/11/26/00029
-Consignee                 : Hassan Ahmed, house no p33, street 06, Peoples colony                              Job Date               : 27-NOV-18
-                              no 2, faisalabad, Pakistan, Faisalabad, AE, +97134878928
-Notify Name               :                                                                                    Master Number          :
-Place of Origin           :                                                                                    House No.              : 500138050266 / 10-OCT-18
-Final destination            ATFG7ALI, UAE
-                          : JEBEL                                                                              Number of Packs        : 12.00
-Vessel / Flight           : LIBRA                                                                              Weight in Kgs          :
-Voyage / Flight No.       :                                                                                    Volume in CBM          : 1.903
-Shipper Ref No.           :                                                                                    ETD                    : 24-NOV-2026
-Customer P/O No.          :                                                                                    ETA                    : 01-NOV-2026
-Remarks :                 :                                                                                    Narration              :
-
-                                                                         Rate Per Unit          Unit                                                                     VAT                   Total
-                                                                             ‫ﺍﻟﺴﻌﺮ ﻟﻜﻞ‬          ‫ﻭﺣﺪﺓ‬                                                                   Amount                ‫ﺍﻟﻤﺠﻤﻮﻉ‬
-Ocean Freight                                                                                                                                                     %                        12,000.00
+                                TAX INVOICE                                                                                             ‫ﻓﺎﺗﻮﺭﺓ ﺿﺮﻳﺒﻴﺔ‬
+Customer                   : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan, Faisalabad, AE, +97134878928                                                 ‫ﺍﻟﻌﻤﻴﻞ‬
 
 
 
 
-Dirhams Twelve Thousand Only                                                                                               Total in : AED       720.150               36.010               12,000.00
+Customer VAT No.                                                                                                                                                          ‫ﺭﻗﻢ ﺿﺮﻳﺒﺔ ﺍﻟﻘﻴﻤﺔ ﺍﻟﻤﻀﺎﻓﺔ‬
+Invoice No. JOB/FE/11/26/00029                                                        JOB/FE/11/26/00029                                                                               ‫ﺭﻗﻢ ﺍﻟﻔﺎﺗﻮﺭﺓ‬
+Invoice Date                                                                                                                                                                                    ‫ﺗﺎﺭﻳﺦ‬
+Paymet Due Date                                                                                                                                                               ‫ﺗﺎﺭﻳﺦ ﺍﻻﺳﺘﺤﻘﺎﻕ ﻟﻠﺪﻓﻊ‬
+Shipper                    : Hassan Ahmed, house no p33, street 06, Peoples                         Job Number                   : JOB/FE/11/26/00029
+                             colony no 2, faisalabad, Pakistan
+Consignee                  :                                                                        Job Date                     :
+Notify Name
+Consignee                  : Hassan Ahmed, house no p33, street 06, Peoples                         Master Number
+                                                                                                    Job Date                     :
+                             colony no 2, faisalabad, Pakistan, Faisalabad, AE,
+Place of Origin            : +97134878928                                                           House No.                    :
+Final destination          :                                                                        Number of Packs              :
+Notify
+VesselName
+       / Flight            ::                                                                       Master
+                                                                                                    Weight Number
+                                                                                                           in Kgs                :: FEC128932
+Place
+Voyage of /Origin
+           Flight No.      :: AEAMU                                                                 House
+                                                                                                    VolumeNo.
+                                                                                                           in CBM                :: XYZ98630
+Final destination
+Shipper   Ref No.           :: ATFG7                                                                Number
+                                                                                                    ETD     of Packs              :: 2
+Vessel / Flight
+Customer   P/O No.         :: LIBRA                                                                 Weight in Kgs
+                                                                                                    ETA                          :: 200
+Voyage / Flight No.         :                                                                       Volume in CBM                 :: 0.66
+Remarks :                   :                                                                       Narration
+Shipper Ref No.             :                                                                       ETD                            : 24-NOV-2026
+Customer P/O No.           :                                        Rate Per Unit      Unit         ETA                          : 01-NOV-2026                           VAT                   Total
+                                                                        ‫ﺍﻟﺴﻌﺮ ﻟﻜﻞ‬      ‫ﻭﺣﺪﺓ‬                                                                            Amount                ‫ﺍﻟﻤﺠﻤﻮﻉ‬
+Remarks
+Remarks            :       : SHIPMENT FROM INDIA - PO REF # 7778909                                 Narration                    :
+                             DATE 14/10/2018
+                             DATE 14/10/2018
+               Charge Description                      .Curr        Rate Per Unit      Unit       Curr. Amount              /ROE         Total Price     VAT%             VAT                  Total
+                  ‫ﺑﻴﺎﻥ ﺍﻟﺮﺳﻮﻡ‬                          ‫ﺍﻟﻌﻤﻠﺔ‬           ‫ﺍﻟﺴﻌﺮ ﻟﻜﻞ‬      ‫ﻭﺣﺪﺓ‬           ‫ﻣﺒﻠﻎ ﺍﻟﻌﻤﻠﺔ‬             ‫ﺳﻌﺮ‬         excl. VAT      ‫ﺍﻟﻀﺮﻳﺒﺔ‬       Amount                ‫ﺍﻟﻤﺠﻤﻮﻉ‬
+                                                                             ‫ﻭﺣﺪﺓ‬                                           ‫ﺍﻟﺼﺮﻑ‬      ‫ﺍﻟﺴﻌﺮ ﺍﻟﺠﻤﺎﻟﻲ‬         %             ‫ﻗﻴﻤﺔ‬                AED
+                                                                                                                                        ‫ﺑﺪﻭﻥ ﺍﻟﻀﺮﻳﺒﺔ‬                    ‫ﺍﻟﻀﺮﻳﺒﺔ‬
+Ocean Freight                                          AED
+                                                       AED              12,000.00             1      12,000.00              1.0000                             5                          12,000.00
+                                                       AED                                                          Total in 1.0000
+                                                                                                                             : AED                             5
+                                                       AED                                    1                             1.0000                             5
+                                                       AED                                    1                             1.0000                 .           5              .                         .
+Dirhams Twelve
+Container No. Thousand Only
+                        Type                                    No. of Pcs Pack Type                             Total in : AED
+                                                                                                                G.Weight                 Unit    Volume               V.Weight            C.Weight
 
-                                                                                                                                                      .                      .                         .
+                                                                                                                                                   .                          .                         .
 
-Container No.                  Type                                 No. of Pcs Pack Type                                  G.Weight            Unit   Volume           V.Weight           C.Weight
-CUD89304                                                                                                                   200.000    2.000               0.660
-FCIU828705
- Terms and conditions
+Container
+ Terms and No.
+           conditions           Type                            No. of Pcs Pack Type                            G.Weight                 Unit    Volume               V.Weight            12,000.00
+                                                                                                                                                                                          C.Weight
+CUD89304              40' HC INFORMATION
+ ELECTRONIC & WIRE TRANSFER                                           12.00
+                                                                      2.000 PACKAGES                             200.000                KGS            0.660
+FCIU828705                              ACCOUNT
+Terms and conditions                    SWIFT ID
+                                        WIRE TRANSFER ROUTING
+ELECTRONIC
+Terms and
+Terms        & WIRE TRANSFER INFORMATIONACH/DOMESTIC/ABA ROUTING
+      andconditions
+           conditions
 
- ELECTRONIC & WIRE TRANSFER INFORMATION
- Zoyan Logistics                           ACCOUNT                                                             #: XXXXXXXXXXXXX (USD)
- QuickParcel hub - Dubai Airport Free Zone SWIFT ID                                                            #: 0198766
- Recipient - Khalifa City A                WIRE TRANSFER ROUTING                                               #: 9877777
- Abu Dhabi, Dubai, AE                      ACH/DOMESTIC/ABA ROUTING                                            #: 9876666
+ELECTRONIC & WIRE   WIRE TRANSFER
+                           TRANSFER INFORMATION
+                                            INFORMATION
+Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+Zoyan Logistics                                              ACCOUNT
+All bankUAE
+DUBAI    charges are for the account of the paying remitter
+QuickParcel  hub - Dubai Airport Free                        SWIFT ID
+Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex
+Zone, Recipient - Khalifa City A,                            WIRE TRANSFER ROUTING
+release.
+Abu Dhabi,
+DUBAI   UAEDubai, AE                                         ACH/DOMESTIC/ABA ROUTING
+Payment   before   Delivery  of  Bill of Lading (Export)
+Payment shall be made for full amount on or prior to due   or containers   (Import)
+                                                                   date, free of charges, without any deductions
+Please  use Invoice  Number      or   BL number  for reference
+All bank charges are for the account of the paying remitter       during payment
+Telex Released
+Payment   shall beissued
+                    madeinforUSA:      Please on
+                                full amount   note
+                                                 orthat
+                                                    priora to
+                                                            local
+                                                              dueservice  charge
+                                                                   date, free      of $50 applies,
+                                                                              of charges,  without in
+                                                                                                   anyaddition to any carrier fees for telex
+                                                                                                        deductions
+release.
+All bank charges are for the account of the paying remitter
+Payment   before issued
+Telex Released     Delivery
+                          in of
+                             USA:Bill of Lading
+                                       Please   (Export)
+                                              note that a or  containers
+                                                            local          (Import)of $50 applies, in addition to any carrier fees for telex
+                                                                  service charge
+Please
+release.use Invoice Number or BL number for reference during payment
+Payment before Delivery of Bill of Lading (Export) or containers (Import)
+Please use Invoice Number or BL number for reference during payment
 
 
- Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
- All bank charges are for the account of the paying remitter
- Telex Released issued in USA: Please note that a local service charge of $50 applies, in addition to any carrier fees for telex
- release.
- Payment before Delivery of Bill of Lading (Export) or containers (Import)
- Please use Invoice Number or BL number for reference during payment
 
 
+                                                    This is a computer generated document and does not require a signature
+Printed By : oliviacontentmarketing@gmail.com                                   Printed Date :22-DEC-26 09:33AM                                                                    Page 1 of 1
 
-
-                                                      This is a computer generated document and does not require a signature
-Printed By : oliviacontentmarketing@gmail.com                                          Printed Date :21-DEC-26 10:38AM                                                            Page 1 of 1
+                                                    This is a computer generated document and does not require a signature
 

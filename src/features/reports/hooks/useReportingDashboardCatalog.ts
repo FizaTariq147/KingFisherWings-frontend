@@ -23,6 +23,10 @@ import {
   isDashboardHouseHawbHighlight,
   isDashboardHouseHblHighlight,
 } from '../utils/dashboardHouseHblHighlight';
+import {
+  fresaInvoiceSectionName,
+  isFresaInvoiceSectionCode,
+} from '../constants/fresaInvoiceSection';
 
 export type DashboardCatalogRow = DashboardReportCardModel & {
   template: ReportTemplate;
@@ -64,7 +68,12 @@ export function useReportingDashboardCatalog() {
 
     const out: DashboardCatalogRow[] = [];
     registeredLayoutEntries.forEach((entry, index) => {
-      if (!reportFamilyAllowed(entry.family, enabledModules)) return;
+      if (
+        !reportFamilyAllowed(entry.family, enabledModules) &&
+        !isFresaInvoiceSectionCode(entry.code)
+      ) {
+        return;
+      }
 
       const live = liveByCode.get(entry.code.toUpperCase());
       const meta = getRegistryByCode(entry.code);
@@ -98,9 +107,15 @@ export function useReportingDashboardCatalog() {
         hasClientLayout: clientReady || meta?.hasClientLayout !== false,
       });
 
-      const listedTemplate: ReportTemplate = clientReady
-        ? { ...template, is_active: true }
-        : template;
+      const listedTemplate: ReportTemplate = {
+        ...(clientReady ? { ...template, is_active: true } : template),
+        name: fresaInvoiceSectionName(entry.code, template.name),
+        family: isFresaInvoiceSectionCode(entry.code)
+          ? entry.family === 'finance'
+            ? 'finance'
+            : 'commercial'
+          : template.family,
+      };
       const houseHbl = isDashboardHouseHblHighlight(entry.code);
       const houseHawb = isDashboardHouseHawbHighlight(entry.code);
       const houseFormat = isDashboardHouseFormatHighlight(entry.code);

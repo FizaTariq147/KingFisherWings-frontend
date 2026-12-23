@@ -1,0 +1,645 @@
+
+==== f2 rot=90
+12,000.00                                                              x=338.3 y=802.4
+12,000.00                                                              x=241.7 y=800.9
+12,000.00                                                              x=282.3 y=800.9
+Amount (INR)                                                           x=298.3 y=768.5
+Total Amount (INR)                                                     x=226.9 y=758.2
+Total Amount (INR)                                                     x=227.4 y=758.2
+Total Amount (INR)                                                     x=227.6 y=758.2
+12,000.00                                                              x=236.6 y=754.0
+12,000.00                                                              x=282.4 y=754.0
+AED                                                                    x=177.3 y=648.0
+AED                                                                    x=177.3 y=648.0
+Tax                                                                    x=298.3 y=645.1
+Currency                                                               x=156.3 y=570.0
+Reference No.                                                          x=167.3 y=570.0
+Currency                                                               x=177.3 y=568.0
+Currency                                                               x=177.3 y=568.0
+Reference No.                                                          x=188.3 y=568.0
+Reference No.                                                          x=188.3 y=568.0
+Non Taxable                                                            x=226.9 y=484.7
+Non Taxable                                                            x=227.4 y=484.7
+Non Taxable                                                            x=227.6 y=484.7
+Dirhams Twelve Thousand Only                                           x=324.5 y=463.6
+Taxable                                                                x=226.9 y=437.0
+Taxable                                                                x=227.4 y=437.0
+Taxable                                                                x=227.6 y=437.0
+12,000.00                                                              x=241.7 y=407.5
+TAX INVOICE                                                            x=97.7 y=376.3
+FCY Amount                                                             x=226.9 y=373.3
+FCY Amount                                                             x=227.4 y=373.3
+FCY Amount                                                             x=227.6 y=373.3
+12,000.00                                                              x=236.6 y=372.0
+AED                                                                    x=241.7 y=310.6
+AED                                                                    x=236.6 y=308.0
+INCO Terms                                                             x=200.3 y=302.0
+INCO Terms                                                             x=200.3 y=302.0
+INCO Terms                                                             x=200.3 y=302.0
+12,000.00                                                              x=241.7 y=280.8
+Amount / Qty                                                           x=226.9 y=254.5
+Amount / Qty                                                           x=227.4 y=254.5
+Amount / Qty                                                           x=227.6 y=254.5
+12,000.00                                                              x=236.6 y=254.0
+Charges                                                                x=226.9 y=83.0
+Charges                                                                x=226.9 y=83.0
+Charges                                                                x=227.4 y=83.0
+Charges                                                                x=227.6 y=83.0
+Remarks                                                                x=212.3 y=27.0
+Remarks                                                                x=212.3 y=27.0
+Ocean Freight                                                          x=236.6 y=24.0
+Ocean Freight                                                          x=241.7 y=22.0
+Container No.                                                          x=353.3 y=22.0
+CUD89304                                                               x=366.3 y=22.0
+FCIU828705                                                             x=372.9 y=22.0
+Terms                                                                  x=381.7 y=22.0
+1. Payment to be made by cash. The company is not responsible for any  x=390.7 y=22.0
+Terms                                                                  x=395.8 y=22.0
+Terms                                                                  x=395.8 y=22.0
+1. Payment to be made by cash. The company is not responsible for any  x=404.2 y=22.0
+1. Payment to be made by cash. The company is not responsible for any  x=406.3 y=22.0
+Address                                                                x=463.2 y=22.0
+Address                                                                x=463.2 y=22.0
+Address                                                                x=463.2 y=22.0
+Address                                                                x=476.1 y=22.0
+
+==== f3 rot=0
+TAX INVOICE - JOB/FE/11/26/00029                                       x=221.2 y=732.0
+Port of Discharge :                                                    x=337.9 y=620.1
+Port of Discharge :                                                    x=337.9 y=593.6
+Narration :                                                            x=87.7 y=580.5
+Narration :                                                            x=87.7 y=554.0
+Reference No. :                                                        x=69.7 y=552.3
+Currency :                                                             x=369.1 y=552.3
+Charges                                                                x=210.5 y=528.5
+Currency                                                               x=454.2 y=528.5
+Amount (AED)                                                           x=516.3 y=528.5
+AED                                                                    x=408.9 y=526.8
+AED                                                                    x=408.9 y=526.8
+Reference No. :                                                        x=69.7 y=525.8
+Currency :                                                             x=369.1 y=525.8
+Charges                                                                x=210.5 y=502.0
+Charges                                                                x=210.5 y=502.0
+Charges                                                                x=210.5 y=502.0
+Charges                                                                x=210.5 y=502.0
+Currency                                                               x=454.2 y=502.0
+Currency                                                               x=454.2 y=502.0
+Currency                                                               x=454.2 y=502.0
+Currency                                                               x=454.2 y=502.0
+Amount (AED)                                                           x=516.3 y=502.0
+Amount (AED)                                                           x=516.3 y=502.0
+Amount (AED)                                                           x=516.3 y=502.0
+Amount (AED)                                                           x=516.3 y=502.0
+AED                                                                    x=462.1 y=491.3
+Ocean Freight                                                          x=17.2 y=484.0
+AED                                                                    x=454.2 y=484.0
+12,000.00                                                              x=539.6 y=484.0
+AED                                                                    x=462.1 y=480.5
+AED                                                                    x=462.1 y=469.8
+Tax                                                                    x=489.0 y=468.6
+Amount (AED)                                                           x=519.7 y=468.6
+AED                                                                    x=462.1 y=459.1
+Tax                                                                    x=489.0 y=442.1
+Tax                                                                    x=489.0 y=442.1
+Amount (AED)                                                           x=519.7 y=442.1
+Amount (AED)                                                           x=519.7 y=442.1
+Dirhams Twelve Thousand Only                                           x=210.0 y=434.5
+12,000.00                                                              x=516.0 y=431.4
+12,000.00                                                              x=524.0 y=431.4
+Container No                                                           x=42.2 y=430.2
+Dirhams Twelve Thousand Only                                           x=210.0 y=429.3
+Dirhams Twelve Thousand Only                                           x=287.3 y=428.0
+12,000.00                                                              x=539.6 y=417.2
+Container No                                                           x=42.2 y=412.8
+Container No                                                           x=42.2 y=412.8
+Container No                                                           x=42.2 y=412.8
+Container No                                                           x=42.2 y=403.7
+Remarks :                                                              x=88.9 y=403.0
+CUD89304                                                               x=17.2 y=402.0
+CUD89304                                                               x=17.2 y=402.0
+FCIU828705                                                             x=17.2 y=393.0
+FCIU828705                                                             x=17.2 y=393.0
+Terms and conditions                                                   x=16.6 y=390.0
+Remarks :                                                              x=88.9 y=376.5
+Remarks :                                                              x=16.5 y=368.4
+Remarks :                                                              x=88.9 y=368.4
+Terms and conditions                                                   x=16.6 y=363.5
+Remarks :                                                              x=88.9 y=359.3
+Terms and conditions                                                   x=16.6 y=346.3
+Terms and conditions                                                   x=16.6 y=346.3
+Terms and conditions                                                   x=16.6 y=346.3
+Terms and conditions                                                   x=16.6 y=346.3
+Terms and conditions                                                   x=16.6 y=346.3
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=299.0
+All bank charges are for the account of the paying remitter            x=16.6 y=290.0
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=280.9
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=272.5
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=271.9
+All bank charges are for the account of the paying remitter            x=16.6 y=263.5
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=262.8
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=255.3
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=255.3
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=255.3
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=255.3
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=255.3
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=255.3
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=254.4
+All bank charges are for the account of the paying remitter            x=16.6 y=246.3
+All bank charges are for the account of the paying remitter            x=16.6 y=246.3
+All bank charges are for the account of the paying remitter            x=16.6 y=246.3
+All bank charges are for the account of the paying remitter            x=16.6 y=246.3
+All bank charges are for the account of the paying remitter            x=16.6 y=246.3
+All bank charges are for the account of the paying remitter            x=16.6 y=246.3
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=245.4
+Terms and Conditions                                                   x=16.0 y=237.4
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=237.2
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=237.2
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=237.2
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=237.2
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=237.2
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=237.2
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=236.3
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=228.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=228.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=228.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=228.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=228.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=228.2
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=219.1
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=219.1
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=219.1
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=219.1
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=219.1
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=219.1
+Terms and Conditions                                                   x=16.0 y=210.9
+Terms and Conditions                                                   x=16.0 y=193.7
+Terms and Conditions                                                   x=16.0 y=193.7
+Terms and Conditions                                                   x=16.0 y=193.7
+Terms and Conditions                                                   x=16.0 y=193.7
+Terms and Conditions                                                   x=16.0 y=193.7
+Collection Branch Address                                              x=107.1 y=188.8
+Collection Branch Address                                              x=107.1 y=162.3
+Collection Branch Address                                              x=107.1 y=145.1
+
+==== f4 rot=0
+TAX INVOICE                                                            x=252.8 y=725.3
+Reference No.                                                          x=304.0 y=594.7
+Currency                                                               x=304.0 y=581.7
+Reference No.                                                          x=304.0 y=581.3
+Reference No.                                                          x=304.0 y=581.3
+AED                                                                    x=395.9 y=569.4
+AED                                                                    x=395.9 y=569.4
+Currency                                                               x=304.0 y=568.3
+Remarks                                                                x=24.0 y=555.7
+Narration                                                              x=304.0 y=555.7
+Total No. of Pcs : 2 , G.Weight : 200 , Volume : 0.66 , V.Weight :     x=24.0 y=553.8
+Total No. of Pcs : 2 , G.Weight : 200 , Volume : 0.66 , V.Weight :     x=24.0 y=553.8
+Total No. of Pcs : 2 , G.Weight : 200 , Volume : 0.66 , V.Weight :     x=24.0 y=553.8
+Remarks                                                                x=24.0 y=542.3
+Remarks                                                                x=24.0 y=542.3
+Narration                                                              x=304.0 y=542.3
+Remarks                                                                x=24.0 y=542.3
+Narration                                                              x=304.0 y=542.3
+Charge                                                                 x=22.0 y=535.2
+Amount / Qty                                                           x=293.8 y=535.2
+Amount (AED)                                                           x=518.3 y=535.2
+Charge                                                                 x=22.0 y=524.3
+Charge                                                                 x=22.0 y=524.3
+Charge                                                                 x=22.0 y=524.3
+Charge                                                                 x=22.0 y=524.3
+Amount / Qty                                                           x=293.8 y=524.3
+Amount / Qty                                                           x=293.8 y=524.3
+Amount / Qty                                                           x=293.8 y=524.3
+Amount / Qty                                                           x=293.8 y=524.3
+Tax %                                                                  x=350.9 y=524.3
+Tax %                                                                  x=350.9 y=524.3
+Tax %                                                                  x=350.9 y=524.3
+Tax %                                                                  x=350.9 y=524.3
+FCY Amount                                                             x=386.6 y=524.3
+FCY Amount                                                             x=386.6 y=524.3
+FCY Amount                                                             x=386.6 y=524.3
+FCY Amount                                                             x=386.6 y=524.3
+Amount (AED)                                                           x=518.3 y=524.3
+Amount (AED)                                                           x=518.3 y=524.3
+Amount (AED)                                                           x=518.3 y=524.3
+Amount (AED)                                                           x=518.3 y=524.3
+Charge                                                                 x=22.0 y=524.3
+Charge                                                                 x=22.0 y=524.3
+Amount / Qty                                                           x=293.8 y=524.3
+Amount / Qty                                                           x=293.8 y=524.3
+Tax %                                                                  x=350.9 y=524.3
+Tax %                                                                  x=350.9 y=524.3
+FCY Amount                                                             x=386.6 y=524.3
+FCY Amount                                                             x=386.6 y=524.3
+Amount (AED)                                                           x=500.0 y=524.3
+Amount (AED)                                                           x=500.0 y=524.3
+Ocean Freight                                                          x=22.0 y=513.5
+AED                                                                    x=230.0 y=513.5
+AED                                                                    x=230.0 y=513.5
+AED                                                                    x=230.0 y=513.5
+AED                                                                    x=230.0 y=513.5
+12,000.00                                                              x=312.3 y=513.5
+12,000.00                                                              x=316.9 y=513.5
+12,000.00                                                              x=316.9 y=513.5
+12,000.00                                                              x=316.9 y=513.5
+12,000.00                                                              x=390.0 y=513.5
+12,000.00                                                              x=390.0 y=513.5
+12,000.00                                                              x=390.0 y=513.5
+12,000.00                                                              x=403.3 y=513.5
+12,000.00                                                              x=530.0 y=513.5
+12,000.00                                                              x=530.0 y=513.5
+12,000.00                                                              x=540.9 y=513.5
+AED                                                                    x=230.8 y=511.7
+AED                                                                    x=230.8 y=498.7
+AED                                                                    x=230.8 y=485.7
+AED                                                                    x=230.8 y=472.7
+Sub Total :                                                            x=457.7 y=456.3
+12,000.00                                                              x=540.9 y=445.4
+Total :                                                                x=421.0 y=434.7
+AED                                                                    x=473.1 y=434.7
+Dirhams Twelve Thousand Only                                           x=204.6 y=423.8
+Dirhams Twelve Thousand Only                                           x=204.6 y=423.8
+Total :                                                                x=421.0 y=423.8
+AED                                                                    x=473.1 y=423.8
+12,000.00                                                              x=540.9 y=423.8
+Terms and conditions                                                   x=25.0 y=419.2
+Terms and conditions                                                   x=25.0 y=408.3
+Terms and conditions                                                   x=25.0 y=408.3
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=347.8
+All bank charges are for the account of the paying remitter            x=25.0 y=339.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=336.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=336.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=336.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=336.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=336.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=336.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=336.9
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=332.0
+All bank charges are for the account of the paying remitter            x=25.0 y=329.0
+All bank charges are for the account of the paying remitter            x=25.0 y=329.0
+All bank charges are for the account of the paying remitter            x=25.0 y=329.0
+All bank charges are for the account of the paying remitter            x=25.0 y=329.0
+All bank charges are for the account of the paying remitter            x=25.0 y=329.0
+All bank charges are for the account of the paying remitter            x=25.0 y=329.0
+All bank charges are for the account of the paying remitter            x=25.0 y=329.0
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=321.1
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=321.1
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=321.1
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=321.1
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=321.1
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=321.1
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=321.1
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=316.1
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=308.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=305.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=305.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=305.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=305.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=305.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=305.2
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=305.2
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=297.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=297.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=297.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=297.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=297.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=297.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=297.3
+
+==== f5 rot=0
+Port of Discharge                                                      x=20.6 y=646.7
+Narration                                                              x=20.6 y=626.3
+Port of Discharge                                                      x=20.6 y=620.3
+Port of Discharge                                                      x=20.6 y=620.3
+Narration                                                              x=20.6 y=599.9
+Reference No.                                                          x=20.6 y=598.1
+Currency                                                               x=302.1 y=598.1
+INCO Terms                                                             x=20.6 y=577.7
+Reference No.                                                          x=20.6 y=576.0
+Currency                                                               x=302.1 y=576.0
+AED                                                                    x=414.1 y=576.0
+Reference No.                                                          x=20.6 y=571.7
+Currency                                                               x=302.1 y=571.7
+AED                                                                    x=415.7 y=571.7
+AED                                                                    x=415.7 y=571.7
+Remarks                                                                x=20.6 y=565.8
+Remarks :                                                              x=20.6 y=565.8
+INCO Terms                                                             x=20.6 y=556.0
+Total                                                                  x=549.3 y=551.7
+INCO Terms                                                             x=20.6 y=551.3
+Remarks                                                                x=20.6 y=550.0
+Amount                                                                 x=253.2 y=547.2
+Taxable                                                                x=406.9 y=547.2
+Tax                                                                    x=513.5 y=547.2
+Charges                                                                x=56.5 y=542.7
+Currency                                                               x=289.8 y=542.7
+Tax%                                                                   x=479.2 y=542.7
+Amount                                                                 x=543.5 y=542.7
+Remarks                                                                x=20.6 y=539.4
+Remarks                                                                x=20.6 y=539.4
+Amount                                                                 x=369.4 y=538.1
+Amount                                                                 x=406.4 y=538.1
+Amount                                                                 x=505.1 y=538.1
+Amount                                                                 x=443.4 y=533.6
+Total                                                                  x=549.3 y=530.4
+Total                                                                  x=549.3 y=530.4
+Total                                                                  x=549.3 y=530.4
+Total                                                                  x=549.3 y=530.4
+Amount                                                                 x=253.2 y=525.9
+Amount                                                                 x=253.2 y=525.9
+Amount                                                                 x=253.2 y=525.9
+Amount                                                                 x=253.2 y=525.9
+Taxable                                                                x=406.9 y=525.9
+Taxable                                                                x=406.9 y=525.9
+Taxable                                                                x=406.9 y=525.9
+Taxable                                                                x=406.9 y=525.9
+Tax                                                                    x=513.5 y=525.9
+Tax                                                                    x=513.5 y=525.9
+Tax                                                                    x=513.5 y=525.9
+Tax                                                                    x=513.5 y=525.9
+Charges                                                                x=56.5 y=521.4
+Charges                                                                x=56.5 y=521.4
+Charges                                                                x=56.5 y=521.4
+Charges                                                                x=56.5 y=521.4
+Currency                                                               x=289.8 y=521.4
+Currency                                                               x=289.8 y=521.4
+Currency                                                               x=289.8 y=521.4
+Currency                                                               x=289.8 y=521.4
+Taxable                                                                x=444.0 y=521.4
+Taxable                                                                x=444.0 y=521.4
+Taxable                                                                x=444.0 y=521.4
+Taxable                                                                x=444.0 y=521.4
+Tax%                                                                   x=479.2 y=521.4
+Tax%                                                                   x=479.2 y=521.4
+Tax%                                                                   x=479.2 y=521.4
+Tax%                                                                   x=479.2 y=521.4
+Amount                                                                 x=543.5 y=521.4
+Amount                                                                 x=543.5 y=521.4
+Amount                                                                 x=543.5 y=521.4
+Amount                                                                 x=543.5 y=521.4
+Amount                                                                 x=369.4 y=516.8
+Amount                                                                 x=369.4 y=516.8
+Amount                                                                 x=369.4 y=516.8
+Amount                                                                 x=369.4 y=516.8
+Amount                                                                 x=406.4 y=516.8
+Amount                                                                 x=406.4 y=516.8
+Amount                                                                 x=406.4 y=516.8
+Amount                                                                 x=406.4 y=516.8
+Amount                                                                 x=505.1 y=516.8
+Amount                                                                 x=505.1 y=516.8
+Amount                                                                 x=505.1 y=516.8
+Amount                                                                 x=505.1 y=516.8
+Amount                                                                 x=443.4 y=512.3
+Amount                                                                 x=443.4 y=512.3
+Amount                                                                 x=443.4 y=512.3
+Amount                                                                 x=443.4 y=512.3
+Ocean Freight                                                          x=18.5 y=498.2
+12,000.00                                                              x=248.0 y=498.2
+12,000.00                                                              x=254.0 y=498.2
+AED                                                                    x=292.0 y=498.2
+AED                                                                    x=293.5 y=498.2
+12,000.00                                                              x=368.0 y=498.2
+12,000.00                                                              x=542.0 y=498.2
+Ocean Freight                                                          x=17.7 y=498.2
+12,000.00                                                              x=252.0 y=498.2
+AED                                                                    x=289.8 y=498.2
+12,000.00                                                              x=369.1 y=498.2
+12,000.00                                                              x=540.7 y=498.2
+CONTAINER                                                              x=131.9 y=489.1
+CHARGES 20"GP                                                          x=17.7 y=466.0
+CONTAINER                                                              x=131.9 y=466.0
+CONTAINER                                                              x=131.9 y=442.8
+Tax                                                                    x=473.3 y=410.4
+Amount (INR)                                                           x=524.5 y=410.4
+12,000.00                                                              x=540.7 y=405.5
+Tax                                                                    x=473.3 y=389.1
+Tax                                                                    x=473.3 y=389.1
+Amount (INR)                                                           x=524.5 y=389.1
+Amount (INR)                                                           x=524.5 y=389.1
+Container No.                                                          x=26.3 y=363.5
+Dirhams Twelve Thousand Only                                           x=254.3 y=356.2
+Dirhams Twelve Thousand Only                                           x=254.3 y=356.2
+Container No.                                                          x=26.3 y=342.2
+Container No.                                                          x=26.3 y=342.2
+Terms                                                                  x=15.5 y=338.6
+CUD89304                                                               x=25.8 y=331.4
+FCIU828705                                                             x=25.8 y=322.4
+1. Payment to be made by cash. The company is not responsible for any  x=15.5 y=321.6
+Terms                                                                  x=15.5 y=317.3
+1. Payment to be made by cash. The company is not responsible for any  x=15.5 y=300.3
+Terms                                                                  x=15.5 y=300.1
+Terms                                                                  x=15.5 y=300.1
+1. Payment to be made by cash. The company is not responsible for any  x=15.5 y=283.1
+1. Payment to be made by cash. The company is not responsible for any  x=15.5 y=283.1
+1. Payment to be made by cash. The company is not responsible for any  x=15.5 y=283.1
+1. Payment to be made by cash. The company is not responsible for any  x=15.5 y=283.1
+1. Payment to be made by cash. The company is not responsible for any  x=15.5 y=283.1
+Address                                                                x=15.5 y=222.7
+Address                                                                x=15.5 y=201.4
+Address                                                                x=15.5 y=184.2
+Address                                                                x=15.5 y=184.2
+
+==== f7 rot=0
+TAX INVOICE - JOB/FE/11/26/00029                                       x=221.2 y=732.0
+Narration                                                              x=84.3 y=661.9
+Reference No.                                                          x=347.8 y=661.9
+Reference No.                                                          x=347.8 y=661.9
+AED                                                                    x=131.9 y=630.3
+AED                                                                    x=131.9 y=630.3
+Currency                                                               x=84.7 y=629.2
+Remarks :                                                              x=16.6 y=613.9
+Amount                                                                 x=536.1 y=595.8
+Amount                                                                 x=536.1 y=595.8
+Amount                                                                 x=536.1 y=595.8
+Amount                                                                 x=536.1 y=595.8
+Charges                                                                x=84.5 y=591.3
+Charges                                                                x=84.5 y=591.3
+Charges                                                                x=84.5 y=591.3
+Charges                                                                x=84.5 y=591.3
+Amount / Qty                                                           x=301.0 y=591.3
+Amount / Qty                                                           x=301.0 y=591.3
+Amount / Qty                                                           x=301.0 y=591.3
+Amount / Qty                                                           x=301.0 y=591.3
+Currency                                                               x=364.9 y=591.3
+Currency                                                               x=364.9 y=591.3
+Currency                                                               x=364.9 y=591.3
+Currency                                                               x=364.9 y=591.3
+FCY Amount                                                             x=471.1 y=591.3
+FCY Amount                                                             x=471.1 y=591.3
+FCY Amount                                                             x=471.1 y=591.3
+(AED)                                                                  x=538.9 y=586.8
+(AED)                                                                  x=538.9 y=586.8
+(AED)                                                                  x=538.9 y=586.8
+(AED)                                                                  x=538.9 y=586.8
+Ocean Freight                                                          x=18.9 y=568.1
+12,000.00                                                              x=314.4 y=568.1
+AED                                                                    x=364.9 y=568.1
+12,000.00                                                              x=484.0 y=568.1
+12,000.00                                                              x=539.6 y=568.1
+12,000.00                                                              x=539.6 y=484.4
+12,000.00                                                              x=539.9 y=484.4
+Sub Total : 776.750                                                    x=501.2 y=470.9
+Sub Total : 12,000.00                                                  x=501.2 y=470.9
+Tax                                                                    x=488.4 y=457.3
+Tax                                                                    x=488.4 y=457.3
+Amount (AED)                                                           x=519.1 y=457.3
+Amount (AED)                                                           x=519.1 y=457.3
+Dirham Eight Hundred Fifteen and Fifty-Nine Fils Only                  x=287.9 y=430.7
+Dirhams Twelve Thousand Only                                           x=287.9 y=430.7
+12,000.00                                                              x=539.6 y=430.7
+12,000.00                                                              x=539.9 y=430.7
+Terms and conditions                                                   x=16.6 y=417.7
+Terms and conditions                                                   x=16.6 y=417.7
+Terms and conditions                                                   x=16.6 y=417.7
+Terms and conditions                                                   x=16.6 y=417.7
+Terms and conditions                                                   x=16.6 y=417.7
+Terms and conditions                                                   x=16.6 y=417.7
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=326.7
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=326.7
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=326.7
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=326.7
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=326.7
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=326.7
+Payment shall be made for full amount on or prior to due date, free of x=16.6 y=326.7
+All bank charges are for the account of the paying remitter            x=16.6 y=317.7
+All bank charges are for the account of the paying remitter            x=16.6 y=317.7
+All bank charges are for the account of the paying remitter            x=16.6 y=317.7
+All bank charges are for the account of the paying remitter            x=16.6 y=317.7
+All bank charges are for the account of the paying remitter            x=16.6 y=317.7
+All bank charges are for the account of the paying remitter            x=16.6 y=317.7
+All bank charges are for the account of the paying remitter            x=16.6 y=317.7
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=308.6
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=308.6
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=308.6
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=308.6
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=308.6
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=308.6
+Telex Released issued in USA: Please note that a local service charge  x=16.6 y=308.6
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=299.6
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=299.6
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=299.6
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=299.6
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=299.6
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=299.6
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=16.6 y=299.6
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=290.5
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=290.5
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=290.5
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=290.5
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=290.5
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=290.5
+Please use Invoice Number or BL number for reference during payment    x=16.6 y=290.5
+Office Address :                                                       x=16.6 y=274.7
+
+==== f8 rot=0
+TAX INVOICE                                                            x=114.2 y=724.9
+Remarks                                                                x=23.0 y=471.3
+Remarks :                                                              x=23.0 y=471.3
+Narration                                                              x=302.0 y=471.3
+Total                                                                  x=557.5 y=450.5
+Amount                                                                 x=479.9 y=441.1
+Remarks                                                                x=23.0 y=434.3
+Remarks                                                                x=23.0 y=434.3
+Remarks                                                                x=23.0 y=434.3
+Narration                                                              x=302.0 y=434.3
+Narration                                                              x=302.0 y=434.3
+Charge Description                                                     x=67.1 y=416.3
+Charge Description                                                     x=67.1 y=416.3
+Charge Description                                                     x=67.1 y=416.3
+Charge Description                                                     x=67.1 y=416.3
+Charge Description                                                     x=67.1 y=416.3
+Curr. Amount                                                           x=295.4 y=416.3
+Curr. Amount                                                           x=295.4 y=416.3
+Curr. Amount                                                           x=295.4 y=416.3
+Curr. Amount                                                           x=295.4 y=416.3
+Curr. Amount                                                           x=295.4 y=416.3
+Total Price                                                            x=403.6 y=416.3
+Total Price                                                            x=403.6 y=416.3
+Total Price                                                            x=403.6 y=416.3
+Total Price                                                            x=403.6 y=416.3
+Total Price                                                            x=403.6 y=416.3
+Total                                                                  x=557.5 y=416.3
+Total                                                                  x=557.5 y=416.3
+Total                                                                  x=557.5 y=416.3
+Total                                                                  x=557.5 y=416.3
+Total                                                                  x=557.5 y=416.3
+Amount                                                                 x=479.9 y=406.9
+Amount                                                                 x=479.9 y=406.9
+Amount                                                                 x=479.9 y=406.9
+Amount                                                                 x=479.9 y=406.9
+AED                                                                    x=558.6 y=397.6
+Ocean Freight                                                          x=23.0 y=377.8
+AED                                                                    x=178.7 y=377.8
+12,000.00                                                              x=223.3 y=377.8
+12,000.00                                                              x=305.3 y=377.8
+12,000.00                                                              x=540.9 y=377.8
+AED                                                                    x=179.3 y=376.3
+Total in : AED                                                         x=338.7 y=367.5
+AED                                                                    x=179.3 y=366.3
+AED                                                                    x=179.3 y=356.3
+AED                                                                    x=179.3 y=346.3
+Dirhams Twelve Thousand Only                                           x=22.0 y=333.3
+Total in : AED                                                         x=338.7 y=333.3
+Container No.                                                          x=22.0 y=330.5
+Dirhams Twelve Thousand Only                                           x=22.0 y=316.0
+Total in : AED                                                         x=338.7 y=316.0
+12,000.00                                                              x=536.2 y=316.0
+12,000.00                                                              x=540.9 y=299.1
+Terms and conditions                                                   x=25.0 y=297.2
+Container No.                                                          x=22.0 y=296.3
+Container No.                                                          x=22.0 y=296.3
+CUD89304                                                               x=22.0 y=282.3
+Container No.                                                          x=22.0 y=279.1
+Container No.                                                          x=22.0 y=279.0
+FCIU828705                                                             x=22.0 y=273.2
+CUD89304                                                               x=22.0 y=265.0
+Terms and conditions                                                   x=25.0 y=263.0
+FCIU828705                                                             x=22.0 y=255.9
+Terms and conditions                                                   x=25.0 y=245.8
+Terms and conditions                                                   x=25.0 y=236.0
+Terms and conditions                                                   x=25.0 y=235.9
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=225.8
+All bank charges are for the account of the paying remitter            x=25.0 y=217.9
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=210.0
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=194.1
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=191.6
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=186.2
+All bank charges are for the account of the paying remitter            x=25.0 y=183.7
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=175.8
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=174.4
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=174.4
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=174.4
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=174.4
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=174.4
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=174.4
+All bank charges are for the account of the paying remitter            x=25.0 y=166.5
+All bank charges are for the account of the paying remitter            x=25.0 y=166.5
+All bank charges are for the account of the paying remitter            x=25.0 y=166.5
+All bank charges are for the account of the paying remitter            x=25.0 y=166.5
+All bank charges are for the account of the paying remitter            x=25.0 y=166.5
+All bank charges are for the account of the paying remitter            x=25.0 y=166.5
+Payment shall be made for full amount on or prior to due date, free of x=25.0 y=160.3
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=159.9
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=158.6
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=158.6
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=158.6
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=158.6
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=158.6
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=158.6
+All bank charges are for the account of the paying remitter            x=25.0 y=152.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=152.0
+Telex Released issued in USA: Please note that a local service charge  x=25.0 y=144.3
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=142.7
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=142.7
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=142.7
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=142.7
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=142.7
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=142.7
+Payment before Delivery of Bill of Lading (Export) or containers (Impo x=25.0 y=136.3
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=134.8
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=134.8
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=134.8
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=134.8
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=134.8
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=134.8
+Please use Invoice Number or BL number for reference during payment    x=25.0 y=128.3

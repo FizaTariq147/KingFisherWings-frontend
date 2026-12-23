@@ -62,8 +62,20 @@ function lineAmount(line: NonNullable<CommercialNotePdfSource['lines']>[number])
   return qty * price + tax;
 }
 
+/**
+ * Note lines before tax, so the Amount column adds up to the subtotal printed under it.
+ * `line_total` may or may not include tax. It is kept when it matches neither figure.
+ */
+export function netLineAmount(line: NonNullable<CommercialNotePdfSource['lines']>[number]): number {
+  if (line.quantity == null || line.unit_price == null) return lineAmount(line);
+  const net = Math.round(line.quantity * line.unit_price * 100) / 100;
+  if (line.line_total == null || !Number.isFinite(line.line_total)) return net;
+  return Math.abs(line.line_total - (net + (line.tax_amount ?? 0))) < 0.011 ? net : line.line_total;
+}
+
 function chargeLines(
   note: CommercialNotePdfSource,
+  kind: CommercialNoteKind,
   job?: Job | null,
 ): InvoicePdfChargeLine[] {
   const route =
@@ -77,7 +89,7 @@ function chargeLines(
     qty: line.quantity,
     unit: (line.quantity ?? 0) === 1 ? 'Lot' : 'Unit',
     rate: line.unit_price,
-    amount: lineAmount(line),
+    amount: kind === 'credit' ? netLineAmount(line) : lineAmount(line),
   }));
 }
 
@@ -190,7 +202,7 @@ export function commercialNoteToPdfModel(
       addressLines: shipToAddress.length ? shipToAddress : addressLines,
     },
     shipment,
-    lines: chargeLines(note, job),
+    lines: chargeLines(note, kind, job),
     subtotal,
     discount: 0,
     taxableAmount: subtotal,

@@ -10,6 +10,7 @@ import { FresaSamplePageTable } from '../components/ReportCatalog/FresaSamplePag
 import { RecentReportsPanel } from '../components/Dashboard/RecentReportsPanel';
 import { useReportingDashboardCatalog } from '../hooks/useReportingDashboardCatalog';
 import { FRESA_PAGE_COLUMNS } from '../constants/fresaPageColumns';
+import { isFresaInvoiceSectionCode } from '../constants/fresaInvoiceSection';
 import { filterDashboardCards, type DashboardFilterState } from '../utils/dashboardFilters';
 import {
   isInvoiceRelatedReport,
@@ -159,13 +160,15 @@ export default function ReportingDashboardPage() {
     const codes = new Set(matched.map((row) => row.code.toUpperCase()));
     let rows = catalog.rows.filter((row) => codes.has(row.code.toUpperCase()));
     if (fromInvoiceContext) {
-      rows = rows.filter((row) =>
-        isInvoiceRelatedReport({
-          code: row.code,
-          family: row.family,
-          contexts: row.template?.contexts,
-          name: row.name,
-        }),
+      rows = rows.filter(
+        (row) =>
+          isFresaInvoiceSectionCode(row.code) ||
+          isInvoiceRelatedReport({
+            code: row.code,
+            family: row.family,
+            contexts: row.template?.contexts,
+            name: row.name,
+          }),
       );
     } else if (fromTransportDocContext && transportFamily) {
       rows = rows.filter((row) =>

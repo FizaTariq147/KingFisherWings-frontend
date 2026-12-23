@@ -1,67 +1,87 @@
-                                                                                                                                                                                                                                              Zoyan Logistics
-                                                                                                                                                                                 QuickParcel hub - Dubai Airport Free Zone, Recipient - Khalifa City A, Abu+971541266616
-                                                                                                                                                                                                                                                           Dhabi, Dubai, A
+                                                                                                                                                                                                                      Zoyan Logistics
+                                                                                                                                                                                   QuickParcel hub - Dubai Airport Free Zone, Recipient - Khalifa
+                                                                                                                                                                                          QuickParcel hub - Dubai City
+                                                                                                                                                                                                                    Airport FreeDhabi,
+                                                                                                                                                                                                                        A, Abu   Zone, Dubai,
+                                                                                                                                                                                                                                        Recipient
+                                                                                                                                                                                                                                              AE -
+                                                                                                                                                                                                            Khalifa City A, Abu +971541266616
+                                                                                                                                                                                                                                 Dhabi, Dubai,
+                                                                                                                                                                                                                                  +971541266616AE
+                                                                                                                                                                                                               oliviacontentmarketing@gmail.com
 
-
-                                                                                                                                TAX INVOICE
-Client :                                                                                                     Invoice No.         JOB/FE/11/26
-                                                                                                                               : JOB/FE/11/26/00029 / 28-JAN-19 (CREATED)                 Shipper                 :
-                                                                                                             Job No.           : JOB/FE/11/26                                             Consignee               :
-                                                                                                             Shipment No.      : JOB/FE/11/26                                                                     : CHENNAI (EX MADRAS), INDIA
-           Hassan Ahmed, house no p33, street 06, Peoples colony no 2,
-                                                                                                             MBL / MAWB No.    :                                                          FEC128932
-                                                                                                                                                                                          Hassan
-                                                                                                                                                                                            no Peoples
-                                                                                                                                                                                               p33,
-                                                                                                                                                                                                 Ahmed,
-                                                                                                                                                                                                 faisalabad,
-                                                                                                                                                                                                    street
-                                                                                                                                                                                                        colony no :2,JEBEL ALI, UNITED ARAB EMIRATES
-                                                                                                                                                                                                           house
-                                                                                                                                                                                                           06,Pakistan
-                                                                                                             HBL / HAWB No.    : XYZ98630                                                 Currency                : AED
-                                                                                                             Vessel / Voyage   : LIBRA                                                    Reference No.           : FEC128932
-
-                                                                                                             JOB/FE/11/26/00029: 24-NOV-2026
-                                                                                                             ETD                                                                          IGM No.                 :
-                                                                                                             ETA               : 01-NOV-2026                                              Hassan
-                                                                                                                                                                                            +97134878928
-                                                                                                                                                                                                   Ahmed, house       no /p33,
-                                                                                                                                                                                                                  : 128    12 street 06, Peoples colony no 2, faisalabad, Pa
-                                                                                                             INCO Terms        :                                                          PO No.                  :
+                                                                                                           TAX INVOICE
+Client : Hassan Ahmed, house no p33, street 06, Peoples colony no 2,                  Invoice No.          : JOB/FE/11/26/00029                                    Shipper
+                                                                                                                                                                   Shipper                : Hassan Ahmed, house no p33, street 06, Peoples
+         faisalabad, Pakistan, Faisalabad, AE, +97134878928                           Job No.              : JOB/FE/11/26/00029                                    Consignee              : colony no 2, faisalabad, Pakistan
+                                                                                                                                                                   Consignee              : Hassan Ahmed, house no p33, street 06, Peoples colony
+                                                                                      Shipment No.         : JOB/FE/11/26/00029                                                           : no 2, faisalabad, Pakistan, Faisalabad, AE, +97134878928
+                                                                                      MBL / MAWB No.
+                                                                                                   No.     : FEC128932                                             Origin                 :: AEAMU
+                                                                                      HBL / HAWB No.       : XYZ98630                                              Currency
+                                                                                                                                                                   Destination             :: AEDATFG7
+                                                                                      Vessel / Voyage      : LIBRA                                                 Reference
+                                                                                                                                                                   Currency No.             :: FEC128932
+                                                                                                                                                                                                 AED
+                                                                                      ETD                  : 24-NOV-2026                                           IGM  No. No.
+                                                                                                                                                                   Reference                 :: FEC128932
+                                                                                      ETA                  : 01-NOV-2026                                           IGM No.                    :: 128 / 12
+                                                                                      INCO Terms           :                                                       PO No.                      :
  Remarks
-                           Charges
-                           Charges                                       SAC Code   Qty       Amount / Qty    Curr.   Ex.Rate   FCY Amount        Taxable      Non Taxable                  SGST       CGST %       CGST      I/UGST % I/UGST         Total Amount (INR)
-Ocean Freight                                                                             1                    AED                                                                                                                                               12,000.00
+                  Charges
+                  Charges                           Code
+                                                SAC Code     Qty       Amount //Qty
+                                                                       Amount   Qty     Curr.
+                                                                                        Curr.   Ex.Rate
+                                                                                                Ex.Rate        Amount
+                                                                                                           FCY Amount        Taxable
+                                                                                                                             Taxable           Taxable SGST %
+                                                                                                                                           Non Taxable              SGST
+                                                                                                                                                                    SGST         CGST %
+                                                                                                                                                                                 CGST %     CGST
+                                                                                                                                                                                            CGST       I/UGST %
+                                                                                                                                                                                                       I/UGST % I/UGST
+                                                                                                                                                                                                                I/UGST          Total
+                                                                                                                                                                                                                                Total Amount
+                                                                                                                                                                                                                                      Amount(INR)
+                                                                                                                                                                                                                                              (INR)
+Ocean Freight                                                      1          12,000.00 AED      1.00000            12,000.00                                                                                                                  12,000.00
 
 
 
 
-                                                                                                                                                                                                                                                                12,000.00
+                                                                                                                                                                                                                                               12,000.00
 
-                                                                                                                                                                                                                  Tax                                    Amount (INR)
-                                                                                                                                                                                                  GST18-CGST9%                                                    792.00
-                                                                                                                                                                                                  GST18-SGST9%                                                    792.00
+                                                                                                                                                                                          Tax                                       Amount (INR)
 
 
 
-                                                          Type                      No. of Pcs Pack Type                             G.Weight Unit                           Volume (CBM)
-                                                          20' DC                          125.00 PACKAGES                          18,000.000 K
 
+                                    Type                      No. of Pcs Pack Type                              G.Weight Unit                           Volume (CBM)
+CUD89304                                                        2 PACKAGES                                       200                                    0.66
+FCIU828705
 Terms
 1. Payment to be made by cash. The company is not responsible for any cash settlement without an official receipt.
 2. Any discrepancy should be notified to us in writing within 15 days from the invoice date after which NONE will be accepted.
 Bank Details
-Beneficiary Name: Zoyan Logistics
-Bank                   : HDFC
-A/c No                 : XXXXXXXXXXX
-IBAN Code              : ABA:XXXXXX
-Swift Code             : XXXXXX
-Address                : CHENNAI.
+Beneficiary Name:
+            Name: Zoyan
+                  Zoyan Logistics
+                         Logistics
+Bank
+Bank
+    No
+A/c No
+IBAN Code
+IBAN  Code
+Swift Code
+Swift Code
+Address
+Address
 
 
 
 
-                                                                                                        This is a computer generated document and does not require a signature
-Printed By : oliviacontentmarketing@gmail.com                                                                                                        Printed Date :21-DEC-26 10:38AM                                                              Page 1 of 1
+                                                                                 This is a computer generated document and does not require a signature
+Printed By : oliviacontentmarketing@gmail.com                                                                                    Printed Date :22-DEC-26 09:33AM                                                            Page 1 of 1
 

@@ -1,6 +1,6 @@
 import type { InvoiceFormatPreview } from '../types/invoiceFormatPreview.types';
 import type { InvoiceFormatPdfData, InvoiceFormatPdfLine } from './invoiceFormatToInvoicePdfModel';
-import { withTotalFromChargeLines } from './sumInvoiceFormatChargeAmounts';
+import { sumInvoiceFormatChargeAmounts, withTotalFromChargeLines } from './sumInvoiceFormatChargeAmounts';
 import { formatReportLayoutDate } from './formatReportLayoutDate';
 import {
   generateInvoiceFormatPreviewPdf,
@@ -40,6 +40,10 @@ export function invoiceRecordToFormatPdfData(invoice: {
   subtotal?: number | null;
   tax_total?: number | null;
   total_amount?: number | null;
+  paid_amount?: number | null;
+  outstanding_balance?: number | null;
+  exchange_rate?: number | null;
+  vat_rate?: number | null;
   lines?: Array<{
     id?: string | null;
     description?: string | null;
@@ -62,6 +66,8 @@ export function invoiceRecordToFormatPdfData(invoice: {
   const partyName = invoice.party_name?.trim() || undefined;
   const remarks =
     invoice.remarks?.trim() || invoice.internal_notes?.trim() || undefined;
+  const stored = (n: number | null | undefined) =>
+    n == null || !Number.isFinite(Number(n)) ? undefined : Number(n);
   const lines = (invoice.lines ?? [])
     .map((line) => ({
       id: line.id?.trim() || undefined,
@@ -87,6 +93,16 @@ export function invoiceRecordToFormatPdfData(invoice: {
     subtotal: money(invoice.subtotal),
     tax: money(invoice.tax_total),
     total: money(invoice.total_amount),
+    storedTotals: {
+      subtotal: stored(invoice.subtotal),
+      tax: stored(invoice.tax_total),
+      total: stored(invoice.total_amount),
+      paid: stored(invoice.paid_amount),
+      balance: stored(invoice.outstanding_balance),
+      exchangeRate: stored(invoice.exchange_rate),
+      taxRate: stored(invoice.vat_rate),
+      lineSum: sumInvoiceFormatChargeAmounts(lines),
+    },
     // Prefer invoice charge lines — job charges are only a fallback when empty.
     lines: lines.length ? lines : undefined,
   });

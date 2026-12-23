@@ -1,10 +1,21 @@
 import { generateInvoicePdf } from '@/features/invoices/utils/generateInvoicePdf';
-import type { InvoicePdfModel } from '@/features/invoices/utils/generateInvoicePdf';
-import { commercialNoteToPdfModel } from '@/features/invoices/utils/commercialNoteToPdfModel';
-import { getCommercialExtraFormatUiLayout } from '../data/commercialExtraFormatUiLayouts';
+import type { InvoicePdfCompany, InvoicePdfModel } from '@/features/invoices/utils/generateInvoicePdf';
+import { commercialNoteToPdfModel, netLineAmount } from '@/features/invoices/utils/commercialNoteToPdfModel';
+import type { DebitNote } from '@/features/debitNotes/types/debitNote.types';
+import type { Job } from '@/features/jobs/types/job.types';
+import type { Party } from '@/features/parties/types/party.types';
 import { resolveCommercialPdfLogoUrl } from '../constants/reportBranding.constants';
 import { resolveReportOrgChrome } from './resolveReportOrgChrome';
 import type { InvoiceFormatPdfData } from './generateInvoiceFormatLayoutPdf';
+
+/** The debit note chosen on the reports screen, with the records its layout reads. */
+export type DebitNoteReportRecord = {
+  note: DebitNote;
+  party?: Party | null;
+  job?: Job | null;
+  /** Name of the company the note was issued by. */
+  companyName?: string;
+};
 
 const DEBIT_NOTE_FORMAT_RE = /^DEBIT_NOTE_REPORT_FORMAT_(\d+)$/i;
 
@@ -43,9 +54,10 @@ function parseQty(raw: string | undefined): number {
 }
 
 /**
- * Build the classic DEBIT NOTE / STATEMENT OF CHARGES PDF for catalogue codes
- * DEBIT_NOTE_REPORT_FORMAT_1…10 — dynamic org logo + company header/footer.
- * Live invoice/debit context overlays demo when present; never embeds Fresa identity.
+ * DEBIT NOTE / STATEMENT OF CHARGES for DEBIT_NOTE_REPORT_FORMAT_1…10, in the layout the
+ * Debit Note page uses. Prints the chosen debit note, or the figures in `data` when a caller
+ * passes them directly. Anything missing stays blank or is added up from the printed lines:
+ * sample figures are never mixed into a real document.
  */
 export async function generateDebitNoteReportFormatPdf(
   code: string,
@@ -54,139 +66,88 @@ export async function generateDebitNoteReportFormatPdf(
 ): Promise<Blob | null> {
   if (!isDebitNoteReportFormatCode(code)) return null;
   const formatNumber = parseDebitNoteReportFormatNumber(code) ?? 1;
-  const layout = getCommercialExtraFormatUiLayout(code);
-  const demo = layout?.demo;
+  const orgChrome = await resolveReportOrgChrome().catch(() => null);
+  const address = data.companyAddress?.trim() || orgChrome?.address?.trim();
+  const company = {
+    name: data.debitNote?.companyName || data.companyName?.trim() || orgChrome?.company?.trim() || undefined,
+    addressLines: address ? [address] : undefined,
+    phone: data.companyPhone?.trim() || orgChrome?.phone?.trim() || undefined,
+    email: data.companyEmail?.trim() || orgChrome?.email?.trim() || undefined,
+    website: data.companyWeb?.trim() || orgChrome?.web?.trim() || undefined,
+    logoUrl:
+      options.logoUrl?.trim() ||
+      data.logoUrl?.trim() ||
+      orgChrome?.logoUrl?.trim() ||
+      resolveCommercialPdfLogoUrl() ||
+      undefined,
+  };
 
-  let orgChrome: Awaited<ReturnType<typeof resolveReportOrgChrome>> | null = null;
-  try {
-    orgChrome = await resolveReportOrgChrome();
-  } catch {
-    orgChrome = null;
-  }
+  const model = data.debitNote
+    ? modelFromRecord(data.debitNote, company)
+    : modelFromData(data, company);
+  // Formats 2–10 stay tellable apart without a second layout.
+  if (formatNumber >= 2) model.copyLabel = `FORMAT-${formatNumber}`;
+  return generateInvoicePdf(model);
+}
 
-  const companyName =
-    data.companyName?.trim() || orgChrome?.company?.trim() || '';
-  const companyAddress =
-    data.companyAddress?.trim() || orgChrome?.address?.trim() || '';
-  const companyPhone = data.companyPhone?.trim() || orgChrome?.phone?.trim() || '';
-  const companyEmail = data.companyEmail?.trim() || orgChrome?.email?.trim() || '';
-  const companyWeb = data.companyWeb?.trim() || orgChrome?.web?.trim() || '';
-  const logoUrl =
-    options.logoUrl?.trim() ||
-    data.logoUrl?.trim() ||
-    orgChrome?.logoUrl?.trim() ||
-    resolveCommercialPdfLogoUrl() ||
-    undefined;
+function modelFromRecord(record: DebitNoteReportRecord, company: InvoicePdfCompany): InvoicePdfModel {
+  const { note } = record;
+  const tax = note.tax_total ?? 0;
+  return commercialNoteToPdfModel(
+    {
+      ...note,
+      subtotal: note.subtotal ?? (note.total_amount != null ? note.total_amount - tax : undefined),
+      // Before tax, so the Amount column adds up to the subtotal printed under it.
+      lines: note.lines?.map((line) => ({ ...line, line_total: netLineAmount(line) })),
+    },
+    'debit',
+    {
+      party: record.party,
+      job: record.job,
+      displayNumber: note.debit_note_number || note.invoice_number || '—',
+      company,
+    },
+  );
+}
 
-  const demoRows = demo?.tableRows ?? [];
-  const linesFromDemo = demoRows.map((row) => {
-    const qty = parseQty(row[2]);
-    const rate = parseMoney(row[3]);
-    const amount = parseMoney(row[5]) || qty * rate;
-    return {
-      description: row[1] || 'Charge',
-      quantity: qty,
-      unit_price: rate,
-      line_total: amount,
-    };
-  });
-
-  const liveLines = (data.lines ?? []).map((line) => ({
+function modelFromData(data: InvoiceFormatPdfData & { billToLines?: string[] }, company: InvoicePdfCompany): InvoicePdfModel {
+  const lines = (data.lines ?? []).map((line) => ({
     description: line.description || 'Charge',
     quantity: parseQty(line.qty),
     unit_price: parseMoney(line.rate),
     line_total: parseMoney(line.amount),
   }));
-
-  const lines = liveLines.length ? liveLines : linesFromDemo.length
-    ? linesFromDemo
-    : [
-        {
-          description: 'Freight adjustment',
-          quantity: 1,
-          unit_price: 100,
-          line_total: 100,
-        },
-      ];
-
-  const subtotal =
-    parseMoney(data.subtotal) ||
-    parseMoney(demo?.subtotal) ||
-    lines.reduce((s, l) => s + (l.line_total || 0), 0);
-  const taxTotal = parseMoney(data.tax) || parseMoney(demo?.tax) || 0;
-  const total =
-    parseMoney(data.total) ||
-    parseMoney(demo?.total) ||
-    subtotal + taxTotal;
-
-  const billToName =
-    data.billToName?.trim() ||
-    demo?.billToName?.trim() ||
-    demo?.partyMid?.lines?.[0]?.trim() ||
-    '';
-  const billToAddress =
-    data.billToAddress?.trim() ||
-    demo?.billToAddress?.trim() ||
-    (demo?.partyMid?.lines?.slice(1) || []).join(', ') ||
-    '';
-
-  const noteNumber =
-    data.invoiceNumber?.trim() ||
-    demo?.invoiceNo?.replace(/^QTN/i, 'DN') ||
-    `DN-${String(1000 + formatNumber).padStart(4, '0')}`;
-
-  const note = {
-    id: `debit-format-${formatNumber}`,
-    debit_note_number: noteNumber,
-    invoice_number: noteNumber,
-    party_name: billToName || undefined,
-    currency_code: data.currencyCode?.trim() || demo?.currency || 'AED',
-    invoice_date: data.invoiceDate || demo?.invoiceDate || undefined,
-    due_date: data.dueDate || demo?.dueDate || undefined,
-    subtotal,
-    tax_total: taxTotal,
-    total_amount: total,
-    remarks:
-      data.remarks ||
-      demo?.remarks ||
-      (formatNumber > 1 ? `Format-${formatNumber}` : undefined),
-    lines,
-  };
-
-  const addressLines = companyAddress
-    ? companyAddress.split(/\n|,/).map((s) => s.trim()).filter(Boolean).slice(0, 3)
-    : [];
-
-  const model: InvoicePdfModel = commercialNoteToPdfModel(note, 'debit', {
-    company: {
-      name: companyName || undefined,
-      addressLines: addressLines.length ? addressLines : undefined,
-      phone: companyPhone || undefined,
-      email: companyEmail || undefined,
-      website: companyWeb || undefined,
-      logoUrl,
-      tagline: 'FREIGHT - LOGISTICS - GENERAL TRADING',
+  const sum = (values: number[]) => Math.round(values.reduce((s, v) => s + v, 0) * 100) / 100;
+  const subtotal = data.subtotal?.trim() ? parseMoney(data.subtotal) : sum(lines.map((l) => l.line_total));
+  const taxTotal = data.tax?.trim()
+    ? parseMoney(data.tax)
+    : sum((data.lines ?? []).map((l) => parseMoney(l.taxAmount)));
+  const number = data.invoiceNumber?.trim() || '—';
+  const model = commercialNoteToPdfModel(
+    {
+      id: number,
+      party_name: data.billToName?.trim() || data.billToLines?.[0]?.trim() || undefined,
+      currency_code: data.currencyCode?.trim() || undefined,
+      invoice_date: data.invoiceDate || undefined,
+      due_date: data.dueDate || undefined,
+      subtotal,
+      tax_total: taxTotal,
+      total_amount: data.total?.trim() ? parseMoney(data.total) : sum([subtotal, taxTotal]),
+      remarks: data.remarks || undefined,
+      lines,
     },
-    displayNumber: noteNumber,
-  });
-
-  // Prefer catalogue / live bill-to over empty party (commercialNote maps party_name).
-  if (billToName) {
-    model.billTo = {
-      client: billToName,
-      phone: data.billToPhone || undefined,
-      email: data.billToEmail || undefined,
-      addressLines: billToAddress
-        ? billToAddress.split(/\n/).map((s) => s.trim()).filter(Boolean).slice(0, 4)
-        : undefined,
-    };
-    model.shipTo = { ...model.billTo };
-  }
-
-  // Catalogue format index stays visible without inventing a second layout family.
-  if (formatNumber >= 2) {
-    model.copyLabel = `FORMAT-${formatNumber}`;
-  }
-
-  return generateInvoicePdf(model);
+    'debit',
+    { displayNumber: number, company },
+  );
+  const addressLines = data.billToAddress
+    ? data.billToAddress.split(/\n/).map((s) => s.trim()).filter(Boolean)
+    : data.billToLines?.slice(1);
+  model.billTo = {
+    ...model.billTo,
+    phone: data.billToPhone || undefined,
+    email: data.billToEmail || undefined,
+    addressLines: addressLines?.length ? addressLines : undefined,
+  };
+  model.shipTo = { ...model.billTo };
+  return model;
 }

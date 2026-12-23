@@ -1,113 +1,160 @@
-   1/28/2019
-                                                                                                                                                                                          Zoyan Logistics
-                                                                                                                                                                          QuickParcel hub - Dubai Airport Free Zone
-                                                                                                                                                                     Recipient - Khalifa City A, Abu Dhabi, Dubai, AE
-                                                                                                                                                                                                      +971541266616
-                                                                                                                                                                                  oliviacontentmarketing@gmail.com
+                                                                                                                                              Zoyan Logistics
+                                                                                                                                  QuickParcel hub - Dubai Airport Free Zone
+                                                                                                                             Recipient - Khalifa City A, Abu Dhabi, Dubai, AE
+                                                                                                                                                              +971541266616
+                                                                                                                                          oliviacontentmarketing@gmail.com
 
 
 
 
-                                                                                     TAX INVOICE - JOB/FE/11/26/00029
+                                                                 TAX INVOICE - JOB/FE/11/26/00029
 
-                                Bill To : Hassan Ahmed, house no p33, street 06, Peoples colony no 2,                                             Invoice No. : JOB/FE/11/26/00029 / 27-NOV-18 (CREATED)
-                                          faisalabad, Pakistan, Faisalabad, AE, +97134878928
-
-
+                          Bill To : Hassan Ahmed, house no p33, street 06, Peoples colony no 2,               Invoice No. : JOB/FE/11/26/00029
+                                    faisalabad, Pakistan, Faisalabad, AE, +97134878928
 
 
-                     Consignee : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan, Faisalabad, AE, +97134878928    Shipper : Hassan Ahmed, house no p33, street 06, Peoples colony no 2, faisalabad, Pakistan
-                  Shipment No. : JOB/FE/11/26/00029                                                                                                Job No. : JOB/FE/11/26/00029
-               MBL / MAWB No. : FEC128932                                                                                                 Place of Receipt : AEAMU
-                Port of Loading : AEAMU                                                                                                 Port of Discharge : ATFG7
+                                   TRN No :
 
-           Vessel / Flight Name : LIBRA                                                                                                 Place of Delivery : ATFG7
-             Voyage / Flight No :                                                                                                                     ETD : 24-NOV-2026
-                        Narration :                                                                                                                   ETA : 01-NOV-2026
+                     Consignee : Hassan Ahmed, house no p33, street 06, Peoples colony no 2,        Shipper : Hassan Ahmed, house no p33, street 06,
+                 Shipment No. : faisalabad, Pakistan, Faisalabad, AE, +97134878928                  Job No. : Peoples colony no 2, faisalabad, Pakistan
+             MBL / MAWB No. :                                                             Place of Receipt :
+              Port of Loading :                                                          Port of Discharge :
+                 Shipment No. : JOB/FE/11/26/00029                                                  Job No. : JOB/FE/11/26/00029
+             MBL   / MAWB     No.
+          Vessel / Flight Name :   : FEC128932                                            Place of Delivery :: AEAMU
+                                                                                          Place  of Receipt
+              Port of
+            Voyage     Loading
+                     / Flight No :: AEAMU                                                Port of Discharge
+                                                                                                        ETD: : ATFG7
+                       Narration :                                                                                   ETA :
+          Vessel / Flight Name : LIBRA                                                                 Place of Delivery : ATFG7
+            Voyage / Flight No :                                                                                     ETD : 24-NOV-2026
+                       Narration
+                Reference   No. ::                                                                                   ETA: : 01-NOV-2026
+                                                                                                               Currency
+                        BOE No : MBL No. NSA.JEA.18/26917 / HBL No. 500138                                 HBL/AWB No. :
 
+                 Reference No. : FEC128932                    Charges                                          Currency : AED     Currency                          Amount (AED)
+                       BOE No : BOE 987666                                                                 HBL/AWB No. : XYZ98630
+                                                              Charges                                                                         Currency              Amount (AED)
+                                                                                                                                               AED
+Ocean Freight                                                                                                                                 AED
+                                                                                                                                               AED                       12,000.00
+                                                                                                                                               AED Tax              Amount (AED)
+                                                                                                                                               AED
 
-                   Reference No. : FEC128932                                                                                                     Currency : AED
-                         BOE No :                                                                                                            HBL/AWB No. : XYZ98630
-                                                                                Charges                                                                                                   Currency                    Amount (AED)
-Ocean Freight                                                                                                                                                                             AED                              12,000.00
-
-
-
-
-                                                                                                                                                                                                         Tax          Amount (AED)
-
-
-                                                                                                                 Dirhams Twelve Thousand Only                                                                                   12,000.00
-        Container No                                                                 Description                                                            Pcs                  Weight                       Volume Weight
-CUD89304                               STC: machines                                                                                                     2.000                 200.000                        0.660
+                                                                                                                                                         Tax    Amount (AED)
+        Container No                                             Description                                          Pcs             Weight            VAT-05
+                                                                                                                                                            Volume Weight
+                                                                                      Dirhams Twelve Thousand Only                                                       12,000.00
+       Container NoRemarks :                       Description                                                        Pcs             Weight                Volume Weight
+CUD89304
+Terms  and conditions    STC:   12 PACKAGE(S) 12 PACKAGE(S)
+                         STC: machines                                                                              2.000           200.000                 0.660
 FCIU828705
-                           Remarks :
-Terms and conditionsRemarks :                  SHIPMENT FROM INDIA - PO REF # 7778909 DATE 14/10/2018
+                   Remarks :
+ELECTRONIC & WIRE TRANSFER INFORMATION
 Terms and conditions
+                   Remarks :
+                                  ACCOUNT
+Terms
+Terms and
+      and conditions
+           conditions
 ELECTRONIC & WIRE TRANSFER INFORMATION
-ELECTRONIC & WIRE TRANSFER INFORMATION
-                                      ACCOUNT               #: XXXXXXXXXXXXX (USD)
-Zoyan Logistics                       SWIFT ID
-                                      ACCOUNT               #:
-                                                            #: 0198766
-                                                               XXXXXXXXXXXXX (USD)
+                                  SWIFT ID
+                                  WIRE TRANSFER ROUTING
+ELECTRONIC & WIRE
+                WIRE TRANSFER
+                      TRANSFER INFORMATION
+                                INFORMATION
+
+Zoyan Logistics                               ACCOUNT
 QuickParcel
-473A- SAI SHAHI,
-             hub - Dubai
-                    10TH Airport
-                           STREETFree WIRE
-                                      SWIFTTRANSFER
-                                            ID      ROUTING#:
-                                                            #: 9877777
-                                                               0198766
-Recipient
-BUR  DUBAI,
-          - Khalifa City A            ACH/DOMESTIC/ABA ROUTING#:
-                                      WIRE TRANSFER ROUTING#:     9876666
-                                                               9877777
-Abu Dhabi,
-DUBAI UAEDubai, AE                                      ACH/DOMESTIC/ABA ROUTING#: 9876666
-Payment shall be made for full amount on or prior to due date, free of charges, without any deductions
+DUBAI
+Payment UAE  hub
+          shall be-made
+                     Dubaifor
+                            Airport
+                               full amount on SWIFT     ID to due date, free of charges, without any deductions
+                                                 or prior
+Free
+All   Zone,
+    bank    Recipient
+         charges        - Khalifa
+                   are for the account of the WIRE     TRANSFER
+                                                  paying    remitter ROUTING
+City
+DUBAI
+TelexA,Released
+        Abu
+        UAEDhabi,    Dubai,
+                  issued     AE Please note
+                          in USA:             ACH/DOMESTIC/ABA
+                                                   that a local serviceROUTING
+                                                                           charge of $50 applies, in addition to any carrier fees for telex release.
+          shall beDelivery
+Payment before      made forof full
+                                Bill amount  on(Export)
+                                     of Lading   or prior orto due  date, free
+                                                               containers      of charges, without any deductions
+                                                                            (Import)
+All bankuse
+Please   charges
+            InvoiceareNumber
+                       for the or
+                                account   of the for
+                                    BL number     paying    remitter
+                                                      reference    during payment
+Payment
+Telex     shall beissued
+       Released     madeinforUSA:
+                               full amount
+                                      Please on
+                                             noteorthat
+                                                     priora to dueservice
+                                                             local  date, free of charges,
+                                                                           charge          without in
+                                                                                   of $50 applies, any  deductions
+                                                                                                      addition to any carrier fees for telex release.
 All bank charges
-Payment   shall beare
-                   madefor for
-                           thefull
-                                account   of on
-                                     amount  theor
-                                                 paying   remitter
-                                                    prior to due date, free of charges, without any deductions
-Telex Released   issued   in USA:     Please note  that a
-All bank charges are for the account of the paying remitterlocal service charge of $50 applies, in addition to any carrier fees for telex release.
-Payment   before issued
-Telex Released    Deliveryin of Bill of
-                             USA:       Lading
-                                      Please   (Export)
-                                             note  that a or containers
-                                                           local         (Import)of $50 applies, in addition to any carrier fees for telex release.
-                                                                 service charge
-Please
-Payment use Invoice
-          before    Number
-                  Delivery      or BL
-                             of Bill    number(Export)
-                                     of Lading  for reference    during payment
-                                                          or containers  (Import)
+Payment            are for the
+          before Delivery       account
+                            of Bill       of the(Export)
+                                     of Lading    paying or remitter
+                                                               containers (Import)
+Terms   useand
+Telex Released
+Please             Conditions
+                  issued
+            Invoice       in USA:
+                      Number    or BL Please note
+                                        number   forthat  a local service
+                                                      reference            charge of $50 applies, in addition to any carrier fees for telex release.
+                                                                   during payment
+Payment before Delivery of Bill of Lading (Export) or containers (Import)
 Please use Invoice Number or BL number for reference during payment
-Terms and Conditions
-Terms and Conditions
-                                                          This is a computer generated document and does not require a signature
-                                                  This is a computer generated document and does not require a signature
-                                   Collection Branch Address
-DUBAI (DXB),                       Collection Branch Address
+Terms and Conditions                           This is a computer generated document and does not require a signature
+Terms and
+Terms andConditions
+          Conditions
+              Collection Branch Address
+                                             This is a computer generated document and does not require a signature
+DUBAI (DXB),
 DUBAI, DUBAI
+                                            ThisAddress
+                             Collection Branch   is a computer generated document and does not require a signature
+DUBAI (DXB),
+DUBAI, DUBAI                 Collection Branch Address
 DUBAI (DXB),
 DUBAI, DUBAI
 
 
 
 
-Printed By :       oliviacontentmarketing@gmail.com                                   Printed Date :                 21-DEC-26 10:38AM
+Printed By :     oliviacontentmarketing@gmail.com                 Printed Date :         22-DEC-26 09:33AM
 
-                                                                                                                                                                                                                                     1/1
-                                                                                                                                                                                                                                      1/1
+                                                                                                                                                                            1/1
+                                                                                                                                                                             1/1
 

@@ -4,6 +4,7 @@ import {
   REPORT_TEMPLATE_FAMILY_ENUM,
 } from '../api/reportCatalog.api';
 import type { ReportContext, ReportFamily } from '../types/reportCatalog.types';
+import { isFresaInvoiceSectionCode } from '../constants/fresaInvoiceSection';
 
 const FAMILY_SET = new Set<string>(REPORT_TEMPLATE_FAMILY_ENUM);
 
@@ -241,6 +242,7 @@ export function isInvoiceRelatedReport(input: {
   const code = String(input.code || '').toUpperCase();
   const family = String(input.family || '').toLowerCase();
   const contexts = (input.contexts || []).map((c) => String(c).toLowerCase());
+  if (isFresaInvoiceSectionCode(code)) return true;
   if (contexts.includes('invoice')) return true;
   if (family === 'commercial' || family === 'finance') return true;
   if (

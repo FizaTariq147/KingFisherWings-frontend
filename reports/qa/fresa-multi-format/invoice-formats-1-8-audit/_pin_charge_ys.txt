@@ -1,0 +1,73 @@
+
+== INVOICE_REPORT_FORMAT_3_SUMMARY_INVOICE sampleLine [163.6,762.3,578,762.3,101,101,101,0.6]
+536.7 segs 3 span 563 x 16-578
+526.0 segs 3 span 562 x 16.6-577.4
+515.2 segs 3 span 562 x 16.6-577.4
+504.5 segs 3 span 562 x 16.6-577.4
+493.8 segs 3 span 562 x 16.6-577.4
+483.0 segs 3 span 563 x 16-578
+476.8 segs 1 span 66 x 512.4-578
+466.1 segs 1 span 65 x 512.4-577.4
+455.3 segs 1 span 66 x 512.4-578
+438.4 segs 5 span 564 x 16-578
+427.6 segs 5 span 563 x 16.6-577.4
+416.9 segs 5 span 564 x 16-578
+Tax @489,468.6 | TAX INVOICE - INV1800564 @221.2,732 | Bill To : @99.3,706 | Shipper : @374.4,650.6 | Charges @210.5,528.5 | Container No @42.2,430.2
+
+== INVOICE_REPORT_FORMAT_4_STANDARD_TAX_INVOICE sampleLine [19.8,822,575.3,822,0,0,0,0.5]
+545.0 segs 7 span 507 x 19.8-575.3
+532.0 segs 7 span 507 x 19.8-575.3
+519.0 segs 7 span 507 x 19.8-575.3
+506.0 segs 7 span 507 x 19.8-575.3
+493.0 segs 7 span 507 x 19.8-575.3
+480.0 segs 7 span 507 x 19.8-575.3
+461.0 segs 1 span 122 x 450-572
+450.0 segs 1 span 122 x 450-572
+432.0 segs 1 span 555 x 20-575
+Shipper @24,620.7 | TAX INVOICE @252.8,725.3 | Charge @22,535.2 | Tax % @350.9,535.2
+
+== INVOICE_REPORT_FORMAT_5_TAX_INVOICE_INDIA sampleLine [537.8,422.5,579.1,422.5,16,16,16,0.6]
+561.6 segs 4 span 249 x 14.9-579.1
+529.4 segs 4 span 248 x 15.5-578.5
+506.2 segs 4 span 248 x 15.5-578.5
+483.0 segs 4 span 248 x 15.5-578.5
+459.8 segs 4 span 248 x 15.5-578.5
+436.7 segs 4 span 248 x 15.5-578.5
+422.5 segs 4 span 249 x 14.9-579.1
+418.6 segs 2 span 141 x 438.3-579.1
+407.8 segs 2 span 140 x 438.9-578.5
+397.1 segs 2 span 140 x 438.9-578.5
+386.4 segs 2 span 141 x 438.3-579.1
+371.7 segs 5 span 532 x 14.9-579.1
+360.9 segs 5 span 530 x 15.5-578.5
+350.2 segs 5 span 532 x 14.9-579.1
+TAX_INVOICE_MAAINV1900717 @270.6,819.9 | Tax @473.3,410.4 | Bill To @20.6,742.8 | Shipper @20.6,687.4 | Charges @56.5,542.7 | Taxable @406.9,547.2 | Taxable @444,542.7 | Tax% @479.2,542.7 | Tax @513.5,547.2 | CONTAINER @131.9,510.4 | CHARGES 20"GP @17.7,487.3 | CONTAINER @131.9,487.3 | CONTAINER @131.9,464.1 | Container No. @26.3,363.5 | Created By : @15.5,182
+
+== INVOICE_REPORT_FORMAT_7_SIMPLE_INVOICE sampleLine [163.6,762.3,578,762.3,101,101,101,0.6]
+605.7 segs 8 span 566 x 16-578
+582.5 segs 8 span 565 x 16.6-577.4
+559.3 segs 8 span 565 x 16.6-577.4
+545.2 segs 8 span 565 x 16.6-577.4
+522.0 segs 8 span 565 x 16.6-577.4
+498.8 segs 8 span 566 x 16-578
+465.5 segs 1 span 67 x 511.2-578
+454.8 segs 1 span 66 x 511.2-577.4
+453.1 segs 1 span 66 x 511.2-577.4
+442.3 segs 1 span 67 x 511.2-578
+Tax @488.4,457.3 | TAX INVOICE - INV1800562 @221.2,732 | Bill To @95.9,703.8 | Charges @84.5,591.3
+
+== INVOICE_REPORT_FORMAT_8_STANDARD_INVOICE_ARABIC sampleLine [19.8,822,575.3,822,0,0,0,0.5]
+600.0 segs 1 span 553 x 20-573
+458.0 segs 7 span 475 x 19.8-575.3
+418.0 segs 7 span 475 x 19.8-575.3
+408.0 segs 7 span 475 x 19.8-575.3
+398.0 segs 7 span 475 x 19.8-575.3
+388.0 segs 7 span 475 x 19.8-575.3
+378.0 segs 7 span 475 x 19.8-575.3
+339.0 segs 9 span 560 x 19.8-575.3
+325.0 segs 9 span 560 x 19.8-575.3
+311.0 segs 9 span 560 x 19.8-575.3
+TAX INVOICE @114.2,724.9 | Customer @22,710.5 | Customer VAT No. @21,642.3 | Customer P/O No. @23,486.5 | Shipper @23,590.5 | Shipper Ref No. @23,499.5 | Charge Description @67.1,450.5 | Container No. @22,330.5
+
+== INVOICE_REPORT_FORMAT_2_TAX_INVOICE_INDIA sampleLine [20,19.8,20,822.3,0,0,0,0.5]
+Shipper @112.3,570 | TAX INVOICE @97.7,376.3 | Charges @226.9,83 | Taxable @226.9,437 | Tax @298.3,645.1 | Container No. @353.3,22 | Created By : RAM @571.9,236

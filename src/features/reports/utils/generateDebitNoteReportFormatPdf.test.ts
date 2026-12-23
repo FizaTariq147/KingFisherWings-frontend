@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { DebitNote } from '@/features/debitNotes/types/debitNote.types';
 import {
   generateDebitNoteReportFormatPdf,
   isDebitNoteReportFormatCode,
@@ -107,4 +108,54 @@ describe('generateDebitNoteReportFormatPdf', () => {
     expect(text).toMatch(/DEBIT NOTE/i);
     expect(text).toMatch(/FORMAT-3/i);
   }, 30_000);
+
+  const line = { id: '1', description: 'Terminal handling', quantity: 2, unit_price: 100, tax_amount: 10, line_total: 210 };
+  const debitNote = (over = {}, count = 1) => ({
+    note: {
+      id: '1',
+      status: 'POSTED' as DebitNote['status'],
+      debit_note_number: 'DN/26/00012',
+      credited_invoice_number: 'INV/26/00029',
+      party_name: 'Sample Trading',
+      currency_code: 'USD',
+      subtotal: count * 200,
+      tax_total: count * 10,
+      total_amount: count * 210,
+      lines: Array.from({ length: count }, (_, i) => ({ ...line, id: String(i), description: `Terminal handling ${i + 1}` })),
+      ...over,
+    },
+  });
+  const allPages = async (data: object) => {
+    const blob = await generateDebitNoteReportFormatPdf('DEBIT_NOTE_REPORT_FORMAT_1', { companyName: 'Test Logistics LLC', ...data });
+    const doc = await getDocument({ data: new Uint8Array(await blob!.arrayBuffer()), useSystemFonts: true }).promise;
+    return Promise.all(Array.from({ length: doc.numPages }, async (_, i) =>
+      (await (await doc.getPage(i + 1)).getTextContent()).items.map((t) => ('str' in t ? t.str : '')).join(' ').replace(/\s+/g, ' ')));
+  };
+
+  it('prints the chosen debit note with line amounts that add up to its subtotal', async () => {
+    const [page] = await allPages({ debitNote: debitNote() });
+    for (const t of ['DN/26/00012', 'INV/26/00029', 'Sample Trading', '200.00', '10.00', 'USD 210.00']) expect(page).toContain(t);
+    expect(page).not.toContain(' 210.00 Subtotal');
+  });
+
+  it('adds up missing totals from the lines and never borrows sample figures', async () => {
+    const [page] = await allPages({
+      invoiceNumber: 'INV/26/00029', billToLines: ['Sample Trading', 'House 33'], currencyCode: 'AED',
+      lines: [{ description: 'Freight', qty: '1', rate: '12,000.00', amount: '12,000.00', taxAmount: '0.00' }, { description: 'Documentation', qty: '1', rate: '150.00', amount: '150.00', taxAmount: '7.50' }],
+    });
+    for (const t of ['Sample Trading', '12,150.00', '7.50', 'AED 12,157.50']) expect(page).toContain(t);
+    expect(page).not.toContain('1,380.00');
+    const [blank] = await allPages({});
+    expect(blank).toContain('DEBIT NOTE');
+    expect(blank).not.toMatch(/1,380|NASER|QTN|DN-1001/);
+  });
+
+  it('prints long text in full and every line over several pages', async () => {
+    const remarks = `${'Debit raised for the detention reported on arrival. '.repeat(14)}ENDOFREMARKS`;
+    const all = await allPages({ debitNote: debitNote({ remarks, party_name: 'Sample Global Industrial Machinery Manufacturing and Trading Company ENDOFNAME' }, 90) });
+    const text = all.join(' ');
+    expect(all.length).toBeGreaterThan(1);
+    for (let i = 1; i <= 90; i += 1) expect(text).toContain(`Terminal handling ${i} `);
+    for (const t of ['ENDOFREMARKS', 'ENDOFNAME', 'USD 18,900.00']) expect(text).toContain(t);
+  });
 });

@@ -1,0 +1,292 @@
+INVOICE FORMATS(116)
+1.
+Invoice Report Format-1 Tax Invoice India
+2.
+Invoice Report Format-2 Tax Invoice India
+3.
+Invoice Report Format-3 Summary Invoice
+4.
+Invoice Report Format-4 Standard Tax Invoice
+5.
+Invoice Report Format-5 Tax Invoice India
+6.
+Invoice Report Format-6 Simple Invoice (India)
+7.
+Invoice Report Format-7 Simple Invoice
+8.
+Invoice Report Format-8 Standard Invoice Arabic
+9.
+Invoice Report Format-9 Standard Invoice USA
+10.
+Invoice Report Format-10 Standard Invoice
+11.
+Invoice Report Format-11 Standard Invoice Land
+12.
+Invoice Report Format-12 Standard Invoice Preprinted
+13.
+Invoice Report Format-13 Standard Invoice USA
+14.
+Invoice Report Format-14 Invoice
+15.
+Invoice Report Format-15 Invoice FCY
+16.
+Invoice Report Format-16 Standard Tax Invoice Preprinted
+17.
+Invoice Report Format-17 Invoice Jasper
+18.
+Invoice Report Format-18 Land Freight Transportation Invoice
+19.
+Invoice Report Format-19 Debit Note Vietnam
+20.
+Invoice Report Format-20 Tax Invoice India
+21.
+Invoice Report Format-21 Warehouse Invoice
+22.
+Purchase Invoice Report Format-1
+23.
+Purchase Invoice Report Format-2
+24.
+Outstanding Letter Report Format-5 Outstanding Letter With Invoices
+25.
+Proforma Invoice Report Format-1 Proforma Invoice All Charges
+26.
+Proforma Invoice Report Format-2 Proforma Invoice All Charges
+27.
+Invoice Format12 – Jasper
+28.
+Invoice Format14 – Jasper
+29.
+Invoice Format8 with QR/IRN – Jasper
+30.
+Invoice Format9 with QR/IRN – Jasper
+31.
+Invoice Singapore – Jasper
+32.
+Invoice format1 – Jasper
+33.
+Invoice format15 – Jasper Preprinted
+34.
+Invoice format15 – Jasper Standard
+35.
+Invoice format2 FCY- Jasper
+36.
+Invoice format3 – Jasper
+37.
+Invoice format3 FCY with QR/IRN – Jasper
+38.
+Invoice format4 FCY- Jasper
+39.
+Invoice format5 – Jasper
+40.
+Invoice format6
+41.
+Invoice format7 – Jasper India
+42.
+Invoice format7 – Jasper USA
+43.
+Land Freight/ Transportation Invoice
+44.
+Land Freight/ Transportation Invoice Format 1
+45.
+Overseas Debit Note (Export Invoice) – Jasper Format2
+46.
+Proforma Invoice format 1
+47.
+Saudi TAX Invoice – Arabic Jasper
+48.
+Simple Invoice
+49.
+Simple Invoice – India
+50.
+Simple Invoice – India Jasper
+51.
+Simple Invoice – India with O/S
+52.
+Simple Invoice – Jasper
+53.
+Simple Invoice – US Jasper
+54.
+Simple Invoice with O/S
+55.
+Simple Invoice(VAT)
+56.
+Standard Invoice
+57.
+Standard Invoice – Jasper
+58.
+Standard Invoice – Jasper Format4
+59.
+Standard Invoice – Jasper Tanzania
+60.
+Standard Invoice – Jasper format10
+61.
+Standard Invoice – Jasper format12 Letterhead
+62.
+Standard Invoice – Jasper format13
+63.
+Standard Invoice – Jasper format14 QR code
+64.
+Standard Invoice – Jasper format15
+65.
+Standard Invoice – Jasper format16
+66.
+Standard Invoice – Jasper format17 (With Holding Tax)
+67.
+Standard Invoice – Jasper format18
+68.
+Standard Invoice – Jasper format19
+69.
+Standard Invoice – Jasper format20 – UAE Local Currency
+70.
+Standard Invoice – Jasper format21 (With Holding Tax)
+71.
+Standard Invoice – Jasper format22
+72.
+Standard Invoice – Jasper format3
+73.
+Standard Invoice – Jasper format5
+74.
+Standard Invoice – Jasper format6
+75.
+Standard Invoice – Jasper format9
+76.
+Standard Invoice -Land
+77.
+Standard Invoice 3 Decimal
+78.
+Standard Invoice Arabic – Jasper
+79.
+Standard Invoice Arabic – Jasper Format1
+80.
+Standard Invoice Arabic – Jasper Format1 With Letter head
+81.
+Standard Invoice Arabic Oman – Jasper
+82.
+Standard Invoice Arabic with QR code – Jasper Format2
+83.
+Standard Invoice Arabic with QR code – Jasper Format3
+84.
+Standard Invoice Arabic with QR code – Jasper Format4
+85.
+Standard Invoice Arabic with QR code – Jasper Format5
+86.
+Standard Invoice Arabic with QR code – Jasper Format7
+87.
+Standard Invoice Courier – Jasper
+88.
+Standard Invoice FCY
+89.
+Standard Invoice FCY Format2
+90.
+Standard Invoice FCY with QR/IRN – Jasper
+91.
+Standard Invoice Kampala
+92.
+Standard Invoice USA
+93.
+Standard Invoice cum Arrival Notice – Jasper format16
+94.
+Standard Invoice-Malaysia
+95.
+Standard Invoice-USA Format 2
+96.
+Standard Tax Invoice – Jasper
+97.
+Summary Invoice
+98.
+TAX Invoice – India
+99.
+TAX Invoice – India (Reimbursement Bill)
+100.
+TAX Invoice – India Jasper
+101.
+TAX Invoice – India Jasper Format1
+102.
+TAX Invoice – India format1
+103.
+TAX Invoice – India format2
+104.
+TAX Invoice – India format2 Jasper
+105.
+TAX Invoice – India format6 Jasper
+106.
+TAX Invoice – India format7 Jasper
+107.
+TAX Invoice – India format8 Jasper
+108.
+TAX Invoice with QR – India format3 Jasper
+109.
+TAX Invoice with QR/IRN – India format4 Jasper
+110.
+TAX Invoice with QR/IRN – India format5 Jasper
+111.
+Tax Invoice Malaysia – Jasper
+112.
+Tax Invoice Singapore – Jasper
+113.
+Vietnam Invoice
+114.
+Warehouse Invoice
+115.
+Warehouse Invoice – India Format
+116.
+Proforma Invoice All Charges Report Format
+ACCOUNTS FORMATS(91)
+117.
+AP Aging Summary Report Format
+118.
+AP Outstanding Statement Report Format
+119.
+AR Aging Summary Report Format
+120.
+Bank Cash Book Summary List Report Format
+121.
+GL Listing Sort By Customer Code Voucher Report Format
+122.
+GL Report Currency Wise Voucher Report Format
+123.
+GL Report Voucher Report Format
+124.
+Journal Voucher Report Format-1
+125.
+Journal Voucher Report Format-2
+126.
+Journal Voucher Report Format-3
+127.
+Journal Voucher Report Format-4
+128.
+Journal Voucher Report Format-5
+129.
+Journal Voucher Report Format-6
+130.
+Journal Voucher Report Format-7
+131.
+Journal Voucher Report Format-8
+132.
+Journal Voucher Report Format-9
+133.
+Journal Voucher Report Format-10
+134.
+Journal Voucher Report Format-11
+135.
+Journal Voucher Report Format-12
+136.
+Outstanding Letter Report Format-1 Outstanding Letter
+137.
+Outstanding Letter Report Format-2 Outstanding Letter Jasper
+138.
+Outstanding Letter Report Format-3 Outstanding Letter With Aging
+139.
+Outstanding Letter Report Format-4 Outstanding Letter With BL Details
+140.
+Outstanding Letter Report Format-6
+141.
+Outstanding Letter Report Format-7
+142.
+Outstanding Letter Report Format-8
+143.
+Outstanding Letter Report Format-9
+144.
+Outstanding Letter Report Format-10
+145.
+Ou
