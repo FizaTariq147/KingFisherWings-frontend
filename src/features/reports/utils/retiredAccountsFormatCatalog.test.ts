@@ -55,6 +55,30 @@ describe('retired Accounts formats', () => {
     expect(listed.filter((row) => /^CREDIT_NOTE/.test(row.code)).map((row) => row.code)).toEqual(['CREDIT_NOTE_REPORT_FORMAT_1']);
   });
 
+  it('lists only the official Fresa entries of the five My Reports groups', () => {
+    const codes = listed
+      .map((row) => row.code)
+      .filter((code) => /^(BOOKING_CONFIRMATION|DAILY_STATUS|JOB_STATUS|PENDING_SHIPMENTS?|PRE_?ALERT)_/.test(code));
+    expect(codes.sort()).toEqual([
+      'BOOKING_CONFIRMATION_AIR_REPORT_FORMAT',
+      'BOOKING_CONFIRMATION_REPORT_FORMAT_1',
+      'BOOKING_CONFIRMATION_REPORT_FORMAT_2',
+      'DAILY_STATUS_REPORT_FORMAT_1',
+      'DAILY_STATUS_REPORT_FORMAT_1_DSR_LIST_REPORT_FORMAT',
+      'DAILY_STATUS_REPORT_FORMAT_2',
+      'PENDING_SHIPMENTS_FOR_CARGO_ARRIVAL_NOTICE_LIST_REPORT_FORMAT',
+      'PENDING_SHIPMENTS_FOR_CARGO_DELIVERY_LIST_REPORT_FORMAT',
+      'PENDING_SHIPMENTS_FOR_DELIVERY_ORDER_LIST_REPORT_FORMAT',
+      'PENDING_SHIPMENTS_FOR_DRAFT_BL_LIST_REPORT_FORMAT',
+      'PENDING_SHIPMENT_FOR_CARGO_DELIVERY_DO_ISSUED_LIST_REPORT_FORMAT',
+      'PREALERT_USA_JASPER_REPORT_FORMAT',
+      'PRE_ALERT_AIR_REPORT_FORMAT',
+      'PRE_ALERT_TO_CLIENT_REPORT_FORMAT',
+    ]);
+    // Job screens still open the pre alert by its code.
+    expect(findRegisteredFormatCatalogEntry('PRE_ALERT_REPORT_FORMAT_1')).toBeDefined();
+  });
+
   it('keeps retired codes registered for saved links', () => {
     expect(retired.filter((code) => !findRegisteredFormatCatalogEntry(code))).toEqual([]);
   }, 30_000);

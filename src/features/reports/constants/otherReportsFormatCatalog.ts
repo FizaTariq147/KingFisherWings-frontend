@@ -5,6 +5,7 @@ import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listOtherReportsFormatUiLayouts } from '../data/otherReportsFormatUiLayouts';
 import { REMAINING_FORMAT_CATALOG } from './remainingFormatCatalog.generated.ts';
 import { shouldExposeMawbDraftReportFormatInCatalogue } from '../utils/mawbDraftReportFormatCatalog';
+import { isRetiredAccountsFormatCode } from '../utils/retiredAccountsFormatCatalog';
 import { shouldExposeCargoManifestReportFormatInCatalogue } from '../utils/cargoManifestReportFormatCatalog';
 
 export const FRESA_OTHER_REPORTS_FORMAT_BASE =
@@ -609,7 +610,7 @@ export function getOtherReportsFormatSpec(code: string): OtherReportsFormatSpec 
 }
 
 export function listOtherReportsFormats(): OtherReportsFormatSpec[] {
-  return ALL_OTHER_REPORTS.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+  return ALL_OTHER_REPORTS.filter((row) => !isRetiredAccountsFormatCode(row.code)).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
 export function resolveOtherReportsFormatDisplayName(code: string, fallbackName: string): string {

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { PageBackLink } from '@/components/ui/PageBackLink';
 import { Input } from '@/components/ui/Input';
@@ -9,7 +9,7 @@ import { invoiceService } from '@/features/invoices/services/invoice.service';
 import { FresaSamplePageTable } from '../components/ReportCatalog/FresaSamplePageTable';
 import { RecentReportsPanel } from '../components/Dashboard/RecentReportsPanel';
 import { useReportingDashboardCatalog } from '../hooks/useReportingDashboardCatalog';
-import { FRESA_PAGE_COLUMNS } from '../constants/fresaPageColumns';
+import { FRESA_PAGE_COLUMNS, fresaColumnForFamily } from '../constants/fresaPageColumns';
 import { isFresaInvoiceSectionCode } from '../constants/fresaInvoiceSection';
 import { filterDashboardCards, type DashboardFilterState } from '../utils/dashboardFilters';
 import {
@@ -134,19 +134,34 @@ export default function ReportingDashboardPage() {
     (contextFilter === 'job' || jobBound) &&
     effectiveJobFamilies.length > 0;
 
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const urlQuery = searchParams.get('q') || '';
+  // The box keeps exactly what was typed (spaces included); the URL holds the trimmed search.
+  const [query, setQueryText] = useState(urlQuery);
+  const [seenLocationKey, setSeenLocationKey] = useState(location.key);
+  if (seenLocationKey !== location.key) {
+    setSeenLocationKey(location.key);
+    // Typing only replaces the URL. Back, Forward and links bring their own search.
+    if (navigationType !== 'REPLACE' && urlQuery !== query.trim()) setQueryText(urlQuery);
+  }
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const deferredQuery = useDeferredValue(query);
+
   const filters: DashboardFilterState = useMemo(
     () => ({
       group: 'all',
-      q: searchParams.get('q') || '',
+      q: deferredQuery,
       module: '',
       type: '',
       format: '',
     }),
-    [searchParams],
+    [deferredQuery],
   );
 
   const setQuery = useCallback(
     (q: string) => {
+      setQueryText(q);
       const next = new URLSearchParams(searchParams);
       if (q.trim()) next.set('q', q.trim());
       else next.delete('q');
@@ -154,6 +169,14 @@ export default function ReportingDashboardPage() {
     },
     [searchParams, setSearchParams],
   );
+
+  const focusColumn = fromInvoiceContext
+    ? 'accounts'
+    : fromTransportDocContext
+      ? transportFamily === 'air_docs'
+        ? 'air'
+        : 'sea'
+      : null;
 
   const filteredRows = useMemo(() => {
     const matched = filterDashboardCards(catalog.rows, filters);
@@ -186,6 +209,15 @@ export default function ReportingDashboardPage() {
       const allowed = new Set(effectiveJobFamilies.map((f) => f.toLowerCase()));
       rows = rows.filter((row) => allowed.has(String(row.family || '').toLowerCase()));
     }
+    // Only one column is on screen: count, and call the search empty, by what that column shows.
+    if (focusColumn) {
+      rows = rows.filter(
+        (row) =>
+          (isFresaInvoiceSectionCode(row.code)
+            ? 'accounts'
+            : fresaColumnForFamily(row.template.family)) === focusColumn,
+      );
+    }
     return rows;
   }, [
     catalog.rows,
@@ -195,6 +227,7 @@ export default function ReportingDashboardPage() {
     transportFamily,
     fromJobContext,
     effectiveJobFamilies,
+    focusColumn,
   ]);
 
   const templates = useMemo(
@@ -289,18 +322,7 @@ export default function ReportingDashboardPage() {
               : ''}
             . Generate never returns a Fresa sample file.
           </p>
-        ) : (
-          <p className="mt-1 text-xs text-[var(--color-neutral-500)]">
-            Generated files use Kingfisher data. They are not signed off as copies of the sample PDFs.{' '}
-            <Link
-              to="/reports/catalog"
-              className="underline underline-offset-2 text-[var(--color-primary-800)]"
-            >
-              Open the format catalogue
-            </Link>
-            .
-          </p>
-        )}
+        ) : null}
       </div>
 
       <div className="rounded-xl border border-[var(--color-neutral-200)] bg-[var(--color-surface)] p-4 shadow-sm">
@@ -314,19 +336,26 @@ export default function ReportingDashboardPage() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-primary-500)]" />
           <Input
             id="report-dashboard-search"
+            ref={searchInputRef}
             className="h-10 border-[var(--color-neutral-200)] bg-white pl-9 pr-9 shadow-sm focus-visible:border-[var(--color-secondary)]"
             placeholder="Search by name or code"
-            value={filters.q}
+            value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && query) setQuery('');
+            }}
             autoComplete="off"
             spellCheck={false}
           />
-          {filters.q ? (
+          {query ? (
             <button
               type="button"
               className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[var(--color-neutral-400)] transition hover:bg-[var(--color-neutral-100)] hover:text-[var(--color-neutral-700)]"
               aria-label="Clear search"
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                searchInputRef.current?.focus();
+              }}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -359,15 +388,7 @@ export default function ReportingDashboardPage() {
                 : 'No formats match this search.'
         }
         appearance="index"
-        focusColumn={
-          fromInvoiceContext
-            ? 'accounts'
-            : fromTransportDocContext
-              ? transportFamily === 'air_docs'
-                ? 'air'
-                : 'sea'
-              : null
-        }
+        focusColumn={focusColumn}
         invoiceCurrency={null}
       />
 

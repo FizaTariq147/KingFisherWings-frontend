@@ -85,13 +85,10 @@ export function filterDashboardCards(
     if (filters.type && card.reportType !== filters.type) return false;
     if (filters.format && !card.formats.includes(filters.format)) return false;
     if (!filters.q.trim()) return true;
+    // Name, code and family only: the descriptions carry boilerplate ("default invoice/quotation PDFs …")
+    // that is not on screen and made unrelated reports match.
     return reportCatalogRowMatchesSearch(
-      {
-        name: card.name,
-        code: card.code,
-        description: `${card.description} ${card.keywords}`.trim(),
-        family: card.family,
-      },
+      { name: card.name, code: card.code, family: card.family },
       filters.q,
     );
   });

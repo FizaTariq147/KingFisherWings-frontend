@@ -3,12 +3,13 @@
  * Used by the browse list, format strips, and registry filters.
  */
 
-/** Lowercase; turn `_` `/` `-` `.` `,` into spaces so codes match human queries. */
+/** Lowercase; punctuation becomes spaces and "format3" reads as "format 3", so codes match human queries. */
 export function normalizeReportSearchText(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[_\-/.,+]+/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/\bp\s*&\s*l\b/g, 'pnl')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/(\p{L}{3,})(?=\d)/gu, '$1 ')
     .trim();
 }
 
@@ -55,7 +56,8 @@ export function matchesReportSearchTokens(haystack: string, tokens: string[]): b
       }
       return new RegExp(`(?:^|\\s)${escapeRegExp(token)}`).test(hay);
     }
-    return hay.includes(token);
+    // Plurals: "invoices" also finds "invoice".
+    return hay.includes(token) || (token.length > 3 && /[^s]s$/.test(token) && hay.includes(token.slice(0, -1)));
   });
 }
 
@@ -84,23 +86,28 @@ export function buildReportSearchHaystack(row: ReportSearchableRow): string {
     })();
 
   if (formatNo != null && Number.isFinite(formatNo)) {
-    parts.push(`format ${formatNo}`, `format-${formatNo}`, `f${formatNo}`, `#${formatNo}`);
+    parts.push(`format ${formatNo}`, `f${formatNo}`);
   }
 
-  const blob = `${row.code} ${row.name} ${row.kind ?? ''}`.toLowerCase();
+  const blob = normalizeReportSearchText(`${row.code} ${row.name} ${row.kind ?? ''}`);
   if (/\bhbl\b/.test(blob) || blob.includes('house bill')) {
     parts.push('hbl', 'house bill', 'bill of lading', 'sea');
   }
   if (/\bhawb\b/.test(blob) || blob.includes('house air')) {
-    parts.push('hawb', 'house air waybill', 'air waybill', 'air');
+    parts.push('hawb', 'house air waybill');
   }
   if (/\bmawb\b/.test(blob) || blob.includes('master air')) {
-    parts.push('mawb', 'master air waybill', 'air');
+    parts.push('mawb', 'master air waybill');
   }
-  if (blob.includes('arrival notice') || /\barrival_notice\b/.test(blob)) {
+  if (/\b[hm]?awb\b/.test(blob) || blob.includes('air waybill')) {
+    parts.push('awb', 'air waybill', 'airway bill');
+  }
+  if (blob.includes('statement of account')) parts.push('soa');
+  if (blob.includes('profit and loss')) parts.push('pnl');
+  if (blob.includes('arrival notice')) {
     parts.push('arrival notice', 'can', 'cargo arrival');
   }
-  if (blob.includes('delivery order') || blob.includes('delivery_order') || /\bdo\b/.test(blob)) {
+  if (blob.includes('delivery order') || /\bdo\b/.test(blob)) {
     parts.push('delivery order', 'do');
   }
   if (blob.includes('quotation') || blob.includes('quote')) {
@@ -109,9 +116,7 @@ export function buildReportSearchHaystack(row: ReportSearchableRow): string {
   if (blob.includes('invoice') || blob.includes('debit note') || blob.includes('credit note')) {
     parts.push('invoice', 'commercial');
   }
-  if (blob.includes('tax invoice') || blob.includes('india')) {
-    parts.push('tax', 'india', 'gst');
-  }
+  if (blob.includes('india')) parts.push('gst');
   if (blob.includes('arabic')) parts.push('arabic', 'uae', 'gcc');
   if (blob.includes('warehouse') || /\bwms\b/.test(blob)) parts.push('wms', 'warehouse');
 
@@ -165,7 +170,7 @@ export function scoreReportSearchMatch(row: ReportSearchableRow, searchQuery: st
   if (name === q || code === q) score += 100;
   if (name.startsWith(q)) score += 50;
   if (name.includes(q)) score += 30;
-  if (code.includes(q.replace(/\s+/g, ' '))) score += 20;
+  if (code.includes(q)) score += 20;
 
   for (const token of tokens) {
     if (name.startsWith(token)) score += 8;
