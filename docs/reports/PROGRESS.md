@@ -2,6 +2,10 @@
 
 Phase 0 is the inventory. No report code is accepted.
 
+## My Reports extras removed, 2026-12-24
+
+87 entries that Fresa does not publish are off the dashboard and catalogue: Daily Status 3-22, Job Status List 1-20, Pending Shipments List 1-25, Booking Confirmation 3-10 plus two repeated codes, Pre Alert 1-12. My Reports lists 62 entries (was 149), the dashboard 535 (was 622). The codes still generate from saved links.
+
 ## Fresa catalogue mapping, 2026-12-24
 
 Every entry on the Fresa sample page now has a dashboard entry: 401 lines in the eight Accounts subsections and 206 in the main table, which open 450 different documents. 358 kept as they were, 72 rebuilt from the official PDF, 17 had sample or tax values fixed, 3 built new, 0 missing. Details: `docs/reports/FRESA_CATALOGUE_RECONCILIATION.md`. Not checked with a signed-in company. Not committed or deployed.
