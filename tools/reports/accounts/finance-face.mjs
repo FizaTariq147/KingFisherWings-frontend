@@ -33,7 +33,9 @@ export function financeFace(ref, code, spec) {
     const labelRow = runs.find((r) => /^Total O\/S$/.test(r.text));
     if (labelRow) more.push({ k: 'tax', cols: 'os b1 b2 b3 b4 b5 b6 b7', box: 1, head: [labelRow.y - 7.6, labelRow.y + 3.2], end: labelRow.y + 14.3, rowH: 11 });
     const thanks = runs.find((r) => /KINDLY ISSUE/.test(r.text));
-    if (thanks) { fields.push(fld(thanks, 'chequeLine', { mw: W - thanks.x - 22, n: 2 })); gone.add(thanks); runs.filter((r) => /^TRANSFER$/.test(r.text)).forEach((r) => gone.add(r)); }
+    // Where the bank details follow on the very next line, a second line has to make its own room.
+    const tight = thanks && runs.some((r) => /^BENEFICIARY NAME/.test(r.text) && r.y - thanks.y < thanks.size * 1.6);
+    if (thanks) { fields.push(fld(thanks, 'chequeLine', { mw: W - thanks.x - 22, n: tight ? 1 : 2 })); gone.add(thanks); runs.filter((r) => /^TRANSFER$/.test(r.text)).forEach((r) => gone.add(r)); }
     const bank = { 'BANK NAME': 'bankName', 'A/C NO': 'bankAccountNumber', 'IBAN NO': 'bankIban', 'SWIFT CODE': 'bankSwift' };
     for (const r of runs) {
       if (/^BENEFICIARY NAME/.test(r.text)) { gone.add(r); fields.push(fld(r, 'bankAccountName', { mw: 500, pre: 'BENEFICIARY NAME : ' })); }
@@ -109,7 +111,15 @@ export function financeFace(ref, code, spec) {
     return t ? { ...l, y2: t.hBot } : l;
   };
   const lines = ref.lines.map(clip).filter((l) => l.y2 - l.y1 > 0.3 || Math.abs(l.x1 - l.x2) > 0.8).filter((l) => !inRows(l.x1, l.y1, l.x2, l.y2) && !crosses(l) && !(l.y1 > 815 && ref.height < 843 && ref.height > 841.5 && spec.drop && !spec.keepLines)).map((l) => [r1(l.x1), r1(l.y1), r1(l.x2), r1(l.y2), r1(Math.max(0.3, l.w)), l.c]);
-  const rects = ref.rects.filter((q) => !inRows(q.x, q.y, q.x + q.w, q.y + q.h)).map((q) => [r1(q.x), r1(q.y), r1(q.w), r1(q.h), q.c]);
+  // A fill painted over by a later one of the same size is never seen, and must not be taken for the colour of the header.
+  const hidden = (q, i, all) => !spec.keepUnder && all.slice(i + 1).some((o) => o.c !== q.c && Math.abs(o.x - q.x) + Math.abs(o.y - q.y) + Math.abs(o.w - q.w) + Math.abs(o.h - q.h) < 0.5);
+  const rects = ref.rects.filter((q, i, all) => !hidden(q, i, all) && !inRows(q.x, q.y, q.x + q.w, q.y + q.h)).map((q) => [r1(q.x), r1(q.y), r1(q.w), r1(q.h), q.c]);
+
+  // The header band belongs to its table, so it is repeated with the headings on every page.
+  for (const t of tables) if (t.k === 'charges' && !spec.keepUnder) {
+    const band = Math.min(...rects.filter((q) => q[1] > t.hTop - 2.5 && q[1] < t.hTop && q[1] + q[3] < t.hBot + 1.5 && q[0] > t.x0 - 2 && q[0] + q[2] < t.x1 + 2).map((q) => q[1]));
+    if (Number.isFinite(band)) t.hTop = band;
+  }
 
   // A page border printed in pieces is one frame.
   for (const x of [Math.min(...lines.map((l) => l[0])), Math.max(...lines.map((l) => l[2]))]) {

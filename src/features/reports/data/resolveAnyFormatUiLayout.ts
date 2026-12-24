@@ -49,7 +49,7 @@ import { shouldExposeHblMeasuredFaceInCatalogue } from '../utils/hblMeasuredDupl
 import { shouldExposeSeaDocsExtraFaceInCatalogue } from '../utils/seaDocsExtraDuplicateCatalog';
 import { shouldExposeWmsAsnFaceInCatalogue } from '../utils/wmsAsnDuplicateCatalog';
 import { shouldExposeInvoiceFormatInCatalogue } from '../utils/invoiceDuplicateCatalog';
-import { shouldExposeJobHouseRecordListFaceInCatalogue } from '../utils/jobHouseRecordListDuplicateCatalog';
+import { isRetiredAccountsFormatCode } from '../utils/retiredAccountsFormatCatalog';
 import type { OfficialFaceFamily } from '../templates/official/officialFace.types';
 
 function reportFamilyFromMeasured(family: OfficialFaceFamily): ReportFamily {
@@ -129,8 +129,8 @@ function fromLayouts(
 
 /** Every permanent JSON layout as a catalogue entry (openable PDF). */
 export function listAllRegisteredFormatCatalogEntries(): RegisteredFormatCatalogEntry[] {
-  return collectRegisteredFormatCatalogEntries().filter((row) =>
-    shouldExposeInvoiceFormatInCatalogue(row.code),
+  return collectRegisteredFormatCatalogEntries().filter(
+    (row) => shouldExposeInvoiceFormatInCatalogue(row.code) && !isRetiredAccountsFormatCode(row.code),
   );
 }
 
@@ -180,8 +180,7 @@ function collectRegisteredFormatCatalogEntries(): RegisteredFormatCatalogEntry[]
       listOtherReportsFormatUiLayouts().filter(
         (row) =>
           shouldExposeMawbDraftReportFormatInCatalogue(row.code) &&
-          shouldExposeCargoManifestReportFormatInCatalogue(row.code) &&
-          shouldExposeJobHouseRecordListFaceInCatalogue(row.code),
+          shouldExposeCargoManifestReportFormatInCatalogue(row.code),
       ),
       'other',
       ['job'],
@@ -240,7 +239,6 @@ function collectRegisteredFormatCatalogEntries(): RegisteredFormatCatalogEntry[]
     if (!shouldExposeDeliveryOrderMeasuredFaceInCatalogue(face.code)) continue;
     if (!shouldExposeHblMeasuredFaceInCatalogue(face.code)) continue;
     if (!shouldExposeWmsAsnFaceInCatalogue(face.code)) continue;
-    if (!shouldExposeJobHouseRecordListFaceInCatalogue(face.code)) continue;
     const key = face.code.toUpperCase();
     if (byCode.has(key)) continue;
     const family = reportFamilyFromMeasured(face.family);

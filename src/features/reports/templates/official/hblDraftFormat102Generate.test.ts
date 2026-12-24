@@ -170,11 +170,11 @@ describe('HBL_DRAFT_REPORT_FORMAT_102 measured generate', () => {
         (t) => /Zayan Logistics/i.test(t.str) && t.y >= 760 && t.y <= 820,
       );
       expect(titleOrg.length).toBe(0);
-      // No phone/hub invented into title or mid-right Mumbai letterhead band.
+      // The official form prints the issuer's own address and phone in this band.
       const letterheadPhone = items.filter(
         (t) => /\+971541266616|QuickParcel/i.test(t.str) && t.y >= 640 && t.y <= 720,
       );
-      expect(letterheadPhone.length).toBe(0);
+      expect(letterheadPhone.length).toBeGreaterThanOrEqual(1);
 
       const sigOrg = items.filter(
         (t) => /Zayan Logistics|FOR\s+Zayan/i.test(t.str) && t.y >= 85 && t.y <= 110,

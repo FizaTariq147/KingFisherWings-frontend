@@ -4,16 +4,17 @@
  * continue on further pages with the letterhead and column headers repeated.
  */
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from 'pdf-lib';
+import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage } from 'pdf-lib';
 import { embedOrganizationPdfLogo } from '@/features/organization/utils/embedOrganizationPdfLogo';
 import type { AccountsFace, AccountsRow, AccountsValues, FaceColumn, FaceField, FaceRowStyle, FaceTable, FaceText } from './accountsFace.types';
 
 type Fonts = { regular: PDFFont; bold: PDFFont; arabic: PDFFont | null; mono: PDFFont; monoBold: PDFFont };
 type Item =
-  | { kind: 'text'; y: number; top: number; bot: number; t: string; x: number; s: number; f: PDFFont; c: string; /** wrapped lines move with their first line */ lead?: number }
+  | { kind: 'text'; y: number; top: number; bot: number; t: string; x: number; s: number; f: PDFFont; c: string; /** wrapped lines move with their first line */ lead?: number; turn?: number }
   | { kind: 'line'; y: number; top: number; bot: number; x1: number; x2: number; w: number; c: string }
   | { kind: 'rect'; y: number; top: number; bot: number; x: number; w: number; c: string };
 const ARABIC = /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const ARABIC_RUN = /([\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF](?:[^A-Za-z(]*[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF])?)/;
 const asImage = (v: unknown): PDFImage | null => {
   const q = v as { image?: PDFImage } | PDFImage | null;
   return !q ? null : 'image' in q ? (q.image ?? null) : (q as PDFImage);
@@ -50,7 +51,9 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
   };
   const fontOf = (t: string, bold?: number, mono?: number): PDFFont =>
     ARABIC.test(t) && fonts.arabic ? fonts.arabic : mono && /^[\x20-\x7E]*$/.test(t) ? (bold ? fonts.monoBold : fonts.mono) : bold ? fonts.bold : fonts.regular;
-  const width = (t: string, f: PDFFont, s: number) => f.widthOfTextAtSize(safe(t, f), s);
+  /** The Arabic font has no Latin letters. A line that needs both is drawn piece by piece, each script in its own font. */
+  const pieces = (t: string, f: PDFFont): Array<[string, PDFFont]> => (f !== fonts.arabic || (ARABIC.test(t) && !/[A-Za-z]/.test(t)) ? [[t, f]] : t.split(ARABIC_RUN).filter(Boolean).map((q) => [q, ARABIC.test(q) ? f : fonts.regular]));
+  const width = (t: string, f: PDFFont, s: number) => pieces(t, f).reduce((sum, [q, g]) => sum + g.widthOfTextAtSize(safe(q, g), s), 0);
   /** Wraps on spaces, then after separators, then anywhere. Never drops a character. */
   const wrap = (t: string, f: PDFFont, s: number, max: number): string[] => {
     const out: string[] = [];
@@ -91,6 +94,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       if (d.t.includes('{vatNo}') && !values.text.vatNo) return [];
       const t = tidy(d.t);
       if (!t) return [];
+      if (d.turn) return [{ kind: 'text', t, x: d.x, y: d.y, top: d.y - d.s * 0.76, bot: d.y + d.s * 0.2, s: d.s, f: fontOf(t, d.b), c: d.c, lead: d.y, turn: d.turn }];
       if (ARABIC.test(t) && /[A-Za-z]{2}/.test(t)) {
         // The Arabic font has no Latin letters: each script is drawn in its own font.
         const ar = t.replace(/[\x20-\x7E]+/g, ' ').trim();
@@ -106,7 +110,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       // A company name in a ruled corner stays inside it.
       const wall = d.t.includes('{companyName}') && d.x > face.w * 0.5
         ? Math.max(face.w * 0.35, ...face.lines.filter((l) => Math.abs(l[0] - l[2]) < 0.7 && l[1] < d.y && l[3] > d.y - d.s && l[0] < d.x).map((l) => l[0] + 3)) : 0;
-      const room = wall ? Math.min(face.w - 16, d.x + d.w) - wall : changed ? face.w - 36 : Infinity;
+      const room = wall ? Math.min(face.w - 16, d.x + d.w) - wall : d.mw ?? (changed ? face.w - 36 : Infinity);
       while (width(t, f, s) > room && s > 5) s -= 0.25;
       // Substituted fonts keep the printed width of the reference label.
       if (!changed && !d.m && d.w > 4) { const ww = width(t, f, s); if (ww > d.w * 1.015) s *= Math.max(0.9, d.w / ww); }
@@ -114,7 +118,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       if (/\{currencyCode\}/.test(d.t) && d.w > 4) s *= Math.max(0.85, Math.min(1, (d.w + 1) / width(t, f, s)));
       const w = width(t.replace(/\{pages?\}/g, '9'), f, s);
       const x = d.a === 'r' ? d.x - w : d.a === 'c' || d.t.includes('{copy}') ? d.x + d.w / 2 - w / 2 : changed && d.x + w > face.w - 14 ? Math.min(Math.max(d.x + d.w, d.x), face.w - 16) - w : ARABIC.test(t) || (/\{companyName\}/.test(d.t) && d.x > face.w * 0.5) ? Math.max(d.x + d.w - w, wall) : d.x;
-      return [text(t, x, d.y, s, f, d.c)];
+      return [text(t, x, d.y, s, f, d.c, d.lead)];
     };
 
     // ---------- field content and the room it needs ----------
@@ -128,6 +132,18 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       if (block && d.n === 1 && d.cap < 3) raw = block.join(', ');
       if (d.pre) raw = (d.pre.replace('{currencyCode}', values.text.currencyCode ?? '') + raw).trim();
       const f = fontOf(raw, d.b, d.m);
+      if (d.fit) {
+        const room = d.lim - d.y - 0.5;
+        let size = d.s;
+        let lines = wrap(raw, f, size, d.mw);
+        const step = () => Math.max(d.lh * (size / d.s), size * 1.12);
+        // One figure or number keeps to one line.
+        const single = !/\s\S*[A-Za-z]{3}/.test(raw) && raw.length < 30;
+        while (size > d.s * 0.62 && (single ? lines.length > 1 : (lines.length - 1) * step() + size * 0.2 > room)) { size -= 0.2; lines = wrap(raw, f, size, d.mw); }
+        const most = Math.max(1, Math.floor((room - size * 0.2) / step()) + 1);
+        if (lines.length > most) { values.onCut?.(d.k); lines = lines.slice(0, most); }
+        return lines.map((t, i) => text(t, d.a === 'l' ? d.x : d.x - width(t, f, size) / (d.a === 'c' ? 2 : 1), d.y + i * step(), size, f, d.c, d.y));
+      }
       let s = d.s;
       if (d.a === 'r') {
         const one = raw.replace(/\n/g, ' ');
@@ -148,7 +164,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       const lh = Math.max(d.lh, s * 1.12);
       if (rows.length > d.cap) grows.push({ from: d.y, at: d.lim - 0.2, by: Math.max(0, d.y + (rows.length - 1) * lh + s * 0.25 - d.lim) + 1 });
       const strong = d.b1 && block ? wrap(block[0] ?? '', f, s, d.mw).length : rows.length;
-      return rows.map((t, i) => text(t, d.x, d.y + i * lh, s, i < strong ? f : fontOf(t, 0, d.m), d.c, d.y));
+      return rows.map((t, i) => text(t, d.x, d.y + i * lh, s, i < strong ? f : fontOf(t, 0, d.m), d.c, d.lead ?? d.y));
     };
 
     // ---------- tables ----------
@@ -358,7 +374,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       if (it.kind === 'text') penX = it.x + width(it.t, it.f, it.s);
       push(it, d.y);
     }
-    for (const d of face.fields) flow.push(...fieldItems(d));
+    for (const d of face.fields) (face.footFields && inFoot(d.y) ? foot : flow).push(...fieldItems(d));
 
     if (face.letter) {
       const L = face.letter;
@@ -494,6 +510,12 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
         dy = ndy;
       }
       const inner = (y: number) => y + dy + tailSteps.reduce((p, g) => (g.at >= block.top && y > g.at ? p + g.by : p), 0) ;
+      // Totals printed right under a list that continues on the next page.
+      const under = long && face.longTail ? block.items.filter((it) => (it.kind === 'text' ? (it.lead ?? it.y) : it.top) > long.table.bot - 1) : [];
+      const underH = long && face.longTail ? Math.max(unit, ...under.map((it) => it.bot)) - long.table.bot : 0;
+      const first = page;
+      const from = page.length;
+      const beganAt = tailDy;
       for (const it of block.items) {
         if (it.kind === 'text') { const d = inner(anchor(it)) - anchor(it); page.push({ ...it, y: it.y + d, top: it.top + d, bot: it.bot + d }); }
         else { const top = inner(it.top); page.push({ ...it, y: top, top, bot: inner(it.bot) }); }
@@ -503,7 +525,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
         bt.head.forEach((h) => emit(h, d));
         let y = bt.table.hBot + d;
         bt.rows.forEach((row, i) => {
-          if (bt === long && i && y + row.h > pageLimit) {
+          if (bt === long && i && y + row.h + (i === bt.rows.length - 1 ? underH : 0) > pageLimit) {
             // A long list of unpaid invoices continues under a repeated heading.
             const rule = bt.table.row.rule ?? bt.table.row.end;
             if (rule) page.push(line(bt.table.x0, y, bt.table.x1, y, rule[0], rule[1]));
@@ -517,6 +539,12 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
           y += row.h;
         });
       }
+      if (under.length && page !== first) {
+        const put = first.slice(from, from + block.items.length);
+        const moved = put.filter((_, i) => under.includes(block.items[i]!));
+        first.splice(from, block.items.length, ...put.filter((it) => !moved.includes(it)).map((it) => (it.kind === 'line' && it.bot > pageLimit ? { ...it, bot: pageLimit } : it)));
+        moved.forEach((it) => emit(it, tailDy - beganAt));
+      }
     });
 
   // ---------- paint ----------
@@ -527,10 +555,11 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       const draw = (it: Item) => {
         if (it.kind === 'rect') { p.drawRectangle({ x: it.x, y: Y(it.bot), width: it.w, height: it.bot - it.top, color: ink(it.c) }); return; }
         if (it.kind === 'line') { p.drawLine({ start: { x: it.x1, y: Y(it.top) }, end: { x: it.x2, y: Y(it.bot) }, thickness: Math.min(it.w, 1.6), color: ink(it.c) }); return; }
-        const t = safe(it.t.replace('{page}', String(offset + i + 1)).replace('{pages}', String(total)).replace('{copy}', copy), it.f);
+        const t = it.t.replace('{page}', String(offset + i + 1)).replace('{pages}', String(total)).replace('{copy}', copy);
         // The copy name is centred where its placeholder stood.
         const x = it.t.includes('{copy}') ? it.x + (width(it.t, it.f, it.s) - width(t, it.f, it.s)) / 2 : it.x;
-        p.drawText(t, { x, y: Y(it.y), size: it.s, font: it.f, color: ink(it.c) });
+        let pen = x;
+        for (const [q, g] of pieces(t, it.f)) { p.drawText(safe(q, g), { x: pen, y: Y(it.y), size: it.s, font: g, color: ink(it.c), ...(it.turn ? { rotate: degrees(it.turn) } : {}) }); pen += width(q, g, it.s); }
       };
       const deepest = Math.max(contTop, ...items.map((q) => q.bot));
       const footDy = face.foot.pinned ? footMove : pages.length === 1 ? Math.max(deepest + 6 - footTop, Math.min(deepest - Math.min(contentBottom, footTop), face.h - 14 - face.foot.bottom)) : deepest + 14 - footTop;

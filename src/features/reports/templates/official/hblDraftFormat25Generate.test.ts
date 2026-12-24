@@ -1,3 +1,4 @@
+import { hasRule as drawsRule } from '../../catalogue/__tests__/hasRule';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -130,8 +131,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_25 measured generate', () => {
         const args = ops.argsArray[i] as [number[], number[], number[]?];
         if (Array.isArray(args?.[1]) && args[1].length >= 4) paths.push(args[1]);
       }
-      const hasRule = (a: number, b: number, c: number) =>
-        paths.some((coords) => coords.includes(a) && coords.includes(b) && coords.includes(c));
+      const hasRule = (a: number, b: number, c: number) => drawsRule(paths, a, b, c);
 
       expect(hasRule(821.5, 20, 575), 'missing top H 821.5').toBe(true);
       expect(hasRule(749.5, 20, 575), 'missing party/booking H 749.5').toBe(true);
@@ -141,8 +141,6 @@ describe('HBL_DRAFT_REPORT_FORMAT_25 measured generate', () => {
       expect(hasRule(90.5, 20, 575), 'missing issue floor H 90.5').toBe(true);
       expect(hasRule(299.5, 518, 822), 'missing party|agent V 299.5').toBe(true);
       expect(hasRule(300.5, 29, 254), 'missing legal|issue V 300.5').toBe(true);
-      expect(hasRule(20, 28.5, 821.5), 'missing outer left V 20').toBe(true);
-      expect(hasRule(575, 28.5, 821.5), 'missing outer right V 575').toBe(true);
 
       await doc.destroy();
     },

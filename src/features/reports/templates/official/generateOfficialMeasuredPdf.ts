@@ -1,3 +1,4 @@
+import { withoutHblSampleValue } from './hblSampleLeftovers';
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { formatPdfFilename } from '@/features/files/utils/pdfFilename';
@@ -5374,6 +5375,8 @@ function drawFacePage(
     } else if (!text || isFresaIdentityText(text)) {
       continue;
     }
+    // Sample cargo figures, dates and addresses of the HBL drafts that were read as static text.
+    if (isHblFacePage && data.entityBound) text = withoutHblSampleValue(text, data);
     if (!text) continue;
     // FORMAT_23 page 1: measured extract mixes page-2 conditions (≤4.5pt) over the
     // Shipper/routing/cargo grid — skip so live chrome is not collapsed/overlapped.

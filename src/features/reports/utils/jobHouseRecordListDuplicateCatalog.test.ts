@@ -1,44 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import {
-  JOB_HOUSE_RECORD_LIST_ALIAS_TARGET,
-  isJobHouseRecordListDuplicateCatalogCode,
-  resolveJobHouseRecordListCanonicalCode,
-  shouldExposeJobHouseRecordListFaceInCatalogue,
-} from './jobHouseRecordListDuplicateCatalog';
 import { listAllRegisteredFormatCatalogEntries } from '../data/resolveAnyFormatUiLayout';
-import { listOtherReportsFormats } from '../constants/otherReportsFormatCatalog';
 import { isJobHousesRecordListCode } from './generateJobHousesRecordListPdf';
 import { prefersDedicatedClientPdfOverPack } from './generateCatalogLayoutPdf';
+import { catalogueFaceFor } from '../catalogue/generateCatalogueFacePdf';
 
-describe('jobHouseRecordListDuplicateCatalog', () => {
-  it('hides Job House Record List Report Format-1 from the catalogue', () => {
-    expect(isJobHouseRecordListDuplicateCatalogCode('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1')).toBe(
-      true,
-    );
-    expect(shouldExposeJobHouseRecordListFaceInCatalogue('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1')).toBe(
-      false,
-    );
-    expect(shouldExposeJobHouseRecordListFaceInCatalogue('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT')).toBe(
-      true,
-    );
-    expect(shouldExposeJobHouseRecordListFaceInCatalogue('JOB_HOUSES_RECORD_LIST_REPORT_FORMAT')).toBe(
-      true,
-    );
+const FORMAT_1 = 'JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1';
 
-    const dashboard = new Set(
-      listAllRegisteredFormatCatalogEntries().map((row) => row.code.toUpperCase()),
-    );
-    expect(dashboard.has('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1')).toBe(false);
-
-    const other = new Set(listOtherReportsFormats().map((row) => row.code.toUpperCase()));
-    expect(other.has('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1')).toBe(false);
+describe('Job House Record List Report Format-1', () => {
+  it('is listed once: the document Fresa publishes under this name is an air waybill of its own', () => {
+    const codes = listAllRegisteredFormatCatalogEntries().map((row) => row.code.toUpperCase());
+    expect(codes.filter((c) => c === FORMAT_1)).toHaveLength(1);
+    expect(codes).toContain('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT');
+    expect(codes).toContain('JOB_HOUSES_RECORD_LIST_REPORT_FORMAT');
   });
 
-  it('maps Format-1 to the dedicated Job Houses list generator', () => {
-    expect(resolveJobHouseRecordListCanonicalCode('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1')).toBe(
-      JOB_HOUSE_RECORD_LIST_ALIAS_TARGET,
-    );
-    expect(isJobHousesRecordListCode('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1')).toBe(true);
-    expect(prefersDedicatedClientPdfOverPack('JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1')).toBe(true);
+  it('prints its own layout, not the house record list', () => {
+    expect(catalogueFaceFor(FORMAT_1)).toBe(FORMAT_1);
+    expect(isJobHousesRecordListCode(FORMAT_1)).toBe(false);
+    expect(prefersDedicatedClientPdfOverPack(FORMAT_1)).toBe(true);
   });
 });

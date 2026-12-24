@@ -5,6 +5,7 @@ import { resolveCommercialPdfLogoUrl } from '../constants/reportBranding.constan
 import { getArrivalNoticeFormatUiLayout } from '../data/arrivalNoticeFormatUiLayouts';
 import { resolveReportOrgChrome } from './resolveReportOrgChrome';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import { liveTaxRate } from './arrivalNoticeLiveTax';
 
 export const CARGO_ARRIVAL_NOTICE_AIR_CODE = 'CARGO_ARRIVAL_NOTICE_AIR_REPORT_FORMAT';
 
@@ -220,7 +221,7 @@ function buildChargeRows(data: InvoiceFormatPdfData): ChargeRow[] {
         amountQty: amount || '0.00',
         currencyAmount: amount || '0.00',
         taxable: amount || '0.00',
-        tax: taxAmt ? 'GST18' : '',
+        tax: liveTaxRate(amount, taxAmt),
         taxAmount: taxAmt || '0.00',
         total: formatMoney(totalN || parseNum(amount)),
       } satisfies ChargeRow;
@@ -829,7 +830,7 @@ export async function generateCargoArrivalNoticeAirPdf(
       color: INK,
     });
     y -= 11;
-    page.drawText('GST18', {
+    page.drawText(data.entityBound ? 'VAT' : 'GST18', {
       x: MARGIN_X + contentW - 120,
       y,
       size: BODY,

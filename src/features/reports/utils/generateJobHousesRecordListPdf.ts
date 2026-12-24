@@ -52,8 +52,6 @@ export function isJobHousesRecordListCode(code: string): boolean {
   if (!needle) return false;
   if (needle === JOB_HOUSES_RECORD_LIST_REPORT_FORMAT) return true;
   if (needle === 'JOB_HOUSE_RECORD_LIST_REPORT_FORMAT') return true;
-  // Hidden catalogue dupe — still Generate via the dedicated list face.
-  if (needle === 'JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1') return true;
   return false;
 }
 

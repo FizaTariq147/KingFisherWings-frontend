@@ -5,6 +5,7 @@ import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
 import { listCommercialExtraFormatUiLayouts } from '../data/commercialExtraFormatUiLayouts';
 import { shouldExposeDebitNoteReportFormatInCatalogue } from '../utils/generateDebitNoteReportFormatPdf';
 import { shouldExposeProformaInvoiceReportFormatInCatalogue } from '../utils/proformaInvoiceReportFormatCatalog';
+import { isRetiredAccountsFormatCode } from '../utils/retiredAccountsFormatCatalog';
 
 export type CommercialExtraFormatSpec = {
   code: string;
@@ -51,7 +52,7 @@ export function getCommercialExtraFormatSpec(
 }
 
 export function listCommercialExtraFormats(): CommercialExtraFormatSpec[] {
-  return COMMERCIAL_EXTRA_FORMAT_CATALOG.slice();
+  return COMMERCIAL_EXTRA_FORMAT_CATALOG.filter((row) => !isRetiredAccountsFormatCode(row.code));
 }
 
 export function resolveCommercialExtraFormatDisplayName(

@@ -5,18 +5,20 @@ Air Freight and Sea Freight are not covered here and were not changed.
 | | Codes |
 |---|---|
 | Accounts report codes | 306 |
-| Repaired (new Accounts renderer) | 218 |
+| Repaired (new Accounts renderer) | 219 |
 | Pending: has a Fresa reference PDF | 1 |
 | Connected to the KingFisher layout (no Fresa reference PDF) | 10 |
-| Pending: no Fresa reference PDF | 77 |
+| Pending: no Fresa reference PDF | 76 |
 
 The first audit counted 298 codes from the report registry. Eight more invoices are listed only by the dashboard's invoice section; seven of them are now repaired and `SUMMARY_INVOICE_RPM_REF_202` is not.
+
+The Accounts Formats section lists 29 formats, all with a Fresa reference. Another 62 finance variants and Credit Note formats 2 to 10 are no longer listed. Details: [ACCOUNTS_FORMATS_91_AUDIT.md](ACCOUNTS_FORMATS_91_AUDIT.md).
 
 ## How it works
 
 - `tools/reports/accounts/build-faces.mjs` then `build-finance-faces.mjs` read the Fresa PDFs and write one layout file per design into `src/features/reports/accounts/faces/`. Run them in that order: the first rewrites the route list and the second adds the finance codes.
 - `accountsFaceRoutes.json` lists the codes that use the new renderer. Every other code keeps its earlier renderer. Remove a code from the list to put it back on the old one.
-- Checks: `src/features/reports/accounts/__tests__/`, eight data cases per design.
+- Checks: `src/features/reports/accounts/__tests__/`, eleven data cases per design.
 - `tools/reports/accounts/invoice-specs.mjs` holds the per-design instructions for the invoices the general reading rules cannot handle alone.
 
 ## Known gaps
@@ -79,7 +81,7 @@ Notes:
 | finance: aging | 3 | 0 | 0 |
 | finance: invoice | 0 | 0 | 1 |
 | finance: ledger | 3 | 0 | 0 |
-| finance: other | 0 | 0 | 1 |
+| finance: other | 1 (workbook reference) | 0 | 0 |
 | finance: payment | 4 | 0 | 7 |
 | finance: pnl | 3 | 0 | 12 |
 | finance: receipt | 2 | 0 | 0 |
@@ -305,7 +307,7 @@ Notes:
 | GL_LISTING_SORT_BY_CUSTOMER_CODE_VOUCHER_REPORT_FORMAT | ledger | measured | gl-listing-sort-by-customer-code-voucher-report-format.pdf | Repaired |
 | GL_REPORT_CURRENCY_WISE_VOUCHER_REPORT_FORMAT | ledger | measured | gl-report-currency-wise-voucher-report-format.pdf | Repaired |
 | GL_REPORT_VOUCHER_REPORT_FORMAT | ledger | measured | gl-report-voucher-report-format.pdf | Repaired |
-| BANK_CASH_BOOK_SUMMARY_LIST_REPORT_FORMAT | other | json-html-screenshot | - | Pending: no Fresa reference PDF |
+| BANK_CASH_BOOK_SUMMARY_LIST_REPORT_FORMAT | other | json-html-screenshot | bank-cash-book-summary-list-report-format.xlsx | Repaired |
 | PAYMENT_VOUCHER_REPORT_FORMAT_1 | payment | measured | payment-voucher-report-format-1.pdf | Repaired |
 | PAYMENT_VOUCHER_REPORT_FORMAT_10 | payment | json-html-screenshot | - | Pending: no Fresa reference PDF |
 | PAYMENT_VOUCHER_REPORT_FORMAT_2 | payment | measured | payment-voucher-report-format-2.pdf | Repaired |

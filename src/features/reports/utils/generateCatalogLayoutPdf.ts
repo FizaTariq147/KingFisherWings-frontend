@@ -31,6 +31,10 @@ import {
 } from './generateCreditNoteReportFormatPdf';
 import { generateVietnamInvoicePdf } from './generateVietnamInvoicePdf';
 import { accountsFaceFor, generateAccountsFacePdf } from '../accounts/generateAccountsFacePdf';
+import { catalogueFaceFor, generateCatalogueFacePdf } from '../catalogue/generateCatalogueFacePdf';
+import { generateMyReportListPdf, myReportListFor } from '../myReports/myReportLayout';
+import { generateMyReportFormPdf, generateMyReportPlainPdf, isMyReportForm } from '../myReports/myReportForms';
+import { isMyReportPlain } from '../myReports/myReportPlain';
 import {
   renderTemplateV2Pdf,
   supportsTemplateV2,
@@ -729,6 +733,32 @@ export async function generateCatalogLayoutPdf(
       logoUrl: options.logoUrl || data.logoUrl,
     });
     return { blob, preview: enrichmentPreviewMeta(code) };
+  }
+
+  // Delivery orders, arrival notices and the pre-printed MAWB measured from their own reference.
+  const catalogueFace = catalogueFaceFor(code);
+  if (catalogueFace) {
+    const blob = await generateCatalogueFacePdf(catalogueFace, { ...data, logoUrl: options.logoUrl || data.logoUrl });
+    // Listed by Fresa as a house record list, but the document is an air waybill.
+    const termsCode = /^JOB_HOUSE_RECORD_LIST_REPORT_FORMAT_1$/i.test(code) ? 'MAWB_DRAFT_REPORT_FORMAT' : code;
+    return withOptionalCustomerTerms(termsCode, { blob, preview: enrichmentPreviewMeta(code) }, options);
+  }
+
+  // MY REPORTS lists: the Fresa reference is a workbook. Drawn from live records only.
+  if (myReportListFor(code)) {
+    return { blob: await generateMyReportListPdf(code, data), preview: enrichmentPreviewMeta(code) };
+  }
+  // MY REPORTS forms: measured from their Fresa reference, filled from the open job or shipment.
+  if (isMyReportForm(code)) {
+    return { blob: await generateMyReportFormPdf(code, data, data.myReportForms, options.logoUrl || data.logoUrl), preview: enrichmentPreviewMeta(code) };
+  }
+
+  // MY REPORTS entries without a reference: their own layout, one document per shipment, live values only.
+  const plainLayout = isMyReportPlain(code) ? resolveAnyFormatUiLayout(code) : undefined;
+  if (plainLayout) {
+    const name = `${plainLayout.name.replace(/\d+$/, '')}${/\d+$/.exec(code.trim())![0]}`;
+    const preview: InvoiceFormatPreview = { code: plainLayout.code, formatNumber: plainLayout.formatNumber || 0, name, samplePdfUrl: null, layoutKind: 'generic', paper: plainLayout.paper, orientation: plainLayout.orientation, rtl: plainLayout.rtl, sections: [] };
+    return { blob: await generateMyReportPlainPdf({ ...plainLayout, name }, data, data.myReportForms, options.logoUrl || data.logoUrl), preview };
   }
 
   // Vietnam Invoice has no official Fresa sample. Draw a live pdf-lib face
@@ -3796,6 +3826,10 @@ export function prefersDedicatedClientPdfOverPack(code: string): boolean {
   ) {
     return true;
   }
+  // Accounts face read from a workbook reference: it has no measured pin to say so.
+  if (/^BANK_CASH_BOOK_SUMMARY_LIST_REPORT_FORMAT$/i.test(code)) return true;
+  if (myReportListFor(code) || isMyReportForm(code) || isMyReportPlain(code)) return true;
+  if (catalogueFaceFor(code)) return true;
   // All HBL faces: client PDF + job hydrate (do not change faces).
   if (isHblCatalogFormatCode(code)) return true;
   // Entire SEA FREIGHT column: client PDF + job hydrate (do not change faces).

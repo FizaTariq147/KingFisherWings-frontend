@@ -1,3 +1,4 @@
+import { hasRule as drawsRule } from '../../catalogue/__tests__/hasRule';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -188,8 +189,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_63 measured generate', () => {
         const args = ops.argsArray[i] as [number[], number[], number[]?];
         if (Array.isArray(args?.[1]) && args[1].length >= 4) paths.push(args[1]);
       }
-      const hasRule = (a: number, b: number, c: number) =>
-        paths.some((coords) => coords.includes(a) && coords.includes(b) && coords.includes(c));
+      const hasRule = (a: number, b: number, c: number) => drawsRule(paths, a, b, c);
 
       expect(hasRule(793, 59.8, 575.3) || hasRule(793, 60, 575), 'missing outer top H 793').toBe(
         true,

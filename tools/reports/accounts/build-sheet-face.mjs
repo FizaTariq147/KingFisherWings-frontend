@@ -49,3 +49,31 @@ const face = {
 };
 fs.writeFileSync(`src/features/reports/accounts/faces/${CODE}.json`, `${JSON.stringify(face)}\n`);
 console.log('ok', CODE, heads.join(' | '));
+
+/**
+ * Bank Cash Book Summary List: also a workbook. One bold line per account, a line per branch and
+ * currency, and the account total under a thin rule.
+ */
+{
+  const BANK = 'BANK_CASH_BOOK_SUMMARY_LIST_REPORT_FORMAT';
+  const keys = ['branch', 'account', 'currency', 'debit', 'credit', 'amount'];
+  const book = unzipSync(fs.readFileSync(`reports/references/files/${BANK.toLowerCase().replace(/_/g, '-')}.xlsx`));
+  const page = strFromU8(book['xl/worksheets/Sheet1.xml']);
+  const shared = [...strFromU8(book['xl/sharedStrings.xml']).matchAll(/<si>(.*?)<\/si>/gs)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+  const wide = keys.map((_, i) => Number([...page.matchAll(/<col [^>]*>/g)].map((m) => m[0]).find((c) => Number(/min="(\d+)"/.exec(c)[1]) <= i + 1 && Number(/max="(\d+)"/.exec(c)[1]) >= i + 1).match(/width="([\d.]+)"/)[1]));
+  const names = keys.map((_, i) => { const c = page.match(new RegExp(`<c r="${'ABCDEF'[i]}1"[^>]*>(.*?)</c>`, 's')); return (shared[Number(/<v>(\d+)<\/v>/.exec(c[1])?.[1])] ?? c[1].replace(/<[^>]+>/g, '')).trim(); });
+  const colour = `#${strFromU8(book['xl/styles.xml']).match(/<fgColor rgb="(?:FF)?(\w{6})"/)[1].toLowerCase()}`;
+  const k = (x1 - x0) / wide.reduce((a, b) => a + b, 0);
+  const at = wide.reduce((e, w) => [...e, e[e.length - 1] + w * k], [x0]).map(r1);
+  const money = new Set(['debit', 'credit', 'amount']);
+  fs.writeFileSync(`src/features/reports/accounts/faces/${BANK}.json`, `${JSON.stringify({
+    ...face, code: BANK, finance: 'bankCashSummary', rects: [[x0, top, x1 - x0, bot - top, colour]],
+    texts: face.texts.map((t) => (t.t === 'AR Job Not Invoiced' ? { ...t, t: 'Bank Cash Book Summary List' } : t)),
+    tables: [{
+      ...face.tables[0], cols: keys.map((c, i) => ({ x0: at[i], x1: at[i + 1], k: c, h: names[i], a: money.has(c) ? 'r' : 'l', p: 3, s: 8.5, c: black })),
+      head: names.map((h, i) => text(h, at[i] + 2, 91, r1(at[i + 1] - at[i] - 4), 9, { b: 1, a: 'c' })), row: { ...face.tables[0].row, h: 14 },
+      styles: { group: { b: 1, in: 3, h: 17, keep: 1 }, total: { b: 1, h: 16, over: at[3] } },
+    }],
+  })}\n`);
+  console.log('ok', BANK, names.join(' | '), wide.join(' '), colour);
+}

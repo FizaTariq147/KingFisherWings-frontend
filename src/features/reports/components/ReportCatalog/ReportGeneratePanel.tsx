@@ -38,11 +38,13 @@ import { isReferenceAccuratePdfCode } from '../../templates/referenceAccurate';
 import { isOfficialMeasuredNativeCode } from '../../templates/official';
 import { isHtmlCssPilotCode } from '../../engines/pdf/playwrightHtml/playwrightHtmlCodes';
 import {
-  ACTIVITY_COMPLETED_JOBS_CODE,
-  ACTIVITY_COMPLETED_JOBS_HEADERS,
-  generateActivityCompletedJobsWorkbook,
-} from '../../templates/referenceAccurate/activityCompletedJobsWorkbook';
-import { jobService } from '@/features/jobs/services/job.service';
+  generateMyReportListXlsx,
+  myReportListFor,
+  printedRows,
+} from '../../myReports/myReportLayout';
+import { isMyReportForm } from '../../myReports/myReportForms';
+import { isMyReportPlain, isMyReportPlainList } from '../../myReports/myReportPlain';
+import { loadMyReportList } from '../../myReports/loadMyReportList';
 import { suggestReportPackKey } from '../../utils/suggestReportPackKey';
 import {
   buildInitialReportParams,
@@ -103,14 +105,14 @@ function isUuid(value: string): boolean {
   );
 }
 
-function printActivitySheet(headers: readonly string[], rows: string[][]): void {
+function printListSheet(title: string, headers: readonly string[], rows: string[][]): void {
   const escape = (value: string) =>
     value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const head = headers.map((header) => `<th>${escape(header)}</th>`).join('');
   const body = rows
     .map((row) => `<tr>${row.map((cell) => `<td>${escape(cell)}</td>`).join('')}</tr>`)
     .join('');
-  const html = `<!doctype html><html><head><title>Activity completed jobs</title><style>
+  const html = `<!doctype html><html><head><title>${escape(title)}</title><style>
     @page { size: landscape; margin: 12mm; }
     body { font-family: Calibri, Arial, sans-serif; }
     table { border-collapse: collapse; width: 100%; }
@@ -212,6 +214,7 @@ export function ReportGeneratePanel({
     setPdfReadyOpen(false);
     setPdfReadyUrl(null);
     setPdfReadyBlob(null);
+    setSheetPreview(null);
     handledReadyJobId.current = null;
     if (selectedPackProp !== undefined) return;
     const current = resolved.renderer_key?.trim() || '';
@@ -300,6 +303,7 @@ export function ReportGeneratePanel({
   const onGenerate = async () => {
     setError(null);
     setMessage(null);
+    setSheetPreview(null);
 
     if (noteKind && format === 'PDF' && !noteChosen) {
       setError(`Select a ${noteKind} note first.`);
@@ -341,45 +345,25 @@ export function ReportGeneratePanel({
       return;
     }
 
-    if (format === 'XLSX' && resolved.code === ACTIVITY_COMPLETED_JOBS_CODE) {
+    // MY REPORTS lists: the workbook holds the same live rows as the PDF.
+    if (format === 'XLSX' && myReportListFor(resolved.code)) {
       setClientGenerating(true);
       try {
-        const jobId = contextIds.job_id;
-        const rows = [];
-        if (jobId && isUuid(jobId)) {
-          const job = await jobService.getById(jobId);
-          rows.push({
-            jobNumber: job.job_number,
-            department: job.department_name || job.job_type,
-            por: job.origin_port_code,
-            pod: job.dest_port_code,
-            pieces: job.pieces,
-            grossWeight: job.gross_weight,
-            volume: job.volume_cbm,
-          });
-        }
-        const workbook = generateActivityCompletedJobsWorkbook(rows);
-        const previewRows = rows.map((row) => [
-          row.jobNumber || '',
-          row.department || '',
-          row.por || '',
-          row.pod || '',
-          row.pieces != null ? String(row.pieces) : '',
-          row.grossWeight != null ? String(row.grossWeight) : '',
-          row.volume != null ? String(row.volume) : '',
-        ]);
-        setSheetPreview(previewRows);
-        const blob = new Blob([workbook.bytes], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        });
-        setPdfReadyName(workbook.fileName.endsWith('.xlsx') ? workbook.fileName : `${workbook.fileName}.xlsx`);
-        setPdfReadyBlob(blob);
+        const list = (await loadMyReportList(resolved.code, params)) ?? { period: '', rows: [] };
+        const workbook = generateMyReportListXlsx(resolved.code, list);
+        setSheetPreview(printedRows(resolved.code, list));
+        setPdfReadyName(workbook.fileName);
+        setPdfReadyBlob(
+          new Blob([workbook.bytes as BlobPart], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          }),
+        );
         setPdfReadyUrl(null);
         setPdfReadyOpen(true);
         setMessage(
-          rows.length
-            ? 'Workbook ready. Headers match the reference. The open job is the only row.'
-            : 'Workbook ready. Headers match the reference. No job was selected, so there are no data rows.',
+          list.rows.length
+            ? `Workbook ready with ${list.rows.length} rows.`
+            : 'Workbook ready. No record matches this list for the chosen dates, so only the headings are there.',
         );
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not build the workbook.');
@@ -422,7 +406,7 @@ export function ReportGeneratePanel({
       );
     };
 
-    const runClientSamplePdf = async () => {
+    const runClientSamplePdf = async (done?: string) => {
       setClientGenerating(true);
       try {
         // Open job / invoice / quotation fills the document. A backend preview
@@ -516,9 +500,9 @@ export function ReportGeneratePanel({
         setPdfReadyOpen(true);
         setJobId(null);
         setMessage(
-          entityBound
+          done ?? (entityBound
             ? 'Freightnest report ready (registered organization branding + live record data).'
-            : 'Freightnest report ready (registered organization branding). Public sample PDFs are not opened or shipped by this app.',
+            : 'Freightnest report ready (registered organization branding). Public sample PDFs are not opened or shipped by this app.'),
         );
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not generate sample PDF.');
@@ -526,6 +510,22 @@ export function ReportGeneratePanel({
         setClientGenerating(false);
       }
     };
+
+    // MY REPORTS lists are drawn here from live records, whatever pack is bound.
+    if (format === 'PDF' && myReportListFor(resolved.code)) {
+      await runClientSamplePdf('List ready. It holds the live records that match this report; an empty list means that none does.');
+      return;
+    }
+
+    if (format === 'PDF' && isMyReportPlainList(resolved.code)) {
+      await runClientSamplePdf('List ready. It holds the live records of the chosen dates; an empty list means that there are none.');
+      return;
+    }
+
+    if (format === 'PDF' && (isMyReportForm(resolved.code) || isMyReportPlain(resolved.code))) {
+      await runClientSamplePdf(entityBound ? undefined : 'No job, shipment or client is open, so the form is blank. Open one to print its data.');
+      return;
+    }
 
     // Phase 3: Generate never short-circuits to Fresa sample PDFs.
     // Official samples remain available via catalogue browse (reference only).
@@ -715,6 +715,7 @@ export function ReportGeneratePanel({
     jobQuery.data?.status === 'queued' ||
     jobQuery.data?.status === 'running';
 
+  const sheetHeaders = myReportListFor(resolved.code)?.cols.map((c) => c.h) ?? [];
   const packReadyForGenerate = isReportPackReady(resolved);
   const entityBoundForUi =
     hasReportEntityContext(mergeReportContextIds(context, params)) || noteChosen;
@@ -1117,12 +1118,12 @@ export function ReportGeneratePanel({
         <div className="mt-3 overflow-auto rounded border border-[var(--color-neutral-200)]">
           <div className="flex items-center justify-between gap-2 px-2 py-1">
             <p className="text-xs text-[var(--color-neutral-600)]">
-              Print preview of the activity-completed sheet. Download stays Excel.
+              Print preview of this list. Download stays Excel.
             </p>
             <Button
               type="button"
               variant="secondary"
-              onClick={() => printActivitySheet(ACTIVITY_COMPLETED_JOBS_HEADERS, sheetPreview)}
+              onClick={() => printListSheet(resolved.name, sheetHeaders, sheetPreview)}
             >
               Print preview
             </Button>
@@ -1130,8 +1131,8 @@ export function ReportGeneratePanel({
           <table className="w-full text-left text-xs">
             <thead>
               <tr>
-                {ACTIVITY_COMPLETED_JOBS_HEADERS.map((header) => (
-                  <th key={header} className="border-b px-2 py-1">
+                {sheetHeaders.map((header, index) => (
+                  <th key={index} className="border-b px-2 py-1">
                     {header}
                   </th>
                 ))}
@@ -1150,8 +1151,8 @@ export function ReportGeneratePanel({
                 ))
               ) : (
                 <tr>
-                  <td className="px-2 py-2 text-[var(--color-neutral-500)]" colSpan={7}>
-                    No job selected. The sheet has the header row only.
+                  <td className="px-2 py-2 text-[var(--color-neutral-500)]" colSpan={sheetHeaders.length}>
+                    No record matches this list. The sheet has the header row only.
                   </td>
                 </tr>
               )}

@@ -6,6 +6,8 @@ import type { InvoiceFormatPreview } from '../types/invoiceFormatPreview.types';
 import type { CreditNoteReportRecord } from './generateCreditNoteReportFormatPdf';
 import type { DebitNoteReportRecord } from './generateDebitNoteReportFormatPdf';
 import type { AccountsFinanceData } from '../accounts/finance/buildAccountsFinance';
+import type { MyReportListData } from '../myReports/myReportLayout';
+import type { MyReportForm } from '../myReports/myReportForms';
 
 export type InvoiceFormatPdfLine = {
   /** Invoice line or job charge id when hydrated from a live record. */
@@ -112,6 +114,10 @@ export type InvoiceFormatPdfData = {
   total?: string;
   /** Ready-to-print ledger, aging, voucher or statement data for Accounts finance faces. */
   finance?: AccountsFinanceData;
+  /** Live rows of a MY REPORTS list. */
+  myReportList?: MyReportListData;
+  /** Live values of a MY REPORTS form; one entry per printed document. */
+  myReportForms?: MyReportForm[];
   /** Unpaid invoices of the customer, for Accounts invoices that list them. */
   outstanding?: Pick<AccountsFinanceData, 'rows' | 'aging'>;
   /** The credit note chosen on the reports screen, for Credit Note Report Format-1…10. */

@@ -1,8 +1,9 @@
 /** Face definitions written by tools/reports/accounts/build-faces.mjs. Coordinates are points, top-down. */
-export type FaceText = { t: string; x: number; y: number; w: number; s: number; b?: number; m?: number; c: string; a?: 'l' | 'c' | 'r'; /** starts where the previous text ends */ j?: number };
+export type FaceText = { t: string; x: number; y: number; w: number; s: number; b?: number; m?: number; c: string; a?: 'l' | 'c' | 'r'; /** starts where the previous text ends */ j?: number; /** moves with the text at this height */ lead?: number; /** room for a sentence with values in it */ mw?: number; /** degrees, for a caption printed up the side of a form */ turn?: number };
 export type FaceField = {
   k: string; x: number; y: number; mw: number; s: number; b?: number; /** only the first line (the name) is bold */ b1?: number; m?: number; c: string;
-  a: 'l' | 'r'; /** sample line count */ n: number; lh: number; /** lines that fit before the next item */ cap: number; lim: number; pre?: string;
+  a: 'l' | 'r' | /** with `fit`: x is the middle */ 'c'; /** sample line count */ n: number; lh: number; /** lines that fit before the next item */ cap: number; lim: number; pre?: string; /** moves with the text at this height */ lead?: number;
+  /** Pre-printed form: the value gets smaller to stay above `lim` and nothing on the page moves. */ fit?: number;
 };
 export type FaceColumn = { x0: number; x1: number; k: string; h: string; a: 'l' | 'c' | 'r'; p: number; s: number; b?: number; c: string };
 export type FaceRule = [width: number, color: string] | null;
@@ -19,7 +20,7 @@ export type FaceTable = {
 };
 export type AccountsFace = {
   code: string; /** kind of finance data the face prints */ finance?: string; /** the tax prints as the last line of the charges table */ taxLine?: number; /** the `against` list is the main table */ swap?: number; /** unpaid invoices listed under the invoice: with or without the invoice itself */ outstanding?: 'all' | 'others';
-  /** page printed ahead of the invoice (arrival notice) */ before?: AccountsFace; /** the invoice is printed once per copy name */ copies?: string[]; w: number; h: number; letterBottom: number;
+  /** page printed ahead of the invoice (arrival notice) */ before?: AccountsFace; /** the invoice is printed once per copy name */ copies?: string[]; w: number; h: number; /** values inside the pinned footer stay there */ footFields?: number; /** totals under a list that continues on the next page go with it */ longTail?: number; letterBottom: number;
   letter: { a: 'l' | 'r'; x: number; y: number; s: number; b?: number; c: string; y2: number; s2: number; b2?: number; c2: string; lh: number } | null;
   logo: { x: number; y: number; w: number; h: number } | null;
   foot: { top: number; bottom: number; pinned: boolean; /** moves the footer up when the reference spans two sheets */ dy?: number };
@@ -35,4 +36,6 @@ export type AccountsValues = {
   tables: Record<'charges' | 'cargo' | 'tax', AccountsRow[]> & { os?: AccountsRow[]; osAging?: AccountsRow[] };
   sums: AccountsRow;
   logoUrl?: string;
+  /** Told which `fit` value did not fit its box and was cut. */
+  onCut?: (key: string) => void;
 };

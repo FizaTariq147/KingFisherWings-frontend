@@ -123,7 +123,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_95 measured generate', () => {
       expect(text).toMatch(/Zayan Logistics/);
       expect(text).toMatch(/FOR\s+Zayan Logistics/i);
       expect(text).toMatch(/Taken in charge/i);
-      expect(text).toMatch(/MTD\(s\)\s+must\s+be\s+surrendered/i);
+      expect(text).toMatch(/MTD\s*\(s\)\s+must\s+be\s+surrendered/i);
       expect(text).toMatch(/Place of Receipt/i);
       expect(text).toMatch(/Port of Loading/i);
       expect(text).toMatch(/Port of Discharge/i);
@@ -173,7 +173,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_95 measured generate', () => {
         expect(t.y).toBeLessThan(785);
       }
 
-      // Org only in Delivery Agent band — not under logo (~697).
+      // The organization is the delivery agent, and the issuer named under the logo as on the official form.
       const agentOrg = items.filter(
         (t) => /Zayan Logistics/i.test(t.str) && t.y < 565 && t.y > 540,
       );
@@ -186,7 +186,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_95 measured generate', () => {
       const underLogoOrg = items.filter(
         (t) => /Zayan Logistics/i.test(t.str) && t.y >= 640 && t.y <= 710 && t.x >= 300,
       );
-      expect(underLogoOrg.length).toBe(0);
+      expect(underLogoOrg.length).toBe(1);
 
       const legal = items.filter(
         (t) =>

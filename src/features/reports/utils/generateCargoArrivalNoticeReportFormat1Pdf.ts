@@ -5,6 +5,7 @@ import { resolveCommercialPdfLogoUrl } from '../constants/reportBranding.constan
 import { getArrivalNoticeFormatUiLayout } from '../data/arrivalNoticeFormatUiLayouts';
 import { resolveReportOrgChrome } from './resolveReportOrgChrome';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import { liveTaxRate } from './arrivalNoticeLiveTax';
 
 /** Catalogue JSON shell with FORMAT-1 JASPER badge (html2canvas capture was clipping header/footer). */
 export const CARGO_ARRIVAL_NOTICE_REPORT_FORMAT_1_CODE =
@@ -268,7 +269,7 @@ function buildChargeRows(data: InvoiceFormatPdfData): ChargeRow[] {
         currency,
         exRate: '1.00000',
         amount: amount || '0.00',
-        tax: taxAmt ? 'GST18' : '',
+        tax: liveTaxRate(amount, taxAmt),
         taxAmt: taxAmt || '0.00',
         total: formatMoney(totalN || parseNum(amount)),
       } satisfies ChargeRow;

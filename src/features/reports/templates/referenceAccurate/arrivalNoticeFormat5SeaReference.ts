@@ -1,3 +1,4 @@
+import { liveTaxRate } from '../../utils/arrivalNoticeLiveTax';
 import type { InvoiceFormatPdfData } from '../../utils/invoiceFormatToInvoicePdfModel';
 import type { PlacedText } from './drawReferenceForm';
 import { pdfSafe, wrapStackLines } from './drawReferenceForm';
@@ -278,7 +279,7 @@ export function arrivalNoticeSeaFormat5Fields(data: InvoiceFormatPdfData): Place
       { text: amountQty, x: 309.7, y, size: META_SIZE },
       { text: fcy, x: 372.5, y, size: META_SIZE },
       { text: taxable, x: 429.6, y, size: META_SIZE },
-      { text: taxAmt ? 'GST18' : '', x: 462.1, y, size: META_SIZE },
+      { text: liveTaxRate(taxable, taxAmt), x: 462.1, y, size: META_SIZE },
       { text: taxAmt, x: 505.1, y, size: META_SIZE },
       { text: local, x: 546, y, size: META_SIZE },
     );
@@ -399,7 +400,7 @@ export function arrivalNoticeSeaFormat5Fields(data: InvoiceFormatPdfData): Place
     { text: 'Amount/Qty', x: 295, y: 441.5, size: META_SIZE, bold: true },
     ...chargeFields,
     { text: data.total || '', x: 536.6, y: 379.3, size: 9, bold: true },
-    { text: taxTotal ? 'GST18' : '', x: 505.4, y: 348.2, size: META_SIZE, bold: true },
+    { text: taxTotal ? 'VAT' : '', x: 505.4, y: 348.2, size: META_SIZE, bold: true },
     { text: taxTotal, x: 546, y: 348.2, size: META_SIZE, bold: true },
     { text: taxTotal, x: 546, y: 337.5, size: META_SIZE, bold: true },
     { text: words, x: 204.6, y: 324.5, size: 8.5, bold: true },

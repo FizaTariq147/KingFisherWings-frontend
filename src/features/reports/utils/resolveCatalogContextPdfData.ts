@@ -20,6 +20,11 @@ import {
 import { formatReportLayoutDate } from './formatReportLayoutDate';
 import { accountsFaceFor } from '../accounts/generateAccountsFacePdf';
 import { financeKindFor, loadAccountsFinance, loadOutstanding, outstandingFor } from '../accounts/finance/loadAccountsFinance';
+import { loadMyReportList, loadMyReportPlainList } from '../myReports/loadMyReportList';
+import { isMyReportPlain, isMyReportPlainList } from '../myReports/myReportPlain';
+import { loadMyReportForm } from '../myReports/loadMyReportForm';
+import { isMyReportForm } from '../myReports/myReportForms';
+import { myReportListFor } from '../myReports/myReportLayout';
 import { isCreditNoteReportFormatCode } from './generateCreditNoteReportFormatPdf';
 import { isDebitNoteReportFormatCode } from './generateDebitNoteReportFormatPdf';
 import { loadCreditNoteReportRecord, loadDebitNoteReportRecord } from './loadCreditNoteReportRecord';
@@ -1353,6 +1358,22 @@ export async function resolveCatalogContextPdfData(
   const debitNoteId = opts?.parameters?.debit_note_id?.trim();
   if (debitNoteId && opts?.formatCode && isDebitNoteReportFormatCode(opts.formatCode)) {
     return { entityBound: true, debitNote: await loadDebitNoteReportRecord(debitNoteId) };
+  }
+  // MY REPORTS lists cover many records: they are read by date and branch, not from the open job.
+  if (opts?.formatCode && myReportListFor(opts.formatCode)) {
+    const [record, myReportList] = await Promise.all([resolveCatalogContextPdfData(context), loadMyReportList(opts.formatCode, opts.parameters)]);
+    return { ...record, myReportList };
+  }
+  if (opts?.formatCode && isMyReportForm(opts.formatCode)) {
+    return { entityBound: true, printedBy: useAuthStore.getState().user?.email?.trim() || undefined, myReportForms: await loadMyReportForm(opts.formatCode, context ?? {}, opts.parameters) };
+  }
+  if (opts?.formatCode && isMyReportPlain(opts.formatCode)) {
+    const by = useAuthStore.getState().user?.email?.trim() || undefined;
+    const [record, myReportForms] = await Promise.all([
+      resolveCatalogContextPdfData(context),
+      isMyReportPlainList(opts.formatCode) ? loadMyReportPlainList(opts.formatCode, opts.parameters, by) : loadMyReportForm(opts.formatCode, context ?? {}, opts.parameters),
+    ]);
+    return { ...record, entityBound: true, printedBy: by, myReportForms };
   }
   const accountsFace = opts?.formatCode ? accountsFaceFor(opts.formatCode) : undefined;
   const financeKind = financeKindFor(accountsFace);
