@@ -468,7 +468,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_129 measured generate', () => {
       // Even unbound, legal never crosses V 295.5.
       expect(
         items.filter(
-          (t) => t.size < 12 && t.y > 20 && t.y < 258 && t.x < 295.5 && t.x + t.w > 295.5,
+          (t) => t.str.trim() && t.size < 12 && t.y > 20 && t.y < 258 && t.x < 295.5 && t.x + t.w > 295.5,
         ),
       ).toEqual([]);
       await doc.destroy();

@@ -8,29 +8,31 @@
 import fs from 'node:fs';
 import { readReference } from '../accounts/read-reference.mjs';
 import { HAND } from './hbl-118.mjs';
-import { FILES, FIX, EMPTY_BOXES } from './hbl-specs.mjs';
+import { ANNEXURE, SCANS } from './hbl-scans.mjs';
+import { FILES, FIX, EMPTY_BOXES, SHEETS } from './hbl-specs.mjs';
 
 const OUT = 'src/features/reports/catalogue/hblFaces';
+const SHEET_OUT = 'src/features/reports/catalogue/hblSheets';
 const r1 = (n) => Math.round(n * 100) / 100;
 
 /** Values of the sample shipments, most specific first. */
 const KINDS = [
-  ['issuer', /^FRESA DEMO INDIA|^MUMBAI-|^CHROMPET|^INDIA ?TAMILNADU|^TAMILNADU, 600|^\+91|^Ph(one|\.) :|^support@|^fresatechnologies|^Email :( support@.*)?$|^Tel ?:.*\+91/i],
-  ['agent', /^(Delivery Agent : )?FRESA DEMO DUBAI|^DUBAI,? UAE$|^DUBAI$|04-2339876|USER@FRESADEMO/i],
-  ['container', /ABCU9877666|TTNU0712894|seal( no)?\.? ?:? ?SL34|^NO ?: SL34|^(No : )?SL3455?6|^SL34|^(Custom|Manifest|Line|Actual) Seal :$|^CUSTOM SEAL ?:$|^SEAL NO ?:$|^CONTAINER NO ?:( ABCU.*)?$/i],
+  ['issuer', /^FRESA DEMO INDIA|^MUMBAI-|^CHROMPET|^INDIA ?TAMILNADU|^TAMILNADU, 600|^\+91|^Ph(one|\.) :|^support@|^fresatechnologies|^Email :( support@.*)?$|^Tel ?:.*\+91|^Email: demo@/i],
+  ['agent', /^(Delivery Agent : )?FRESA DEMO DUBAI|^DUBAI,? UAE$|^DUBAI UNITED ARAB EMIRATES$|^DUBAI$|04-2339876|USER@FRESADEMO/i],
+  ['container', /ABCU9877666|TTNU0712894|seal( no)?\.? ?:? ?SL34|^NO ?: SL34|^(No : )?SL3455?6|^SL34|^(Custom|Manifest|Line|Actual) Seal :$|^CUSTOM SEAL ?:$|^SEAL NO ?:$|^CONTAINER NO ?:( ABCU.*)?$|^: SL34\d+ 20' DC$/i],
   ['goods', /VALVE MATERIALS|^MACHINERY PARTS|^PARTS$|^GENERAL CARGO$|ALL DESTINATION CHARGES(?! INCLUDING)|^CONSIGNEE'S ACCOUNT|^ACCOUNT$|^\d+ PACKAGES OF /],
-  ['party', /4G LOGISTICS|DEMO-SHIPPER|AL NASER|DEMO STEEL|DBS CENTRE|NUNGAMB|TAMILNADU|POST BOX|MAKTHOOM|MUBARAK|AL NABHA|SHARJAH|RAM@|P\.O BOX|ARABIA ?21463|^INDIA ?600084|^TEL: \+966|^(CENTRE )?ROUND ABOUT|SAUDI ARABIA SAUDI|^EMAIL:$/i],
+  ['party', /4G LOGISTICS|DEMO-SHIPPER|AL NASER|DEMO STEEL|DBS CENTRE|NUNGAMB|TAMILNADU|POST BOX|MAKTHOOM|MUBARAK|AL NABHA|SHARJAH|RAM@|P\.O BOX|ARABIA ?21463|^INDIA ?600084|^TEL: \+966|^(CENTRE )?ROUND ABOUT|SAUDI ARABIA SAUDI|^EMAIL:$|^UNITED ARAB EMIRATES$/i],
   ['house', /^PLMAAJEA0+\d*$|^NSAJED\d+$/],
   ['reference', /^B\/EXP\/|^BOM\/EXP|^INV : MBL|^MBLCOPY/],
   ['job', /^CEXP\d+$/],
-  ['vessel', /^(CMA CGM|EVERGREEN MARINE|CAP SAN JUAN)( ?\/? ?(9887|310W))?$/],
+  ['vessel', /^(CMA CGM|EVERGREEN MARINE|CAP SAN JUAN)( ?\/? ?(9887|310W))?$|^\/$/],
   ['voyage', /^(9887|310W)$/],
   ['port', /^(CHENNAI \(EX|NHAVA|INMAA|JEBEL ALI|JEDDAH)|^(EMIRATES|ARAB EMIRATES|CHENNAI|MUMBAI|MADRAS\), INDIA)$/],
   ['issue', /^(CHENNAI(\/INDIA)?|MUMBAI) ?\/?28-JAN-19/],
   ['date', /^\/? ?\d{1,2}-(JAN|FEB|MAY|JANUARY)-(19|23|2019)$/],
   ['net', /^17,?000(\.0+)?( KGS?)?$/],
-  ['gross', /^(18,?000|22,?700)(\.0+)?( KGS?| K)?$/],
-  ['volume', /^(24(\.0+)?)( CBM| M3)?$|^CBM$/],
+  ['gross', /^(18,?000|22,?700)(\.0+)?( KGS?(KGS)?| K)?$/],
+  ['volume', /^(24(\.0+)?)( CBM(CBM)?| M3)?$|^CBM$/],
   ['packages', /^\d+ PACKAGES( ONLY)?$|^(125|3 PKG)$/],
   ['summary', /^125 PACKAGES \/ 18000/],
   ['digit', /^\d$/],
@@ -47,15 +49,16 @@ const KINDS = [
 ];
 /** Labels with a sample value printed behind them: label kept, value replaced. */
 const INSIDE = [
-  [/PLMAAJEA0+\d+|NSAJED\d+/, '{house}'], [/B\/EXP\/19\/0254|BOM\/EXP\S+/, '{reference}'], [/CEXP190150/, '{jobNumber}'], [/CHENNAI 28-JAN-19/, '{issuePlaceDate}'], [/28-JAN-19|17-MAY-23/, '{issueDate}'], [/16-JAN-19|16-01-2019/, '{onBoard}'], [/(?<=VESSEL )CMA CGM\/9887/, '{vesselVoyage}'], [/(?<=^AT )CHENNAI/, '{pol}'], [/(?<=G WT ?: ?)18,000\.000 KGS/, '{weightKgs}'], [/(?<=N WT ?: ?)17,000\.000 KGS/, '{netWeight}'], [/(?<=^Volume )24\.000/, '{volumeCbm}'], [/^18,000\.000K$/, '{weightKgs}'], [/\s*MTO ?\/ ?DGS.*$/, ''], [/(?<=No\.)0361537|025729N/, ''], [/(?<=Organization No\. #) ?030093/, ''], [/^Page 1 of [12]$/, 'Page {page} of {pages}'],
+  [/PLMAAJEA0+\d+|NSAJED\d+/, '{house}'], [/B\/EXP\/19\/0254|BOM\/EXP\S+/, '{reference}'], [/CEXP190150/, '{jobNumber}'], [/CHENNAI 28-JAN-19/, '{issuePlaceDate}'], [/28-JAN-19|17-MAY-23/, '{issueDate}'], [/16-JAN-19|16-01-2019/, '{onBoard}'], [/(?<=VESSEL )CMA CGM\/9887/, '{vesselVoyage}'], [/(?<=^AT )CHENNAI/, '{pol}'], [/(?<=^PAYABLE AT ?: ?)CHENNAI/, '{freightPayableAt}'], [/(?<=Place and Date of Issue )MUMBAI/, '{issuePlaceDate}'], [/(?<=G WT ?: ?)18,000\.000 KGS/, '{weightKgs}'], [/(?<=N WT ?: ?)17,000\.000 KGS/, '{netWeight}'], [/(?<=^Volume )24\.000/, '{volumeCbm}'], [/^18,000\.000K$/, '{weightKgs}'], [/\s*MTO ?\/ ?DGS.*$/, ''], [/(?<=No\.)0361537|025729N/, ''], [/(?<=Organization No\. #) ?030093/, ''], [/^Page 1 of [12]$/, 'Page {page} of {pages}'],
   [/^as agent for and on behalf of Deep Blue Ocean Line Ltd\./, 'for {issuerName}'], [/ They are available on Carrier.s website at www\.\S+/, ''],
   [/FRESA DEMO INDIA PVT\.? LTD|NAUKA LINE PTE\.? LTD\.?|FRESA DEMO( INDIA)?/, '{issuerName}'], [/FREIGHT PREPAID/, '{freightText}'], [/\(CBM ?: 24\.000/, 'CBM : {volumeNumber}'],
   [/(?<=Net W(eigh)?t\s*:\s*)17,?000.*/i, '{netWeight}'], [/(?<=NET WEIGHT[ :]*)17,?000.*/, '{netWeight}'], [/(?<=(Gross Weight|GROSS WT\.?|GROSS WEIGHT|GR\.? ?WT)\s*:?\s*)18,?000.*/i, '{weightKgs}'], [/(?<=NET WT\.? ?: ?)17,?000.*/, '{netWeight}'], [/(?<=(CBM|Volume) ?: ?)24\.000/i, '{volumeNumber}'], [/(?<=PKGS?:? ?)125( PACKAGES)?/, '{packages}'], [/(?<=Total: )125\.00/, '{piecesNumber}'],
-  [/(?<=^Service: )FCL/, '{loadType}'], [/CFR(?= Terms)/, '{incoterm}'], [/1X20' DC,?/, '{containerCountType}'],
+  [/(?<=^Service: )FCL/, '{loadType}'], [/CFR(?= Terms)/, '{incoterm}'], [/1X20' DC,?/, '{containerCountType}'], [/20' DC(?= Container-)/, '{containerType}'], [/^: (18000|22700) KGS$/, ': {weightKgs}'], [/^1(?= Container\(s\)$)/, '{containerCount}'], [/(?<=^MOVE TYPE : )FCL/, '{loadType}'],
+  [/GRACE WORLDWIDE MOVERS PVT\.LTD\./, '{issuerName}'], [/^Caribeean Cargo Agencies.*Connecions/, '{issuerName}'],
 ];
 /** Which value a cell prints, from its label. */
 const PORT = [
-  [/payable|prepaid at|paid at/i, 'freightPayableAt'], [/date/i, 'issuePlace'], [/issue|place and/i, 'issuePlace'], [/receipt|accept|pre-?carriage/i, 'placeOfReceipt'], [/loading|shipped from/i, 'pol'],
+  [/payable|prepaid at|paid at/i, 'freightPayableAt'], [/date/i, 'issuePlace'], [/issue|place and/i, 'issuePlace'], [/receipt|accept|pre-?carriage/i, 'placeOfReceipt'], [/(?<!un)loading|shipped from/i, 'pol'],
   [/discharge|unloading/i, 'pod'], [/deliver|destination|on carr|on-carr/i, 'placeOfDelivery'], [/origin/i, 'pol'],
 ];
 const PARTY = [[/notify/i, 'notify'], [/consign(ee|ed)|to order/i, 'consignee'], [/shipper|consignor|exporter/i, 'shipper']];
@@ -86,7 +89,7 @@ function split(runs, lines) {
 }
 
 function build(n) {
-  const code = `HBL_DRAFT_REPORT_FORMAT_${n}`;
+  const code = /^FG_/.test(n) ? n : `HBL_DRAFT_REPORT_FORMAT_${n}`;
   const fix = FIX[n] ?? {};
   const p = readReference(`reports/references/files/${FILES[n]}`, 0);
   const near = (r, key) => { const [y, x] = key.split('|').map(Number); return Math.abs(r.y - y) < 1.2 && Math.abs(r.x - x) < 1.2; };
@@ -104,6 +107,14 @@ function build(n) {
       r.kind = up?.kind ?? 'drop';
     }
   });
+  const head = fix.letterhead;
+  if (head) for (const r of runs) if (r.x > p.width / 2 - 5 && r.y > head.from && r.y < head.to && (['issuer', 'drop', 'port'].includes(r.kind) || /^4\d\d/.test(r.t))) r.kind = 'drop';
+  // A city that ends a printed address is part of that address, not a port of the voyage.
+  for (const r of [...runs].sort((a, b) => a.y - b.y)) if (r.kind === 'port' && !Object.keys(fix.kind ?? {}).some((k) => near(r, k)) && /^(EMIRATES|JEDDAH SAUDI ARABIA|MUMBAI|INDIA)$/.test(r.t)) {
+    const kin = /^(MUMBAI|INDIA)$/.test(r.t) ? ['issuer'] : ['party'];
+    const touching = runs.some((q) => kin.includes(q.kind) && Math.abs(q.y - r.y) > 1 && Math.abs(q.y - r.y) < r.s * 1.6 && (Math.abs(q.x - r.x) < 2 || (kin[0] === 'issuer' && Math.abs(q.x + q.w / 2 - r.x - r.w / 2) < 6)));
+    if (touching || (kin[0] === 'issuer' && r.y < p.height * 0.32 && r.x > p.width / 2)) r.kind = kin[0];
+  }
   // Column headings PREPAID and COLLECT are labels; the same word alone in a cell is a value.
   for (const r of runs) if (r.kind === 'prepaid' && runs.some((q) => q !== r && q.kind === 'prepaid' && q.t !== r.t && Math.abs(q.y - r.y) < 1)) r.heading = 1;
   for (const r of runs) if (r.heading) r.kind = undefined;
@@ -229,7 +240,8 @@ function build(n) {
   // The word stands under the heading that applies.
   const paid = out.find((f) => f.k === 'prepaidWord'); const collect = labels.filter((q) => /^collect$/i.test(q.t) && paid && q.y < paid.y && paid.y - q.y < 60).at(-1);
   if (collect) out.push(place('collectWord', collect.x, paid.y, paid.s, { items: [], depth: paid.y }, { b: 0, c: '#000000', lh: paid.lh, a: 'l' }));
-  for (const [k, x, y, mw, lim, more] of [...(fix.add ?? []), ...(EMPTY_BOXES[n] ?? [])]) out.push({ k, x, y, mw, lim, s: 8, b: 0, c: '#000000', lh: 10.7, a: 'l', ...more });
+  const headFields = head ? [['issuerName', head.x, head.name[0], 266, head.name[0] + 3, { a: 'c', s: head.name[1], b: head.name[1] > 8 ? 1 : 0 }], ['issuerAddress', head.x, head.addr[0], 266, head.addr[3], { a: 'c', s: head.addr[1], lh: head.addr[2] }]] : [];
+  for (const [k, x, y, mw, lim, more] of [...headFields, ...(fix.add ?? []), ...(EMPTY_BOXES[n] ?? [])]) out.push({ k, x, y, mw, lim, s: 8, b: 0, c: '#000000', lh: 10.7, a: 'l', ...more });
 
   const texts = labels.map((r) => {
     let t = r.t;
@@ -239,29 +251,66 @@ function build(n) {
     if (t.includes('{issuerName}') && right - r.x - r.w < 9) return { t, x: r1(r.x + r.w), y: r.y, w: r.w, s: r.s, ...(r.b ? { b: 1 } : {}), c: r.c, a: 'r', mw: r1(Math.max(r.w, r.x + r.w - wallLeft(r.x, r.y - r.s, r.y) - 3)) };
     return { t, x: r.x, y: r.y, w: r.w, s: r.s, ...(r.b ? { b: 1 } : {}), c: r.c, ...(mw ? { mw } : {}) };
   });
+  texts.unshift(...(fix.under ?? []).map((q) => ({ w: 0, ...q })));
   texts.push(...(fix.side ?? []).map((q) => ({ w: 0, s: 7, c: '#000000', turn: 90, ...q })));
   // The largest picture in the upper half is the carrier's logo.
   const pic = p.images.filter((i) => i.y < p.height * 0.35 && i.h < 200 && i.w > 40).sort((a, b) => b.w * b.h - a.w * a.h)[0];
-  const logo = pic ? { x: pic.x, y: pic.y, w: pic.w, h: pic.h } : null;
+  const logo = fix.logo ?? (pic ? { x: pic.x, y: pic.y, w: pic.w, h: pic.h } : null);
+  texts.push(...(fix.print ?? []));
   if (logo && !out.some((f) => f.k === 'issuer' || (f.k === 'issuerName' && f.y < p.height * 0.35)) && !texts.some((q) => q.y < p.height * 0.35 && q.t.includes('{issuerName}'))) {
     const y = r1(logo.y + logo.h / 2 + 4); const mid = logo.x + logo.w / 2;
     const own = { t: '{logoName}', y, s: 13, b: 1, c: '#000000' };
     // Beside a small logo in the corner there is room for a long name.
-    if (logo.x < 60) texts.push({ ...own, x: logo.x, w: logo.w, mw: Math.max(logo.w, 200) });
+    if (logo.x < 60) texts.push({ ...own, x: logo.x, w: logo.w, mw: Math.max(logo.w, fix.nameWidth ?? 200) });
     else texts.push({ ...own, x: logo.x, w: logo.w, a: 'c', mw: r1(Math.max(logo.w, Math.min(230, 2 * Math.min(p.width - 20 - mid, mid - wallLeft(mid, y - 13, y) - 4)))) });
   }
+  // The bars of the sample's number are replaced by the live one.
+  const bars = p.rects.filter((q) => q.w < 4 && q.h > 8 && q.h < 30 && q.y < p.height * 0.12);
+  const barcode = bars.length > 12 ? { x: r1(Math.min(...bars.map((q) => q.x))), y: bars[0].y, w: r1(Math.max(...bars.map((q) => q.x + q.w)) - Math.min(...bars.map((q) => q.x))), h: bars[0].h } : undefined;
+  if (barcode) {
+    p.rects = p.rects.filter((q) => !bars.includes(q));
+    // The thinnest bars are read as lines.
+    p.lines = p.lines.filter((l) => !(l.x1 === l.x2 && Math.abs(l.y1 - barcode.y) < 1 && Math.abs(l.y2 - barcode.y - barcode.h) < 1));
+  }
   const face = {
-    code, w: p.width, h: p.height, letterBottom: 0, letter: null, logo, foot: { top: p.height + 10, bottom: p.height + 10, pinned: true },
+    code, ...(barcode ? { barcode } : {}), w: p.width, h: p.height, letterBottom: 0, letter: null, logo, foot: { top: p.height + 10, bottom: p.height + 10, pinned: true },
     rects: p.rects.map((q) => [q.x, q.y, q.w, q.h, q.c]), lines: p.lines.map((l) => [l.x1, l.y1, l.x2, l.y2, l.w, l.c]),
     texts, fields: out.map((f) => ({ k: f.k, x: f.x, y: f.y, mw: f.mw, s: f.s, ...(f.b ? { b: 1 } : {}), c: f.c, a: f.a, n: 1, lh: f.lh, cap: 99, lim: f.lim, fit: 1 })), tables: [],
   };
   return { face, missing: fields.filter((f) => f.missing).map((f) => f.missing) };
 }
 
-const SAMPLE = /[Ff][Rr][Ee][Ss][Aa]|PLMAA|NSAJED|CEXP|B\/EXP|BOM\/|4G |CMA CGM|CHENNAI|MUMBAI|JEBEL|JEDDAH|\bRAM@|DUBAI|MBLCOPY|\d{2}-[A-Z]{3}-\d{2}|\d,\d{3}\.\d|24\.0+|SHARJAH|EVERGREEN|\bTNS\b|ABCU|TTNU|SL34|MTO ?\/|\b125\b|ONE HUNDRED|NAUKA|TRANSNATIONAL|\bINDIA\b|04-233/;
+/** The container list on the second page. */
+function buildSheet(n) {
+  const s = SHEETS[n];
+  const p = readReference(`reports/references/files/${FILES[n]}`, 1);
+  const [hTop, hBot] = s.head;
+  const live = Object.entries(s.fields ?? {}).map(([key, [k, mw]]) => { const [y, x] = key.split('|').map(Number); return { k, x, y, mw, s: s.s, c: '#000000', a: 'l', n: 1, lh: 10.7, cap: 99, lim: y + 3, fit: 1 }; });
+  const labels = p.runs.filter((r) => r.y < hBot && !live.some((f) => Math.abs(f.y - r.y) < 1 && Math.abs(f.x - r.x) < 1)).map((r) => ({ t: r.words.map((w) => w.t).join(' '), x: r.x, y: r.y, w: r1(r.words.at(-1).e - r.x), s: r.s, ...(r.b ? { b: 1 } : {}), c: r.c }));
+  const ink = [0.5, '#000000'];
+  const lines = p.lines.filter((l) => (l.y2 <= hBot + 0.3 && l.y1 <= hBot) || (s.border && l.y2 > 820));
+  return {
+    code: `HBL_DRAFT_REPORT_FORMAT_${n}_CONTAINERS`, w: p.width, h: p.height, letterBottom: 0, letter: null, logo: null, foot: { top: p.height - 22, bottom: p.height - 20, pinned: true }, rects: [],
+    lines: lines.map((l) => [l.x1, l.y1, l.x2, l.y2, l.w, l.c]), texts: labels.filter((q) => q.y < hTop), fields: live,
+    tables: [{
+      k: 'charges', x0: s.cols[0][1], x1: s.cols.at(-1)[2], hTop, hBot, bot: hBot + s.row + s.sum.h, head: labels.filter((q) => q.y > hTop),
+      cols: s.cols.map(([k, x0, x1, a, pad]) => ({ k, h: labels.filter((q) => q.y > hTop).find((q) => q.x >= x0 && q.x < x1)?.t ?? '', x0, x1, a, p: pad, s: s.s, c: '#000000' })),
+      sum: { h: s.sum.h, b: 1, s: s.s, label: 'TOTAL', lx: s.sum.lx, cols: s.cols.map((c) => c[5]), ...(s.sum.v ? { v: 1, rule: 1 } : {}) },
+      row: { h: s.row, rule: s.rule ? ink : null, v: null, end: ink },
+    }],
+  };
+}
+
+const SAMPLE = /[Ff][Rr][Ee][Ss][Aa]|PLMAA|NSAJED|CEXP|B\/EXP|BOM\/|4G |CMA CGM|CHENNAI|MUMBAI|JEBEL|JEDDAH|\bRAM@|DUBAI|MBLCOPY|\d{2}-[A-Z]{3}-\d{2}|\d,\d{3}\.\d|24\.0+|SHARJAH|EVERGREEN|\bTNS\b|ABCU|TTNU|SL34|MTO ?\/|\b125\b|ONE HUNDRED|NAUKA|TRANSNATIONAL|\bINDIA\b|04-233|98841|GRACE|725291|634407|1152370|1054146|\b18000\b|\b22700\b|20' DC|40' FLAT|\b2019\b|Need to be|NIL MARKS|Coleman|esseshipping|: null|Carib/;
 fs.mkdirSync(OUT, { recursive: true });
 let bad = 0;
-fs.writeFileSync(`${OUT}/${HAND.code}.json`, `${JSON.stringify(HAND)}\n`);
+fs.mkdirSync(SHEET_OUT, { recursive: true });
+for (const n of Object.keys(SHEETS)) {
+  const sheet = buildSheet(n);
+  if (SAMPLE.test(JSON.stringify([sheet.texts, sheet.tables]))) { bad += 1; console.log('FAIL sheet', n); } else fs.writeFileSync(`${SHEET_OUT}/HBL_DRAFT_REPORT_FORMAT_${n}.json`, `${JSON.stringify(sheet)}\n`);
+}
+for (const face of [HAND, ...SCANS]) fs.writeFileSync(`${OUT}/${face.code}.json`, `${JSON.stringify(face)}\n`);
+fs.writeFileSync(`${SHEET_OUT}/HBL_DRAFT_REPORT_FORMAT_122.json`, `${JSON.stringify(ANNEXURE)}\n`);
 for (const n of Object.keys(FILES)) {
   if (process.argv[2] && process.argv[2] !== n) continue;
   try {

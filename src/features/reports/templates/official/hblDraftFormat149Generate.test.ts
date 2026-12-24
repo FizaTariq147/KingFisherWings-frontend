@@ -88,7 +88,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_149 dedicated dynamic generate', () => {
   });
 
   it(
-    'generates live multimodal BL with growing wrap, KingFisher footer and no Fresa demo',
+    'generates live multimodal BL with growing wrap, the organization name and no Fresa demo',
     { timeout: 90000 },
     async () => {
       fs.mkdirSync(OUT, { recursive: true });
@@ -116,7 +116,6 @@ describe('HBL_DRAFT_REPORT_FORMAT_149 dedicated dynamic generate', () => {
       expect(text).toMatch(/MSKU1490001/);
       expect(text).toMatch(/DESTINATION CHARGES/i);
       expect(text).toMatch(/Zayan Logistics/);
-      expect(text).toMatch(/KingFisher Wings/i);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(/4G LOGISTICS/i);
       expect(text).not.toMatch(/PLMAAJEA/i);

@@ -72,7 +72,7 @@ export function buildCatalogueValues(data: AccountsPdfData): AccountsValues {
       shipperName: party(own.blocks.shipper), consigneeName: party(consignee), notifyName: party(own.blocks.notify), client: t.billToName ?? '', consignee1: consignee[1] ?? '', consignee2: consignee[2] ?? '', consignee3: consignee.slice(3).join(', '),
       contSeals: (crowded ? runningList : cargo.map((r) => r.contSeal)).filter(Boolean).join('\n'), companyEmail: data.companyEmail?.trim() ?? '', container: containers[0] ?? '', sealNo: seals.join(', '), type: t.containerType ?? '',
       mawb: master, flightDate: join([t.vesselFlight, t.etd], ' '), insurance: data.insurance ?? '', handling: data.handling ?? '', declaredCarriage: data.declaredCarriage ?? '', declaredCustoms: data.declaredCustoms ?? '', executedAt: data.executedAt ?? '', executedOn: data.executedOn ?? '',
-      totalPackages: count && `TOTAL : (${count}) PACKAGES ONLY`, weightLetter: unit.slice(0, 1), chargeableNumber: '',
+      totalPackages: count && `TOTAL : (${count}) PACKAGES ONLY`, weightLetter: unit.slice(0, 1), chargeableNumber: three(num(data.chargeableWeight)),
       // The sentence confirms a receipt, so it prints only for the amount actually received.
       collected: t.advance && num(t.advance) ? `we here by clarify that an amount (${t.currencyCode}) ${t.advance} has been collected from consignee towards import consignement in respect of the above mention goods` : '',
     },

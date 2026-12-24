@@ -113,8 +113,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_127 measured generate', () => {
       expect(text).toMatch(/Zayan Logistics/);
       expect(text).toMatch(/TEL:\s*\+971541266616/i);
       expect(text).toMatch(/EMAIL:\s*oliviacontentmarketing@gmail\.com/i);
-      // Signature: org company name only in green (no "For …"; pin IFE wiped).
-      expect(text).not.toMatch(/For\s+Zayan Logistics/i);
+      // Signature line as on the official form, with the live company.
+      expect(text).toMatch(/For\s+Zayan Logistics/i);
       expect(text).not.toMatch(/For\s+IFE/i);
       expect(text).toMatch(/CMA CGM/);
       expect(text).toMatch(/9807/);
@@ -124,7 +124,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_127 measured generate', () => {
       expect(text).toMatch(/VALVE MATERIALS/);
       expect(text).toMatch(/18,?000\.000\s*KGS/i);
       expect(text).toMatch(/3\s*\(\s*THREE\s*\)/i);
-      expect(text).toMatch(/\bFCL\b/);
+      // The record names no load type, so none is printed.
+      expect(text).not.toMatch(/\bFCL\b/);
       expect(text).not.toMatch(/Printed By\s*:/i);
       expect(text).not.toMatch(/DEMO-SHIPPER/i);
       expect(text).not.toMatch(/DEMO STEEL/i);
@@ -138,8 +139,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_127 measured generate', () => {
       const ops = await page.getOperatorList();
       const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
       const imageOps = ops.fnArray.filter((fn) => fn === OPS.paintImageXObject).length;
-      // Form underlay + logoUrl.
-      expect(imageOps, 'form underlay + logoUrl must paint images').toBeGreaterThanOrEqual(2);
+      expect(imageOps, 'the form is drawn, so the logo is the only image').toBe(1);
 
       await doc.destroy();
     },

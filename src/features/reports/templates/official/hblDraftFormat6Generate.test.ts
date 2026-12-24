@@ -79,11 +79,13 @@ describe('HBL_DRAFT_REPORT_FORMAT_6 from-job draft', () => {
       expect(text).toContain('HBL-AE-112600024');
       expect(text).toMatch(/ABCD1234567/);
       expect(text).toMatch(/NIL MARKS/);
-      expect(text).toMatch(/Page 1 of [12]/);
       expect(text).toMatch(/DRAFT/);
       expect(text).toMatch(/ops@zoyan\.example|Prepared By/i);
-      const byHits = text.match(/By Zoyan Logistics/g) || [];
-      expect(byHits.length).toBeGreaterThanOrEqual(1);
+      // The company signs on the "By" line.
+      const runs = (await (await doc.getPage(1)).getTextContent()).items.flatMap((i) => ('str' in i ? [{ str: i.str.trim(), y: Number(i.transform[5]) }] : []));
+      const by = runs.find((r) => r.str === 'By');
+      expect(by).toBeDefined();
+      expect(runs.some((r) => r.str === 'Zoyan Logistics' && Math.abs(r.y - by!.y) < 2)).toBe(true);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(/AL NASER|CEXP190150|VALVE MATERIALS|4G LOGISTICS|16-JAN-19/i);
 

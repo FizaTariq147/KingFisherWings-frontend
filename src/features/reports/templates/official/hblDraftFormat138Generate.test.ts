@@ -411,7 +411,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_138 measured generate', () => {
   );
 
   it(
-    'unbound preview never leaks Fresa demo party / BL / cargo values, Consol Number, Delivery Agent stack or null',
+    'unbound preview never leaks Fresa demo party / BL / cargo values, Delivery Agent stack or null',
     { timeout: 90000 },
     async () => {
       const generated = await generateCatalogLayoutPdf(
@@ -431,7 +431,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_138 measured generate', () => {
       expect(text).toMatch(/AS CARRIER/);
       expect(text).not.toMatch(/Printed By/i);
       expect(text).not.toMatch(
-        /4G LOGISTICS|AL NASER|PLMAAJEA|FRESA DEMO|USER@|CEXP190150|Consol Number|MAKTHOOM|CMA CGM|JEBEL ALI|CHENNAI \(EX|VALVE MATERIALS|ALL DESTINATION|04-2339876|\bnull\b/i,
+        /4G LOGISTICS|AL NASER|PLMAAJEA|FRESA DEMO|USER@|CEXP190150|MAKTHOOM|CMA CGM|JEBEL ALI|CHENNAI \(EX|VALVE MATERIALS|ALL DESTINATION|04-2339876|\bnull\b/i,
       );
       expect(text.toLowerCase()).not.toContain('fresa');
       await doc.destroy();
