@@ -5,6 +5,7 @@ import {
   type InvoiceFormatPdfData,
 } from './invoiceFormatToInvoicePdfModel';
 import { formatReportLayoutDate } from './formatReportLayoutDate';
+import { isMyReportPlain, withMyReportValues } from '../myReports/myReportPlain';
 
 type Kv = { k: string; v: string };
 
@@ -547,5 +548,7 @@ export function mergeInvoiceFormatDemo(
   if (entityBound && !data.companyEmail?.trim()) branding.email = data.companyEmail || '';
   if (entityBound && !data.companyPhone?.trim()) branding.phone = data.companyPhone || '';
 
-  return { ...layout, demo, branding, name: scrub(layout.name) || layout.name };
+  const result = { ...layout, demo, branding, name: scrub(layout.name) || layout.name };
+  // MY REPORTS entries without a reference print live values or nothing, never the stored sample.
+  return isMyReportPlain(layout.code) ? withMyReportValues(layout, result, data.myReportForms?.[0]) : result;
 }

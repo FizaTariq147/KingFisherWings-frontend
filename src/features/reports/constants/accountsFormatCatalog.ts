@@ -3,6 +3,7 @@
  * Exact catalog names — layouts refined when sample PDF links are shared.
  */
 import { catalogRowsMatchSearch } from '../utils/reportCatalogSearch';
+import { isRetiredAccountsFormatCode } from '../utils/retiredAccountsFormatCatalog';
 import { listAccountsFormatUiLayouts } from '../data/accountsFormatUiLayouts';
 import { REMAINING_FORMAT_CATALOG } from './remainingFormatCatalog.generated.ts';
 
@@ -256,7 +257,7 @@ export function getAccountsFormatSpec(code: string): AccountsFormatSpec | undefi
 }
 
 export function listAccountsFormats(): AccountsFormatSpec[] {
-  return ALL_ACCOUNTS_FORMATS.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+  return ALL_ACCOUNTS_FORMATS.filter((row) => !isRetiredAccountsFormatCode(row.code)).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
 export function resolveAccountsFormatDisplayName(code: string, fallbackName: string): string {

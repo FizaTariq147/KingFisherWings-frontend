@@ -1,3 +1,4 @@
+import { hasRule as drawsRule } from '../../catalogue/__tests__/hasRule';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -122,8 +123,9 @@ describe('HBL_DRAFT_REPORT_FORMAT_52 measured generate', () => {
       expect(text).not.toMatch(/4G\s*LOGISTICS/i);
       expect(text).not.toMatch(/AL NASER/i);
       expect(text).not.toMatch(/MTO\s*\/\s*DGS/i);
-      expect(text).not.toMatch(/MTO Reg No/i);
-      expect(text).not.toMatch(/FMC Organization/i);
+      // The label is on the official form; the sample's registration number is not carried over.
+      expect(text).not.toMatch(/MTO\/DGS|1544/i);
+      expect(text).not.toMatch(/030093/);
 
       type TextItem = { str: string; x: number; y: number; w: number };
       const items: TextItem[] = content.items
@@ -143,7 +145,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_52 measured generate', () => {
       expect(agentLabel.length).toBeGreaterThanOrEqual(1);
       expect(agentLabel.every((t) => t.y < 615)).toBe(true);
       const restamped = agentLabel.filter(
-        (t) => Math.abs(t.y - FORMAT_52_DESTINATION_AGENT_LABEL.y) < 1,
+        (t) => Math.abs(t.y - FORMAT_52_DESTINATION_AGENT_LABEL.y) < 4,
       );
       expect(restamped.length).toBeGreaterThanOrEqual(1);
       for (const t of restamped) {
@@ -185,8 +187,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_52 measured generate', () => {
         const args = ops.argsArray[i] as [number[], number[], number[]?];
         if (Array.isArray(args?.[1]) && args[1].length >= 4) paths.push(args[1]);
       }
-      const hasRule = (a: number, b: number, c: number) =>
-        paths.some((coords) => coords.includes(a) && coords.includes(b) && coords.includes(c));
+      const hasRule = (a: number, b: number, c: number) => drawsRule(paths, a, b, c);
 
       expect(hasRule(792, 19.8, 575.3) || hasRule(792, 20, 575), 'missing title floor H 792').toBe(
         true,

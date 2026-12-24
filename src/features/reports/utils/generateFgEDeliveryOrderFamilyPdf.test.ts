@@ -97,7 +97,7 @@ describe('generateFgEDeliveryOrderFamilyPdf', () => {
       {
         gen: generateFgEDeliveryOrderSeaFormat1Pdf,
         code: FG_E_DELIVERY_ORDER_SEA_FORMAT_1_CODE,
-        extra: [/ELECTRONIC DELIVERY ORDER/, /Arrival date/, /Joint Tank Services/, /no signature is required/i],
+        extra: [/ELECTRONIC DELIVERY ORDER/, /Arrival date/, /Tanks to be returned to/, /no signature is required/i],
       },
       {
         gen: generateFgExportDeliveryOrderPdf,

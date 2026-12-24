@@ -8,6 +8,9 @@
  "AR_AGING_SUMMARY_REPORT_FORMAT": {
   "kind": "arAging"
  },
+ "BANK_CASH_BOOK_SUMMARY_LIST_REPORT_FORMAT": {
+  "kind": "bankCashSummary"
+ },
  "GL_LISTING_SORT_BY_CUSTOMER_CODE_VOUCHER_REPORT_FORMAT": {
   "kind": "glListing"
  },
@@ -37,7 +40,8 @@
   "kind": "arOpen"
  },
  "OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES": {
-  "kind": "arOpen"
+  "kind": "arOpen",
+  "asApproved": true
  },
  "PAYMENT_VOUCHER_REPORT_FORMAT_1": {
   "kind": "payment",
@@ -49,7 +53,8 @@
  },
  "PAYMENT_VOUCHER_REPORT_FORMAT_3": {
   "kind": "payment",
-  "rowsFrom": "party"
+  "rowsFrom": "party",
+  "local": true
  },
  "PAYMENT_VOUCHER_REPORT_FORMAT_4_VIETNAM": {
   "kind": "payment",

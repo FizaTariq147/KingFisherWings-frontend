@@ -13,6 +13,7 @@ import type { ReportFamily, ReportTemplate } from '../types/reportCatalog.types'
 import { reportContextLabel, reportFamilyLabel } from '../types/reportCatalog.types';
 import { metaToTemplate } from '../utils/normalizeReportCatalog';
 import { isInvoiceDuplicateCatalogCode } from '../utils/invoiceDuplicateCatalog';
+import { isRetiredAccountsFormatCode } from '../utils/retiredAccountsFormatCatalog';
 import { reportFamilyAllowed } from '../utils/reportModuleAccess';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -814,8 +815,8 @@ export default function ReportCatalogPage() {
       );
     }
 
-    // Codes listed once under Invoice Formats still open from their own links.
-    const unlisted = isInvoiceDuplicateCatalogCode(selectedCode)
+    // Codes that are no longer listed still open from their own links.
+    const unlisted = isInvoiceDuplicateCatalogCode(selectedCode) || isRetiredAccountsFormatCode(selectedCode)
       ? findRegisteredFormatCatalogEntry(selectedCode)
       : undefined;
     if (unlisted) {

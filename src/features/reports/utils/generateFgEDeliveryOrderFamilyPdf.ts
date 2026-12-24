@@ -42,17 +42,8 @@ const TITLE_SIZE = 14;
 const LABEL_W = 98;
 const COL_GAP = 8;
 
-const TANK_RETURN_LINES = [
-  'Tanks to be returned to Joint Tank Services (FZC) LLC',
-  'P.O.Box: 360',
-  'Sohar Free Zone,',
-  'Sultanate of Oman',
-  'Email: ops.sohar@jts.ae',
-  'Web: www.jts.ae',
-  'Tel: +968 26802949/Mob: +968 95919632/ Fax: +968 26803124',
-  'Ext: 302',
-  'Location map: https://goo.gl/maps/ZNAPAqLd6s4nPbrS9',
-] as const;
+/** The Fresa sample names its own tank depot here; the depot is written in by the user. */
+const TANK_RETURN_LINES = ['Tanks to be returned to :'] as const;
 
 const EXPORT_SOUND_NOTE = [
   'Note : PLS CHECK & TAKE THE SOUND CONDITION CONTAINER',

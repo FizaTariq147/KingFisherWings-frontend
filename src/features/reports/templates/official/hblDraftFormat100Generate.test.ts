@@ -177,7 +177,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_100 measured generate', () => {
       const titleOrg = items.filter(
         (t) => /Zayan Logistics/i.test(t.str) && t.y >= 760 && t.y <= 800,
       );
-      expect(titleOrg.length).toBe(0);
+      // The official form names the issuer under the title.
+      expect(titleOrg.length).toBe(1);
 
       // FOR PORT-TO-PORT must sit above H 760.5 (not collapsed into the rule).
       const portCombined = items.filter((t) =>

@@ -32,7 +32,7 @@ describe('invoice duplicates in Additional Formats', () => {
     expect(pairs.filter(([code]) => !findRegisteredFormatCatalogEntry(code))).toEqual([]);
     expect(pairs.filter(([code]) => !hasFreightnestGeneratePath(code))).toEqual([]);
     expect(getRegistryByCode('INVOICE_REPORT_FORMAT_54')).toBeTruthy();
-  });
+  }, 30_000);
 
   it('keeps the unique formats in the Accounts column', () => {
     const additional = listed

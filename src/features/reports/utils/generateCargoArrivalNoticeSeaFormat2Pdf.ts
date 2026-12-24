@@ -5,6 +5,7 @@ import { resolveCommercialPdfLogoUrl } from '../constants/reportBranding.constan
 import { getArrivalNoticeFormatUiLayout } from '../data/arrivalNoticeFormatUiLayouts';
 import { resolveReportOrgChrome } from './resolveReportOrgChrome';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import { liveAmountWords, liveTaxRate } from './arrivalNoticeLiveTax';
 
 export const CARGO_ARRIVAL_NOTICE_SEA_FORMAT2_CODE =
   'CARGO_ARRIVAL_NOTICE_SEA_FORMAT_2';
@@ -300,7 +301,7 @@ function buildChargeRows(data: InvoiceFormatPdfData): ChargeRow[] {
         amountQty: amount || '0.00',
         currencyAmount: amount || '0.00',
         taxable: amount || '0.00',
-        tax: taxAmt ? 'GST18' : '',
+        tax: liveTaxRate(amount, taxAmt),
         taxAmount: taxAmt || '0.00',
         total: formatMoney(totalN || parseNum(amount)),
       } satisfies ChargeRow;
@@ -559,8 +560,9 @@ export async function generateCargoArrivalNoticeSeaFormat2Pdf(
   const grandTotal = chargeRows.reduce((s, r) => s + parseNum(r.total), 0);
   const taxTotal = chargeRows.reduce((s, r) => s + parseNum(r.taxAmount), 0);
   const remarks = safePdfText(data.remarks || '', '').trim();
-  const amountWords =
-    safePdfText(demo?.words || '', '').trim() ||
+  const amountWords = data.entityBound
+    ? liveAmountWords(grandTotal, data.currencyCode)
+    : safePdfText(demo?.words || '', '').trim() ||
     (grandTotal > 0 && !data.entityBound
       ? 'Rupee Two Hundred Sixty-Five and PAISA Fifty Only'
       : '');
@@ -940,7 +942,7 @@ export async function generateCargoArrivalNoticeSeaFormat2Pdf(
       color: INK,
     });
     y -= 11;
-    page.drawText('GST18', {
+    page.drawText(data.entityBound ? 'VAT' : 'GST18', {
       x: MARGIN_X + contentW - 120,
       y,
       size: BODY,

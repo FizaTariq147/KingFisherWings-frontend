@@ -19,7 +19,7 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
     ).toBe(true);
     expect(
       isArrivalNoticeSeaMeasuredDuplicateCode('CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_27'),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       isArrivalNoticeSeaMeasuredDuplicateCode(
         'SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420',
@@ -49,7 +49,7 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
     ).toBe(true);
     expect(
       isArrivalNoticeSeaMeasuredDuplicateCode('FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3'),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       isArrivalNoticeSeaMeasuredDuplicateCode(
         'FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT3_RPM_REF_1322',
@@ -124,7 +124,7 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
     );
     expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_FORMAT1_RPM_REF_446')).toBe(false);
     expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_FORMAT2_RPM_REF_592')).toBe(false);
-    expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_27')).toBe(false);
+    expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_RPM_REF_27')).toBe(true);
     expect(codes.has('SEA_ARRIVAL_NOTICE_FCL_VIETNAM_RPM_REF_420')).toBe(false);
     expect(codes.has('SEA_ARRIVAL_NOTICE_LCL_VIETNAM_RPM_REF_422')).toBe(false);
     expect(codes.has('FG_ARRIVAL_NOTICE_RPM_REF_399')).toBe(false);
@@ -132,7 +132,7 @@ describe('arrivalNoticeSeaMeasuredDuplicateCatalog', () => {
     expect(codes.has('FG_ARRIVAL_NOTICE_FORMAT3_RPM_REF_893')).toBe(false);
     expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_RPM_REF_233')).toBe(false);
     expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_FORMAT1_RPM_REF_553')).toBe(false);
-    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3')).toBe(false);
+    expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT_3')).toBe(true);
     expect(codes.has('FG_CARGO_ARRIVAL_NOTICE_SEA_FORMAT3_RPM_REF_1322')).toBe(false);
     expect(codes.has('CARGO_ARRIVAL_NOTICE_AIR_WITHOUT_CHARGES_RPM_REF_363')).toBe(false);
     expect(codes.has('CARGO_ARRIVAL_NOTICE_SEA_WITHOUT_CHARGES_RPM_REF_251')).toBe(false);

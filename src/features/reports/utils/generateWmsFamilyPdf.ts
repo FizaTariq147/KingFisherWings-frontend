@@ -160,7 +160,8 @@ export function resolveWmsFaceProfile(code: string): WmsFaceProfile | null {
   const blocks = layout?.blocks || [];
   const types = blocks.map((b) => b.type);
 
-  const titleRaw = scrubFresa(titleBlock?.text) || defaultTitle(kind, formatNumber, key);
+  // The official page prints its own sample number in the title; the live number stands in the ASN No. row.
+  const titleRaw = scrubFresa(titleBlock?.text)?.replace(/\s*(ASN No\.?\s*[-:]?\s*)?ASN\/0{2,}\d+/i, '').trim() || defaultTitle(kind, formatNumber, key);
   // Ensure report formats stay distinct even when pin title text repeats / collapses.
   let title =
     /REPORT_FORMAT_(\d+)/i.test(key) && !/FORMAT\s+\d+/i.test(titleRaw)

@@ -56,7 +56,7 @@ export const FINANCE = {
   },
   JOURNAL_VOUCHER_REPORT_FORMAT_2: {
     ...web, kind: 'journal', head: [144.5, 155], end: 277.5, rowH: 10.7, cols: 'account narration currency fcy exRate debit credit', sum: { label: 'Total', h: 10.7, lx: 212, box: 1 },
-    f: { '83|185': { t: 'JOURNAL VOUCHER - {voucherNo}', a: 'c' }, '101|128': { k: 'voucherNo', mw: 225 }, '101|409': { k: 'dateStatus', mw: 160 }, '111|128': { k: 'party', mw: 225 }, '121|128': { k: 'narration', mw: 225, cap: 3 }, '288|120.6': { k: 'remarks', pre: ': ', mw: 440 } }, dropAt: ['130|128', '139|128'],
+    f: { '83|185': { t: 'JOURNAL VOUCHER - {voucherNo}', a: 'c' }, '101|128': { k: 'voucherNo', mw: 225 }, '101|409': { k: 'dateStatus', mw: 160 }, '111|128': { k: 'party', mw: 225 }, '121|128': { k: 'narration', mw: 225, cap: 3 }, '288|120.6': { k: 'remarks', mw: 440 } }, dropAt: ['130|128', '139|128'],
   },
   OUTSTANDING_LETTER_REPORT_FORMAT_1_OUTSTANDING_LETTER: { ...web, kind: 'arOpen', head: [255, 266.5], end: 'words', rowH: 10.7, letterBottom: 82, cols: 'date voucher branch narration amount os running days', letter: 25 },
   OUTSTANDING_LETTER_REPORT_FORMAT_2_OUTSTANDING_LETTER_JASPER: { box: 1, image: 1, footTop: 543, footBottom: 575, kind: 'arOpen', paren: 1, head: [211, 223.5], end: 'words', rowH: 12, cols: 'date voucher narration amount os running days', letter: 24 },
@@ -65,7 +65,8 @@ export const FINANCE = {
     letterBottom: 82, headText: ['Date', 'Voucher No', 'Narration', '0 to 30', '30\nto\n60', '60 to 90', '90 to 120', '120\nto\n150', '150\nAbove', 'Unmatched\nCr', 'O/S\nAmount', 'Running\nTotal', 'Aging'],
   },
   OUTSTANDING_LETTER_REPORT_FORMAT_4_OUTSTANDING_LETTER_WITH_BL_DETAILS: { ...web, kind: 'arOpen', head: [252, 273], end: 'words', rowH: 10.7, letterBottom: 82, cols: 'date voucher pol master house refNo amount os running days', letter: 23 },
-  OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES: { ...web, kind: 'arOpen', head: [255, 275.5], end: 'words', rowH: 10.7, letterBottom: 82, cols: 'date voucher branch narration amount os running days', letter: 25 },
+  // Listed under Invoices: its face and data stay as approved.
+  OUTSTANDING_LETTER_REPORT_FORMAT_5_OUTSTANDING_LETTER_WITH_INVOICES: { ...web, keepUnder: 1, asApproved: 1, kind: 'arOpen', head: [255, 275.5], end: 'words', rowH: 10.7, letterBottom: 82, cols: 'date voucher branch narration amount os running days', letter: 25 },
   PAYMENT_VOUCHER_REPORT_FORMAT_1: {
     ...web, kind: 'payment', rowsFrom: 'allocations', letterBottom: 64, head: [164.5, 175], end: 217, rowH: 10.7, cols: 'description job amount',
     f: { '83|200': { t: '{voucherTitle} - {voucherNo}', a: 'c' }, '101|126': { k: 'party', mw: 200 }, '101|406': { k: 'voucherNo', mw: 165 }, '111|126': { k: 'date', mw: 200 }, '111|406': { k: 'bankAccount', mw: 165 }, '139|126': { k: 'methodRef', mw: 200 }, '139|406': { k: 'jobNumber', mw: 165 }, '149|126': { k: 'client', mw: 195 }, '149|406': { k: 'referenceNo', mw: 165 }, '160|126': { k: 'narration', mw: 440 }, '228|293': { k: 'totalWords', a: 'r', xr: 489, mw: 450 }, '228|544': { k: 'total', a: 'r', xr: 576, mw: 80 }, '290|96': { t: '( {preparedBy} )', a: 'c' } }, dropAt: ['129|406'],
@@ -77,13 +78,13 @@ export const FINANCE = {
     headWords: { 'Amount INR': 'Amount {currencyCode}' },
   },
   PAYMENT_VOUCHER_REPORT_FORMAT_3: {
-    ...web, kind: 'payment', rowsFrom: 'party', letterBottom: 64, head: [164.5, 184.5], end: 226.5, rowH: 10.7, cols: 'description job amount',
+    ...web, kind: 'payment', rowsFrom: 'party', local: 1, letterBottom: 64, head: [164.5, 184.5], end: 226.5, rowH: 10.7, cols: 'description job amount',
     f: { '83|200': { t: '{voucherTitle} - {voucherNo}', a: 'c' }, '101|128': { k: 'party', mw: 215 }, '101|409': { k: 'voucherNo', mw: 165 }, '111|128': { k: 'dateStatus', mw: 215 }, '111|409': { k: 'date', mw: 165 }, '121|128': { k: 'bankAccount', mw: 215 }, '121|409': { k: 'methodRef', mw: 165 }, '149|128': { k: 'jobNumber', mw: 215 }, '149|409': { k: 'client', mw: 165 }, '160|128': { k: 'referenceNo', mw: 215 }, '160|409': { k: 'narration', mw: 165 }, '237|293': { k: 'totalWords', a: 'r', xr: 489, mw: 450 }, '237|544': { k: 'total', a: 'r', xr: 576, mw: 80 }, '329|96': { t: '( {preparedBy} )', a: 'c' } }, dropAt: ['139|128'],
     swap: 1, more: [{ k: 'charges', cols: 'voucher date ref description drcr currency fcy amount', box: 1, head: [242.5, 253.5], end: 254, rowH: 10.7 }],
   },
   PAYMENT_VOUCHER_REPORT_FORMAT_4_VIETNAM: {
     ...web, kind: 'payment', rowsFrom: 'party', noTable: 1, noLetter: 1,
-    f: { '29|428': { t: 'Mã số thuế: {vatNo}', a: 'c' }, '41|434': { t: 'Tax code: {vatNo}', a: 'c' }, '58|17': { t: '{companyName}' }, '82|17': { k: 'companyAddress', block: 1, mw: 340, n: 4 }, '185|494': { k: 'blank' }, '209|494': { k: 'voucherNo', pre: ': ', mw: 82 }, '229|494': { k: 'total', pre: ': ', mw: 82 }, '242|494': { k: 'total', pre: ': ', mw: 82 },
+    f: { '29|428': { t: 'Mã số thuế: {vatNo}', a: 'c' }, '41|434': { t: 'Tax code: {vatNo}', a: 'c' }, '58|17': { t: '{companyName}' }, '82|17': { k: 'companyAddress', block: 1, mw: 340, n: 4 }, '185|494': { k: 'blank', pre: ': ' }, '209|494': { k: 'voucherNo', pre: ': ', mw: 82 }, '229|494': { k: 'total', pre: ': ', mw: 82 }, '242|494': { k: 'total', pre: ': ', mw: 82 },
       '230|149': { t: '{dateVi}', a: 'c' }, '242|168': { t: 'Date : {dateLong}', a: 'c' }, '263|216': { k: 'party', pre: ':\u00a0\u00a0', mw: 355 }, '288|229': { k: 'partyAddress', mw: 340 }, '301|216': { k: 'narration', pre: ':\u00a0\u00a0', mw: 355 }, '314|216': { k: 'jobNumber', pre: ':\u00a0\u00a0', mw: 355 }, '327|216': { k: 'shipmentNumber', pre: ':\u00a0\u00a0', mw: 355 }, '340|216': { k: 'total', pre: ':\u00a0\u00a0', mw: 355 }, '353|216': { k: 'totalWords', pre: ':\u00a0\u00a0', mw: 355 }, '366|216': { k: 'referenceNo', pre: ':\u00a0\u00a0', mw: 355 },
       '385|448': { t: '{todayVi}', a: 'r', xr: 575 }, '397|487': { t: 'Date : {today}', a: 'r', xr: 575 } }, dropAt: ['70|17', '94|17', '106|17', '118|17'],
   },
@@ -117,9 +118,9 @@ export const FINANCE = {
     f: { '155|15': { t: 'PLEASE FIND HERE BELOW STATEMENT OF ACCOUNTS FROM. {fromDate} TO {toDate}' }, '179|107': { k: 'party', pre: ': ', mw: 440 } },
   },
   TRIAL_BALANCE_REPORT_FORMAT_1_TRIAL_BALANCE_SUMMARY: tb1,
-  TRIAL_BALANCE_REPORT_FORMAT_2_TRIAL_BALANCE_SUMMARY: { ...tb2(0, 640), f: { '35|199': { t: '{companyName}', a: 'c' }, '61|22': { t: 'BRANCH : {branch}' }, '63|514': { k: 'toDate', mw: 58 } } },
+  TRIAL_BALANCE_REPORT_FORMAT_2_TRIAL_BALANCE_SUMMARY: { ...tb2(0, 640), footTop: 808, f: { '35|199': { t: '{companyName}', a: 'c' }, '61|22': { t: 'BRANCH : {branch}' }, '63|514': { k: 'toDate', mw: 58 } } },
   TRIAL_BALANCE_REPORT_FORMAT_3_TRIAL_BALANCE_SUMMARY_BRANCHWISE: tb3,
   TRIAL_BALANCE_REPORT_FORMAT_4_TRIAL_BALANCE_SUMMARY_EXTENDED: tb1,
-  TRIAL_BALANCE_REPORT_FORMAT_5_TRIAL_BALANCE_SUMMARY_EXTENDED: { ...tb2(5, 800), x: [19, 345, 425, 543, 575], f: { '30|198': { t: '{companyName}', a: 'c' }, '56|21': { t: 'BRANCH : {branch}' }, '58|523': { k: 'toDate', mw: 52 } } },
+  TRIAL_BALANCE_REPORT_FORMAT_5_TRIAL_BALANCE_SUMMARY_EXTENDED: { ...tb2(5, 800), footTop: 804, x: [19, 345, 425, 543, 575], f: { '30|198': { t: '{companyName}', a: 'c' }, '56|21': { t: 'BRANCH : {branch}' }, '58|523': { k: 'toDate', mw: 52 } } },
   TRIAL_BALANCE_REPORT_FORMAT_6_TRIAL_BALANCE_SUMMARY_EXTENDED_BRANCHWISE: tb3,
 };

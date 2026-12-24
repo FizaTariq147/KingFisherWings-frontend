@@ -5,6 +5,7 @@ import { resolveCommercialPdfLogoUrl } from '../constants/reportBranding.constan
 import { getArrivalNoticeFormatUiLayout } from '../data/arrivalNoticeFormatUiLayouts';
 import { resolveReportOrgChrome } from './resolveReportOrgChrome';
 import type { InvoiceFormatPdfData } from './invoiceFormatToInvoicePdfModel';
+import { liveTaxRate } from './arrivalNoticeLiveTax';
 
 export const SEA_ARRIVAL_NOTICE_LCL_VIETNAM_CODE =
   'SEA_ARRIVAL_NOTICE_LCL_VIETNAM';
@@ -310,7 +311,7 @@ function buildChargeRows(data: InvoiceFormatPdfData): ChargeRow[] {
         unit: 'PER SHIPMENT',
         cur: currency,
         unitPrice: amount || '0.00',
-        tax: taxAmt ? 'GST18' : '',
+        tax: liveTaxRate(amount, taxAmt),
         totalUsd: formatMoney(totalN || parseNum(amount)),
         totalVnd: '',
       } satisfies ChargeRow;

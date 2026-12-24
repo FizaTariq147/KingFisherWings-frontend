@@ -6,7 +6,8 @@ import { FINANCE } from './finance-specs.mjs';
 
 const dir = 'src/features/reports/accounts';
 const routes = JSON.parse(fs.readFileSync(`${dir}/accountsFaceRoutes.json`, 'utf8'));
-const kinds = {};
+// Faces built from a workbook (build-sheet-face.mjs) keep their kind.
+const kinds = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(`${dir}/accountsFinanceKinds.json`, 'utf8'))).filter(([code]) => !FINANCE[code]));
 const SAMPLE = /fresa|C(EXP|SFI)\d|4G LOGISTICS|MAAINV|MAABP|MAABR|BOMINV|CMA CGM|HDFC|CHENNAI|MUMBAI|PORTEVER|JEBEL|\bRAM\b|\bINR\b|XXXX|Rupee|\d{2}-[A-Z]{3}-\d{2}|\d,\d{3}|0314921971/i;
 for (const [code, spec] of Object.entries(FINANCE)) {
   const file = `reports/references/files/${spec.file || code.toLowerCase().replace(/_/g, '-')}.pdf`;
@@ -19,7 +20,7 @@ for (const [code, spec] of Object.entries(FINANCE)) {
     if (!problem) {
       fs.writeFileSync(`${dir}/faces/${code}.json`, `${JSON.stringify(face)}\n`);
       routes[code] = code;
-      kinds[code] = { kind: spec.kind, ...(spec.rowsFrom ? { rowsFrom: spec.rowsFrom } : {}), ...(spec.paren ? { paren: true } : {}) };
+      kinds[code] = { kind: spec.kind, ...(spec.rowsFrom ? { rowsFrom: spec.rowsFrom } : {}), ...(spec.paren ? { paren: true } : {}), ...(spec.local ? { local: true } : {}), ...(spec.asApproved ? { asApproved: true } : {}) };
     }
     if (process.argv[2] === '-v') console.log(code, '\n   ', face.texts.map((t) => t.t).join(' | '));
   } catch (e) { problem = e.message; }

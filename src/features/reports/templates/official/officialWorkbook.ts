@@ -90,27 +90,60 @@ function storeZip(files: Array<{ name: string; data: Uint8Array }>): Uint8Array 
   return out;
 }
 
+/** Column widths, alignment and heading style of the reference sheet. */
+export type MyReportSheetLook = { cols: Array<{ width: number; align: 'l' | 'c' | 'r'; money?: boolean }>; bold?: boolean; fill?: string; headers?: string[] };
+
+const LOOK_STYLE = { l: 0, c: 1, r: 2 } as const;
+/** Cell styles: heading 1, then text, date, figure and amount, each left, centred and right. */
+function lookStyles(look: MyReportSheetLook): string {
+  const h = (a: 'l' | 'c' | 'r') => `<alignment horizontal="${{ l: 'left', c: 'center', r: 'right' }[a]}"/>`;
+  const xf = (num: number, a: 'l' | 'c' | 'r') => `<xf numFmtId="${num}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1">${h(a)}</xf>`;
+  return [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>',
+    `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF${(look.fill ?? '#ffffff').slice(1).toUpperCase()}"/></patternFill></fill></fills>`,
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14">',
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>',
+    `<xf numFmtId="0" fontId="${look.bold ? 1 : 0}" fillId="${look.fill ? 2 : 0}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">${h(look.bold ? 'c' : 'l')}</xf>`,
+    ...[0, 15, 0, 4].flatMap((num) => (['l', 'c', 'r'] as const).map((a) => xf(num, a))),
+    '</cellXfs></styleSheet>',
+  ].join('');
+}
+
+function lookCell(value: string | number, ref: string, col: MyReportSheetLook['cols'][number]): string {
+  if (value === '') return '';
+  const a = LOOK_STYLE[col.align];
+  if (typeof value === 'number') return `<c r="${ref}" s="${(col.money ? 11 : 8) + a}"><v>${value}</v></c>`;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00Z`) : NaN;
+  if (Number.isFinite(day)) return `<c r="${ref}" s="${5 + a}"><v>${Math.round(day / 86_400_000) + 25569}</v></c>`;
+  return `<c r="${ref}" s="${2 + a}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+}
+
 /**
  * Workbook whose header row matches the Fresa sample column order.
  * Cell values are the caller's rows, not the sample's demo data.
  */
 export function generateMyReportXlsx(
   code: string,
-  rows: string[][],
+  rows: Array<Array<string | number>>,
+  look?: MyReportSheetLook,
 ): { bytes: Uint8Array; fileName: string; spec: MyReportColumnSpec } {
   const spec = getMyReportColumns(code);
   if (!spec) throw new Error(`No My Report column spec for ${code}`);
   if (spec.headers.some((header) => isFresaIdentityText(header))) {
     throw new Error(`${code} headers still name Fresa`);
   }
-  const sheetRows = [spec.headers, ...rows];
+  const sheetRows: Array<Array<string | number>> = [look?.headers ?? spec.headers, ...rows];
   const sheetXml = [
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
-    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>',
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+    look ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${look.cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.width}" customWidth="1"/>`).join('')}</cols>` : '',
+    '<sheetData>',
     ...sheetRows.map((row, rowIndex) => {
       const cells = row.map((value, columnIndex) => {
         const ref = `${columnName(columnIndex)}${rowIndex + 1}`;
-        return `<c r="${ref}" t="inlineStr"><is><t>${xmlEscape(value ?? '')}</t></is></c>`;
+        if (look && rowIndex) return lookCell(value ?? '', ref, look.cols[columnIndex]!);
+        return `<c r="${ref}"${look ? ' s="1"' : ''} t="inlineStr"><is><t>${xmlEscape(String(value ?? ''))}</t></is></c>`;
       });
       return `<row r="${rowIndex + 1}">${cells.join('')}</row>`;
     }),
@@ -121,7 +154,10 @@ export function generateMyReportXlsx(
     {
       name: '[Content_Types].xml',
       data: encoder.encode(
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'.replace(
+          '</Types>',
+          look ? '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' : '</Types>',
+        ),
       ),
     },
     {
@@ -139,9 +175,13 @@ export function generateMyReportXlsx(
     {
       name: 'xl/_rels/workbook.xml.rels',
       data: encoder.encode(
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'.replace(
+          '</Relationships>',
+          look ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' : '</Relationships>',
+        ),
       ),
     },
+    ...(look ? [{ name: 'xl/styles.xml', data: encoder.encode(lookStyles(look)) }] : []),
     { name: 'xl/worksheets/sheet1.xml', data: encoder.encode(sheetXml) },
   ]);
   return {

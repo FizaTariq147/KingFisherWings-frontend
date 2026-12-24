@@ -410,7 +410,7 @@ export async function generateIsfFilingDocumentFamilyPdf(
   const origin = t(src.pol || src.portOfLoading) || '';
   const desc = t(src.commodity);
   const hsMatch = desc.match(/HS\s*CODE\s*[:.]?\s*(\d+)/i);
-  const hs = hsMatch?.[1] || (variant === 'format1' ? '8890000' : '8890000');
+  const hs = hsMatch?.[1] || '';
   const headers = ['Origin', 'Description', 'HS Code', 'No. of Pcs', 'Net Weight', 'G.Weight'];
   const shares = [0.16, 0.4, 0.1, 0.1, 0.12, 0.12];
   const widths = shares.map((s) => CONTENT_W * s);
