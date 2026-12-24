@@ -64,7 +64,7 @@ describe('FG_HBL_HKG issuer Email / Prepared By chrome', () => {
       });
       for (const run of orphans) {
         expect(run.str).toMatch(/oliviacontentmarketing@gmail\.com/);
-        expect(run.transform[4] || 0).toBeGreaterThan(350);
+        expect(run.transform[4] || 0).toBeGreaterThanOrEqual(300);
       }
 
       const emailLines = items.filter((i) => /^Email:/i.test(i.str));

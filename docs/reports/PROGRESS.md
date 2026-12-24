@@ -2,6 +2,18 @@
 
 Phase 0 is the inventory. No report code is accepted.
 
+## HAWB drafts, 2026-12-24
+
+HAWB Draft Report Format, Format-1 and Format-2 are rebuilt from their official PDFs. The chargeable weight now comes from the job (`chargeable_weight`); before, the volume was printed there. It stays blank when the job has none. The charge boxes print 0.00 (Draft, Format-2) or AS ARRANGED (Format-1) as on the official pages, because the job has no air waybill rate. Not checked with a signed-in company. Not committed or deployed.
+
+## All HBL drafts, 2026-12-24
+
+Every HBL draft (114 codes) now prints through a page measured from its official PDF. Format 122 has its annexure. FG_HBL_FORMAT_1 follows the KingFisher reference, because the Fresa file listed for it is an air waybill. The barcode on FG_HBL_HKG, Format 6 and Jasper is drawn from the live number only. Six official pages have no box for one value, so it is not printed: volume on 20, FG 20 and 143, port of loading on 10 and 23, vessel on 138. Not checked with a signed-in company. Not committed or deployed.
+
+## HBL drafts 147 and up, 2026-12-24
+
+HBL Draft Report Formats 147, 148, 149, 151, 171 and 172 are rebuilt from their official PDFs. 147 and 151 also print the official second page, the container list with totals. 171 and 172 carry the organization's letterhead where the samples show another company's; the MTO registration number of the 171 sample is left out. The record holds one weight per shipment, so with several containers it prints in the total row only. Not checked with a signed-in company. Not committed or deployed.
+
 ## My Reports extras removed, 2026-12-24
 
 87 entries that Fresa does not publish are off the dashboard and catalogue: Daily Status 3-22, Job Status List 1-20, Pending Shipments List 1-25, Booking Confirmation 3-10 plus two repeated codes, Pre Alert 1-12. My Reports lists 62 entries (was 149), the dashboard 535 (was 622). The codes still generate from saved links.

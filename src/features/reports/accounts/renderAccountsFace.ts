@@ -319,6 +319,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
         const underLabel = sumLabel && c.x0 > sumLabel.x - 1 && c.x0 < sumLabel.x + sumLabel.w + 1;
         if (table.row.v && i > 0 && !underLabel) out.push(line(c.x0, top, c.x0, top + row.h, table.row.v[0], table.row.v[1]));
       });
+      if (row.sum && table.sum!.v) for (const x of [table.x0, ...cols.map((c) => c.x1)]) out.push(line(x, top, x, top + row.h, 0.5, '#000000'));
       if (row.sum && table.sum!.fill) out.push({ kind: 'rect', x: table.x0, w: table.x1 - table.x0, y: top, top, bot: top + row.h, c: table.sum!.fill });
       if (table.row.v) for (const x of [table.x0, table.x1]) out.push(line(x, top, x, top + row.h, table.row.v[0], table.row.v[1]));
       if (sumLabel) out.push(text(table.sum!.label, sumLabel.x, top + row.h / 2 + table.sum!.s * 0.36, table.sum!.s, sumLabel.f, cols[0]!.c));
@@ -567,7 +568,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       all.sort((x, y) => order[x.kind] - order[y.kind]).forEach(draw);
       if (logo && face.logo) {
         const k = Math.min(face.logo.w / logo.width, face.logo.h / logo.height);
-        p.drawImage(logo, { x: face.logo.x, y: face.h - face.logo.y - (face.logo.h + logo.height * k) / 2, width: logo.width * k, height: logo.height * k });
+        p.drawImage(logo, { x: face.logo.x + (face.logo.a === 'c' ? (face.logo.w - logo.width * k) / 2 : 0), y: face.h - face.logo.y - (face.logo.h + logo.height * k) / 2, width: logo.width * k, height: logo.height * k });
       }
     });
     return { count: pages.length, paint };

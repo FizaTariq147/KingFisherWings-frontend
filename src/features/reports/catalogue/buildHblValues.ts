@@ -22,6 +22,8 @@ export function buildHblValues(record: HblPdfData): AccountsValues {
   const net = three(data.netWeight);
   const place = clean(data.executedAt);
   const issueDate = clean(data.executedOn) || clean(data.invoiceDate);
+  // One draft prints the date of issue as month, day and year.
+  const [, issueDay = '', issueMonth = '', year = ''] = /^(\d{1,2})[-/ ]([A-Za-z]{3,9})[-/ ](\d{2,4})$/.exec(issueDate) ?? [];
   const originals = clean(data.numberOfBls || data.noOfOriginals || data.blOriginals || data.originals);
   const terms = clean(data.freightTermsNote);
   // PREPAID or COLLECT alone is already printed as "FREIGHT …".
@@ -37,6 +39,8 @@ export function buildHblValues(record: HblPdfData): AccountsValues {
   const crowded = containers.length > 6;
   const running = [containers.join(', '), t.containerType, t.sealNo && `SEAL NO: ${t.sealNo}`].filter(Boolean) as string[];
   const cells = crowded ? running : contLines;
+  // For drafts whose container column shows only the number and its seal.
+  const contSealLines = crowded ? running.filter((r) => r !== t.containerType) : own.tables.charges.flatMap((r) => [r.container, r.sealNo && `SEAL NO: ${r.sealNo}`]).filter(Boolean) as string[];
   // Like the other bills of lading, the organization is the delivery contact unless the record names an agent.
   const contact = join([data.companyPhone && `TEL: ${data.companyPhone}`, data.companyEmail && `EMAIL: ${data.companyEmail}`], ' ');
   const agent = (data.deliveryAgentLines ?? []).map(clean).filter(Boolean);
@@ -44,12 +48,12 @@ export function buildHblValues(record: HblPdfData): AccountsValues {
     ...own,
     text: {
       ...t, reference, goodsText, packagesGoods: join([t.packages, goodsText]), packagesWeightVolume: join([t.packages, t.weightKgs, t.volumeCbm], ' / '), netNumber: net, netWeight: net && `${net} KGS`, marks,
-      issueDate, issuePlace: place, issuePlaceDate: join([place, issueDate], ' '), onBoard: clean(data.shippedOnBoardDate) || clean(data.onBoardDate), freightPayableAt: clean(data.freightPayableAt), preCarriage: clean(data.preCarriage),
+      issueDate, issueDay, issueMonth: issueMonth.toUpperCase(), issueYear: year.length === 2 ? `20${year}` : year, issuePlace: place, issuePlaceDate: join([place, issueDate], ' '), onBoard: clean(data.shippedOnBoardDate) || clean(data.onBoardDate), freightPayableAt: clean(data.freightPayableAt), preCarriage: clean(data.preCarriage),
       originals: /^\d$/.test(originals) ? `${originals} (${numberToWords(Number(originals))})` : originals, packagesWords: pieces ? `(${numberToWords(pieces)}) ${t.packages} ONLY` : '', piecesWords: pieces ? `${numberToWords(pieces)} PACKAGES` : '',
-      containerCount: containers.length ? String(containers.length) : '', prepaidWord: t.freight === 'PREPAID' ? 'PREPAID' : '', collectWord: t.freight === 'COLLECT' ? 'COLLECT' : '',
+      annexure: containers.length ? 'AS PER ANNEXURE ATTACHED' : '', containerCount: containers.length ? String(containers.length) : '', prepaidWord: t.freight === 'PREPAID' ? 'PREPAID' : '', collectWord: t.freight === 'COLLECT' ? 'COLLECT' : '',
       containerCountType: countType, countTypePackages: join([countType, t.packages], ' / '), contType: join([containers.join(', '), t.containerType], ' - '), container: containers.join(', '),
       placeOfReceipt: t.placeOfReceipt || t.pol || '', placeOfDelivery: t.placeOfDelivery || t.pod || '', mode: t.loadType ?? '', issuerName: t.companyName ?? '', logoName: own.logoUrl ? '' : (t.companyName ?? ''),
     },
-    blocks: { ...own.blocks, issuerAddress: issuer.slice(1), agent: agent.length ? agent : [t.companyName, data.companyAddress, contact].map(clean).filter(Boolean), contLines: cells, contMarks: [...cells, marks].filter(Boolean) },
+    blocks: { ...own.blocks, issuerAddress: issuer.slice(1), agent: agent.length ? agent : [t.companyName, data.companyAddress, contact].map(clean).filter(Boolean), contLines: cells, contSealLines, contSealMarks: [...contSealLines, marks].filter(Boolean), contMarks: [...cells, marks].filter(Boolean) },
   };
 }

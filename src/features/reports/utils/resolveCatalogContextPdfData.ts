@@ -613,6 +613,7 @@ export function jobRecordToFormatPdfData(job: {
   carrier?: { name?: string | null; code?: string | null } | null;
   pieces?: number | null;
   gross_weight?: number | null;
+  chargeable_weight?: number | null;
   volume_cbm?: number | null;
   containers?: JobContainer[] | null;
   primary_container_number?: string | null;
@@ -844,6 +845,7 @@ export function jobRecordToFormatPdfData(job: {
     pieces: fromCargo.pieces,
     grossWeight: fromCargo.grossWeight || fromContainers.grossWeight,
     measurement: fromCargo.measurement || fromContainers.measurement,
+    chargeableWeight: job.chargeable_weight ? String(job.chargeable_weight) : undefined,
     netWeight: fromCargo.netWeight || fromContainers.netWeight,
     containerNo: fromContainers.containerNo,
     sealNo: fromContainers.sealNo,

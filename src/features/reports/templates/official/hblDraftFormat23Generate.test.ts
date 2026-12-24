@@ -88,7 +88,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_23 (Jasper 23)', () => {
       expect(text).toMatch(/Number of Original MTD/i);
       expect(text).toMatch(/Industrial valve machines/i);
       expect(text).toMatch(/Zoyan Logistics/);
-      expect(text).toMatch(/FREIGHT CIF|CIF/i);
+      // CIF is a trade term, not a freight term.
+      expect(text).not.toMatch(/FREIGHT CIF/i);
       // Section labels must survive value wipes (not truncated away).
       expect(text).toMatch(/Shipper\/Consignor/i);
       expect(text).toMatch(/Place of Acceptance/i);

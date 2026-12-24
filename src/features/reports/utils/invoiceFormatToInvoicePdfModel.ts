@@ -139,6 +139,8 @@ export type InvoiceFormatPdfData = {
   pieces?: string;
   grossWeight?: string;
   measurement?: string;
+  /** Air freight: the weight that is charged, in kg. */
+  chargeableWeight?: string;
   /** Optional net weight (HBL Format-147 cargo + annex). */
   netWeight?: string;
   containerNo?: string;

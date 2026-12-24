@@ -171,7 +171,38 @@ const SPECS = {
     lims: { shipper: 118, consignee: 203, handling: 383, goods: 602, marks: 585, companyName: 252 },
   },
 };
+/** House air waybills. `raw` values: [name, x, y, width, lowest y, options]; the sample value at that place is dropped. */
+const HAWB_CARGO = (x) => [['piecesNumber', 37.5 + x, 441.55, 48, 445, { a: 'c' }], ['weightNumber', 121 + x, 441.55, 54, 445, { a: 'r' }], ['weightLetter', 124, 441.55, 9, 445], ['chargeableNumber', 230, 441.55, 34, 445, { a: 'r' }], ['zeroTotal', 354, 441.55, 60, 445, { a: 'r' }], ['cartons', 16 + x, 471.55, 46, 585], ['piecesNumber', 37.5 + x, 597.19, 48, 601, { a: 'c' }], ['weightNumber', 120 + x, 597.19, 54, 601, { a: 'r' }], ['zeroTotal', 355 + x, 598.19, 60, 602, { a: 'r' }]];
+const HAWB_ROUTE = (x) => [['pol', 13 + x, 297.55, 270, 301], ['firstCarrier', 40, 321.48, 60, 325, { s: 7 }], ['toCode', 24 + x, 323, 25, 326, { a: 'c', s: 7 }], ['currencyCode', 309 + x, 322.48, 30, 326, { a: 'c', s: 7 }], ['ppMark', 353.5 + x, 320.79, 16, 324, { a: 'c', s: 7 }], ['ccMark', 371.5 + x, 320.79, 16, 324, { a: 'c', s: 7 }], ['ppMark', 390.5 + x, 320.79, 18, 324, { a: 'c', s: 7 }], ['ccMark', 410.5 + x, 320.79, 18, 324, { a: 'c', s: 7 }], ['declaredCarriage', 467.5, 322.48, 90, 326, { a: 'c', s: 7 }], ['declaredCustoms', 549.5, 322.48, 66, 326, { a: 'c', s: 7 }], ['pod', 12, 344.55, 154, 348], ['flightDate', 230 + x, 346, 116, 349, { a: 'c' }], ['insurance', 334.5, 346, 78, 349, { a: 'c' }], ['handling', 12, 370.55, 565, 386], ['totalPackages', 12, 391.99, 400, 396]];
+const HAWB_FOOT = (x) => [['zeroPrepaid', 73 + x, 629.1, 70, 631, { a: 'c', s: 7 }], ['zeroCollect', 187, 629.1, 50, 631, { a: 'c', s: 7 }], ['zeroPrepaid', 73 + x, 768.1, 70, 770, { a: 'c', s: 7 }], ['zeroCollect', 167, 768.1, 70, 770, { a: 'c', s: 7 }], ['companyName', 401.5 + x, 722.83, 340, 727, { a: 'c' }], ['executedOn', 289 + x, 778.1, 86, 780.5, { a: 'c', s: 7 }], ['executedAt', 376 + x, 778.1, 84, 780.5, { a: 'c', s: 7 }]];
+const HAWB = { noTable: true, fixed: 1, noLetter: true, keepLines: 1, footTop: 843, footBottom: 844 };
+SPECS.HAWB_DRAFT_REPORT_FORMAT = {
+  ...HAWB, file: 'hawb-draft-report-format.pdf', at: {}, dash: [[219, 583, 728], [221, 583, 781]],
+  t: { '216.55|13': "Issuing Carrier's Agent Name and city" },
+  raw: [['awbStrip', 13, 16.89, 240, 20, { s: 11, b: 1 }], ['mawb', 584, 16.89, 200, 20, { a: 'r', s: 11, b: 1 }], ['shipper', 13, 43.55, 272, 119], ['consignee', 13, 143.55, 272, 204], ['carrier', 345, 58.69, 232, 100, { s: 10 }], ['companyName', 13, 227.55, 272, 252], ['freightText', 440, 289.69, 138, 300], ...HAWB_ROUTE(0), ...HAWB_CARGO(0), ['goods', 363, 436.48, 216, 602, { s: 7 }], ...HAWB_FOOT(0), ['carrier', 222, 754.55, 350, 765], ['printedBy', 500, 778.1, 150, 780.5, { a: 'c', s: 7 }], ['mawbDigits', 583, 806.69, 200, 810, { a: 'r', s: 10 }]],
+};
+SPECS.HAWB_DRAFT_REPORT_FORMAT_1 = {
+  ...HAWB, file: 'hawb-draft-report-format-1.pdf', footTop: 840, footBottom: 841, at: {}, barcode: 1, dash: [[229, 573, 738], [231, 573, 791]], logoBox: [432, 47, 84.93, 41],
+  raw: [
+    ['mawbLabel', 23, 26.55, 330, 30, { s: 11, b: 1 }], ['houseLabel', 573, 43.05, 180, 47, { a: 'r', s: 11, b: 1 }], ['shipper', 23, 52.49, 252, 128, { s: 9 }], ['companyName', 282, 97.16, 288, 117, { s: 11 }], ['consignee', 23, 152.49, 252, 214, { s: 9 }],
+    ['jobLabel', 285, 163.4, 285, 167, { s: 9 }], ['mawbLabel', 285, 174.4, 285, 178, { s: 9 }], ['houseLabel', 285, 185.4, 285, 188, { s: 9 }], ['agentLabel', 284, 195.66, 286, 198.5], ['phoneLabel', 317, 204.72, 252, 208], ['notify', 23, 236.49, 252, 283, { s: 9 }],
+    ['pol', 23, 306.49, 252, 311, { s: 9 }], ['toCode', 32, 329.3, 21, 333, { a: 'c', b: 1 }], ['firstCarrier', 46, 330.34, 74, 334, { s: 9 }], ['currencyCode', 297.5, 331.66, 30, 335, { a: 'c' }], ['ppMark', 323.5, 332.66, 16, 335, { a: 'c', s: 10 }], ['ccMark', 341.5, 332.66, 16, 335, { a: 'c', s: 10 }], ['ppMark', 360.5, 332.66, 18, 335, { a: 'c', s: 10 }], ['ccMark', 380.5, 332.66, 18, 335, { a: 'c', s: 10 }],
+    ['declaredCarriage', 440, 331.66, 96, 335, { a: 'c', s: 9 }], ['declaredCustoms', 532, 331.66, 80, 335, { a: 'c', s: 9 }], ['pod', 22, 353.49, 154, 358, { s: 9 }], ['flightDate', 229.5, 355.3, 98, 359, { a: 'c', s: 9 }], ['insurance', 322, 355.3, 78, 359, { a: 'c', s: 9 }], ['freightText', 390, 378.4, 180, 384, { s: 9 }], ['handling', 22, 379.49, 350, 392, { s: 9 }], ['totalPackages', 22, 399.88, 400, 405, { s: 9 }],
+    ['goods', 353, 442.49, 216, 605, { s: 9 }], ['piecesNumber', 50, 458.3, 54, 462, { a: 'c', s: 9 }], ['weightNumber', 142.7, 458.3, 60, 462, { a: 'r', s: 9 }], ['weightLetter', 149, 458.3, 10, 462, { s: 9 }], ['chargeableNumber', 219.6, 458.3, 56, 462, { a: 'r', s: 9 }], ['arranged', 281.49, 458.3, 66, 462, { s: 9 }], ['cartons', 26, 477.49, 52, 595, { s: 9 }], ['piecesNumber', 50.5, 603.49, 54, 607, { a: 'c', s: 9 }], ['weightNumber', 142.7, 603.49, 60, 607, { a: 'r', s: 9 }],
+    ['arrangedPrepaid', 76, 638.6, 90, 643, { a: 'c' }], ['arrangedCollect', 176, 638.6, 90, 643, { a: 'c' }], ['arrangedPrepaid', 73.7, 781.6, 90, 785, { a: 'c' }], ['arrangedCollect', 176, 781.6, 90, 785, { a: 'c' }], ['carrier', 232, 773.3, 335, 777, { b: 1 }],
+    ['executedOn', 281, 787.3, 90, 790, { a: 'c', s: 9 }], ['executedAt', 363.7, 787.3, 72, 790, { a: 'c', s: 9 }], ['printedBy', 420, 787.3, 150, 790, { s: 9 }], ['houseLabel', 392, 812.05, 180, 815.5, { s: 11, b: 1 }],
+  ],
+};
+SPECS.HAWB_DRAFT_REPORT_FORMAT_2 = {
+  ...HAWB, file: 'hawb-draft-report-format-2.pdf', at: {}, dash: [[218, 585, 784]], diagonal: [[237, 425, 285, 405]], logoBox: [387, 21, 80.79, 39], out: ['95.35|426.84', '455.24|365'],
+  t: { '216.55|12': "Issuing Carrier's Agent Name and city" },
+  raw: [
+    ['houseLabel', 408.55, 15.09, 172, 18.5, { s: 9, b: 1 }], ['shipper', 12, 43.55, 273, 119], ['companyName', 437.5, 72.83, 285, 76, { a: 'c', s: 12 }], ['issuerPlace', 437.5, 84.63, 285, 107, { a: 'c' }], ['consignee', 12, 143.55, 273, 204], ['companyName', 12, 227.55, 272, 252], ['freightText', 447, 274.69, 130, 278], ['mawbDigits', 389, 294.09, 190, 298, { s: 9 }],
+    ...HAWB_ROUTE(-1), ...HAWB_CARGO(-1), ['goodsDims', 365, 436.48, 214, 602, { s: 7 }], ...HAWB_FOOT(-1), ['companyName', 503.5, 778.1, 150, 781, { a: 'c', s: 6 }], ['houseLabel', 407.55, 807.09, 172, 810.5, { s: 9, b: 1 }],
+  ],
+};
 const SAMPLE = /fresa|\bC(EXP|S[FI]I?|AE)\d|4G |CMA CGM|CHENNAI|MUMBAI|JEBEL|\bRAM\b|\bINR\b|\bUSD\b|DUBAI|MAEU|MBLCOPY|PLMAA|\d{2}-[A-Z]{3}-\d{2}|\d,\d{3}|24\.0+|sharjah|EVERGREEN|KRYPTON|DART|hapag|PALESTAR|CÁT LÁI|SBILL|\b(PREPAID|DRAFT)$/i;
+const HAWB_VALUE = /^(176|EK9876|AL NASER|BABU|144\/78B|30 AL|NEELANKARAI|SIGNAL, NEEL|AL NABHA|ROUND ABOUT|EMIRATES$|FRESA|CHENNAI|MUMBAI|INR$|N\.?V\.?D|N\.C\.V|AS PER INV|AS ARRANGED|PP$|DXB$|NIL$|DUBAI|CTN|TOTAL : \(|FREIGHT PREPAID|STC:|100$|100 |1,250|0\.00|K$|S$|RAM$|18-FEB|HAWB NO|MAWB NO|JOB NO|AGENT:|PHONE:)/;
 const at = (r, key) => { const [y, x] = key.split('|').map(Number); return Math.abs(r.y - y) < 1.1 && Math.abs(r.x - x) < 1.1; };
 
 function reference(s) {
@@ -202,6 +233,16 @@ function reference(s) {
   // Some samples print the user's e-mail in capitals; the shared clean-up reads it in small letters.
   for (const r of p.runs) for (const w of r.words) if (/@FRESA/.test(w.t)) w.t = w.t.toLowerCase();
   p.runs = p.runs.filter((r) => !(s.out ?? []).some((k) => at(r, k)));
+  // House air waybills: every sample value is taken off, the live ones are placed by `raw`.
+  if (s.raw) p.runs = p.runs.filter((r) => !HAWB_VALUE.test(r.words.map((w) => w.t).join(' ')));
+  if (s.barcode) { const bars = p.rects.filter((q) => q.w < 4 && q.y < 30); const x = Math.min(...bars.map((q) => q.x)); p.barcode = { x, y: bars[0].y, w: Math.max(...bars.map((q) => q.x + q.w)) - x, h: bars[0].h }; p.rects = p.rects.filter((q) => !bars.includes(q)); p.lines = p.lines.filter((l) => !(l.x1 === l.x2 && Math.abs(l.y1 - p.barcode.y) < 1 && Math.abs(l.y2 - p.barcode.y - p.barcode.h) < 1)); }
+  for (const [x1, y1, x2, y2] of s.diagonal ?? []) p.lines.push({ x1, y1, x2, y2, w: 0.5, c: '#000000' });
+  // Dashed rules.
+  for (const [x1, x2, y] of s.dash ?? []) {
+    const n = p.lines.findIndex((l) => l.y1 === l.y2 && Math.abs(l.y1 - y) < 1 && Math.abs(l.x1 - x1) < 3 && Math.abs(l.x2 - x2) < 3);
+    const [solid] = n < 0 ? [{ y1: y, w: 0.5, c: '#000000' }] : p.lines.splice(n, 1);
+    for (let x = x1; x < x2; x += 5) p.lines.push({ x1: x, y1: solid.y1, x2: Math.min(x + 3, x2), y2: solid.y1, w: solid.w, c: solid.c });
+  }
   return p;
 }
 
@@ -239,6 +280,12 @@ for (const [code, s] of Object.entries(SPECS)) {
     if (s.fixed) face.fields.forEach((q) => { q.cap = 99; q.lim = 9999; });
     // A value longer than its box is set smaller; the rest goes to the attached list.
     for (const q of face.fields) if (s.lims?.[q.k] && s.lims[q.k] > q.y) { q.lim = s.lims[q.k]; q.fit = 1; }
+    if (s.raw) {
+      face.fields = s.raw.map(([k, x, y, mw, lim, more]) => ({ k, x, y, mw, s: 8, c: '#000000', a: 'l', n: 1, lh: Math.round((more?.s ?? 8) * 1.3 * 10) / 10, cap: 99, lim, fit: 1, ...more }));
+      const [x, y, w, h] = s.logoBox ?? [];
+      face.logo = s.logoBox ? { x, y, w, h, a: 'c' } : null;
+      if (ref.barcode) face.barcode = ref.barcode;
+    }
     const leaks = [...face.texts, ...face.tables.flatMap((x) => x.head)].filter((x) => SAMPLE.test(x.t) && !/^(Total )?Prepaid$/.test(x.t)).map((x) => `${x.y}|${x.x}|${x.t}`);
     const ok = !unmatched.length && !leaks.length;
     if (ok) fs.writeFileSync(`${OUT}/${code}.json`, `${JSON.stringify(face)}\n`); else bad += 1;

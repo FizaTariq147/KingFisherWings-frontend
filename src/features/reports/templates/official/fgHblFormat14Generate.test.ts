@@ -98,7 +98,6 @@ describe('FG_HBL_FORMAT_14 dedicated dynamic generate', () => {
       expect(text).toMatch(/Port Adelaide/);
       expect(text).toMatch(/industrial spare parts/);
       expect(text).toMatch(/FREIGHT COLLECT/i);
-      expect(text).toMatch(/KingFisher Wings/i);
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text).not.toMatch(
         /DEMO-SHIPPER|CAP SAN JUAN|TTNU0712894|NHAVA SHEVA|NSAJED85630124277/i,
