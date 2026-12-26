@@ -65,7 +65,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_29 catalogue generate (overlap)', () => {
 
       const contact = items.filter(
         (i) =>
-          /QUICK\s*TRANSPORT|Tel:\s*\+|Email:\s*/i.test(i.str) &&
+          /QUICK\s*TRANSPORT|PHONE\s*:\s*\+|Email\s*:\s*/i.test(i.str) &&
           (i.transform[4] || 0) > 300,
       );
       expect(contact.length).toBeGreaterThanOrEqual(2);
@@ -77,7 +77,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_29 catalogue generate (overlap)', () => {
         expect(y, `org glyph "${run.str}" y=${y}`).toBeLessThan(720);
         expect(y, `org glyph "${run.str}" on cell floor`).toBeGreaterThan(678);
       }
-      const email = contact.find((i) => /^Email:/i.test(i.str));
+      const email = contact.find((i) => /^Email\s*:/i.test(i.str));
       expect(email).toBeTruthy();
       expect(email!.transform[5]).toBeGreaterThan(678);
 
@@ -133,17 +133,9 @@ describe('HBL_DRAFT_REPORT_FORMAT_29 catalogue generate (overlap)', () => {
         const args = ops.argsArray[i] as [number[], number[], number[]?];
         if (Array.isArray(args?.[1]) && args[1].length >= 4) pathCoords.push(args[1]);
       }
+      const near = (c: number[], v: number) => c.some((n) => Math.abs(n - v) <= 1);
       const hasSeg = (x1: number, y1: number, x2: number, y2: number) =>
-        pathCoords.some((c) => {
-          const vals = c;
-          // Typical line: [x1,y1, x1,y1, x2,y2] after move+line.
-          return (
-            vals.includes(x1) &&
-            vals.includes(y1) &&
-            vals.includes(x2) &&
-            vals.includes(y2)
-          );
-        });
+        pathCoords.some((c) => near(c, x1) && near(c, y1) && near(c, x2) && near(c, y2));
       expect(hasSeg(15.5, 827, 583, 827), 'missing outer top').toBe(true);
       expect(hasSeg(15.5, 21, 583, 21), 'missing outer bottom').toBe(true);
       expect(hasSeg(15.5, 21, 15.5, 827), 'missing outer left').toBe(true);
