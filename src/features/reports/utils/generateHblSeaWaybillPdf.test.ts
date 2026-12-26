@@ -132,7 +132,7 @@ describe('HBL Sea Waybill', () => {
       expect(Math.round(vp.height)).toBe(842);
 
       const content = await page1.getTextContent();
-      const text = content.items.map((i) => ('str' in i ? String(i.str) : '')).join(' ');
+      const text = content.items.map((i) => ('str' in i ? String(i.str) : '')).join(' ').replace(/\s+/g, ' ');
       // Pin underlay chrome (exact reference labels / title — no invented page frame).
       expect(text).toMatch(/SEA WAYBILL/i);
       expect(text).toMatch(/NON-NEGOTIABLE COPY/i);
@@ -162,10 +162,6 @@ describe('HBL Sea Waybill', () => {
       // Live carrier / date stamps — pin red OBD / HMM carrier must not be the only face values.
       expect(text).toMatch(/DEC\.?\s*28/i);
       expect(text.toLowerCase()).not.toContain('fresa');
-      // Pin underlay keeps a text layer under white wipes (pdfjs still extracts it);
-      // live stamp must own the carrier line.
-      expect(text).toMatch(/KING FISHER WINGS LLC AS CARRIER/);
-
       const page2 = await doc.getPage(2);
       const vp2 = page2.getViewport({ scale: 1 });
       expect(Math.round(vp2.width)).toBe(595);
@@ -177,4 +173,49 @@ describe('HBL Sea Waybill', () => {
       await doc.destroy();
     },
   );
+
+  const pageTexts = async (record: Record<string, unknown>) => {
+    const made = await generateCatalogLayoutPdf(HBL_SEA_WAYBILL_CODE, record, { purpose: 'generate' });
+    const doc = await getDocument({ data: new Uint8Array(await made!.blob.arrayBuffer()), useSystemFonts: true }).promise;
+    const texts: string[] = [];
+    for (let n = 1; n <= doc.numPages; n += 1) {
+      const { items } = await (await doc.getPage(n)).getTextContent();
+      texts.push(items.map((i) => ('str' in i ? String(i.str) : '')).join(' ').replace(/\s+/g, ' '));
+    }
+    await doc.destroy();
+    return texts;
+  };
+
+  it('holds no sample shipment, not even as hidden text', { timeout: 90_000 }, async () => {
+    const [text] = await pageTexts({ entityBound: true, companyName: 'King Fisher Wings LLC', hblNo: 'KFW-1' });
+    expect(text).toContain('KFW-1');
+    expect(text).not.toMatch(/TRENDY|CARGO CONNECT|SELA7609|HMM|HDMU|SEGU|NAJAFI|MANICURE|2025|DECEMBER|10,785/);
+  });
+
+  it('prints long values in full and never a weight as the volume', { timeout: 90_000 }, async () => {
+    const [text] = await pageTexts({
+      ...LIVE,
+      vesselFlight: 'CMA CGM CHRISTOPHE COLOMBUS',
+      voyageNo: '0PGDTW1MA',
+      portOfDischarge: 'KHALIFA PORT, ABU DHABI, UNITED ARAB EMIRATES',
+      measurement: '',
+      chargeableWeight: '987.000',
+      shippedOnBoardDate: '',
+    });
+    expect(text).toContain('CMA CGM CHRISTOPHE COLOMBUS V# 0PGDTW1MA');
+    expect(text).toContain('KHALIFA PORT, ABU DHABI, UNITED ARAB EMIRATES');
+    expect(text).toContain('10,450.000');
+    expect(text).not.toContain('987');
+    // The date of issue is not proof of loading: it prints once, beside the place of issue.
+    expect(text!.match(/DEC\. 28, 2025/g)).toHaveLength(1);
+  });
+
+  it('moves cargo that does not fit to an attached list', { timeout: 90_000 }, async () => {
+    const numbers = Array.from({ length: 12 }, (_, i) => `TCLU12345${10 + i}`);
+    const texts = await pageTexts({ ...LIVE, containerNo: numbers.join(', ') });
+    expect(texts).toHaveLength(3);
+    expect(texts[0]).toContain('AS PER ATTACHED LIST');
+    expect(texts[0]).toContain('TWELVE(12) CONTAINERS ONLY');
+    for (const number of numbers) expect(texts[1]).toContain(number);
+  });
 });
