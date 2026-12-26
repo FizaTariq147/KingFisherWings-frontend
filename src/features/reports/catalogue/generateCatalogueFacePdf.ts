@@ -92,6 +92,18 @@ function hblValues(face: AccountsFace, data: HblPdfData): AccountsValues {
   return { ...own, text: { ...own.text, documentNo } };
 }
 
+function attachedList(data: HblPdfData, values: AccountsValues): Promise<Blob> {
+  const containers = String(data.containerNo ?? '').split(/[,;\n]+/).map((c) => c.trim()).filter(Boolean);
+  const rows = values.tables.charges.map((r, i) => ({ container: containers[i] ?? r.container ?? '', type: i ? '' : (values.text.containerType ?? ''), sealNo: r.sealNo ?? '', marks: i ? '' : (values.text.marks ?? '') }));
+  return renderAccountsFace(ATTACHED, { ...values, tables: { ...values.tables, charges: rows } });
+}
+
+/** For a bill of lading drawn elsewhere: adds the sheet with every container and the full description. */
+export async function appendAttachedCargo(form: Blob, data: HblPdfData): Promise<Blob> {
+  const own = buildHblValues(data);
+  return append(form, await attachedList(data, { ...own, text: { ...own.text, documentNo: `B/L No. : ${own.text.house ?? ''}` } }));
+}
+
 async function generateHblForm(face: AccountsFace, data: HblPdfData, values: AccountsValues): Promise<Blob> {
   const cut = new Set<string>();
   const page = await renderAccountsFace(face, { ...values, onCut: (k) => { if (CARGO.has(k)) cut.add(k); } });
@@ -99,9 +111,7 @@ async function generateHblForm(face: AccountsFace, data: HblPdfData, values: Acc
   const note = 'AS PER ATTACHED LIST';
   const short = (from: Record<string, string>) => Object.fromEntries(Object.entries(from).map(([k, v]) => [k, cut.has(k) ? note : v]));
   const blocks = Object.fromEntries(Object.entries(values.blocks).map(([k, v]) => [k, cut.has(k) ? [note] : v]));
-  const containers = String(data.containerNo ?? '').split(/[,;\n]+/).map((c) => c.trim()).filter(Boolean);
-  const rows = values.tables.charges.map((r, i) => ({ container: containers[i] ?? r.container ?? '', type: i ? '' : (values.text.containerType ?? ''), sealNo: r.sealNo ?? '', marks: i ? '' : (values.text.marks ?? '') }));
-  const [form, list] = await Promise.all([renderAccountsFace(face, { ...values, text: short(values.text), blocks }), renderAccountsFace(ATTACHED, { ...values, tables: { ...values.tables, charges: rows } })]);
+  const [form, list] = await Promise.all([renderAccountsFace(face, { ...values, text: short(values.text), blocks }), attachedList(data, values)]);
   return append(form, list);
 }
 
