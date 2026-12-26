@@ -325,7 +325,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_142 measured generate', () => {
       expect(text).not.toMatch(/AL NASER/i);
       expect(text).not.toMatch(/PLMAAJEA/i);
       expect(text).not.toMatch(/MTO\/DGS/i);
-      expect(text).not.toMatch(/MTO REGISTRATION/i);
+      // The official form prints this label. Its number stays blank.
+      expect(text).not.toMatch(/MTO REGISTRATION NUMBER:\s*MTO/i);
       expect(text).not.toMatch(/MUMBAI/i);
       expect(text).not.toMatch(/EVERGREEN/i);
       expect(text).not.toMatch(/UNITED ARAB/i);
@@ -470,7 +471,7 @@ describe('HBL_DRAFT_REPORT_FORMAT_142 measured generate', () => {
       expect(text).not.toMatch(/Printed By/i);
       expect(text).not.toMatch(/\bnull\b/i);
       expect(text).not.toMatch(
-        /4G LOGISTICS|AL NASER|PLMAAJEA|MTO\/DGS|MTO REGISTRATION|MUMBAI|EVERGREEN|JEBEL ALI|EX MADRAS|ABCU9877666|18,000|17,000|24\.000|0 \(ZERO\)|16-JAN-19|28-JAN-19|ALL DESTINATION/i,
+        /4G LOGISTICS|AL NASER|PLMAAJEA|MTO\/DGS|MUMBAI|EVERGREEN|JEBEL ALI|EX MADRAS|ABCU9877666|18,000|17,000|24\.000|0 \(ZERO\)|16-JAN-19|28-JAN-19|ALL DESTINATION/i,
       );
       expect(text.toLowerCase()).not.toContain('fresa');
       expect(text.toLowerCase()).not.toContain('demo');

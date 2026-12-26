@@ -8,7 +8,7 @@ HAWB Draft Report Format, Format-1 and Format-2 are rebuilt from their official 
 
 ## All HBL drafts, 2026-12-24
 
-Every HBL draft (114 codes) now prints through a page measured from its official PDF. Format 122 has its annexure. FG_HBL_FORMAT_1 follows the KingFisher reference, because the Fresa file listed for it is an air waybill. The barcode on FG_HBL_HKG, Format 6 and Jasper is drawn from the live number only. Six official pages have no box for one value, so it is not printed: volume on 20, FG 20 and 143, port of loading on 10 and 23, vessel on 138. Not checked with a signed-in company. Not committed or deployed.
+Every HBL draft (114 codes) now prints through a page measured from its official PDF. Format 122 has its annexure. FG_HBL_FORMAT_1 follows the KingFisher reference, because the Fresa file listed for it is an air waybill. The barcode on FG_HBL_HKG, Format 6 and Jasper is drawn from the live number only. Seal numbers and marks print on every draft that has a place for them. Six official pages have no box for one value, so it is not printed: volume on 20, FG 20 and 143, port of loading on 10 and 23, vessel on 138. Not checked with a signed-in company. Not committed or deployed.
 
 ## HBL drafts 147 and up, 2026-12-24
 

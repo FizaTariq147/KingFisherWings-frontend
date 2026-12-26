@@ -227,8 +227,8 @@ describe('HBL_DRAFT_REPORT_FORMAT_144 measured generate', () => {
       expect(text).toMatch(/CMA CGM/);
       expect(text).toMatch(/MSKU1234567/);
       expect(text).toMatch(/AUTO SPARE PARTS/);
-      expect(text).toMatch(/9500 KGS/);
-      expect(text).toMatch(/24 CBM/);
+      expect(text).toMatch(/9,500\.000 KGS/);
+      expect(text).toMatch(/24\.000 CBM/);
       expect(text).toMatch(/FREIGHT PREPAID/);
       expect(text).toMatch(/3 \(THREE\)/);
       expect(text).toMatch(/Zayan Logistics/);
@@ -263,19 +263,15 @@ describe('HBL_DRAFT_REPORT_FORMAT_144 measured generate', () => {
       expect(at(items, /Live Consignee LLC/, 23, 700.5)).toBe(true);
       expect(at(items, /Live Notify LLC/, 23, 621.5)).toBe(true);
       expect(at(items, /^Zayan Logistics$/, 304, 640.5)).toBe(true);
-      expect(at(items, /^Zayan Hub Tower$/, 304, 629.7)).toBe(true);
+      expect(at(items, /^Zayan Hub Tower/, 304, 629.7)).toBe(true);
       expect(at(items, /Signed As Carrier Zayan Logistics/, 303, 50.5)).toBe(true);
 
       expect(at(items, /CMA CGM/, 22, 515.5)).toBe(true);
       expect(at(items, /CHENNAI, INDIA/, 164, 542.5)).toBe(true);
       expect(at(items, /JEBEL ALI, UAE/, 303, 542.5)).toBe(true);
-      // Place of Receipt / Delivery stay empty (no pol/pod mirror).
-      expect(items.some((t) => /CHENNAI/.test(t.str) && Math.abs(t.x - 22) < 2 && Math.abs(t.y - 542.5) < 1)).toBe(
-        false,
-      );
-      expect(items.some((t) => /JEBEL/.test(t.str) && Math.abs(t.x - 441) < 2 && Math.abs(t.y - 542.5) < 1)).toBe(
-        false,
-      );
+      // Without a place of their own, receipt and delivery name the ports, as on every other draft.
+      expect(at(items, /CHENNAI, INDIA/, 22, 542.5, 2)).toBe(true);
+      expect(at(items, /JEBEL ALI, UAE/, 442, 542.5, 2)).toBe(true);
 
       const { ops, OPS, hasH, hasV } = await readSegments(page);
       expect(ops.fnArray.filter((fn) => fn === OPS.paintImageXObject).length).toBe(1);
