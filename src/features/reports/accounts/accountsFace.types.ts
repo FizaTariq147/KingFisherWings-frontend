@@ -1,6 +1,7 @@
 /** Face definitions written by tools/reports/accounts/build-faces.mjs. Coordinates are points, top-down. */
 export type FaceText = { t: string; x: number; y: number; w: number; s: number; b?: number; m?: number; c: string; a?: 'l' | 'c' | 'r'; /** starts where the previous text ends */ j?: number; /** moves with the text at this height */ lead?: number; /** room for a sentence with values in it */ mw?: number; /** degrees, for a caption printed up the side of a form */ turn?: number };
 export type FaceField = {
+  /** a value too long for one line starts this much higher, in two lines */ up?: number;
   k: string; x: number; y: number; mw: number; s: number; b?: number; /** only the first line (the name) is bold */ b1?: number; m?: number; c: string;
   a: 'l' | 'r' | /** with `fit`: x is the middle */ 'c'; /** sample line count */ n: number; lh: number; /** lines that fit before the next item */ cap: number; lim: number; pre?: string; /** moves with the text at this height */ lead?: number;
   /** Pre-printed form: the value gets smaller to stay above `lim` and nothing on the page moves. */ fit?: number;

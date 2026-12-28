@@ -275,7 +275,7 @@ function build(n) {
   const face = {
     code, ...(barcode ? { barcode } : {}), w: p.width, h: p.height, letterBottom: 0, letter: null, logo, foot: { top: p.height + 10, bottom: p.height + 10, pinned: true },
     rects: p.rects.map((q) => [q.x, q.y, q.w, q.h, q.c]), lines: p.lines.map((l) => [l.x1, l.y1, l.x2, l.y2, l.w, l.c]),
-    texts, fields: out.map((f) => ({ k: f.k, x: f.x, y: f.y, mw: f.mw, s: f.s, ...(f.b ? { b: 1 } : {}), c: f.c, a: f.a, n: 1, lh: f.lh, cap: 99, lim: f.lim, fit: 1 })), tables: [],
+    texts, fields: out.map((f) => ({ k: f.k, x: f.x, y: f.y, mw: f.mw, s: f.s, ...(f.b ? { b: 1 } : {}), c: f.c, a: f.a, n: 1, lh: f.lh, cap: 99, lim: f.lim, fit: 1, ...(f.up ? { up: f.up } : {}) })), tables: [],
   };
   return { face, missing: fields.filter((f) => f.missing).map((f) => f.missing) };
 }

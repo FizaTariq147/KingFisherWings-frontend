@@ -133,7 +133,8 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
       if (d.pre) raw = (d.pre.replace('{currencyCode}', values.text.currencyCode ?? '') + raw).trim();
       const f = fontOf(raw, d.b, d.m);
       if (d.fit) {
-        const room = d.lim - d.y - 0.5;
+        const top = d.up && width(raw, f, d.s * 0.8) > d.mw ? d.y - d.up : d.y;
+        const room = d.lim - top - 0.5;
         let size = d.s;
         let lines = wrap(raw, f, size, d.mw);
         const step = () => Math.max(d.lh * (size / d.s), size * 1.12);
@@ -142,7 +143,7 @@ export async function renderAccountsFace(face: AccountsFace, values: AccountsVal
         while (size > d.s * 0.62 && (single ? lines.length > 1 : (lines.length - 1) * step() + size * 0.2 > room)) { size -= 0.2; lines = wrap(raw, f, size, d.mw); }
         const most = Math.max(1, Math.floor((room - size * 0.2) / step()) + 1);
         if (lines.length > most) { values.onCut?.(d.k); lines = lines.slice(0, most); }
-        return lines.map((t, i) => text(t, d.a === 'l' ? d.x : d.x - width(t, f, size) / (d.a === 'c' ? 2 : 1), d.y + i * step(), size, f, d.c, d.y));
+        return lines.map((t, i) => text(t, d.a === 'l' ? d.x : d.x - width(t, f, size) / (d.a === 'c' ? 2 : 1), top + i * step(), size, f, d.c, d.y));
       }
       let s = d.s;
       if (d.a === 'r') {
