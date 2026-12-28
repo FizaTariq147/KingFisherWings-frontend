@@ -504,6 +504,17 @@ export async function enrichFreightManifestConsolidationChildren(
   }
 }
 
+type BillNumber = { bl_type?: string | null; bl_number?: string | null };
+
+/** House number among the bills created on the job. Never a master bill or an air waybill. */
+export function houseBillNumber(bills: BillNumber[] | null | undefined): string | undefined {
+  const house = (bills ?? []).filter(
+    (b) => b.bl_number?.trim() && !/mbl|master|awb/i.test(b.bl_type ?? ''),
+  );
+  const named = house.find((b) => /hbl|house/i.test(b.bl_type ?? ''));
+  return (named ?? house[0])?.bl_number?.trim();
+}
+
 /** Map a staff job into layout PDF fields (best-effort). */
 export function jobRecordToFormatPdfData(job: {
   job_number?: string | null;
@@ -562,8 +573,10 @@ export function jobRecordToFormatPdfData(job: {
   booking_number?: string | null;
   carrier_booking_ref?: string | null;
   client_booking_no?: string | null;
+  bills_of_lading?: BillNumber[] | null;
   sea_fcl_details?: {
     hbl_number?: string | null;
+    hbl_number_from_agent?: string | null;
     mbl_number?: string | null;
     booking_number?: string | null;
     carrier_booking_ref?: string | null;
@@ -675,11 +688,13 @@ export function jobRecordToFormatPdfData(job: {
   const notifyLines = notifyName
     ? [notifyName]
     : consigneeLines;
-  // bl_number is a BL alias on jobs — use as HBL when no dedicated HBL is set.
+  // bl_number is a BL alias on jobs — use as HBL when nothing names the house bill.
   const hblNo = pickTrimmed(
     job.sea_fcl_details?.hbl_number,
     job.sea_lcl_details?.hbl_number,
+    job.sea_fcl_details?.hbl_number_from_agent,
     job.hbl_number,
+    houseBillNumber(job.bills_of_lading),
     job.bl_number,
   );
   const mblNo = pickTrimmed(
@@ -949,6 +964,17 @@ async function enrichPdfDataFromJobId(
         if (cargo?.length) job = { ...job, cargo };
       } catch {
         /* cargo optional */
+      }
+    }
+    // A house bill created on the job is a record of its own; GET /jobs/:id may leave it out.
+    const sea = job.sea_fcl_details || job.sea_lcl_details;
+    const hasHouseNo = sea?.hbl_number?.trim() || job.sea_fcl_details?.hbl_number_from_agent?.trim();
+    if (!hasHouseNo && !job.air_details && !houseBillNumber(job.bills_of_lading)) {
+      try {
+        const bills = (await jobService.listBillsOfLading(jobId.trim())) as Job['bills_of_lading'];
+        if (bills?.length) job = { ...job, bills_of_lading: bills };
+      } catch {
+        /* bills optional */
       }
     }
     let next = mergeJobPdfData(data, jobRecordToFormatPdfData(job));

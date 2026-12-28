@@ -179,4 +179,21 @@ describe('sample values left in older layouts', () => {
     expect(liveAmountWords(265.5, 'AED')).toMatch(/Dirham/);
     expect(liveAmountWords(265.5, undefined)).toBe('');
   });
+
+  it.each(['HBL_DRAFT_REPORT_FORMAT_JASPER', 'FG_HBL_HKG'])('%s prints long ports in full, the job and the container total in words', async (code) => {
+    const port = 'KHALIFA PORT, ABU DHABI, UNITED ARAB EMIRATES';
+    const form = await pages(await generateCatalogueFacePdf(code, { ...base, jobNumber: 'JOB-77', preCarriage: 'TRUCK', containerNo: 'TEMU8930410, TEMU8930411', containerType: "40'HC", placeOfReceipt: port, pol: port, portOfLoading: port, pod: port, portOfDischarge: port, placeOfDelivery: port } as HblPdfData));
+    const text = form[0]!.text.replace(/\s+/g, ' ');
+    expect(text.match(/EMIRATES/g)).toHaveLength(4);
+    expect(text).toContain("TWO(2X40'HC) CONTAINERS ONLY");
+    expect(text).toContain('JOB-77');
+    expect(text).toContain('TRUCK');
+    expect(real(faults(form))).toEqual([]);
+  }, 30_000);
+
+  it('opens every HBL on screen through the same layout as the download', () => {
+    const screen = readFileSync(join(__dirname, '../../components/ReportCatalog/HblFormatAutoPdf.tsx'), 'utf8');
+    expect(screen).toContain('generateCatalogLayoutPdf');
+    expect(screen).not.toMatch(/JasperPilot/);
+  });
 });

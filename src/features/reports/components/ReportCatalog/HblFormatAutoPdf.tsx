@@ -11,11 +11,6 @@ import {
 } from '../../utils/resolveCatalogContextPdfData';
 import { generateHblFamilyClassicPdf } from '@/features/shared/bl-draft/generateHblFamilyClassicPdf';
 import { resolveReportOrgChrome } from '../../utils/resolveReportOrgChrome';
-import {
-  generateHblJasperPilotPdf,
-  HblJasperPilotPreview,
-  isHblJasperPilotCode,
-} from '../../templates/hbl/jasperPilot';
 import { catalogPreviewSourceLabel } from '../../utils/catalogFormatStatus';
 import { getSharedLayoutSource } from '../../data/sharedLayoutSource';
 import { FRESA_REFERENCE_SAMPLE_LABEL } from '../../utils/reportPdfWorkflow';
@@ -43,109 +38,18 @@ export function HblFormatAutoPdf({ code, context, autoOpen = true }: Props) {
   const viewer = usePdfViewer();
   const [error, setError] = useState<string | null>(null);
   const [boundLabel, setBoundLabel] = useState<string | null>(null);
-  const [pilotData, setPilotData] = useState<Awaited<
-    ReturnType<typeof resolveCatalogContextPdfData>
-  > | null>(null);
-  const [pilotLoading, setPilotLoading] = useState(false);
   const [lastData, setLastData] = useState<InvoiceFormatPdfData | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const openedFor = useRef<string | null>(null);
   const contextKey = catalogContextCacheKey(context);
-  const isJasperPilot = isHblJasperPilotCode(code);
   const canEditValues = forceCatalogFormatEntityBound(context);
 
   useEffect(() => {
     if (!autoOpen || !spec) return;
 
     let cancelled = false;
-
-    if (isJasperPilot) {
-      void (async () => {
-        if (!cancelled) {
-          setError(null);
-          setPilotLoading(true);
-        }
-        try {
-          const [data, orgChrome] = await Promise.all([
-            resolveCatalogContextPdfData(context, { formatCode: spec.code }),
-            resolveReportOrgChrome(),
-          ]);
-          if (cancelled) return;
-          const forceBound = forceCatalogFormatEntityBound(context);
-          if (forceBound) data.entityBound = true;
-          const merged = {
-            ...data,
-            entityBound: forceBound || data.entityBound,
-            companyName: data.companyName || orgChrome.company,
-            companyAddress: data.companyAddress || orgChrome.address,
-            companyWeb: data.companyWeb || orgChrome.web,
-            companyPhone: data.companyPhone || orgChrome.phone,
-            companyEmail: data.companyEmail || orgChrome.email,
-            logoUrl: data.logoUrl || orgChrome.logoUrl,
-          };
-          setPilotData(merged);
-          setLastData(merged);
-          {
-            const source = catalogPreviewSourceLabel({
-              entityBound: merged.entityBound,
-              isNativePilot: true,
-            });
-            const record =
-              data.jobNumber || data.shipmentNumber || data.referenceNo || null;
-            setBoundLabel(
-              merged.entityBound
-                ? `${source.label} · bound to ${record || 'live record'}`
-                : `${source.label} · A4 canvas (empty until a job/shipment is bound)`,
-            );
-          }
-
-          // Also open PDF modal for print/download parity with other formats.
-          const key = `${spec.code}:pilot:${contextKey}`;
-          if (openedFor.current !== key) {
-            await viewer.loadPreview(
-              async () => {
-                try {
-                  const { blob } = await generateHblJasperPilotPdf(merged, {
-                    appendCustomerTerms: true,
-                    showPlaceholders: !merged.entityBound,
-                  });
-                  return blob;
-                } catch {
-                  // Phase 3: no Fresa sample fallback for Freightnest generate.
-                  const { blob } = await generateHblFamilyClassicPdf(
-                    spec.code,
-                    merged,
-                    { appendCustomerTerms: true },
-                  );
-                  if (!cancelled) {
-                    setBoundLabel('Native Layout · classic HBL fallback (Freightnest generate)');
-                  }
-                  return blob;
-                }
-              },
-              {
-                fileName: formatPdfFilename(`HBL-Jasper-${spec.code}`, 'hbl-format'),
-                title: spec.name,
-              },
-            );
-            if (!cancelled) openedFor.current = key;
-          }
-        } catch (err: unknown) {
-          if (!cancelled) {
-            setError(err instanceof Error ? err.message : 'Could not open HBL Jasper pilot.');
-            openedFor.current = null;
-          }
-        } finally {
-          if (!cancelled) setPilotLoading(false);
-        }
-      })();
-
-      return () => {
-        cancelled = true;
-      };
-    }
 
     const key = `${spec.code}:${contextKey}`;
     if (openedFor.current === key) return;
@@ -232,7 +136,7 @@ export function HblFormatAutoPdf({ code, context, autoOpen = true }: Props) {
       openedFor.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open once per code / context
-  }, [autoOpen, spec?.code, contextKey, isJasperPilot]);
+  }, [autoOpen, spec?.code, contextKey]);
 
   const saveAndRegenerate = useCallback(
     async (values: FormatEditValues) => {
@@ -265,23 +169,8 @@ export function HblFormatAutoPdf({ code, context, autoOpen = true }: Props) {
           logoUrl: data.logoUrl || orgChrome.logoUrl,
         };
         setLastData(merged);
-        if (isJasperPilot) setPilotData(merged);
         await viewer.loadPreview(
           async () => {
-            if (isJasperPilot) {
-              try {
-                const { blob } = await generateHblJasperPilotPdf(merged, {
-                  appendCustomerTerms: true,
-                  showPlaceholders: !merged.entityBound,
-                });
-                return blob;
-              } catch {
-                const { blob } = await generateHblFamilyClassicPdf(spec.code, merged, {
-                  appendCustomerTerms: true,
-                });
-                return blob;
-              }
-            }
             const generated = await generateCatalogLayoutPdf(spec.code, merged, {
               logoUrl: orgChrome.logoUrl,
               purpose: 'generate',
@@ -317,7 +206,7 @@ export function HblFormatAutoPdf({ code, context, autoOpen = true }: Props) {
         setSaving(false);
       }
     },
-    [context, isJasperPilot, lastData, spec, viewer],
+    [context, lastData, spec, viewer],
   );
 
   if (!spec) return null;
@@ -333,14 +222,6 @@ export function HblFormatAutoPdf({ code, context, autoOpen = true }: Props) {
         <p className="text-xs text-[var(--color-danger-700)]" role="alert">
           {error}
         </p>
-      ) : null}
-
-      {isJasperPilot ? (
-        <HblJasperPilotPreview
-          data={pilotData || {}}
-          loading={pilotLoading}
-          error={error}
-        />
       ) : null}
 
       <PdfViewerModal
